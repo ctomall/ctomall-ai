@@ -1142,6 +1142,53 @@ private fun AiReceiptCard(r: PreviewAiReceipt) {
 }
 
 @Composable
+private fun EmbeddedBridgeCard(onRefresh: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+    val nativeVersion = remember { com.glass.chat.WaNative.version() }
+    val loaded = remember { com.glass.chat.WaNative.isLoaded() }
+    Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Text("内嵌 whatsapp-rust 桥（Compose 内置）", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("native: $nativeVersion", color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
+                modifier = Modifier.padding(top = 4.dp))
+            Text("lib loaded: $loaded · 端口 8788（与主 App / QA Mock 二选一）", color = CtomallInk3, fontSize = 9.sp,
+                modifier = Modifier.padding(top = 2.dp))
+            if (!loaded) {
+                Text("glassbridge .so 未加载；启动不会生效。", color = Color(0xFF9C4120), fontSize = 10.sp,
+                    modifier = Modifier.padding(top = 4.dp))
+            }
+            Button(
+                onClick = {
+                    busy = true
+                    message = "正在请求启动本机桥…"
+                    try {
+                        com.ctomall.ai.BridgeService.start(context)
+                        scope.launch {
+                            delay(4500)
+                            onRefresh()
+                            message = "已请求启动并刷新。首次使用可能生成 QR；Compose 页尚无二维码展示。"
+                            busy = false
+                        }
+                    } catch (error: Exception) {
+                        message = "启动失败：${error.message ?: error.javaClass.simpleName}"
+                        busy = false
+                    }
+                },
+                enabled = !busy && loaded,
+                modifier = Modifier.padding(top = 6.dp)
+            ) { Text(if (busy) "启动中…" else "启动本机桥") }
+            if (message.isNotBlank()) {
+                Text(message, color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
+                    modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+    }
+}
+
+@Composable
 private fun PreviewOtaCard() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1251,10 +1298,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
         ScreenTitle("我的", "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.15-compose-preview · versionCode 19（独立预览包，与主 App 并存）")
+            ProfileCard("版本", "0.3.16-compose-preview · versionCode 20（独立预览包，与主 App 并存）")
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
-            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox（自动退避重试、ACK 映射）/ 本地缓存回退；AI 审阅可配置网关、起草、修改 / 拒绝 / 批准，并保存运行回执。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
+            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可手动启动内嵌 whatsapp-rust 桥（尚无 QR 页）。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
             Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text("本机桥状态", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -1270,9 +1317,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
                     }
                 }
             }
+            EmbeddedBridgeCard(onRefresh = onRefresh)
             PreviewOtaCard()
             Text(
-                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so；OTA 在预览里仅验证清单 / 下载 / 校验（尚无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
+                "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，但尚无 QR 配对 / 扫码 / 真实账号验证；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 22.dp)
             )

@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.3.16-compose-preview · 2026-12-20 · Compose 内嵌 whatsapp-rust 桥（可手动启动）
+
+### Added
+- 带进 Compose Gradle 源码：`com.glass.chat.WaNative`、`com.glass.chat.StoreKey`、`com.ctomall.ai.BridgeService`（通知 PendingIntent 改指 `com.ctomall.ai.compose.MainActivity`）。
+- `sourceSets.main.jniLibs` 引用 `android/jniLibs` 的 arm64-v8a（8.2MB）/ x86_64（10.1MB）`libglassbridge.so`；APK 32,838,704 bytes。
+- Manifest 加 `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_DATA_SYNC` / `POST_NOTIFICATIONS` 和 `com.ctomall.ai.BridgeService` service。
+- 「我的」页内嵌桥卡：`native: glassbridge 0.2.0 (android x86_64)`、lib loaded true、端口 8788；「启动本机桥」→ BridgeService.start → 4.5s 后 refresh snapshot。
+- versionCode 20 / versionName `0.3.16-compose-preview`；SHA-256 `2d7519a562d585360d040277a0447dbf01d13ed459aab87dcc778c356b8f9033`。
+
+### Verification
+- v0.3.15(code19) → v0.3.16(code20) adb install -r；Gradle assembleRelease 成功（去 BOM 后 javac 通过）；logcat 无 FATAL。
+- 打开「我的」：native glassbridge 0.2.0 (android x86_64)、lib loaded true。
+- 点启动本机桥 → 6s 后 `在线 · status=idle · linked=false · 0 个会话`；adb forward 8788 → `/api/session` HTTP200（sqlite / encrypted / tcp ok / hasQr false）、`/api/chats` 0。截图 82；总截图 82。
+- 清理：移除 forward、force-stop 预览；8788 不可达，无 reverse。
+
+### Boundaries
+- 还没 QR 展示 / 扫码 / 历史 / 真实 ACK / 断线重连；`hasQr=false`，`/api/qr.png` 404；未真实登录。
+- 新 package 的 filesDir 是空 store（不是主 App 种子）；与主 App / QA Mock 共用 8788 需二选一；无停止按钮（只能 force-stop）；未请求通知权限。
+- arm64-v8a 只打包未真机运行；glassbridge 0.2.0 是主 App v0.3.6 基线（Cargo 未改）；仍未替换 WebView / 主 OTA；cleartext 仍临时。
+
 ## v0.3.15-compose-preview · 2026-12-20 · Compose OTA 检查 / 下载 / SHA-256 校验
 
 ### Added
