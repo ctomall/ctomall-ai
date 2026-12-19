@@ -877,6 +877,12 @@ private fun AiPreviewScreen(
                     color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
                     modifier = Modifier.padding(top = 4.dp)
                 )
+                if (cfg.apiKey.isNotBlank()) {
+                    Text(
+                        "API key：Android Keystore AES-GCM（已保存）",
+                        color = CtomallInk3, fontSize = 9.sp, modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = { showConfig = !showConfig }) {
                         Text(if (showConfig) "收起配置" else "配置网关", color = CtomallGreen, fontWeight = FontWeight.SemiBold)
@@ -1140,7 +1146,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
         ScreenTitle("我的", "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.13-compose-preview · versionCode 17（独立预览包，与主 App 并存）")
+            ProfileCard("版本", "0.3.14-compose-preview · versionCode 18（独立预览包，与主 App 并存）")
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
             ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox（自动退避重试、ACK 映射）/ 本地缓存回退；AI 审阅可配置网关、起草、修改 / 拒绝 / 批准，并保存运行回执。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
@@ -1160,7 +1166,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
                 }
             }
             Text(
-                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so / OTA / Keystore；AI 配置与运行回执均为未加密 SharedPreferences，仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
+                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so / OTA；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 22.dp)
             )

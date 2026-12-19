@@ -1,12 +1,21 @@
 package com.ctomall.ai.compose
 
 import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 data class PreviewAiConfig(
     val endpoint: String,
@@ -24,7 +33,7 @@ object PreviewAiConfigStore {
         return PreviewAiConfig(
             endpoint = p.getString("endpoint", DEFAULT_ENDPOINT) ?: DEFAULT_ENDPOINT,
             model = p.getString("model", DEFAULT_MODEL) ?: DEFAULT_MODEL,
-            apiKey = p.getString("apiKey", "") ?: ""
+            apiKey = PreviewSecretStore.readKey(context)
         )
     }
 
@@ -32,8 +41,81 @@ object PreviewAiConfigStore {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
         p.putString("endpoint", endpoint.ifBlank { DEFAULT_ENDPOINT })
         p.putString("model", model.ifBlank { DEFAULT_MODEL })
-        if (apiKey.isNotBlank()) p.putString("apiKey", apiKey)
         p.apply()
+        if (apiKey.isNotBlank()) PreviewSecretStore.saveKey(context, apiKey)
+    }
+}
+
+/** Android Keystore AES-GCM for the AI API key; migrates legacy plaintext apiKey. */
+object PreviewSecretStore {
+    private const val PREFS = "compose_preview_ai"
+    private const val ALIAS = "ctomall.compose.ai.api_key.v1"
+    private const val AAD = "ctomall-compose-ai-key-v1"
+    private const val CIPHER_SUITE = "AES/GCM/NoPadding"
+
+    fun readKey(context: Context): String {
+        val pref = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val cipherText = pref.getString("apiKeyCipher", "") ?: ""
+        val iv = pref.getString("apiKeyIv", "") ?: ""
+        if (cipherText.isNotEmpty() && iv.isNotEmpty()) {
+            return try {
+                val cipher = Cipher.getInstance(CIPHER_SUITE)
+                cipher.init(
+                    Cipher.DECRYPT_MODE, getOrCreateSecretKey(),
+                    GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP))
+                )
+                cipher.updateAAD(AAD.toByteArray(Charsets.UTF_8))
+                String(cipher.doFinal(Base64.decode(cipherText, Base64.NO_WRAP)), Charsets.UTF_8)
+            } catch (error: Exception) {
+                Log.w("CtomallCompose", "AI key decrypt failed: ${error.javaClass.simpleName}")
+                ""
+            }
+        }
+        val legacy = pref.getString("apiKey", "") ?: ""
+        if (legacy.isNotEmpty()) {
+            try {
+                encryptAndPersist(pref, legacy)
+            } catch (error: Exception) {
+                Log.w("CtomallCompose", "AI key migrate failed: ${error.javaClass.simpleName}")
+            }
+            return legacy
+        }
+        return ""
+    }
+
+    fun saveKey(context: Context, plainKey: String) {
+        if (plainKey.isBlank()) return
+        encryptAndPersist(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE), plainKey)
+    }
+
+    private fun encryptAndPersist(pref: android.content.SharedPreferences, plainKey: String) {
+        val cipher = Cipher.getInstance(CIPHER_SUITE)
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateSecretKey())
+        cipher.updateAAD(AAD.toByteArray(Charsets.UTF_8))
+        val cipherText = cipher.doFinal(plainKey.toByteArray(Charsets.UTF_8))
+        pref.edit()
+            .putString("apiKeyCipher", Base64.encodeToString(cipherText, Base64.NO_WRAP))
+            .putString("apiKeyIv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+            .remove("apiKey")
+            .apply()
+    }
+
+    private fun getOrCreateSecretKey(): SecretKey {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore")
+        keyStore.load(null)
+        val existing = keyStore.getKey(ALIAS, null)
+        if (existing is SecretKey) return existing
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build()
+        )
+        return generator.generateKey()
     }
 }
 

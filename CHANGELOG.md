@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.3.14-compose-preview · 2026-12-20 · Android Keystore 加密 AI API key
+
+### Added
+- `PreviewSecretStore`（在 `PreviewAi.kt`）：AndroidKeyStore alias `ctomall.compose.ai.api_key.v1`；AES-256-GCM + AAD `ctomall-compose-ai-key-v1`；`apiKeyCipher` / `apiKeyIv` 存 `compose_preview_ai`，不再写明文 `apiKey`。
+- `PreviewAiConfigStore.load()` 改读 `PreviewSecretStore.readKey(context)`；发现旧明文 `apiKey` 自动 `encryptAndPersist` 并 `remove("apiKey")`。`save()` 的新 key 走 `saveKey`（与迁移共用 `encryptAndPersist`）。
+- AI 网关卡新增「API key：Android Keystore AES-GCM（已保存）」。
+- versionCode 18 / versionName `0.3.14-compose-preview`；APK 13,648,233 bytes，SHA-256 `6af9d71227ac12290ec6294e4f5d9658c1c03695860d379a6eed87279882e1b3`。
+
+### Verification
+- 从 v0.3.13 preview(code17) 覆盖；Gradle assembleRelease 成功；logcat 无 FATAL。
+- 安装前 `compose_preview_ai.xml`：`apiKey=qa-key` 明文；打开 AI 审阅后：无 `apiKey`，出现 `apiKeyCipher` / `apiKeyIv`；UI 显示 Android Keystore AES-GCM 提示。
+- QA Mock bridge+model（8788/8791）：点生成 → 草稿成功（解密出的 key 用于 Bearer）→ 截图 79。
+- force-stop 后重启预览 → AI 审阅仍显示 Keystore 已保存 + qa-mock（跨进程解密）。总截图 79。
+
+### Boundaries
+- 只加密 AI key：endpoint/model、AI 回执、outbox、预览缓存仍是明文 SharedPreferences。
+- Keystore 别名无用户认证 / 无生物识别；卸载 / 签名变化可能丢 key；配置 UI 手输保存未单独自动测试（本轮验证旧明文自动迁移）。
+- 独立预览不替换 WebView / OTA；无 BridgeService/JNI；仍只用 QA Mock 模型；无真实账号 / 真实 ACK / 真实 AI。
+
 ## v0.3.13-compose-preview · 2026-12-20 · Compose AI 运行回执
 
 ### Added
