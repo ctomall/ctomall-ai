@@ -448,6 +448,7 @@ ai_generating → pending_review
 ### Phase 0 · 设计验证（本次已交付）
 
 - 产品定义、信息架构、设计系统、可点击 H5 原型、架构文档、自动化浏览器验收。
+- 额外的 Android v0.1.0 **设计预览 APK**：Java 原生 Activity + WebView 内置 H5 + GitHub OTA；**不含 whatsapp-rust 桥**，只用于安装体验设计与验证升级链路，不能当作 Phase 1 已完成的证据。详见 `docs/ANDROID.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）
@@ -503,4 +504,3 @@ ai_generating → pending_review
 - 既有 `whatsapp-rust-bridge`（Rust + WASM utilities）：https://github.com/jlucaso1/whatsapp-rust-bridge
 - 本项目上游材料：`F:/whatsapp/ARCHITECTURE.md`（上一代 WhatsApp 网关设计，Go/whatsmeow 路线，可借鉴其事件游标 / outbox / 限流原则）；`F:/ai-ctomall` 的 Glass Chat 与 `bridge-rs`（当前 Android 内嵌桥代码基线）。
 - 原型内部证据：`screenshots/`、`docs/QA.md`、`docs/PRODUCT.md`、`docs/DESIGN.md`。
-

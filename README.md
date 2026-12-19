@@ -9,7 +9,7 @@
 
 ## Android 首发预览 APK（v0.1.0）
 
-**下载**：[CtomallAI-v0.1.0.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.1.0/CtomallAI-v0.1.0.apk)（本地也有 [release/CtomallAI-v0.1.0.apk](release/CtomallAI-v0.1.0.apk)）
+**下载**：[CtomallAI-v0.1.0.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.1.0/CtomallAI-v0.1.0.apk)（本地构建产物在 `release/CtomallAI-v0.1.0.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`0.1.0 (1)` · Android 8.0+ · 349,274 bytes · SHA-256 `f907707d0833d3461ff08c0b0652eb19f17487f25c5491b4259d14815ca21b69`
 
