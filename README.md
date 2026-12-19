@@ -21,6 +21,16 @@
 - **0.9.0 的真实 QR 生成已重验**（QA-only relay → `status=qr, hasQr=true`，`realBridgeQr()` 非空 229,206 字符，截图 59）；**未扫码，linked 仍 false**，真实登录 / 历史 / ACK 仍属 v0.4 blocked。arm64 只编译未真机运行。详见 [docs/V0.3.6-BRIDGE-090.md](docs/V0.3.6-BRIDGE-090.md)。
 截图：[57 桥版本 0.2.0](screenshots/57-apk-v036-bridge-090.png) · [58 桥内 3 会话](screenshots/58-apk-v036-real-inbox.png) · [59 0.9.0 真实 QR](screenshots/59-apk-v036-qr-090.png)
 
+### Compose 原生 UI 预览（v0.3.7-compose-preview · 独立包，尚未替代主 OTA）
+
+**下载**：[CtomallAI-Compose-preview-v0.3.7.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.7-compose-preview/CtomallAI-Compose-preview-v0.3.7.apk) · 本地 `release/CtomallAI-Compose-preview-v0.3.7.apk` · 13,582,697 bytes · SHA-256 `c6509a736f0bc49bd3e9d42969ee97d962a0b0125bd9763a0b008a3c36486aeb`
+
+- **Gradle 9.6.0 + Kotlin 2.3.21 + Jetpack Compose（BOM 2026.11.01 / Material3 1.6.0-alpha01）**，源码在 `compose-preview/`，编译 SDK 37.2 / target 35 / min 26；`assembleRelease` 成功。
+- 独立 `applicationId com.ctomall.ai.compose`（可在主 App 旁安装）；**同一把 RSA 3072 密钥 / 同一证书 `f6163de8…d6a78a3`**；`apksigner verify` 通过。
+- 第一个原生预览：**消息列表 / 线程 / 我的** + AI 审阅入口占位。消息数据只读主 App 正在跑的本机桥 `/api/session`、`/api/chats`、`/api/messages`；实测本机桥在线 `idle/linked=false`、3 个 seed 会话，点阿哲显示 4 条消息。
+- **尚未替换 WebView**：没有打包 BridgeService/JNI、发送、outbox、ACK、AI 审核 / 回执、凭据或 OTA；依赖主 App 的桥先启动。`update.json` 保持 v0.3.6 主 App；预览是单独 pre-release 资产。`usesCleartextTraffic=true` 仅预览临时，生产切换前要收窄。
+截图：[60 Compose 消息](screenshots/60-apk-compose-preview-inbox.png) · [61 线程](screenshots/61-apk-compose-preview-thread.png) · [62 AI 占位](screenshots/62-apk-compose-preview-ai.png) · [63 我的](screenshots/63-apk-compose-preview-me.png) · 详情 [docs/V0.3.7-COMPOSE-PREVIEW.md](docs/V0.3.7-COMPOSE-PREVIEW.md)
+
 **v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
 
 - **Keystore 加密 API key**：AndroidKeyStore alias `ctomall_ai_gateway_aes_v1`，AES-256-GCM；SharedPreferences 只保存 `apiKeyCipher` / `apiKeyIv`，删明文 `apiKey`。旧版明文自动迁移。`aiConfigGet` 返回 `hasKey` / `keyStorage: android-keystore-aes-gcm` 不回显 key。实测迁移前 prefs 有 `apiKey=qa-key`，迁移后 `plaintextPresent=false`、有 cipher / iv。
@@ -66,6 +76,7 @@
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
 | 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.3.6](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.6) |
+| 看 Kotlin + Compose 原生预览（独立包） | [docs/V0.3.7-COMPOSE-PREVIEW.md](docs/V0.3.7-COMPOSE-PREVIEW.md) · [Release v0.3.7-compose-preview](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.7-compose-preview) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
@@ -141,7 +152,7 @@ F:\wahtsapp-app
 │   ├── V0.3.5-AI-TRUST.md      Keystore AES-GCM key 迁移、AI 运行回执与审计证据
 │   ├── V0.3.6-BRIDGE-090.md    whatsapp-rust 0.9.0 升级、双 ABI 产物与运行时边界
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   61 张截图（H5 界面 + 桌面展示 + 35 张 APK 模拟器实拍）
+├── screenshots/                   65 张截图（H5 界面 + 桌面展示 + 39 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md

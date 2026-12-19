@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.3.7-compose-preview · 2026-12-20 · Kotlin + Compose 原生 UI 预览（不替代主 App）
+
+### Added
+- 新独立 Gradle 工程 `compose-preview/`：Gradle 9.6.0 wrapper、AGP 9.5.3、Kotlin 2.3.21、Compose BOM 2026.11.01、Material3 1.6.0-alpha01、activity-compose 1.13.0；compileSdk 37.2 / targetSdk 35 / minSdk 26。
+- 原生 Compose `MainActivity.kt`：消息列表、消息线程、我的 + AI 审阅入口占位；三个底部导航 tab；输入只读。
+- 只读接本机桥：`GET /api/session`、`/api/chats`、`/api/messages`（127.0.0.1:8788）；桥离线时回退 demo 列表并说明。
+- 独立包 `com.ctomall.ai.compose`，versionCode 11 / versionName `0.3.7-compose-preview`，label「Ctomall Compose 预览」，与主 App 并存；从同一 `android/signing/keystore.properties` 签名。
+
+### Verification
+- `.\gradlew.bat --no-daemon :app:assembleRelease` 成功（最终 rebuild 41s）；aapt2：package com.ctomall.ai.compose / versionCode 11 / versionName 0.3.7-compose-preview / min 26 / target 35 / compileSdk 37.2。
+- APK `release/CtomallAI-Compose-preview-v0.3.7.apk` 13,582,697 bytes，SHA-256 `c6509a736f0bc49bd3e9d42969ee97d962a0b0125bd9763a0b008a3c36486aeb`；apksigner Verifies（v2），证书 SHA-256 `f6163de8…d6a78a3` 与主 App 相同。
+- 主 App v0.3.6 先起 live bridge → 预览消息页显示「本机桥在线 · idle · linked=false」+ `/api/chats` 3 个 seed 会话；点阿哲 `/api/messages` 加载 4 条消息，uiautomator 确认文本；AI 页面不调用模型；我的页显示包名 / 同签名 / OTA 仍属 v0.3.6。截图 60–63；logcat 无 FATAL。
+
+### Boundaries
+- 预览不替换 WebView；不打包 BridgeService/JNI、发送、outbox、ACK、AI 审核 / 回执、凭据配置、OTA updater。需要主 App 的桥服务先运行；否则只显示离线 demo。
+- 预览 `usesCleartextTraffic=true` 是全局临时放开（用于 127.0.0.1），生产切换前必须收窄。
+- 无真实账号 / 真实 ACK / 真实 AI；seed 回放不是真实消息。Compose 里程碑保持 active；主 App 仍是 v0.3.6 / code 10。
+
 ## v0.3.6 · 2026-12-20 · whatsapp-rust 0.9.0 升级（glassbridge 0.2.0）
 
 ### Changed

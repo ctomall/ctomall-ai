@@ -455,7 +455,8 @@ ai_generating → pending_review
 - v0.3.2 / v0.3.3：v0.3.2 仅修原生 shell 的双层顶部；v0.3.3 把 outbox 做成状态机（`next_retry_at` 退避自动重试 attempts<5、sent→delivered→read ACK 映射、queued 可移除），并用 **QA Mock 桥**验证。**mock 不代表真实账号**；真实登录 / 真实 ACK 仍属 v0.4。详见 `docs/V0.3.3-OUTBOX-ACK.md`。
 - v0.3.4：`ModelGateway`（OpenAI 兼容 chat/completions，App 私有配置）+ 真实线程「AI 起草回复」→ 只接受 sources 内证据的草稿卡 → 人工修改 / 拒绝 / 批准发送。AI 无 /api/send 路径。**用 QA Mock 模型（qa-mock）验证；没有真实模型 credential，也没有真实账号。** 详见 `docs/V0.3.4-REAL-AI.md`。
 - v0.3.5：API key 迁移到 Android Keystore AES-GCM 加密（SharedPreferences 只存 cipher/iv，旧明文自动迁移并删除）；新增 `ctomall_ai.db` 的 `ai_receipts` 与「AI 运行回执」sheet（pending / approved / rejected / error，带 outbox_id 关联）。仍用 QA Mock 模型验证；真实 provider / 账号未验证。详见 `docs/V0.3.5-AI-TRUST.md`。
-- v0.3.6：whatsapp-rust 精确升级到 crates.io `=0.9.0`（glassbridge 0.2.0，双 ABI 重新编译）；x86_64 模拟器可装载并读旧加密 store / seed 读路径。**0.9.0 的 QR 配对 / 真实登录 / 历史 / ACK 尚未重验**，仍属 v0.4 blocked。详见 `docs/V0.3.6-BRIDGE-090.md`。
+- v0.3.6：whatsapp-rust 精确升级到 crates.io `=0.9.0`（glassbridge 0.2.0，双 ABI 重新编译）；x86_64 模拟器可装载并读旧加密 store / seed 读路径，**QA relay 重验了真实 QR 生成（hasQr=true）但未扫码**；真实登录 / 历史 / ACK 仍属 v0.4 blocked。详见 `docs/V0.3.6-BRIDGE-090.md`。
+- v0.3.7-compose-preview：独立 Gradle/Kotlin/Compose 预览包（com.ctomall.ai.compose，同签名），原生消息列表 / 线程只读主 App 本机桥，AI 审阅仅入口占位；**没有替换主 WebView、OTA、发送 / outbox / AI 回执**。详见 `docs/V0.3.7-COMPOSE-PREVIEW.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）
