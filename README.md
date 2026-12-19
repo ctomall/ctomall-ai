@@ -17,9 +17,9 @@
 
 - 新 `network_security_config.xml`：`base-config cleartext=false`，仅 `127.0.0.1` / `localhost` 允许 (内嵌桥 / QA Mock / 本机模型)；`android:usesCleartextTraffic=false`；`android:allowBackup=false`。
 - 继承 v0.4.0-compose 的 Compose 原生主客户端全部能力（消息 / outbox / ACK / 缓存 / AI 草稿审核 + 回执 / Keystore / 内嵌 whatsapp-rust 桥 + QR 显示 / OTA / 旧 v0.3.6 迁移）。旧 WebView v0.3.6 仅历史；主 OTA 已切换至 Compose，并已补测旧 WebView → GitHub latest → installer → Compose 的端到端链路（截图 90–92）。
-- 本轮验证：v0.4.0-compose code24 → adb install -r v0.4.1-compose code25 → Success；启动仍显示迁移缓存 3 会话；我的页 `0.4.1-compose · code 25 · Compose 原生主客户端`（截图 93）；点启动本机桥 → `在线 · status=idle · linked=false · 3 个会话`（loopback HTTP 仍可用）；aapt 确认 allowBackup=false / usesCleartextTraffic=false / networkSecurityConfig。
-- **边界仍是 v0.4 真实账号验证 blocked**：linked=false，未用户专用测试号扫码；无真实历史 / 真实收发 ACK / 断线重连；3 seed 会话 / QA Mock 不是真实 WhatsApp。本轮未重跑 AI 生成 / OTA / QR 全量回归；AI endpoint/model、回执、outbox、cache 未加密；无真实 provider key。详见 [docs/V0.4.1-COMPOSE-HARDENING.md](docs/V0.4.1-COMPOSE-HARDENING.md)。
-截图：[93 v0.4.1-compose 我的页](screenshots/93-apk-v041-compose-profile.png)
+- 本轮验证：v0.4.0-compose code24 → adb install -r v0.4.1-compose code25 → Success；启动仍显示迁移缓存 3 会话；我的页 `0.4.1-compose · code 25 · Compose 原生主客户端`（截图 93）；点启动本机桥 → `在线 · status=idle · linked=false · 3 个会话`（loopback HTTP 仍可用）；aapt 确认 allowBackup=false / usesCleartextTraffic=false / networkSecurityConfig。后续回归：QA Mock model 8791 → AI 审阅草稿生成成功（截图 94）；GitHub OTA 检查 → `已是最新：清单 0.4.1-compose (code 25) ≤ 当前 code`（截图 95）。
+- **边界仍是 v0.4 真实账号验证 blocked**：linked=false，未用户专用测试号扫码；无真实历史 / 真实收发 ACK / 断线重连；3 seed 会话 / QA Mock 不是真实 WhatsApp。AI QA Mock 与 OTA 检查已回归，QR relay 未重跑；AI endpoint/model、回执、outbox、cache 未加密；无真实 provider key。详见 [docs/V0.4.1-COMPOSE-HARDENING.md](docs/V0.4.1-COMPOSE-HARDENING.md)。
+截图：[93 v0.4.1-compose 我的页](screenshots/93-apk-v041-compose-profile.png) · [94 AI 草稿回归](screenshots/94-apk-v041-ai-mock-after-hardening.png) · [95 OTA 检查](screenshots/95-apk-v041-ota-latest-after-hardening.png)
 
 ### 上一版（WebView）：v0.3.6 · whatsapp-rust 0.9.0 升级
 
@@ -155,7 +155,7 @@ F:\wahtsapp-app
 │   ├── V0.3.5-AI-TRUST.md      Keystore AES-GCM key 迁移、AI 运行回执与审计证据
 │   ├── V0.3.6-BRIDGE-090.md    whatsapp-rust 0.9.0 升级、双 ABI 产物与运行时边界
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   93 张截图（H5 界面 + 桌面展示 + 67 张 APK 模拟器实拍）
+├── screenshots/                   95 张截图（H5 界面 + 桌面展示 + 69 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md

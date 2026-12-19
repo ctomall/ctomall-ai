@@ -13,11 +13,12 @@
 - aapt: package com.ctomall.ai / code25 / 0.4.1-compose / label Ctomall AI；xmltree: allowBackup=false、usesCleartextTraffic=false、networkSecurityConfig=@0x7f0b0000；apksigner Verifies 同证书。
 - 我的页 `0.4.1-compose · code 25 · Compose 原生主客户端`（截图 93）。
 - 点启动本机桥 → 约 6s：`在线 · status=idle · linked=false · 3 个会话`（loopback HTTP 在 cleartext=false + networkSecurityConfig 下仍可用）。
-- 总截图 93；logcat 无 FATAL；无 forward/reverse。
+- **后续回归**：QA Mock model(8791) → AI 审阅生成草稿成功（qa-mock 草稿 + 引用依据 + risk；截图 94）；我的页 GitHub OTA 检查（真实 HTTPS）→ `已是最新：清单 0.4.1-compose (code 25) ≤ 当前 code`（截图 95）；loopback AI gateway 与外部 HTTPS 都仍可用。
+- 总截图 95；logcat 无 FATAL；无 forward/reverse。
 
 ### Boundaries
 - 真实账号验证仍 blocked：linked=false；未用户测试号扫码、无真实历史 / 收发 ACK / 断线重连；3 seed 会话不是真实 WhatsApp。
-- 仅验证 manifest 属性与 loopback 可用；未做外部 cleartext HTTP 拒绝实测、未重跑 AI 生成 / OTA / QR 全量回归。
+- 仅验证 manifest 属性与 loopback 可用；未做外部 cleartext HTTP 拒绝实测；后续回归已验证 AI QA Mock 草稿生成 & GitHub OTA 检查，QR relay 未重跑。
 - AI endpoint/model、回执、outbox、cache 仍未加密；API key 用 Android Keystore；allowBackup=false 不等于加密；无真实 provider key。
 
 ## v0.4.0-compose · 2026-12-20 · Compose 原生主客户端上线 GitHub 主 OTA
