@@ -33,7 +33,11 @@
   })();
   const PREVIEW_MODE = Boolean(NATIVE) || new URLSearchParams(location.search).has("preview");
   const REAL_BRIDGE = Boolean(NATIVE && typeof NATIVE.startRealBridge === "function");
-  let APP_VERSION = "0.3.1";
+  // Android already draws the real system status bar. In the native shell we
+  // hide the mock status bar entirely so there is only one top bar, even when
+  // the OS keeps its status bar visible (some OEMs / after permission dialogs).
+  if (NATIVE) document.documentElement.classList.add("native-shell");
+  let APP_VERSION = "0.3.2";
   try {
     if (NATIVE && typeof NATIVE.getVersionName === "function") APP_VERSION = String(NATIVE.getVersionName());
   } catch (_) {}
@@ -1844,8 +1848,8 @@
   function aboutSheet() {
     return {
       title: "关于这个原型",
-      sub: "Ctomall AI · v0.3.1 · 2026-12-19",
-      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.1 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages，并能尝试 /api/send；没有扫码登录时显示桥内回放（linked=false），发送会显示桥返回的 not connected。桥快照会缓存到本机 SQLite；失败的发送进入持久待发队列（仍不算已发送）。真实账号下的历史同步 / 收发 / AI 联动仍待验证。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
+      sub: "Ctomall AI · v0.3.2 · 2026-12-19",
+      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.2 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages，并能尝试 /api/send；没有扫码登录时显示桥内回放（linked=false），发送会显示桥返回的 not connected。桥快照会缓存到本机 SQLite；失败的发送进入持久待发队列（仍不算已发送）。真实账号下的历史同步 / 收发 / AI 联动仍待验证。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
         <div class="detail-card">
           <div class="signal-list">
             <div class="signal-item">${ic("check")}<span>先读「消息」首屏的结论条，再点「打开审阅台」批准一条草稿。</span></div>

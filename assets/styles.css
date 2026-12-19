@@ -283,6 +283,17 @@ p {
   gap: 6px;
 }
 
+/* Android native shell already has the real system status bar.
+   Never draw the mock 15:40 bar there (fixes the double top); use only the
+   real safe-area inset for spacing. Browser / ?preview keeps the mock bar. */
+html.native-shell { --status-h: env(safe-area-inset-top); }
+html.native-shell .status { display: none; }
+/* Keep the topbar sticky at the real top, but pad its own box for the
+   system-bar inset. Putting the inset on .view as well would double it. */
+html.native-shell .topbar { top: 0; padding-top: calc(10px + env(safe-area-inset-top)); }
+/* Tabs without the inbox topbar have no padded header box, so pad the view. */
+html.native-shell .view:not([data-view="inbox"]) { padding-top: env(safe-area-inset-top); }
+
 .sig {
   display: flex;
   align-items: flex-end;

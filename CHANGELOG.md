@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.3.2 · 2026-12-19 · 修复 APK 双层顶部
+
+### Fixed
+- **双层顶部**：Android 原生 shell 的 HTML 根节点加 `native-shell`，隐藏 H5 的模拟状态栏（15:40 / 5G / 电池），只保留真实 Android 系统状态栏；浏览器 H5 / `?preview` 继续显示模拟状态栏。
+- 顶部安全区只计一次：`--status-h: env(safe-area-inset-top)`；inbox topbar 留在 `top:0` 并把 `env(safe-area-inset-top)` 加进自身 `padding-top`，其余 tab 的 `.view` 加安全区 padding。修掉了中间尝试里 topbar 下移 90px、banner 被盖住的问题。
+
+### Verification
+- APK：`0.3.2 (6)`，9,028,930 bytes，SHA-256 `7757f56f4a919a7984f8e7b9f45891167a38d4ef8245950958411715ba5abd89`；覆盖自 v0.3.1；logcat 无 FATAL。
+- Android WebView CDP 实测：`html=native-shell`、`.status display:none`、`env=45`、`topbarTop=0 / bottom=107`、`bannerTop=112`（不重叠）；Me 页 `paddingTop=45px`。
+- 截图 [43-apk-v032-single-top.png](screenshots/43-apk-v032-single-top.png)；H5 QA 56 条断言通过；截图总数 45。
+
+### Boundaries
+
+- 用户截图来自 v0.3.0 真机；本修复在 Android 16 模拟器以 WebView CDP + 实拍验证。最终仍需用户在真机装 v0.3.2 确认（顶部不应再有 15:40 模拟状态栏）。
+- 未改真实桥、登录、发送或 AI 状态；仍未扫码登录，边界同 v0.3.1。
+
 ## v0.3.1 · 2026-12-19 · 本地缓存与持久 outbox
 
 ### Added
