@@ -289,7 +289,11 @@ private fun CtomallComposePreview() {
                             onOpen = { selectedChat = it }
                         )
                     } else {
-                        ChatThreadScreen(chat = chat, onBack = { selectedChat = null })
+                        ChatThreadScreen(
+                            chat = chat,
+                            onBack = { selectedChat = null },
+                            autoFlush = snapshot?.online == true && snapshot?.linked == true
+                        )
                     }
                 }
                 "ai" -> AiPreviewScreen(snapshot = snapshot, onRefresh = { refreshKey += 1 })
@@ -444,7 +448,7 @@ private fun ChatRow(chat: PreviewChat, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit) {
+private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: Boolean) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var messages by remember(chat.jid) { mutableStateOf<List<PreviewMessage>?>(null) }
@@ -522,6 +526,36 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit) {
             }
             refreshOutbox()
             sending = false
+        }
+    }
+
+    LaunchedEffect(autoFlush, outbox) {
+        if (!autoFlush || demo) return@LaunchedEffect
+        while (true) {
+            val now = System.currentTimeMillis()
+            val all = OutboxStore.forChat(context, chat.jid)
+            val due = all.filter { it.attempts < 5 && (it.nextRetryAt == 0L || it.nextRetryAt <= now) }
+            if (due.isEmpty()) {
+                val future = all.filter { it.attempts < 5 && it.nextRetryAt > now }
+                    .minOfOrNull { it.nextRetryAt } ?: break
+                delay((future - now).coerceAtLeast(250L).coerceAtMost(30_000L))
+                continue
+            }
+            for (item in due) {
+                while (sending) delay(200)
+                sending = true
+                val result = BridgeApi.sendMessage(item.jid, item.body)
+                if (result.ok) {
+                    OutboxStore.remove(context, item.id)
+                    notice = "自动重试成功并交给本机桥。等待 /api/messages 回写。"
+                    reload += 1
+                } else {
+                    OutboxStore.markFailure(context, item.id, result.error)
+                    notice = "自动重试失败，仍在待发队列（未发送）：${result.error}"
+                }
+                refreshOutbox()
+                sending = false
+            }
         }
     }
 
@@ -625,7 +659,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit) {
                 }
             }
             Text(
-                "Compose 预览：发送 / outbox / 手动重试 / 移除 / 本地缓存回退已接；自动退避、ACK 映射、AI 草稿与回执仍在主 App。",
+                "Compose 预览：发送 / outbox / linked=true 时自动退避重试（5 次上限）/ 手动重试 / 移除 / 本地缓存回退；ACK 映射、AI 草稿与回执仍在主 App。",
                 color = CtomallInk3, fontSize = 9.sp, lineHeight = 13.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp)
             )
@@ -656,10 +690,15 @@ private fun OutboxPanel(
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
             Text("待发队列 · 未发送 · 本机持久保存", color = CtomallInk, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             items.forEach { item ->
+                val retryHint = when {
+                    item.attempts >= 5 -> " · 自动重试已暂停"
+                    item.nextRetryAt > System.currentTimeMillis() -> " · 下次自动 ${clock(item.nextRetryAt)}"
+                    else -> ""
+                }
                 Column(Modifier.padding(top = 8.dp)) {
                     Text(item.body, color = CtomallInk, fontSize = 12.sp, lineHeight = 18.sp)
                     Text(
-                        "尝试 ${item.attempts} 次 · ${item.lastError}",
+                        "尝试 ${item.attempts} 次$retryHint · ${item.lastError}",
                         color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
                         modifier = Modifier.padding(top = 3.dp)
                     )
@@ -768,10 +807,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
         ScreenTitle("我的", "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.9-compose-preview · versionCode 13（独立预览包，与主 App 并存）")
+            ProfileCard("版本", "0.3.10-compose-preview · versionCode 14（独立预览包，与主 App 并存）")
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
-            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / 本地 outbox（手动重试 / 移除）/ 本地缓存回退；AI 审阅只是入口占位。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
+            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / 本地 outbox（linked=true 自动退避重试、手动重试 / 移除）/ 本地缓存回退；AI 审阅只是入口占位。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
             Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text("本机桥状态", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)

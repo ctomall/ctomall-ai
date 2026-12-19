@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.3.10-compose-preview · 2026-12-20 · linked=true 时自动退避重试
+
+### Added
+- `PreviewOutboxItem.nextRetryAt`（旧数据缺失默认 0）；`markFailure` attempts+1 并设置 `nextRetryAt = now + 15s/30s/60s/120s/300s`；attempts≥5 停自动。
+- 线程页 `autoFlush = snapshot.online && snapshot.linked`；`LaunchedEffect(autoFlush,outbox)` 在到期时自动 `POST /api/send`：成功删行并重载线程，失败 markFailure 等待下次；`sending` 期间等待，避免和手动发送并发。
+- 面板显示「尝试 N 次 · 下次自动 HH:mm · lastError」；attempts≥5 显示「自动重试已暂停」；仍可手动重试 / 移除。
+- versionCode 14 / versionName `0.3.10-compose-preview`；APK 13,615,465 bytes，SHA-256 `3b55227f6fd5003f9c6eb9fccf16db98205429fd121ef7b086cb04b4733fd1e8`。
+
+### Verification
+- 从 v0.3.9 preview(code13) 覆盖安装；Gradle assembleRelease 成功；logcat 无 FATAL。
+- QA Mock linked=true（host mock-bridge + adb reverse 8788）；发送 `FAIL auto test`：手动失败入 outbox → auto attempts1 · 下次自动 00:47（截图 72）；约 16s 后**无手动操作** → attempts2 · 下次自动 00:48（截图 73）；随后拉 SharedPreferences 显示 attempts3 / nextRetryAt。
+- 点「移除」后 outbox 面板消失；清理 adb reverse 与 mock。
+- 截图 72–73；总截图 73。
+
+### Boundaries
+- 仍是独立预览，不替换 WebView / OTA；无 BridgeService/JNI、AI / 回执 / Keystore / OTA。
+- 自动 flush 只在进入线程页运行；不后台；不重读 session；无 ACK→outbox 映射、无 in-flight 取消。
+- attempts 上限 5 的最后一档未等到实测；未真实登录 / 未真实 AI；缓存/outbox 未加密；cleartext 仍临时。
+
 ## v0.3.9-compose-preview · 2026-12-20 · Compose 本地缓存回退与 outbox 移除
 
 ### Added

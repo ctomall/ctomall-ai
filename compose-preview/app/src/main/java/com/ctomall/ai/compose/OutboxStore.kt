@@ -11,7 +11,8 @@ data class PreviewOutboxItem(
     val body: String,
     val createdAt: Long,
     val attempts: Int,
-    val lastError: String
+    val lastError: String,
+    val nextRetryAt: Long = 0L
 )
 
 /**
@@ -34,7 +35,8 @@ object OutboxStore {
                 body = o.optString("body", ""),
                 createdAt = o.optLong("createdAt", 0L),
                 attempts = o.optInt("attempts", 0),
-                lastError = o.optString("lastError", "")
+                lastError = o.optString("lastError", ""),
+                nextRetryAt = o.optLong("nextRetryAt", 0L)
             )
         }
         return items
@@ -51,6 +53,7 @@ object OutboxStore {
                     .put("createdAt", item.createdAt)
                     .put("attempts", item.attempts)
                     .put("lastError", item.lastError)
+                    .put("nextRetryAt", item.nextRetryAt)
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, array.toString()).apply()
@@ -71,7 +74,8 @@ object OutboxStore {
             body = body,
             createdAt = System.currentTimeMillis(),
             attempts = 0,
-            lastError = error
+            lastError = error,
+            nextRetryAt = 0L
         )
         items += item
         write(context, items)
@@ -83,7 +87,12 @@ object OutboxStore {
         val items = read(context)
         val index = items.indexOfFirst { it.id == id }
         if (index < 0) return null
-        val next = items[index].copy(attempts = items[index].attempts + 1, lastError = error)
+        val attempts = items[index].attempts + 1
+        val next = items[index].copy(
+            attempts = attempts,
+            lastError = error,
+            nextRetryAt = System.currentTimeMillis() + backoffMs(attempts)
+        )
         items[index] = next
         write(context, items)
         return next
@@ -92,5 +101,13 @@ object OutboxStore {
     @Synchronized
     fun remove(context: Context, id: String) {
         write(context, read(context).filterNot { it.id == id })
+    }
+
+    private fun backoffMs(attempts: Int): Long = when (attempts) {
+        1 -> 15_000L
+        2 -> 30_000L
+        3 -> 60_000L
+        4 -> 120_000L
+        else -> 300_000L
     }
 }
