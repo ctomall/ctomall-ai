@@ -37,7 +37,7 @@
   // hide the mock status bar entirely so there is only one top bar, even when
   // the OS keeps its status bar visible (some OEMs / after permission dialogs).
   if (NATIVE) document.documentElement.classList.add("native-shell");
-  let APP_VERSION = "0.3.5";
+  let APP_VERSION = "0.3.6";
   try {
     if (NATIVE && typeof NATIVE.getVersionName === "function") APP_VERSION = String(NATIVE.getVersionName());
   } catch (_) {}
@@ -2188,8 +2188,8 @@
   function aboutSheet() {
     return {
       title: "关于这个原型",
-      sub: "Ctomall AI · v0.3.5 · 2026-12-19",
-      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.5 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages；「我的 → 真实 AI 网关」可配置 OpenAI 兼容 endpoint / model / API key（Android Keystore AES-GCM 加密保存），AI 只能起草，只在你批准后才调用 /api/send；每次生成与决定写入本机「AI 运行回执」。本轮用 QA Mock 模型验证，没有真实模型 key / 真实账号。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
+      sub: "Ctomall AI · v0.3.6 · 2026-12-20",
+      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.6 APK 的「我的 → 真实消息（桥内）」会读取本机 whatsapp-rust 0.9.0 桥的 /api/chats 与 /api/messages；「我的 → 真实 AI 网关」可配置 OpenAI 兼容 endpoint / model / API key（Android Keystore AES-GCM 加密保存），AI 只能起草，只在你批准后才调用 /api/send；每次生成与决定写入本机「AI 运行回执」。本轮用 QA Mock 模型验证，没有真实模型 key / 真实账号。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
         <div class="detail-card">
           <div class="signal-list">
             <div class="signal-item">${ic("check")}<span>先读「消息」首屏的结论条，再点「打开审阅台」批准一条草稿。</span></div>

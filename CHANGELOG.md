@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.3.6 · 2026-12-20 · whatsapp-rust 0.9.0 升级（glassbridge 0.2.0）
+
+### Changed
+- `whatsapp-rust` / `whatsapp-rust-sqlite-storage` 从旧 git 基线 `d1e0791…` 切到 crates.io **精确 `=0.9.0`**；`Cargo.lock` 的 whatsapp-rust / sqlite-storage / tokio-transport / ureq-http-client 均为 0.9.0。
+- 上游 `v0.9.0` tag commit `8574c261646cdfce780f0bb8a67dd592291852d2`；`whatsapp-rust 0.9.0` crate checksum `2fcea2d0…`。`glassbridge` 包版本 `0.2.0`。
+- `cargo ndk -t arm64-v8a -t x86_64 … build --release`（cargo 1.100.1 / rustc 1.100.1 / cargo-ndk 4.1.2 / NDK 29.0.14206865）成功；新 .so：
+  arm64-v8a 8,599,752 bytes `fc88c9d85dca8248f6a1c2d3de83c8bc643d77eefddbe08473044a1d668a3f91`；
+  x86_64 10,565,768 bytes `e43e67b30bcee6c64563c797fda031d47cf0e99fb08a0871b0c3834f6f78ae3f`。
+
+### Verification
+- APK `0.3.6 (10)`，9,688,386 bytes，SHA-256 `777a13468aaf3a637a5a98b05c6f93f744e33973081a691df2c36cdc7ccce472`；覆盖安装自 v0.3.5（code 9）；logcat 无 FATAL。
+- `CtcomallNative.getBridgeVersion()` → `glassbridge 0.2.0 (android x86_64)`。
+- `realBridgeSession()`：`status=idle, linked=false, hasQr=false, storeMode=encrypted, storeKind=sqlite, storeBytes=4096, chats=3, messages=6, net=tcp ok …:443`；旧 0.1.0 加密 store 在 0.9.0 下保持可读。
+- 真实消息页显示 3 个 seed 会话；打开「阿哲」4 条消息、无错误；未登录 `/api/send` 仍返回 `not connected`。
+- H5 QA 56 条断言通过；截图 57（Live bridge 显示 glassbridge 0.2.0）/58（桥内 3 会话）；总截图 60。
+
+### Boundaries
+- **未重验 whatsapp-rust 0.9.0 的 QR 配对 / 扫码登录 / 真实历史 / 真实收发 / ACK / 断线重连**；这些仍属 v0.4 blocked（需要专用测试号）。
+- arm64-v8a 只编译并打包，未真机运行；运行时验收为 x86_64 Android 16 模拟器。
+- 0.9.0 新特性（PQXDH、scheduled messages、VoIP 等）未启用/未实测；仅沿用现有 mobile companion API。
+- 仍非 Compose；seed 回放不是真实 WhatsApp 消息；非官方协议风险不变。
+
 ## v0.3.5 · 2026-12-19 · Keystore 加密 API key + AI 运行回执
 
 ### Added
