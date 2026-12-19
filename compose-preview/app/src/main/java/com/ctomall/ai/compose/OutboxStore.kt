@@ -172,6 +172,22 @@ object OutboxStore {
         write(context, read(context).filterNot { it.jid == jid && it.state != "queued" })
     }
 
+    /** One-time upgrade import from the WebView main app's SQLite outbox. */
+    @Synchronized
+    fun importLegacy(context: Context, legacy: List<PreviewOutboxItem>): Int {
+        val items = read(context)
+        val ids = items.map { it.id }.toMutableSet()
+        var added = 0
+        legacy.forEach { item ->
+            if (item.id.isNotBlank() && ids.add(item.id)) {
+                items += item
+                added += 1
+            }
+        }
+        if (added > 0) write(context, items.sortedBy { it.createdAt })
+        return added
+    }
+
     @Synchronized
     fun remove(context: Context, id: String) {
         write(context, read(context).filterNot { it.id == id })

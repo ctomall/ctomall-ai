@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.4.0-compose-candidate.2 · 2026-12-20 · 主 App 旧数据迁移到 Compose（未 promote）
+
+### Added
+- `LegacyUpgradeImport.kt`（MainActivity.onCreate 调用；仅 package com.ctomall.ai）：一次性迁移旧 v0.3.6 数据；`compose_preview_migration.legacy_main_v1` flag；旧文件保留。
+- 旧 `ai_gateway` → Compose `compose_preview_ai`：endpoint/model；旧 Keystore alias `ctomall_ai_gateway_aes_v1` / AAD `ctomall-ai-gateway` 解密 → 新 alias `ctomall.compose.ai.api_key.v1` 重加密；Compose 已有 config 则跳过。
+- 旧 SQLite `ctomall_domain.db` read-only → 3 chats + 4 messages 导入 PreviewCache（max synced_at）；5 条 outbox read 回执 → `OutboxStore.importLegacy`（id 去重，保留 state/attempts/bridgeMsgId）。
+- versionCode 23 / versionName `0.4.0-compose-candidate.2` / APK 32,855,080 bytes / SHA-256 `ebf5b9ae95dc09021f709188b41e7175bf79940e7a62e258b80ef8a25728e551`。
+
+### Verification
+- 清空主包 compose_preview_*.xml（保留 ai_gateway / ctomall_domain.db / shell）模拟首次从 WebView 升级；安装 candidate.2(code23) → Success。
+- 启动（桥未启动）：`桥暂不可用 · 显示本地缓存`、`本地缓存 · 3 个会话 · 同步于 00:15`、阿哲/妈妈/设计组（来自旧 DomainStore），截图 87。
+- compose_preview_ai：endpoint 127.0.0.1:8791、model qa-mock、apiKeyCipher/IV 非空；AI 页显示 API key Android Keystore AES-GCM（已保存）、上下文 4 条 linked=false seed（截图 88）。
+- compose_preview_cache 含 3 chats + 4 messages；compose_preview_outbox 5 items 全 read；migration flag true。阿哲线程 4 条消息 + 发送回执面板（view 内 3 条 read，prefs 5 条）。
+- 强制停止 / 无 forward/reverse；logcat 无 FATAL。总截图 88。
+
+### Boundaries
+- **未 promote**：update.json / 主 latest 仍 v0.3.6 code10；preview 包不执行迁移。
+- 仅本机旧 QA 数据迁移测试；未真实扫码 / linked=true / 历史 / ACK / 断线重连；本轮未开 relay/QR。
+- best-effort：失败仍置 flag 不重试；不删旧数据；已有 Compose config/cache 则跳过对应项；未测旧明文 apiKey fallback；未在候选包重跑 AI 生成审批 / OTA / Keystore / QR 全量回归。
+- Compose 仍用 prefs，非统一 DomainStore；旧 outbox 全 read 无 queued；未替换线上 WebView；cleartext 仍临时。
+
 ## v0.4.0-compose-candidate · 2026-12-20 · Compose 主客户端候选（同包名 / 同签名；未 promote）
 
 ### Added
