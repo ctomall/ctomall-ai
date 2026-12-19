@@ -1,11 +1,13 @@
 package com.ctomall.ai.compose
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -106,7 +109,8 @@ data class BridgeSnapshot(
     val chats: List<PreviewChat>,
     val error: String?,
     val fromCache: Boolean = false,
-    val cacheAt: Long = 0L
+    val cacheAt: Long = 0L,
+    val hasQr: Boolean = false
 )
 
 data class SendResult(val ok: Boolean, val error: String)
@@ -155,6 +159,10 @@ private object BridgeApi {
             }
             val linked = se?.optBoolean("linked", false) ?: false
             val mock = se?.optBoolean("mock", false) ?: false
+            val nativeHasQr = runCatching {
+                JSONObject(com.glass.chat.WaNative.status()).optBoolean("hasQr", false)
+            }.getOrDefault(false)
+            val hasQr = (se?.optBoolean("hasQr", false) ?: false) || nativeHasQr
             PreviewCache.saveChats(context, chats, mock, linked, System.currentTimeMillis())
             BridgeSnapshot(
                 online = true,
@@ -162,7 +170,8 @@ private object BridgeApi {
                 linked = linked,
                 mock = mock,
                 chats = chats,
-                error = null
+                error = null,
+                hasQr = hasQr
             )
         } catch (error: Throwable) {
             val cached = PreviewCache.loadChats(context)
@@ -202,6 +211,24 @@ private object BridgeApi {
         } catch (error: Throwable) {
             val cached = PreviewCache.loadMessages(context, jid)
             if (cached != null) MessageLoad(cached.first, true, cached.second) else throw error
+        }
+    }
+
+    suspend fun loadQrPng(): ByteArray? = withContext(Dispatchers.IO) {
+        try {
+            val connection = URL("http://127.0.0.1:8788/api/qr.png").openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 1500
+            connection.readTimeout = 3500
+            try {
+                if (connection.responseCode !in 200..299) return@withContext null
+                val bytes = connection.inputStream.use { it.readBytes() }
+                if (bytes.isEmpty()) null else bytes
+            } finally {
+                connection.disconnect()
+            }
+        } catch (error: Throwable) {
+            null
         }
     }
 
@@ -251,6 +278,16 @@ private fun CtomallComposePreview() {
         loading = true
         snapshot = BridgeApi.loadSnapshot(context)
         loading = false
+    }
+
+    LaunchedEffect(tab, snapshot?.online == true) {
+        if (tab != "me" || snapshot?.online != true) return@LaunchedEffect
+        while (true) {
+            delay(1600)
+            val latest = BridgeApi.loadSnapshot(context)
+            snapshot = latest
+            if (!latest.online) break
+        }
     }
 
     Scaffold(
@@ -1142,13 +1179,33 @@ private fun AiReceiptCard(r: PreviewAiReceipt) {
 }
 
 @Composable
-private fun EmbeddedBridgeCard(onRefresh: () -> Unit) {
+private fun EmbeddedBridgeCard(snapshot: BridgeSnapshot?, onRefresh: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     val nativeVersion = remember { com.glass.chat.WaNative.version() }
     val loaded = remember { com.glass.chat.WaNative.isLoaded() }
+    var qrBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var qrError by remember { mutableStateOf("") }
+
+    LaunchedEffect(snapshot?.hasQr) {
+        if (snapshot?.hasQr != true) {
+            qrBytes = null
+            qrError = ""
+            return@LaunchedEffect
+        }
+        while (true) {
+            val bytes = BridgeApi.loadQrPng()
+            if (bytes != null) {
+                qrBytes = bytes
+                qrError = ""
+            } else {
+                qrError = "二维码读取失败（/api/qr.png）"
+            }
+            delay(1600)
+        }
+    }
     Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Text("内嵌 whatsapp-rust 桥（Compose 内置）", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -1169,7 +1226,7 @@ private fun EmbeddedBridgeCard(onRefresh: () -> Unit) {
                         scope.launch {
                             delay(4500)
                             onRefresh()
-                            message = "已请求启动并刷新。首次使用可能生成 QR；Compose 页尚无二维码展示。"
+                            message = "已请求启动并刷新。若桥进入 qr 状态，将在此显示配对二维码。"
                             busy = false
                         }
                     } catch (error: Exception) {
@@ -1183,6 +1240,32 @@ private fun EmbeddedBridgeCard(onRefresh: () -> Unit) {
             if (message.isNotBlank()) {
                 Text(message, color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
                     modifier = Modifier.padding(top = 4.dp))
+            }
+            if (snapshot?.hasQr == true) {
+                Text(
+                    "扫码配对 · 手机 WhatsApp → 已关联的设备 → 关联设备",
+                    color = CtomallInk, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                val bitmap = remember(qrBytes) {
+                    qrBytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                }
+                if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap.asImageBitmap(),
+                        contentDescription = "WhatsApp 配对二维码",
+                        modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(top = 6.dp)
+                    )
+                } else {
+                    Text(
+                        qrError.ifBlank { "正在读取二维码…" },
+                        color = CtomallInk2, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                Text(
+                    "二维码会自动轮换；未扫码前 linked 仍为 false。",
+                    color = CtomallInk3, fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp)
+                )
             }
         }
     }
@@ -1298,10 +1381,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
         ScreenTitle("我的", "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.16-compose-preview · versionCode 20（独立预览包，与主 App 并存）")
+            ProfileCard("版本", "0.3.17-compose-preview · versionCode 21（独立预览包，与主 App 并存）")
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
-            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可手动启动内嵌 whatsapp-rust 桥（尚无 QR 页）。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
+            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可手动启动内嵌 whatsapp-rust 桥并在 qr 状态显示配对二维码（未扫码）。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
             Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text("本机桥状态", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -1317,10 +1400,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
                     }
                 }
             }
-            EmbeddedBridgeCard(onRefresh = onRefresh)
+            EmbeddedBridgeCard(snapshot, onRefresh)
             PreviewOtaCard()
             Text(
-                "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，但尚无 QR 配对 / 扫码 / 真实账号验证；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
+                "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 22.dp)
             )

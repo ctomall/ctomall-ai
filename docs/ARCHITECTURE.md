@@ -466,6 +466,7 @@ ai_generating → pending_review
 - v0.3.14-compose-preview：Compose AI API key 改 Android Keystore AES-256-GCM（cipher+IV 存 prefs，旧明文 `apiKey` 自动迁移并移除）；跨进程解密生成草稿实测；其他 prefs 仍未加密。详见 `docs/V0.3.14-COMPOSE-KEYSTORE.md`。
 - v0.3.15-compose-preview：Compose OTA `PreviewUpdater`（update.json 检查、重定向、本地 HTTPS 例外、下载、SHA-256 + size 校验）+ `PreviewApkProvider` + OTA 卡 + installer handoff；QA localhost 清单和同版本重装实测；无正式 Compose 更新渠道。详见 `docs/V0.3.15-COMPOSE-OTA.md`。
 - v0.3.16-compose-preview：Compose 打包 WaNative / StoreKey / BridgeService 与两个 ABI libglassbridge.so；我的页「启动本机桥」后 `/api/session` 返回 online idle linked=false 0 chats（sqlite/encrypted/tcp ok）；无 QR 展示/扫码；仍是独立预览。详见 `docs/V0.3.16-COMPOSE-EMBEDDED-BRIDGE.md`。
+- v0.3.17-compose-preview：Compose `hasQr` + `/api/qr.png` + 我的页 QR 渲染（1.6s 刷新 snapshot/QR）；QA-only relay + NAT 后 status=qr / hasQr=true / linked=false，真实二维码截图 83；未扫码。详见 `docs/V0.3.17-COMPOSE-QR.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）

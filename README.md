@@ -21,15 +21,15 @@
 - **0.9.0 的真实 QR 生成已重验**（QA-only relay → `status=qr, hasQr=true`，`realBridgeQr()` 非空 229,206 字符，截图 59）；**未扫码，linked 仍 false**，真实登录 / 历史 / ACK 仍属 v0.4 blocked。arm64 只编译未真机运行。详见 [docs/V0.3.6-BRIDGE-090.md](docs/V0.3.6-BRIDGE-090.md)。
 截图：[57 桥版本 0.2.0](screenshots/57-apk-v036-bridge-090.png) · [58 桥内 3 会话](screenshots/58-apk-v036-real-inbox.png) · [59 0.9.0 真实 QR](screenshots/59-apk-v036-qr-090.png)
 
-### Compose 原生 UI 预览（v0.3.16-compose-preview · 内嵌 whatsapp-rust 桥可手动启动）
+### Compose 原生 UI 预览（v0.3.17-compose-preview · 真实配对二维码 QR 显示）
 
-**下载**：[CtomallAI-Compose-preview-v0.3.16.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.16-compose-preview/CtomallAI-Compose-preview-v0.3.16.apk) · 本地 `release/CtomallAI-Compose-preview-v0.3.16.apk` · 32,838,704 bytes · SHA-256 `2d7519a562d585360d040277a0447dbf01d13ed459aab87dcc778c356b8f9033`
+**下载**：[CtomallAI-Compose-preview-v0.3.17.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.17-compose-preview/CtomallAI-Compose-preview-v0.3.17.apk) · 本地 `release/CtomallAI-Compose-preview-v0.3.17.apk` · 32,838,700 bytes · SHA-256 `1d1afaaae5fa0635edd25c462d832e9be3f40bcc91ca2e10d52c6cf29ac4ae2e`
 
-- 独立 `applicationId com.ctomall.ai.compose`，code 20；同一把 RSA 3072 密钥 / 同一证书 `f6163de8…d6a78a3`；Gradle 9.6.0 / Kotlin 2.3.21 / Compose BOM 2026.11.01；`assembleRelease` 成功。
-- 已有：消息 / 线程 / 发送 / outbox（退避、ACK、回执）/ 缓存 / AI 网关 + 草稿 + 运行回执 / Android Keystore AI key / OTA 下载校验。
-- **v0.3.16**：打包主 App 的 `WaNative` / `StoreKey` / `BridgeService` 和两个 ABI 的 libglassbridge.so；「我的」新内嵌桥卡（`native: glassbridge 0.2.0 (android x86_64)`、lib loaded、端口 8788）→「启动本机桥」→ 状态 `在线 · status=idle · linked=false · 0 个会话`；adb forward 8788 读 `/api/session`（storeKind sqlite / storeMode encrypted / net tcp ok / hasQr false）与 `/api/chats`（0）。
-- **仍未替换 WebView**：没有 QR 展示 / 扫码 / 历史同步 / 真实 ACK / 断线重连验证；新 package 的 filesDir 是空 store，不是主 App 种子；与主 App / QA Mock 共用 8788 二选一；无停止按钮；`update.json` 仍 v0.3.6；`usesCleartextTraffic=true` 仍临时。
-截图：[82 内嵌桥已启动](screenshots/82-apk-compose316-embedded-bridge.png) · [80 OTA 下载校验](screenshots/80-apk-compose315-ota-downloaded.png) · 详情 [docs/V0.3.16-COMPOSE-EMBEDDED-BRIDGE.md](docs/V0.3.16-COMPOSE-EMBEDDED-BRIDGE.md)
+- 独立 `applicationId com.ctomall.ai.compose`，code 21；同一把 RSA 3072 密钥 / 同一证书 `f6163de8…d6a78a3`；Gradle 9.6.0 / Kotlin 2.3.21 / Compose BOM 2026.11.01；`assembleRelease` 成功。
+- 已有：消息 / 线程 / 发送 / outbox（退避、ACK、回执）/ 缓存 / AI 网关 + 草稿 + 运行回执 / Android Keystore AI key / OTA / 内嵌 whatsapp-rust 桥。
+- **v0.3.17**：`BridgeSnapshot.hasQr`（session + native status 合并）；`BridgeApi.loadQrPng()` GET `/api/qr.png`；我的页在首屏 polling snapshot + QR，每 1.6s 重取；`status=qr` 时显示真实 WhatsApp 配对二维码（截图 83）。实测 QA-only relay + NAT：`status=qr, hasQr=true, linked=false, 0 会话`；`/api/qr.png` 200 image/png 171,888 bytes。**未扫码**。
+- **仍未替换 WebView**：没有扫码登录 / 历史 / 真实 ACK / 断线重连；QR 由 QA-only relay+NAT 生成，未观察 25s 轮换；与主 App/QA Mock 共用 8788 二选一；`update.json` 仍 v0.3.6；`usesCleartextTraffic=true` 仍临时。
+截图：[83 Compose 真实 QR](screenshots/83-apk-compose317-qr.png) · [82 内嵌桥已启动](screenshots/82-apk-compose316-embedded-bridge.png) · 详情 [docs/V0.3.17-COMPOSE-QR.md](docs/V0.3.17-COMPOSE-QR.md)
 
 **v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
 
@@ -76,7 +76,7 @@
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
 | 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.3.6](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.6) |
-| 看 Kotlin + Compose 原生预览（独立包） | [docs/V0.3.16-COMPOSE-EMBEDDED-BRIDGE.md](docs/V0.3.16-COMPOSE-EMBEDDED-BRIDGE.md) · [Release v0.3.16-compose-preview](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.16-compose-preview) |
+| 看 Kotlin + Compose 原生预览（独立包） | [docs/V0.3.17-COMPOSE-QR.md](docs/V0.3.17-COMPOSE-QR.md) · [Release v0.3.17-compose-preview](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.17-compose-preview) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
@@ -152,7 +152,7 @@ F:\wahtsapp-app
 │   ├── V0.3.5-AI-TRUST.md      Keystore AES-GCM key 迁移、AI 运行回执与审计证据
 │   ├── V0.3.6-BRIDGE-090.md    whatsapp-rust 0.9.0 升级、双 ABI 产物与运行时边界
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   82 张截图（H5 界面 + 桌面展示 + 56 张 APK 模拟器实拍）
+├── screenshots/                   83 张截图（H5 界面 + 桌面展示 + 57 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md

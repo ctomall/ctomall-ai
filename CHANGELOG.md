@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.3.17-compose-preview · 2026-12-20 · Compose 真实配对二维码（QR 显示）
+
+### Added
+- `BridgeSnapshot.hasQr`（`/api/session.hasQr` 与 `WaNative.status().hasQr` 合并）；`BridgeApi.loadQrPng()` GET `/api/qr.png`。
+- 「我的」页 `EmbeddedBridgeCard(snapshot, onRefresh)`：`hasQr=true` 显示「扫码配对 · 手机 WhatsApp → 已关联的设备 → 关联设备」，用 BitmapFactory / Image + contentDescription「WhatsApp 配对二维码」渲染；每 1.6s 重取 `/api/qr.png`，hasQr 变 false 清空。
+- 「我的」tab 且 snapshot online 时顶层每 1.6s `loadSnapshot` 刷新 status / hasQr。
+- versionCode 21 / versionName `0.3.17-compose-preview`；APK 32,838,700 bytes，SHA-256 `1d1afaaae5fa0635edd25c462d832e9be3f40bcc91ca2e10d52c6cf29ac4ae2e`。
+
+### Verification
+- v0.3.16(code20) → v0.3.17(code21) adb install -r；Gradle assembleRelease 成功；logcat 无 FATAL。
+- QA relay（host 9443→proxy 7897；adb reverse 9443；iptables DNAT 443/5222）+「启动本机桥」→ 约 7s：`在线 · status=qr · linked=false · 0 个会话`；UI 显示 QR（截图 83，uiautomator content-desc 存在）。
+- host forward 8788：`/api/session` status=qr / hasQr=true / linked=false / sqlite / encrypted / tcp ok 104.244.43.136:443；`/api/qr.png` 200 image/png 171,888 bytes，sha 前缀 be895f37…。
+- 约 25s 后再取：QR bytes / hash 未变（未观察到轮换）；session 仍 qr / linked=false。
+- 清理：删除 iptables 两规则（只剩 -P OUTPUT ACCEPT）、移除 reverse/forward、force-stop、停 relay。总截图 83。
+
+### Boundaries
+- **未扫码、linked=false、me=null、0 会话**；未验证历史 / 真实收发 / ACK / 断线重连。
+- QR 由内嵌桥在 QA-only relay + NAT 网络垫片下生成（不编入 APK）；未观察到轮换。
+- 独立预览未替换 WebView / 主 OTA；共用 8788 需二选一；无停止按钮；cleartext 仍临时；仍无真实 AI。
+
 ## v0.3.16-compose-preview · 2026-12-20 · Compose 内嵌 whatsapp-rust 桥（可手动启动）
 
 ### Added
