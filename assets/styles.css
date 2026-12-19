@@ -2595,6 +2595,83 @@ html.native-shell .view:not([data-view="inbox"]) { padding-top: env(safe-area-in
 }
 .real-outbox-cancel:disabled { opacity: 0.5; }
 
+/* — real AI draft gateway (v0.3.4) — */
+.real-ai-field { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; }
+.real-ai-field label { color: var(--ink-2); font-size: 10.5px; font-weight: 650; line-height: 1.4; }
+.real-ai-field input {
+  width: 100%;
+  height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+.real-ai-field input:focus { outline: none; border-color: rgba(0, 125, 99, 0.38); box-shadow: 0 0 0 3px rgba(0, 125, 99, 0.08); }
+.real-ai-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 11px;
+  border: 1px solid rgba(0, 125, 99, 0.18);
+  border-radius: 16px;
+  background: var(--brand-softer);
+}
+.real-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  flex: none;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: var(--brand);
+  color: #f4fcf8;
+  font-size: 11px;
+  font-weight: 600;
+}
+.real-ai-btn .ic { width: 14px; height: 14px; }
+.real-ai-bar > span { margin-left: auto; overflow: hidden; color: var(--ink-3); font-size: 9.8px; line-height: 1.4; text-align: right; text-overflow: ellipsis; }
+.real-ai-card {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid rgba(0, 125, 99, 0.24);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f6fbf6 0%, #edf7f0 100%);
+  box-shadow: 0 16px 34px -24px rgba(0, 64, 47, 0.55);
+}
+.real-ai-head { display: flex; align-items: center; gap: 6px; color: var(--brand-deep); font-size: 10.5px; font-weight: 680; }
+.real-ai-head .ic { width: 15px; height: 15px; flex: none; }
+.real-ai-head span { margin-left: auto; overflow: hidden; color: var(--ink-3); font-size: 9.5px; font-weight: 500; text-overflow: ellipsis; }
+.real-ai-text {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  margin-top: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.real-ai-risk { display: flex; align-items: flex-start; gap: 5px; margin-top: 7px; color: var(--ink-2); font-size: 10px; line-height: 1.5; }
+.real-ai-risk .ic { width: 13px; height: 13px; flex: none; margin-top: 1px; color: var(--brand-deep); }
+.real-ai-evidence { margin-top: 9px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 13px; background: rgba(252, 254, 250, 0.64); font-size: 10px; line-height: 1.5; }
+.real-ai-evidence p { margin-bottom: 4px; color: var(--ink-2); font-weight: 650; }
+.real-ai-evidence ul { display: flex; flex-direction: column; gap: 4px; list-style: none; }
+.real-ai-evidence li { display: flex; gap: 5px; color: var(--ink-2); }
+.real-ai-evidence li b { flex: none; color: var(--ink-3); font-family: var(--mono); font-size: 9px; font-weight: 500; }
+.real-ai-evidence small { display: block; margin-top: 3px; color: var(--ink-3); font-size: 9.5px; }
+.real-ai-rule { margin-top: 8px; color: var(--ink-3); font-size: 9.8px; line-height: 1.5; }
+.real-ai-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+.real-ai-actions .btn { min-height: 36px; padding: 0 11px; font-size: 11px; }
+.real-ai-error-text { margin-top: 6px; color: var(--needs-ink); font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+
 /* — small-height refinements — */
 @media (max-height: 720px) {
   .hook { padding-top: 10px; }

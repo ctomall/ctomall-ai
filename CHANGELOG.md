@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.3.4 · 2026-12-19 · 真实 AI 网关、草稿审核闭环
+
+### Added
+- **ModelGateway.java**：OpenAI 兼容 `POST {endpoint}`（Bearer key、model、messages、stream:false）；默认 `https://api.deepseek.com/chat/completions` / `deepseek-chat`；endpoint 仅允许 https 或本机 QA http；配置存 App 私有 SharedPreferences；`aiConfigGet` 不回显 key / 留空 key 沿用原值。
+- **Native 异步 AI 调用**：`NativeBridge.aiConfigGet / aiConfigSave / aiDraft`；`aiDraft` 在后台线程请求，完成后 `webView.evaluateJavascript` 回调 `CTOMALL.onAiDraftResult`。
+- **H5**：「我的 → 真实 AI 网关」配置 sheet；真实线程「用真实 AI 起草回复」→ loading / error / pending 草稿卡。上下文最近 10 条消息 + 最近 3 条 incoming 文本为 sources；只接受 sources 内 id 的证据；textarea 可改；「拒绝」不发送；「批准并发送」才调 `realBridgeSend`，成功 `trackSent` → ACK 映射，失败入 outbox。
+- **QA Mock 模型** `tools/mock-model.mjs`（host-only，不编进 APK）：OpenAI 兼容 envelope，`qa-mock`，按最后 source 返回固定 JSON 草稿 + evidence，明示不是 DeepSeek 推理。
+
+### Verification
+- APK `0.3.4 (8)`，9,041,218 bytes，SHA-256 `d577c98ee32cdfe5acc02f11c45893b5fcd48baa2ba81c22859810e07d1114eb`；覆盖安装自 v0.3.3；logcat 无 FATAL。
+- 通过 sheet 配置 QA endpoint `http://127.0.0.1:8791/v1/chat/completions`、model `qa-mock`、key `qa-key`；`aiConfigGet` 只返回 hasKey=true。截图 49。
+- 生成：mock model 日志 `POST /v1/chat/completions`、`answered with source=m:mock-in-2`；草稿卡有 reply / `m:mock-in-2` 证据原文 / risk / 模型 `qa-mock`。截图 50。
+- 批准：mock bridge `/api/send` 成功，outbox delivered attempts=1 bridge_msg_id=mock-out-1-1797695072062 → 约 5s 后 read。截图 51。
+- 拒绝：messages 仍 5 条、无新 outbox；notice 显示已拒绝未发送。截图 52。
+- 在 textarea 改正文（插入「已人工修改」）→ 批准：mock messages 收到修改后正文；outbox delivered bridge_msg_id=mock-out-2-1797695133056 → 之后 read。截图 53。
+- H5 QA 56 条断言通过；总截图 55。
+
+### Boundaries
+- **无真实模型 credential**：本轮没调用真实 DeepSeek 或任何真实 LLM；所有 AI 返回来自 `qa-mock`，不代表真实模型质量 / JSON 合规 / 延迟 / token 成本。
+- API key 原型为 SharedPreferences 明文（未 Keystore 加密）；不要用生产 key 测试。
+- 仍无真实 WhatsApp 登录（linked=false）；真实历史 / 真实 ACK 仍属 v0.4 blocked。无流式 / 重试 / 成本限制 / run receipt；未做 prompt injection 安全审计；非 Compose，仍是旧 whatsapp-rust 基线。
+
 ## v0.3.3 · 2026-12-19 · outbox 自动重试、ACK 映射与移除
 
 ### Added

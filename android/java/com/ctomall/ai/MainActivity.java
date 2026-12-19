@@ -375,6 +375,53 @@ public class MainActivity extends Activity {
                 return jsonError(error);
             }
         }
+
+        /* — OpenAI-compatible model gateway (v0.3.4), draft only — */
+
+        @JavascriptInterface
+        public String aiConfigGet() {
+            try {
+                return ModelGateway.getConfig(MainActivity.this).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String aiConfigSave(String configJson) {
+            try {
+                return ModelGateway.saveConfig(MainActivity.this, configJson).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public void aiDraft(final String requestJson) {
+            new Thread(() -> {
+                String requestId = "";
+                try {
+                    requestId = new JSONObject(requestJson == null ? "{}" : requestJson).optString("requestId", "");
+                } catch (Exception ignored) {
+                }
+                String output;
+                try {
+                    output = ModelGateway.chat(MainActivity.this, requestJson);
+                } catch (Exception error) {
+                    try {
+                        output = new JSONObject().put("ok", false).put("requestId", requestId)
+                                .put("error", safeMessage(error)).toString();
+                    } catch (Exception impossible) {
+                        output = "{\"ok\":false,\"error\":\"ai gateway error\"}";
+                    }
+                }
+                final String result = output;
+                runOnUiThread(() -> webView.evaluateJavascript(
+                        "window.CTOMALL && window.CTOMALL.onAiDraftResult && window.CTOMALL.onAiDraftResult("
+                                + JSONObject.quote(result) + ");",
+                        null));
+            }, "ctomall-model-gateway").start();
+        }
     }
 
     private static String jsonError(Exception error) {
