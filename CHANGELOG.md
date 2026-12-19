@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.4.1-compose · 2026-12-20 · 收紧 cleartext（仅 loopback）与 allowBackup=false
+
+### Changed
+- 新 `res/xml/network_security_config.xml`：base-config `cleartextTrafficPermitted=false`；仅 `127.0.0.1` / `localhost` domain-config 允许 cleartext（内嵌桥 / QA Mock / 本机模型）。
+- AndroidManifest：`usesCleartextTraffic=false`，`networkSecurityConfig=@xml/network_security_config`，`allowBackup=false`。
+- ProfileScreen 当前状态版本动态读取（替换写死 v0.4.0-compose 文案；最终 versionName 0.4.1-compose code25）。
+- versionCode 25 / versionName `0.4.1-compose`；APK 32,855,668 bytes，SHA-256 `50d4812520900860ef79d619592cbea6d350a00d05a33417f01d9d2c9fb07a3e`。
+
+### Verification
+- v0.4.0-compose(code24) → adb install -r v0.4.1-compose(code25) → Success；启动仍显示迁移缓存 3 会话。
+- aapt: package com.ctomall.ai / code25 / 0.4.1-compose / label Ctomall AI；xmltree: allowBackup=false、usesCleartextTraffic=false、networkSecurityConfig=@0x7f0b0000；apksigner Verifies 同证书。
+- 我的页 `0.4.1-compose · code 25 · Compose 原生主客户端`（截图 93）。
+- 点启动本机桥 → 约 6s：`在线 · status=idle · linked=false · 3 个会话`（loopback HTTP 在 cleartext=false + networkSecurityConfig 下仍可用）。
+- 总截图 93；logcat 无 FATAL；无 forward/reverse。
+
+### Boundaries
+- 真实账号验证仍 blocked：linked=false；未用户测试号扫码、无真实历史 / 收发 ACK / 断线重连；3 seed 会话不是真实 WhatsApp。
+- 仅验证 manifest 属性与 loopback 可用；未做外部 cleartext HTTP 拒绝实测、未重跑 AI 生成 / OTA / QR 全量回归。
+- AI endpoint/model、回执、outbox、cache 仍未加密；API key 用 Android Keystore；allowBackup=false 不等于加密；无真实 provider key。
+
 ## v0.4.0-compose · 2026-12-20 · Compose 原生主客户端上线 GitHub 主 OTA
 
 ### Released
