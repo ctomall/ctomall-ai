@@ -14,6 +14,7 @@ val signingProps = Properties().apply {
 val hasReleaseSigning = signingProps.getProperty("keystoreFile")?.let {
     File(signingDir, it).exists()
 } == true
+val composeMain = providers.gradleProperty("composeMain").orNull == "true"
 
 android {
     namespace = "com.ctomall.ai.compose"
@@ -24,11 +25,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ctomall.ai.compose"
+        applicationId = if (composeMain) "com.ctomall.ai" else "com.ctomall.ai.compose"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "0.3.17-compose-preview"
+        versionCode = if (composeMain) 22 else 21
+        versionName = if (composeMain) "0.4.0-compose-candidate" else "0.3.17-compose-preview"
+        manifestPlaceholders["appLabel"] = if (composeMain) "Ctomall AI" else "Ctomall Compose 预览"
     }
 
     signingConfigs {

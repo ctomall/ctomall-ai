@@ -467,6 +467,7 @@ ai_generating → pending_review
 - v0.3.15-compose-preview：Compose OTA `PreviewUpdater`（update.json 检查、重定向、本地 HTTPS 例外、下载、SHA-256 + size 校验）+ `PreviewApkProvider` + OTA 卡 + installer handoff；QA localhost 清单和同版本重装实测；无正式 Compose 更新渠道。详见 `docs/V0.3.15-COMPOSE-OTA.md`。
 - v0.3.16-compose-preview：Compose 打包 WaNative / StoreKey / BridgeService 与两个 ABI libglassbridge.so；我的页「启动本机桥」后 `/api/session` 返回 online idle linked=false 0 chats（sqlite/encrypted/tcp ok）；无 QR 展示/扫码；仍是独立预览。详见 `docs/V0.3.16-COMPOSE-EMBEDDED-BRIDGE.md`。
 - v0.3.17-compose-preview：Compose `hasQr` + `/api/qr.png` + 我的页 QR 渲染（1.6s 刷新 snapshot/QR）；QA-only relay + NAT 后 status=qr / hasQr=true / linked=false，真实二维码截图 83；未扫码。详见 `docs/V0.3.17-COMPOSE-QR.md`。
+- v0.4.0-compose-candidate：`-PcomposeMain=true` 构建同主 App 包名 com.ctomall.ai / code22 / 同签名候选；覆盖 v0.3.6 后 Compose 主界面、旧 bridge seed store 3 会话 / 4 消息读出；修复在线 0 chats 回退 demo；**未 promote update.json**、未真实扫码。详见 `docs/V0.4.0-COMPOSE-MAIN-CANDIDATE.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）

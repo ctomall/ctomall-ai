@@ -368,8 +368,9 @@ private fun ChatListScreen(
     val snap = snapshot
     val online = snap?.online == true
     val cached = snap?.fromCache == true
-    val usingBridge = snap != null && (online || cached) && snap.chats.isNotEmpty()
-    val chats = if (usingBridge) snap!!.chats else demoChats
+    val bridgeConnected = snap != null && (online || cached)
+    val usingBridge = bridgeConnected && snap!!.chats.isNotEmpty()
+    val chats = if (bridgeConnected) snap!!.chats else demoChats
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 8.dp),
@@ -379,7 +380,7 @@ private fun ChatListScreen(
                 Text("Ctomall AI", color = CtomallGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text("消息", color = CtomallInk, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             }
-            Pill("Compose · 原生预览", CtomallMint, CtomallDeep)
+            Pill("Compose · 原生界面", CtomallMint, CtomallDeep)
         }
         LazyColumn(
             Modifier.weight(1f),
@@ -392,7 +393,9 @@ private fun ChatListScreen(
                     if (usingBridge && cached)
                         "本地缓存 · ${snap!!.chats.size} 个会话 · 同步于 ${clock(snap.cacheAt)}"
                     else if (usingBridge)
-                        "桥内数据 · ${snap!!.chats.size} 个会话 · 预览"
+                        "桥内数据 · ${snap!!.chats.size} 个会话 · Compose"
+                    else if (bridgeConnected)
+                        "桥内数据 · 0 个会话 · Compose"
                     else "演示列表 · 尚未连上本机桥",
                     color = CtomallInk3,
                     fontSize = 10.sp,
@@ -402,7 +405,18 @@ private fun ChatListScreen(
             items(chats, key = { it.jid }) { chat ->
                 ChatRow(chat = chat, onOpen = { onOpen(chat) })
             }
-            if (usingBridge && (!snap!!.linked || snap.mock)) {
+            if (bridgeConnected && chats.isEmpty()) {
+                item {
+                    Text(
+                        "本机桥已连接，但 /api/chats 没有返回会话。" +
+                            (if (snap!!.linked) "可能有历史同步限制，请以桥为准。" else " linked=false 时空 store 是正常的；扫码登录后才会有真实会话。") +
+                            " 这里不是演示列表。",
+                        color = CtomallInk3, fontSize = 11.sp, lineHeight = 17.sp,
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp)
+                    )
+                }
+            }
+            if (bridgeConnected && (!snap!!.linked || snap.mock)) {
                 item {
                     Text(
                         if (snap.mock)
@@ -444,7 +458,7 @@ private fun BridgeCard(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: (
                 if (online && mock) "QA Mock 桥返回 linked=true 的测试数据；不是真实 WhatsApp 账号，也不是真实消息。"
                 else if (online) "数据源：/api/session + /api/chats（桥内列表）"
                 else if (cached) "读取失败：${snapshot?.error ?: "—"}。显示上次成功缓存 · 同步于 ${clock(snapshot?.cacheAt ?: 0L)}。"
-                else "先打开主 App 的「真实桥接」启动桥，再点刷新。Compose 预览不伪造成登录。",
+                else "在「我的」页点「启动本机桥」或连接 QA Mock，再点刷新。不会伪造登录。",
                 color = CtomallInk2,
                 fontSize = 11.sp,
                 lineHeight = 16.sp,
@@ -638,7 +652,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
             }
         }
         if (demo) {
-            InfoCard("演示会话", "这个预览条目没有桥内消息。请连接主 App 的真实桥后从会话列表打开桥内线程。")
+            InfoCard("演示会话", "这个演示条目没有桥内消息。请先在「我的」页启动内嵌桥并从桥内会话列表打开线程。")
         } else if (messages == null && error == null) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = CtomallGreen, strokeWidth = 2.dp)
@@ -717,7 +731,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                 }
             }
             Text(
-                "Compose 预览：发送 / outbox / 自动退避重试 / ACK 映射 / 手动重试 / 移除 / 本地缓存回退 / AI 草稿与运行回执（本机 SharedPreferences）。",
+                "Compose：发送 / outbox / 自动退避重试 / ACK 映射 / 手动重试 / 移除 / 本地缓存回退 / AI 草稿与运行回执（本机 SharedPreferences）。",
                 color = CtomallInk3, fontSize = 9.sp, lineHeight = 13.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp)
             )
@@ -728,7 +742,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
                 Text(
-                    "演示会话 · 不能发送。请连接主 App 的真实桥并从桥内会话进入。",
+                    "演示会话 · 不能发送。请在「我的」页启动内嵌桥并从桥内会话进入。",
                     color = CtomallInk2, fontSize = 11.sp, lineHeight = 16.sp,
                     modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp)
                 )
@@ -1377,14 +1391,23 @@ private fun PreviewOtaCard() {
 
 @Composable
 private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: () -> Unit) {
+    val context = LocalContext.current
+    val mainPackage = context.packageName == "com.ctomall.ai"
+    val versionNote = if (mainPackage) " · Compose 主客户端候选" else " · 独立预览包，与主 App 并存"
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenTitle("我的", "Ctomall Compose 预览")
+        ScreenTitle("我的", if (mainPackage) "Ctomall AI · Compose" else "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.17-compose-preview · versionCode 21（独立预览包，与主 App 并存）")
+            ProfileCard("包名 / applicationId", context.packageName)
+            ProfileCard("版本", PreviewUpdater.currentVersionLabel(context) + versionNote)
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
-            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可手动启动内嵌 whatsapp-rust 桥并在 qr 状态显示配对二维码（未扫码）。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
+            ProfileCard(
+                "当前状态",
+                if (mainPackage)
+                    "Compose 原生主客户端候选（applicationId com.ctomall.ai）：已替换 WebView 入口；消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可启动内嵌 whatsapp-rust 桥并显示 QR（未扫码）。"
+                else
+                    "Compose 预览：消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可手动启动内嵌 whatsapp-rust 桥并在 qr 状态显示配对二维码（未扫码）。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。"
+            )
             Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text("本机桥状态", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -1403,7 +1426,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             EmbeddedBridgeCard(snapshot, onRefresh)
             PreviewOtaCard()
             Text(
-                "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
+                if (mainPackage)
+                    "边界：本包是 Compose 原生主客户端候选（同 com.ctomall.ai 包名与签名，code 22 > 0.3.6 code10；尚未把 update.json 指向它）。未真实扫码登录 / 历史 / ACK；QR 在 QA relay 下生成后未扫码；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；OTA 仅 QA manifest 验证；seed 不是真实 WhatsApp 消息。"
+                else
+                    "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 22.dp)
             )

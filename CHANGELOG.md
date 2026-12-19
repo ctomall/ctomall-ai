@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.4.0-compose-candidate · 2026-12-20 · Compose 主客户端候选（同包名 / 同签名；未 promote）
+
+### Added
+- Gradle 属性 `-PcomposeMain=true`：applicationId `com.ctomall.ai`、versionCode 22、versionName `0.4.0-compose-candidate`、label `Ctomall AI`；缺省预览仍 `com.ctomall.ai.compose` / code 21 / `0.3.17-compose-preview`。
+- Manifest label 由 `${appLabel}` placeholder 决定；ProfileScreen 包名 / 版本动态读取包管理器，主包显示「Ctomall AI · Compose」「Compose 主客户端候选」「已替换 WebView 入口」；副本地界文案明确未 promote。
+- 修复消息列表在线但 0 chats 时回退 demo：以 bridgeConnected（online/cached）为准，0 会话显示解释而非 demo；demo 只在未连接时显示。文案改指 Compose 我的页「启动本机桥」。
+- APK `release/CtomallAI-v0.4.0-compose-candidate.apk` 32,838,692 bytes，SHA-256 `5936537bdcabde3672d90ea1c0b8c01161bbfccd9af9b29106f9d00da1b490de`。
+
+### Verification
+- 构建 `gradlew -PcomposeMain=true :app:assembleRelease` 成功；aapt：package com.ctomall.ai / code22 / 0.4.0-compose-candidate / label Ctomall AI；apksigner 同证书 f6163de8…。
+- 模拟器原有主 App v0.3.6 code10 → adb install -r 候选 Success；dumpsys versionCode22；启动 `com.ctomall.ai/com.ctomall.ai.compose.MainActivity` → Compose 主界面；我的页显示 com.ctomall.ai / code22 候选（截图 84）。
+- 我的 → 启动内嵌桥 → 约 7s：`在线 · status=idle · linked=false · 3 个会话`；/api/session sqlite/encrypted/tcp ok hasQr false；/api/chats → 阿哲 / 妈妈 / 设计组（旧 v0.3.6 glass.db seed store 被读出）；消息 tab 3 会话（截图 85–86），阿哲线程 4 条旧 seed 消息加载成功。
+- 缺省 `-PcomposeMain` 重新构建确认预览仍 com.ctomall.ai.compose / code21 / 0.3.17-compose-preview。
+- 清理 forward，force-stop；logcat 无 FATAL；总截图 86。
+
+### Boundaries
+- **未 promote**：update.json / 主 latest 仍 v0.3.6 code10；候选仅 pre-release。
+- 仅 smoke：启动 / 我的 / 桥 / 旧 store / 消息；未在候选包重跑 AI / OTA / Keystore / QR 全量回归。
+- 3 会话是旧 seed / 回放，linked=false，不是真实 WhatsApp 账号；未扫码；无真实历史 / 收发 ACK / 断线重连。
+- 0 会话 demo 回退修复只有代码审阅，本轮 bridge 有 3 会话未现场走到 0 会话分支；cleartext 仍临时；AI 仅 QA Mock。
+
 ## v0.3.17-compose-preview · 2026-12-20 · Compose 真实配对二维码（QR 显示）
 
 ### Added
