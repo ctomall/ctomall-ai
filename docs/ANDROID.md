@@ -23,7 +23,7 @@
 **是什么：**
 
 - 真正可安装的 Android 原生外壳（`MainActivity` 继承 `Activity`）；`assets/www` 内置完整 **Ctomall AI 可交互 H5 原型**（`index.html` / `app.js` / `data.js` / `styles.css` / 字体）。
-- **whatsapp-rust 0.9.0 内嵌桥（v0.3.6 起）**：打包 `libglassbridge.so`（arm64-v8a + x86_64，glassbridge 0.2.0，依赖 crates.io 精确 `=0.9.0`）+ JNI `com.glass.chat.WaNative`、`StoreKey`、`BridgeApi`；`com.ctomall.ai.BridgeService` 是 `dataSync` 前台服务，桥 HTTP 只监听 `127.0.0.1:8788`。实测 0.9.0 可装载并读旧加密 store（[57](../screenshots/57-apk-v036-bridge-090.png) · [58](../screenshots/58-apk-v036-real-inbox.png)）；**0.9.0 的 QR 配对 / 登录未重验**。
+- **whatsapp-rust 0.9.0 内嵌桥（v0.3.6 起）**：打包 `libglassbridge.so`（arm64-v8a + x86_64，glassbridge 0.2.0，依赖 crates.io 精确 `=0.9.0`）+ JNI `com.glass.chat.WaNative`、`StoreKey`、`BridgeApi`；`com.ctomall.ai.BridgeService` 是 `dataSync` 前台服务，桥 HTTP 只监听 `127.0.0.1:8788`。实测 0.9.0 可装载并读旧加密 store（[57](../screenshots/57-apk-v036-bridge-090.png) · [58](../screenshots/58-apk-v036-real-inbox.png)）；**0.9.0 真实 QR 生成已重验（QA-only relay，[59](../screenshots/59-apk-v036-qr-090.png)，未扫码）**。
 - **「我的 → 连接真实 WhatsApp」**：真实桥版本（0.2.0）、状态 / 网络 / SQLite 加密存储 / 原生回包；`/api/qr.png` 在旧基线 0.1.0 上是**真实配对二维码**，约每 1.6 秒刷新（QR 轮换自动换图）。v0.3.6 升级后尚未重做 QR（截图 [31](../screenshots/31-apk-v020-me-entry.png) · [32](../screenshots/32-apk-v020-real-qr.png) 属旧桥）。
 - **v0.3 新增「我的 → 真实消息（桥内）」**：直接读真实桥的 `/api/chats` 与 `/api/messages?chat=…`；会话列表 + 线程 + 每 2 秒轮询；显示桥状态、`linked` 徽标、桥时间戳与 `status` 字段。截图 [35](../screenshots/35-apk-v030-real-chats.png) · [36](../screenshots/36-apk-v030-real-thread.png)。
 - **v0.3 新增真实发送入口**：线程里的输入框走 `POST /api/send`；`linked=false` 时真实返回 `HTTP 400 {"error":"not connected"}`，页面如实显示并保留草稿，**不伪造“已发送”气泡**。截图 [37](../screenshots/37-apk-v030-send-error.png)。
@@ -32,7 +32,7 @@
 - **v0.3.3 outbox 状态机**：DomainStore schema v2（`next_retry_at`、`bridge_msg_id`）；`linked:true` 时消息页轮询调用 `realOutboxAutoFlush`，到期 queued 自动重试，失败退避 15/30/60/120/300s、attempts≥5 停自动（手动仍可）；`saveMessages` 按 fromMe+text+时间窗口把 outbox 从 sent→delivered→read 并写 bridge_msg_id；queued 可「移除」。**这轮发送成功 / ACK 来自 `tools/mock-bridge.mjs` 的 QA Mock 桥（不入 APK），UI 显示「QA Mock · 非真实账号」；不是真实 WhatsApp ACK。** 截图 [44](../screenshots/44-apk-v033-mock-open.png)–[48](../screenshots/48-apk-v033-cancelled.png)。
 - **v0.3.4 真实 AI 网关 / 草稿审核**：`ModelGateway.java`（OpenAI 兼容 chat/completions；配置存 App 私有 SharedPreferences，`aiConfigGet` 不回显 key）；「我的 → 真实 AI 网关」配置 endpoint / model / API key；真实线程「用真实 AI 起草回复」→ 草稿卡可修改 / 拒绝 / 批准并发送；证据只接受本对话 sources id；AI 无 /api/send 路径。**本轮用 `tools/mock-model.mjs` 的 QA Mock 模型（qa-mock）验证，不配置真实 LLM key，不代表真实 DeepSeek 推理。** 截图 [49](../screenshots/49-apk-v034-ai-config.png)–[53](../screenshots/53-apk-v034-ai-edited.png)。
 - **v0.3.5 Keystore 加密 key + AI 运行回执**：`ModelGateway` 用 AndroidKeyStore AES-256-GCM 加密 API key，prefs 只存 `apiKeyCipher` / `apiKeyIv`（旧明文自动迁移删除）；`aiConfigGet` 返回 hasKey / `keyStorage: android-keystore-aes-gcm`。新 `AiReceiptStore.java`（`ctomall_ai.db` / `ai_receipts`）记录每次生成 / 批准 / 拒绝 / 错误的模型、source ids、草稿、证据、risk、耗时、decision、outbox_id；「我的 → AI 运行回执」查看最近 30 条。**仍用 QA Mock 模型验证，非真实 DeepSeek；真实账号未登录。** 截图 [54](../screenshots/54-apk-v035-ai-config-keystore.png)–[56](../screenshots/56-apk-v035-ai-error.png)。
-- **v0.3.6 whatsapp-rust 0.9.0**：依赖精确 `=0.9.0`（Cargo.lock 0.9.0 全套），glassbridge 0.2.0；新 .so arm64 8,599,752 bytes / x86_64 10,565,768 bytes；`getBridgeVersion()` → `glassbridge 0.2.0 (android x86_64)`；`realBridgeSession()` → `status=idle, linked=false, storeMode=encrypted, chats=3, messages=6, net=tcp ok`；旧 0.1.0 加密 store 可读，`/api/chats` 3 会话、线程 4 条、`/api/send` 未登录 not connected。**未重验 0.9.0 QR 登录 / 真实收发 / ACK**。
+- **v0.3.6 whatsapp-rust 0.9.0**：依赖精确 `=0.9.0`（Cargo.lock 0.9.0 全套），glassbridge 0.2.0；新 .so arm64 8,599,752 bytes / x86_64 10,565,768 bytes；`getBridgeVersion()` → `glassbridge 0.2.0 (android x86_64)`；`realBridgeSession()` → `status=idle, linked=false, storeMode=encrypted, chats=3, messages=6, net=tcp ok`；旧 0.1.0 加密 store 可读，`/api/chats` 3 会话、线程 4 条、`/api/send` 未登录 not connected。QA-only relay 下约 1s 后 `status=qr, hasQr=true`，`realBridgeQr()` 229,206 字符；**未扫码登录 / 真实收发 / ACK 未验**。
 - 顶部 banner：「**真实桥接 v0.3.6 · 扫码 / 桥内消息为真；主消息页仍为演示**」。
 - 原生返回键接入 H5 状态机（先关 sheet → 退 screen → 回消息 tab → 再退出 App）。真实消息线程里按系统返回先回桥内会话列表。
 - 原生 **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 更新说明与大小 →「立即更新」→ 下载进度 → SHA-256 校验 → 系统安装器 → 覆盖升级。
@@ -45,7 +45,7 @@
 - 主消息 tab 的 6 个会话、客户、通话、AI 草稿与依据仍是演示数据；**没有**把真实桥消息混进它们。
 - v0.3.1 有独立的 `DomainStore`（原生 SQLite 缓存 / outbox），但不是 Room，也没有完整 Relation 投影；读取仍是 H5 → NativeBridge → BridgeApi → bridge，轮询而非 WebSocket；桥自己的 SQLite 仍加密保存。
 - 仍不是 Compose 原生 UI；是 Java 原生外壳 + WebView H5。
-- v0.3.6 已把协议库升到 **whatsapp-rust 0.9.0**（glassbridge 0.2.0，crates.io 精确 `=0.9.0`），x86_64 模拟器实测可装载并读旧加密 store；但 **0.9.0 的 QR 配对 / 扫码登录 / 真实收发 / ACK 未重验**，v0.4 仍 blocked。
+- v0.3.6 已把协议库升到 **whatsapp-rust 0.9.0**（glassbridge 0.2.0，crates.io 精确 `=0.9.0`），x86_64 模拟器实测可装载并读旧加密 store；**真实 QR 生成已重验（QA relay）但未扫码**；**扫码登录 / 真实收发 / ACK 未验**，v0.4 仍 blocked。
 - arm64 库已打进 APK，但本轮只在 x86_64 模拟器实测；没有实体手机验证。
 - 权限仍为：`INTERNET`、`ACCESS_NETWORK_STATE`、`REQUEST_INSTALL_PACKAGES`、`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_DATA_SYNC`、`POST_NOTIFICATIONS`。没有存储 / 相机 / 麦克风权限；前台服务只在用户点真实桥入口后启动。Android 13+ 首次会询问通知权限（拒绝不影响桥接本身）。
 - 明文 HTTP 只对 `127.0.0.1` / `localhost` 放行（`res/xml/network_security_config.xml`）；其余仍 HTTPS。OTA 下载只认 HTTPS GitHub Release。
@@ -225,11 +225,11 @@ android/
 ### v0.3.6（当前）
 
 - `aapt2 dump badging`：`versionCode='10' versionName='0.3.6'`，minSdk 26 / targetSdk 35；`apksigner verify` v2/v3 true，签名证书与 v0.3.5 相同。
-- 覆盖安装自 v0.3.5（code 9）；logcat 无 FATAL；H5 QA 56 条断言通过；总截图 60（APK 34）。
+- 覆盖安装自 v0.3.5（code 9）；logcat 无 FATAL；H5 QA 56 条断言通过；总截图 61（APK 35）。
 - 依赖：`whatsapp-rust` / sqlite-storage / tokio-transport / ureq-http-client 全为 crates.io 0.9.0；`cargo ndk -t x86_64 check` 通过（4m17s）；release 双 ABI 构建 exit 0（glassbridge 0.2.0）。新 .so：arm64 8,599,752 `fc88c9d8…`；x86_64 10,565,768 `e43e67b3…`。
 - 运行时：`getBridgeVersion()` → `glassbridge 0.2.0 (android x86_64)`；`realBridgeSession()` status=idle, linked=false, hasQr=false, storeMode=encrypted, storeBytes=4096, chats=3, messages=6, net=tcp ok；旧 0.1.0 加密 store 仍可读。
 - 真实消息页 3 个 seed 会话；阿哲线程 4 条消息无报错；未登录 `/api/send` 仍返回 not connected。截图 57–58。
-- **未重验 0.9.0 QR 配对 / 登录 / 真实历史 / 收发 / ACK**；arm64 只编译未真机运行；真实账号仍 blocked。
+- **0.9.0 真实 QR 生成已重验（状态 qr, hasQr=true, QR 229,206 字符，截图 59），但未扫码登录 / 无真实历史 / 收发 / ACK**；arm64 只编译未真机运行；真实账号仍 blocked。
 
 ### v0.3.5（上一版）
 
@@ -300,9 +300,9 @@ android/
 
 ## 7. 下一版（路线）
 
-`v0.3.6` 已将 whatsapp-rust 升到 0.9.0（glassbridge 0.2.0）并验证可装载 / 读旧加密 store / seed 读路径；**0.9.0 QR 登录未重验**。接下来：
+`v0.3.6` 已将 whatsapp-rust 升到 0.9.0（glassbridge 0.2.0），并验证可装载 / 读旧加密 store / seed 读路径 / 真实 QR 生成（QA relay，未扫码）。接下来：
 
-1. 用专用测试号扫码（`linked=true`）重验 0.9.0 的 QR 配对、历史同步、真实收发、真实 ACK、断线恢复；目前 0.9.0 只验证编译 / 装载 / seed 读路径。
+1. 用专用测试号扫码（`linked=true`）完成 0.9.0 的配对后验收：历史同步、真实收发、真实 ACK、断线恢复；目前 0.9.0 已验证 QR 生成 / 装载 / seed 读路径，未扫码。
 2. 用可靠的模型网关 / key 重跑生成 → 证据 → 修改 / 拒绝 / 批准 → ACK，记录真实模型输出、JSON 合规与失败项；验证真实 401/429/超时；评估 Keystore 用户认证与回执导出 / 删除策略。
 3. 处理 0.9.0 历史 / 媒体 / 回执回归与系统级网络回调 / 后台重试。
 4. 接断开 / 重新配对 / 退出清理；用 Compose 原生 UI 替换 WebView；保留同一签名、versionCode 递增与 GitHub OTA 通道。

@@ -14,10 +14,11 @@
 - `CtcomallNative.getBridgeVersion()` → `glassbridge 0.2.0 (android x86_64)`。
 - `realBridgeSession()`：`status=idle, linked=false, hasQr=false, storeMode=encrypted, storeKind=sqlite, storeBytes=4096, chats=3, messages=6, net=tcp ok …:443`；旧 0.1.0 加密 store 在 0.9.0 下保持可读。
 - 真实消息页显示 3 个 seed 会话；打开「阿哲」4 条消息、无错误；未登录 `/api/send` 仍返回 `not connected`。
-- H5 QA 56 条断言通过；截图 57（Live bridge 显示 glassbridge 0.2.0）/58（桥内 3 会话）；总截图 60。
+- **0.9.0 QR 生成重验**：QA-only relay（host 7897 → relay 9443 → adb reverse / DNAT 443/5222）后约 1s 状态变为 `status=qr, hasQr=true`；`realBridgeQr()` 非空 229,206 字符；页面显示真实 QR 与 glassbridge 0.2.0（截图 59）；**未扫码，linked 仍 false**。测试后已删除 iptables / reverse / relay。
+- H5 QA 56 条断言通过；截图 57（Live bridge 显示 glassbridge 0.2.0）/58（桥内 3 会话）/59（0.9.0 真实 QR）；总截图 61。
 
 ### Boundaries
-- **未重验 whatsapp-rust 0.9.0 的 QR 配对 / 扫码登录 / 真实历史 / 真实收发 / ACK / 断线重连**；这些仍属 v0.4 blocked（需要专用测试号）。
+- **0.9.0 真实 QR 生成已重验，但未扫码 / 无 linked=true**；真实历史 / 真实收发 / ACK / 断线重连仍属 v0.4 blocked（需要专用测试号）。
 - arm64-v8a 只编译并打包，未真机运行；运行时验收为 x86_64 Android 16 模拟器。
 - 0.9.0 新特性（PQXDH、scheduled messages、VoIP 等）未启用/未实测；仅沿用现有 mobile companion API。
 - 仍非 Compose；seed 回放不是真实 WhatsApp 消息；非官方协议风险不变。
