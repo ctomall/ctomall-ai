@@ -479,6 +479,9 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                 fromCache = loaded.fromCache
                 cacheAt = loaded.cacheAt
                 error = null
+                if (OutboxStore.reconcile(context, chat.jid, loaded.messages)) {
+                    outbox = OutboxStore.forChat(context, chat.jid)
+                }
             } catch (t: Throwable) {
                 error = t.message ?: t.javaClass.simpleName
             }
@@ -499,6 +502,8 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
             val result = BridgeApi.sendMessage(chat.jid, text)
             if (result.ok) {
                 draft = ""
+                OutboxStore.trackSent(context, chat.jid, text)
+                refreshOutbox()
                 notice = "已交给本机桥发送。等待 /api/messages 回写；ACK 以桥为准。"
                 reload += 1
             } else {
@@ -517,7 +522,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
         scope.launch {
             val result = BridgeApi.sendMessage(item.jid, item.body)
             if (result.ok) {
-                OutboxStore.remove(context, item.id)
+                OutboxStore.markSent(context, item.id)
                 notice = "待发已重试并交给本机桥。等待 /api/messages 回写。"
                 reload += 1
             } else {
@@ -534,9 +539,10 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
         while (true) {
             val now = System.currentTimeMillis()
             val all = OutboxStore.forChat(context, chat.jid)
-            val due = all.filter { it.attempts < 5 && (it.nextRetryAt == 0L || it.nextRetryAt <= now) }
+            val queued = all.filter { it.state == "queued" }
+            val due = queued.filter { it.attempts < 5 && (it.nextRetryAt == 0L || it.nextRetryAt <= now) }
             if (due.isEmpty()) {
-                val future = all.filter { it.attempts < 5 && it.nextRetryAt > now }
+                val future = queued.filter { it.attempts < 5 && it.nextRetryAt > now }
                     .minOfOrNull { it.nextRetryAt } ?: break
                 delay((future - now).coerceAtLeast(250L).coerceAtMost(30_000L))
                 continue
@@ -546,7 +552,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                 sending = true
                 val result = BridgeApi.sendMessage(item.jid, item.body)
                 if (result.ok) {
-                    OutboxStore.remove(context, item.id)
+                    OutboxStore.markSent(context, item.id)
                     notice = "自动重试成功并交给本机桥。等待 /api/messages 回写。"
                     reload += 1
                 } else {
@@ -599,6 +605,8 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
             InfoCard("无法读取消息", "本机桥不可用或 /api/messages 失败：${error}")
         } else {
             val list = messages.orEmpty()
+            val queuedOutbox = outbox.filter { it.state == "queued" }
+            val receipts = outbox.filter { it.state != "queued" }
             if (list.isEmpty()) {
                 InfoCard("空线程", "本机桥 /api/messages 暂未返回消息。")
             }
@@ -608,10 +616,10 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(list, key = { it.id.ifBlank { "${it.ts}-${it.text}" } }) { MessageBubble(it) }
-                if (outbox.isNotEmpty()) {
+                if (queuedOutbox.isNotEmpty()) {
                     item {
                         OutboxPanel(
-                            outbox, sending,
+                            queuedOutbox, sending,
                             onRetry = { retryOutbox(it) },
                             onRemove = {
                                 OutboxStore.remove(context, it.id)
@@ -619,6 +627,14 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                                 notice = "已从待发队列移除（未发送）。"
                             }
                         )
+                    }
+                }
+                if (receipts.isNotEmpty()) {
+                    item {
+                        ReceiptPanel(receipts, onClear = {
+                            OutboxStore.clearReceipts(context, chat.jid)
+                            refreshOutbox()
+                        })
                     }
                 }
             }
@@ -659,7 +675,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                 }
             }
             Text(
-                "Compose 预览：发送 / outbox / linked=true 时自动退避重试（5 次上限）/ 手动重试 / 移除 / 本地缓存回退；ACK 映射、AI 草稿与回执仍在主 App。",
+                "Compose 预览：发送 / outbox / linked=true 自动退避重试 / ACK 映射 / 手动重试 / 移除 / 本地缓存回退；AI 草稿与运行回执仍在主 App。",
                 color = CtomallInk3, fontSize = 9.sp, lineHeight = 13.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp)
             )
@@ -710,6 +726,35 @@ private fun OutboxPanel(
                             Text("重试", color = CtomallGreen, fontWeight = FontWeight.SemiBold)
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReceiptPanel(items: List<PreviewOutboxItem>, onClear: () -> Unit) {
+    Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFFE7F3EC)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("发送回执 · ACK 映射", color = CtomallDeep, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onClear) { Text("清除回执", color = CtomallInk2, fontSize = 10.sp) }
+            }
+            items.forEach { item ->
+                val label = when (item.state) {
+                    "sent" -> "已发送 · 等待回执"
+                    "delivered" -> "已送达 (delivered)"
+                    "read" -> "已读 (read)"
+                    else -> item.state
+                }
+                Column(Modifier.padding(top = 7.dp)) {
+                    Text(item.body, color = CtomallInk, fontSize = 12.sp, lineHeight = 18.sp)
+                    Text(
+                        label + (if (item.bridgeMsgId.isNotBlank()) " · ${item.bridgeMsgId.take(28)}" else ""),
+                        color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
                 }
             }
         }
@@ -807,10 +852,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
         ScreenTitle("我的", "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.10-compose-preview · versionCode 14（独立预览包，与主 App 并存）")
+            ProfileCard("版本", "0.3.11-compose-preview · versionCode 15（独立预览包，与主 App 并存）")
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
-            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / 本地 outbox（linked=true 自动退避重试、手动重试 / 移除）/ 本地缓存回退；AI 审阅只是入口占位。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
+            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / 本地 outbox（自动退避重试、手动重试 / 移除）/ ACK 映射 / 本地缓存回退；AI 审阅只是入口占位。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
             Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text("本机桥状态", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)

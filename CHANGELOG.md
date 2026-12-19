@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.3.11-compose-preview · 2026-12-20 · Compose outbox ACK 映射与发送回执
+
+### Added
+- `PreviewOutboxItem.state`（queued / sent / delivered / read）与 `bridgeMsgId`；`add` 仅在 queued 中按 jid+body 去重。
+- `trackSent` / `markSent`：发送成功后行保持为 sent 回执；手动 / 自动重试成功也转 sent。
+- `reconcile(context,jid,messages)`：线程每条 `/api/messages` 成功后按 fromMe + 同 text + `ts>=createdAt−2000ms` 匹配；status=read → read，否则 delivered；写 bridgeMsgId。
+- 线程新「发送回执 · ACK 映射」卡（已送达 / 已读 + message id + 清除回执）；queued outbox 卡只展示 queued；自动退避只处理 queued。
+- versionCode 15 / versionName `0.3.11-compose-preview`；APK 13,615,465 bytes，SHA-256 `4b56ce41b542dca40bb76c3583a4a4ce2b753670df632c0c4188435291471d22`。
+
+### Verification
+- 从 v0.3.10 preview(code14) 覆盖；Gradle assembleRelease 成功；logcat 无 FATAL。
+- QA Mock linked=true（host mock-bridge + adb reverse 8788）发送 `QA compose ack`：约 2.5s 后气泡 delivered + 回执「已送达 (delivered) · mock-out-1-1797699114386」（截图 74）；6s 后变 read + 回执 read 同 id（截图 75）。
+- 拉 SharedPreferences：`state=read`, `attempts=1`, `bridgeMsgId=mock-out-1-1797699114386`。总截图 75；清理 reverse / mock / 预览。
+- 本轮未重跑 v0.3.10 自动退避与「清除回执」按钮；真实账号仍 blocked。
+
+### Boundaries
+- 独立预览未替换 WebView/OTA；无 BridgeService/JNI、AI 审核 / 回执 / Keystore / OTA updater。
+- ACK 来自 QA Mock；不是真实 WhatsApp ACK；规则同主 App，仅 fromMe+text+时间窗，不处理编辑/媒体/重复歧义。
+- 自动 flush / 轮询只在线程页；无后台网络回调；outbox 在未加密 SharedPreferences；cleartext 仍临时。
+
 ## v0.3.10-compose-preview · 2026-12-20 · linked=true 时自动退避重试
 
 ### Added

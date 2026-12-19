@@ -12,12 +12,14 @@ data class PreviewOutboxItem(
     val createdAt: Long,
     val attempts: Int,
     val lastError: String,
-    val nextRetryAt: Long = 0L
+    val nextRetryAt: Long = 0L,
+    val state: String = "queued",
+    val bridgeMsgId: String = ""
 )
 
 /**
- * Tiny local outbox for the Compose preview.
- * Durable across process death like the main app, but only manual retry for now.
+ * Local outbox + ACK receipt state for the Compose preview.
+ * Durable across process death: queued -> sent -> delivered/read.
  */
 object OutboxStore {
     private const val PREFS = "compose_preview_outbox"
@@ -36,7 +38,9 @@ object OutboxStore {
                 createdAt = o.optLong("createdAt", 0L),
                 attempts = o.optInt("attempts", 0),
                 lastError = o.optString("lastError", ""),
-                nextRetryAt = o.optLong("nextRetryAt", 0L)
+                nextRetryAt = o.optLong("nextRetryAt", 0L),
+                state = o.optString("state", "queued"),
+                bridgeMsgId = o.optString("bridgeMsgId", "")
             )
         }
         return items
@@ -54,6 +58,8 @@ object OutboxStore {
                     .put("attempts", item.attempts)
                     .put("lastError", item.lastError)
                     .put("nextRetryAt", item.nextRetryAt)
+                    .put("state", item.state)
+                    .put("bridgeMsgId", item.bridgeMsgId)
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, array.toString()).apply()
@@ -66,7 +72,7 @@ object OutboxStore {
     @Synchronized
     fun add(context: Context, jid: String, body: String, error: String): PreviewOutboxItem {
         val items = read(context)
-        val existing = items.firstOrNull { it.jid == jid && it.body == body }
+        val existing = items.firstOrNull { it.jid == jid && it.body == body && it.state == "queued" }
         if (existing != null) return existing
         val item = PreviewOutboxItem(
             id = UUID.randomUUID().toString(),
@@ -75,7 +81,8 @@ object OutboxStore {
             createdAt = System.currentTimeMillis(),
             attempts = 0,
             lastError = error,
-            nextRetryAt = 0L
+            nextRetryAt = 0L,
+            state = "queued"
         )
         items += item
         write(context, items)
@@ -96,6 +103,73 @@ object OutboxStore {
         items[index] = next
         write(context, items)
         return next
+    }
+
+    /** A failed queued item was accepted by /api/send: keep it as a sent receipt. */
+    @Synchronized
+    fun markSent(context: Context, id: String): PreviewOutboxItem? {
+        val items = read(context)
+        val index = items.indexOfFirst { it.id == id }
+        if (index < 0) return null
+        val next = items[index].copy(state = "sent", lastError = "", nextRetryAt = 0L)
+        items[index] = next
+        write(context, items)
+        return next
+    }
+
+    /** A fresh (not previously queued) /api/send success: track it for ACK mapping. */
+    @Synchronized
+    fun trackSent(context: Context, jid: String, body: String): PreviewOutboxItem {
+        val items = read(context)
+        val index = items.indexOfFirst { it.jid == jid && it.body == body && it.state == "queued" }
+        if (index >= 0) {
+            val next = items[index].copy(state = "sent", lastError = "", nextRetryAt = 0L)
+            items[index] = next
+            write(context, items)
+            return next
+        }
+        val item = PreviewOutboxItem(
+            id = UUID.randomUUID().toString(),
+            jid = jid,
+            body = body,
+            createdAt = System.currentTimeMillis(),
+            attempts = 1,
+            lastError = "",
+            nextRetryAt = 0L,
+            state = "sent"
+        )
+        items += item
+        write(context, items)
+        return item
+    }
+
+    /**
+     * ACK mapping (same rule as the main app): a fromMe message with the same body
+     * at/after created_at−2s moves sent→delivered→read. Returns true if anything changed.
+     */
+    @Synchronized
+    fun reconcile(context: Context, jid: String, messages: List<PreviewMessage>): Boolean {
+        val items = read(context)
+        var changed = false
+        items.forEachIndexed { index, item ->
+            if (item.jid != jid || (item.state != "sent" && item.state != "delivered")) return@forEachIndexed
+            val match = messages.firstOrNull {
+                it.fromMe && it.text == item.body && it.ts >= item.createdAt - 2000L
+            } ?: return@forEachIndexed
+            val nextState = if (match.status.equals("read", ignoreCase = true)) "read" else "delivered"
+            val next = item.copy(state = nextState, bridgeMsgId = match.id)
+            if (next != item) {
+                items[index] = next
+                changed = true
+            }
+        }
+        if (changed) write(context, items)
+        return changed
+    }
+
+    @Synchronized
+    fun clearReceipts(context: Context, jid: String) {
+        write(context, read(context).filterNot { it.jid == jid && it.state != "queued" })
     }
 
     @Synchronized

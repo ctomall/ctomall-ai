@@ -460,6 +460,7 @@ ai_generating → pending_review
 - v0.3.8-compose-preview：Compose 端加发送 / `/api/messages` 轮询 / SharedPreferences 本地 outbox / 手动重试 + QA Mock 徽标；未登录 not connected 仍入队；仍独立预览，无自动退避 / ACK 映射 / AI / OTA。详见 `docs/V0.3.8-COMPOSE-SEND.md`。
 - v0.3.9-compose-preview：Compose 端加 PreviewCache（SharedPreferences 缓存 chats / messages 快照，桥不可用时显示缓存条与缓存会话），outbox 增加「移除」。仍独立预览、无自动退避 / ACK 映射 / AI / OTA。详见 `docs/V0.3.9-COMPOSE-CACHE.md`。
 - v0.3.10-compose-preview：Outbox 增 nextRetryAt / 退避（15–300s，attempts<5）；线程页 linked=true 时到期自动 POST /api/send（成功删行，失败继续退避）；仅线程页内自动，不后台；QA Mock 下 attempts 1→2→3。详见 `docs/V0.3.10-COMPOSE-RETRY.md`。
+- v0.3.11-compose-preview：Compose outbox state 机（queued/sent/delivered/read）+ bridgeMsgId + receipt 卡；`/api/messages` 轮询 reconcile；手动/自动重试只处理 queued；QA Mock 下 delivered→read 实测。详见 `docs/V0.3.11-COMPOSE-ACK.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）
