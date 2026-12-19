@@ -12,12 +12,13 @@
 - `gradlew -PcomposeMain=true :app:assembleRelease`；aapt → package com.ctomall.ai / code24 / 0.4.0-compose / label Ctomall AI；apksigner Verifies 同证书 f6163de8…。
 - candidate.2 (code23) → adb install -r v0.4.0-compose → Success；dumpsys versionCode24 versionName0.4.0-compose；启动仍显示迁移缓存 3 会话；我的页 `0.4.0-compose · code 24 · Compose 原生主客户端`（截图 89）。
 - 发布后验证 /releases/latest tag v0.4.0-compose；/releases/latest/download/update.json = code24 / 0.4.0-compose / 32855072 / 0223c8a1…；release asset 同 size/sha。
-- 本轮未在正式包重跑 AI / OTA / Keystore / QR 全量回归；同源 candidate.2 与 preview 的验证作参考。总截图 89。
+- 本轮未在正式包重跑 AI / OTA / Keystore / QR 全量回归；同源 candidate.2 与 preview 的验证作参考。当轮总截图 89。
+- **后续 QA**：降级回旧 WebView v0.3.6 → 启动自动检查 latest → 发现 v0.4.0-compose → 立即更新 → 下载 32,855,072 bytes → SHA-256 → 系统 installer → App installed → Compose code24。截图 90–92；总截图 92。（详见 [V0.4.0-COMPOSE-OTA-UPGRADE.md](./docs/V0.4.0-COMPOSE-OTA-UPGRADE.md)）
 
 ### Boundaries
 - **v0.4 真实账号验证仍未完成**：linked=false；无用户专用测试号扫码，无真实历史 / 收发 ACK / 断线重连；QR 仅 QA-only relay 下生成显示过，未扫码。
 - 3 seed 会话 / QA Mock 不是真实 WhatsApp；AI 仅 QA Mock，无真实 provider key。
-- 未对旧 WebView v0.3.6 → GitHub 主 latest → 系统安装 → 0.4.0-compose 的完整端到端重测；已验证同签名 adb install -r 覆盖、update.json 与资产，旧 updater 对 code24 推断可用。
+- 旧 WebView v0.3.6 → 真实 GitHub 主 latest → 系统安装 → 0.4.0-compose 的完整端到端已在后续 QA 补测通过（截图 90–92）。
 - `usesCleartextTraffic=true` 仍临时；AI endpoint/model、回执、outbox、cache 未加密；迁移 best-effort；Compose 未使用统一 DomainStore。
 
 ## v0.4.0-compose-candidate.2 · 2026-12-20 · 主 App 旧数据迁移到 Compose（未 promote）

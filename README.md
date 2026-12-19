@@ -18,7 +18,7 @@
 - 同 `applicationId com.ctomall.ai`、同主签名；versionCode 24 > 0.3.6 code10。旧 v0.3.6 新包升级后可读旧 bridge store（3 seed 会话），并一次性迁移旧 `ai_gateway`（旧 Keystore AES-GCM key 重加密）、`ctomall_domain.db`（3 chats / 4 messages / 5 read outbox）。
 - Compose 主客户端：消息 / 线程 / 发送 / outbox（退避、手动重试、移除、ACK 映射、回执）/ 缓存回退 / AI 网关 + 草稿 + 证据 + 人工批准修改拒绝 + AI 运行回执 / Keystore / 内嵌 whatsapp-rust 0.9.x 桥（启动 + 真实 QR 显示，QA relay 下验证）/ OTA 检查下载 SHA-256 校验 / installer。
 - 本轮验证：`-PcomposeMain=true` 构建 `com.ctomall.ai` code24 `0.4.0-compose` / label Ctomall AI / 同签名；candidate.2 覆盖安装成功，数据/迁移缓存保留（截图 89）；`update.json` 已改并作为 release asset 附在 latest；`/releases/latest/download/update.json` = code24 / 0.4.0-compose / 32,855,072 bytes / SHA 0223c8a1…。
-- **边界仍是 v0.4 真实账号验证 blocked**：linked=false，未用户专用测试号扫码；无真实历史 / 真实收发 ACK / 断线重连；3 seed 会话 / QA Mock 不是真实 WhatsApp；未对旧 WebView→GitHub 主 OTA→安装完整链重测；`usesCleartextTraffic=true` 仍临时。详见 [docs/V0.4.0-COMPOSE-RELEASE.md](docs/V0.4.0-COMPOSE-RELEASE.md)。
+- **边界仍是 v0.4 真实账号验证 blocked**：linked=false，未用户专用测试号扫码；无真实历史 / 真实收发 ACK / 断线重连；3 seed 会话 / QA Mock 不是真实 WhatsApp。已补测旧 WebView→真实 GitHub 主 OTA→系统安装→v0.4.0-compose（截图 90–92）；`usesCleartextTraffic=true` 仍临时。详见 [docs/V0.4.0-COMPOSE-RELEASE.md](docs/V0.4.0-COMPOSE-RELEASE.md)。
 截图：[89 v0.4.0-compose 我的页](screenshots/89-apk-v040-compose-my.png)
 
 ### 上一版（WebView）：v0.3.6 · whatsapp-rust 0.9.0 升级
@@ -155,7 +155,7 @@ F:\wahtsapp-app
 │   ├── V0.3.5-AI-TRUST.md      Keystore AES-GCM key 迁移、AI 运行回执与审计证据
 │   ├── V0.3.6-BRIDGE-090.md    whatsapp-rust 0.9.0 升级、双 ABI 产物与运行时边界
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   89 张截图（H5 界面 + 桌面展示 + 63 张 APK 模拟器实拍）
+├── screenshots/                   92 张截图（H5 界面 + 桌面展示 + 66 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md

@@ -469,7 +469,7 @@ ai_generating → pending_review
 - v0.3.17-compose-preview：Compose `hasQr` + `/api/qr.png` + 我的页 QR 渲染（1.6s 刷新 snapshot/QR）；QA-only relay + NAT 后 status=qr / hasQr=true / linked=false，真实二维码截图 83；未扫码。详见 `docs/V0.3.17-COMPOSE-QR.md`。
 - v0.4.0-compose-candidate：`-PcomposeMain=true` 构建同主 App 包名 com.ctomall.ai / code22 / 同签名候选；覆盖 v0.3.6 后 Compose 主界面、旧 bridge seed store 3 会话 / 4 消息读出；修复在线 0 chats 回退 demo；**未 promote update.json**、未真实扫码。详见 `docs/V0.4.0-COMPOSE-MAIN-CANDIDATE.md`。
 - v0.4.0-compose-candidate.2：`LegacyUpgradeImport` 一次性从旧 WebView ai_gateway / ctomall_domain.db 导入 AI 配置（旧 Keystore 解密后新 alias 重加密）、cache 3 chats/4 messages、outbox 5 read receipts；未 promote、未真实扫码。详见 `docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md`。
-- v0.4.0-compose：Compose 原生主客户端正式上线 GitHub 主 OTA（latest `v0.4.0-compose`，code24，同 com.ctomall.ai / 同签名）；update.json 切到 v0.4.0-compose；v0.3.6 WebView 退为历史。**真实账号验证仍 blocked**（linked=false / 未扫码 / 无真实历史 ACK）。详见 `docs/V0.4.0-COMPOSE-RELEASE.md`。
+- v0.4.0-compose：Compose 原生主客户端正式上线 GitHub 主 OTA（latest `v0.4.0-compose`，code24，同 com.ctomall.ai / 同签名）；update.json 切到 v0.4.0-compose；v0.3.6 WebView 退为历史。**真实账号验证仍 blocked**（linked=false / 未扫码 / 无真实历史 ACK）。后续已端到端补测旧 v0.3.6 WebView → GitHub latest → installer → code24（截图 90–92，[V0.4.0-COMPOSE-OTA-UPGRADE.md](./V0.4.0-COMPOSE-OTA-UPGRADE.md)）。详见 `docs/V0.4.0-COMPOSE-RELEASE.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）
