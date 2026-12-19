@@ -264,7 +264,7 @@ private fun CtomallComposePreview() {
                 )
                 NavigationBarItem(
                     selected = tab == "ai",
-                    onClick = { tab = "ai"; selectedChat = null },
+                    onClick = { tab = "ai" },
                     icon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
                     label = { Text("AI 审阅") }
                 )
@@ -296,7 +296,11 @@ private fun CtomallComposePreview() {
                         )
                     }
                 }
-                "ai" -> AiPreviewScreen(snapshot = snapshot, onRefresh = { refreshKey += 1 })
+                "ai" -> AiPreviewScreen(
+                    snapshot = snapshot,
+                    selectedChat = selectedChat,
+                    onRefresh = { refreshKey += 1 }
+                )
                 else -> ProfileScreen(snapshot = snapshot, loading = loading, onRefresh = { refreshKey += 1 })
             }
         }
@@ -810,39 +814,232 @@ private fun ScreenTitle(eyebrow: String, title: String) {
 }
 
 @Composable
-private fun AiPreviewScreen(snapshot: BridgeSnapshot?, onRefresh: () -> Unit) {
+private fun AiPreviewScreen(
+    snapshot: BridgeSnapshot?,
+    selectedChat: PreviewChat?,
+    onRefresh: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var cfg by remember { mutableStateOf(PreviewAiConfigStore.load(context)) }
+    var showConfig by remember { mutableStateOf(false) }
+    var endpoint by remember { mutableStateOf(cfg.endpoint) }
+    var model by remember { mutableStateOf(cfg.model) }
+    var apiKey by remember { mutableStateOf("") }
+    var cfgNotice by remember { mutableStateOf("") }
+    val chat = selectedChat ?: snapshot?.chats?.firstOrNull()
+    var messages by remember(chat?.jid) { mutableStateOf<List<PreviewMessage>?>(null) }
+    var ctxError by remember(chat?.jid) { mutableStateOf("") }
+    var draft by remember(chat?.jid) { mutableStateOf<PreviewAiDraft?>(null) }
+    var aiError by remember(chat?.jid) { mutableStateOf("") }
+    var generating by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf("") }
+
+    LaunchedEffect(chat?.jid) {
+        messages = null
+        ctxError = ""
+        draft = null
+        aiError = ""
+        notice = ""
+        if (chat == null) return@LaunchedEffect
+        try {
+            val loaded = BridgeApi.loadMessages(context, chat.jid)
+            messages = loaded.messages
+        } catch (t: Throwable) {
+            ctxError = t.message ?: t.javaClass.simpleName
+        }
+    }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenTitle("AI 审阅", "下一个原生屏")
-        InfoCard(
-            "AI 审阅 · Compose 入口（设计预览）",
-            "WebView 版的 Model Gateway、证据引用、编辑 / 拒绝 / 批准发送、AI 运行回执，将在下一阶段搬进 Compose。这里先显示入口与边界，不调用模型、不发送消息。"
-        )
+        ScreenTitle("AI 审阅", "Compose 草稿 · 人工批准")
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = CtomallAmber,
+            color = if (cfg.apiKey.isBlank()) CtomallAmber else Color(0xFFE7F3EC),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
             Column(Modifier.padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Pill("待你确认", Color.White, Color(0xFF8A5A16))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Compose AI 草稿（示例占位）", color = CtomallInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("AI 网关", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        if (cfg.apiKey.isBlank()) "未配置 key" else cfg.model,
+                        color = CtomallInk2, fontSize = 10.sp
+                    )
                 }
-                Text("“收到，我确认一下再回复你。”", color = CtomallInk, fontSize = 13.sp, lineHeight = 20.sp,
-                    modifier = Modifier.padding(top = 9.dp))
-                Text("AI 没有发送权限。正式 Compose 闭环仍需人工批准。", color = CtomallInk2, fontSize = 10.sp,
-                    modifier = Modifier.padding(top = 8.dp))
+                Text(
+                    if (cfg.apiKey.isBlank()) "请先配置 endpoint / model / API key；没有 key 不会调用模型。"
+                    else "Endpoint: ${cfg.endpoint}",
+                    color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { showConfig = !showConfig }) {
+                        Text(if (showConfig) "收起配置" else "配置网关", color = CtomallGreen, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                if (showConfig) {
+                    OutlinedTextField(
+                        value = endpoint, onValueChange = { endpoint = it },
+                        label = { Text("Endpoint（完整 chat/completions）") },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = model, onValueChange = { model = it },
+                        label = { Text("Model") },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = apiKey, onValueChange = { apiKey = it },
+                        label = { Text(if (cfg.apiKey.isBlank()) "API key" else "API key（留空沿用已保存）") },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Button(onClick = {
+                            PreviewAiConfigStore.save(context, endpoint, model, apiKey)
+                            cfg = PreviewAiConfigStore.load(context)
+                            apiKey = ""
+                            showConfig = false
+                            cfgNotice = "AI 网关配置已保存"
+                        }) { Text("保存配置") }
+                    }
+                }
+                if (cfgNotice.isNotBlank()) {
+                    Text(cfgNotice, color = CtomallInk2, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                }
             }
         }
         InfoCard(
-            "当前直通桥内预览",
-            if (snapshot?.online == true)
-                "本机桥在线 · 状态 ${snapshot.status} · linked=${snapshot.linked}。真实数据覆盖消息读取与发送 / outbox 预览；AI 不调用。"
-            else "本机桥未连接。先回消息标签点刷新，或启动主 App 的真实桥。"
+            "草稿上下文",
+            when {
+                chat == null -> "没有可用会话。先到「消息」页连接桥（或 QA Mock）并打开一个对话。"
+                ctxError.isNotBlank() -> "无法读取 ${chat.name} 的消息：$ctxError"
+                messages == null -> "正在读取 ${chat.name} 的对话上下文…"
+                else -> "${chat.name} · ${messages!!.size} 条消息" +
+                    (if (snapshot?.mock == true) " · QA Mock 桥数据（非真实账号）"
+                    else if (snapshot?.linked == true) " · linked=true"
+                    else " · linked=false（seed 回放）") +
+                    "\n只把最近 10 条消息、最后 3 条 incoming 原文作为 sources 发给模型。"
+            }
         )
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onRefresh) { Text("刷新状态", color = CtomallGreen) }
+        if (chat != null && ctxError.isBlank()) {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Button(
+                    onClick = {
+                        generating = true
+                        aiError = ""
+                        notice = ""
+                        draft = null
+                        scope.launch {
+                            when (val outcome = PreviewModelGateway.requestDraft(context, chat.jid, messages.orEmpty())) {
+                                is PreviewAiOutcome.Ok -> {
+                                    draft = outcome.draft
+                                    notice = "AI 已生成草稿，等待你确认。"
+                                }
+                                is PreviewAiOutcome.Failed -> aiError = outcome.error
+                            }
+                            generating = false
+                        }
+                    },
+                    enabled = !generating && !sending && messages != null && messages!!.isNotEmpty()
+                ) {
+                    Text(if (generating) "正在起草…" else "用 AI 起草回复")
+                }
+                if (aiError.isNotBlank()) {
+                    Text(aiError, color = Color(0xFF9C4120), fontSize = 11.sp, lineHeight = 16.sp,
+                        modifier = Modifier.padding(top = 6.dp))
+                }
+            }
         }
+        draft?.let { d ->
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = CtomallAmber,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                Column(Modifier.padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Pill("待你确认", Color.White, Color(0xFF8A5A16))
+                        Spacer(Modifier.width(8.dp))
+                        Text("AI 草稿 · ${d.model}", color = CtomallInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedTextField(
+                        value = d.reply,
+                        onValueChange = { draft = d.copy(reply = it) },
+                        label = { Text("草稿正文（可修改）") },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        minLines = 2, maxLines = 6
+                    )
+                    Text("引用依据 · 仅来自本次对话", color = CtomallInk2, fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                    if (d.evidence.isEmpty()) {
+                        Text("没有引用有效依据（请人工确认）", color = CtomallInk2, fontSize = 10.sp,
+                            modifier = Modifier.padding(top = 3.dp))
+                    } else {
+                        d.evidence.forEach { e ->
+                            Text("• ${e.id}  ${e.quote}", color = CtomallInk2, fontSize = 10.sp,
+                                lineHeight = 15.sp, modifier = Modifier.padding(top = 3.dp))
+                        }
+                    }
+                    if (d.rejectedEvidence > 0) {
+                        Text("已忽略 ${d.rejectedEvidence} 条无效引用", color = CtomallInk3,
+                            fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+                    }
+                    Text("提示：${d.risk}", color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
+                        modifier = Modifier.padding(top = 6.dp))
+                    Text("AI 只能起草，没有发送权限。你点「批准并发送」才会走 /api/send。",
+                        color = CtomallInk3, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                        OutlinedButton(
+                            onClick = {
+                                draft = null
+                                notice = "已拒绝 AI 草稿，没有发送。"
+                            },
+                            enabled = !sending
+                        ) { Text("拒绝") }
+                        Spacer(Modifier.width(6.dp))
+                        Button(
+                            onClick = {
+                                val text = d.reply.trim()
+                                if (text.isEmpty()) {
+                                    aiError = "草稿为空"
+                                } else {
+                                    sending = true
+                                    scope.launch {
+                                        val sent = BridgeApi.sendMessage(chat!!.jid, text)
+                                        if (sent.ok) {
+                                            OutboxStore.trackSent(context, chat.jid, text)
+                                            notice = "已批准并发送。等待消息页的 /api/messages 回写与 ACK。"
+                                        } else {
+                                            OutboxStore.add(context, chat.jid, text, sent.error)
+                                            notice = "发送失败，已加入本机 outbox（未发送）：${sent.error}"
+                                        }
+                                        aiError = ""
+                                        draft = null
+                                        sending = false
+                                    }
+                                }
+                            },
+                            enabled = !sending
+                        ) { Text(if (sending) "发送中…" else "批准并发送") }
+                    }
+                }
+            }
+        }
+        if (notice.isNotBlank()) {
+            Text(notice, color = CtomallInk2, fontSize = 11.sp, lineHeight = 16.sp,
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onRefresh) { Text("刷新桥状态", color = CtomallGreen) }
+        }
+        Text(
+            "边界：AI 只用本机对话快照 / QA Mock 模型验证；没有真实 provider key。AI 没有 /api/send 调用路径，只有你批准才会发送。Compose 版暂无运行回执落盘。",
+            color = CtomallInk3, fontSize = 10.sp, lineHeight = 15.sp,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 22.dp)
+        )
     }
 }
 
@@ -852,10 +1049,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
         ScreenTitle("我的", "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.11-compose-preview · versionCode 15（独立预览包，与主 App 并存）")
+            ProfileCard("版本", "0.3.12-compose-preview · versionCode 16（独立预览包，与主 App 并存）")
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
-            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / 本地 outbox（自动退避重试、手动重试 / 移除）/ ACK 映射 / 本地缓存回退；AI 审阅只是入口占位。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
+            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox（自动退避重试、ACK 映射）/ 本地缓存回退；AI 审阅可配置网关并用 AI 起草、修改 / 拒绝 / 批准。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
             Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text("本机桥状态", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -872,7 +1069,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
                 }
             }
             Text(
-                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so / OTA / AI 网关 / 回执；发送 / outbox / 本地缓存仅预览部分实现。界面数据中的 seed 不是真实 WhatsApp 消息。",
+                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so / OTA / Keystore / 运行回执；AI 网关配置为未加密 SharedPreferences，仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 22.dp)
             )

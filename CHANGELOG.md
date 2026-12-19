@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.3.12-compose-preview · 2026-12-20 · Compose AI 网关、草稿与人工批准
+
+### Added
+- `PreviewAi.kt`：`PreviewAiConfigStore`（SharedPreferences `compose_preview_ai`: endpoint / model / apiKey）；`PreviewModelGateway.requestDraft` 调用 OpenAI 兼容接口（Bearer、`withContext(Dispatchers.IO)`）；最近 10 条消息 + 最后 3 条 incoming 原文作 sources；输出 JSON `{reply,evidence,risk}`；只接受 sources 内 id 证据。
+- Compose AI 审阅页：网关卡 / 配置字段保存、上下文卡（selectedChat 或第一个会话；QA Mock 标记）、用 AI 起草、草稿卡（可编辑正文 / 证据 / 风险 / 无效引用计数）、拒绝（不发送）、批准并发送（才调用 `/api/send`；成功 trackSent、失败入 outbox）。
+- 修复首次测试 `NetworkOnMainThreadException`：HTTP 迁入 Dispatchers.IO；最终 APK SHA 为 f40c99…（9b72af… 是修复前中间构建，不发布）。
+- versionCode 16 / versionName `0.3.12-compose-preview`；APK 13,631,849 bytes，SHA-256 `f40c99ce03914cba591c9285cff2a0bd93962762924e4b7e35491309858eb804`。
+
+### Verification
+- 从 v0.3.11 preview(code15) 覆盖；Gradle assembleRelease 成功；logcat 无 FATAL。
+- QA Mock bridge(8788) + QA Mock model(8791) 经 adb reverse；adb root 预写 AI prefs（endpoint http://127.0.0.1:8791/v1/chat/completions、qa-mock、qa-key）。
+- 生成日志 `POST /v1/chat/completions` / `auth=Bearer present` / `answered with source=m:mock-in-2`；UI 显示草稿 + 证据 + risk（截图 76）。
+- 批准并发送：mock 消息 4→5，最后一条为草稿正文；notice「已批准并发送…」；回消息页后新消息读回执 read（截图 77 为批准通知）。
+- 再生成 → 拒绝 → notice「已拒绝 AI 草稿，没有发送。」；mock 消息仍 5。总截图 77。
+
+### Boundaries
+- 独立预览，不替换 WebView/OTA；无 BridgeService/JNI、AI 回执落盘、Keystore、OTA updater；AI 配置 / outbox 为明文 SharedPreferences。
+- 仅 QA Mock 模型验证；无真实 provider key；配置 UI 未在界面手输保存（adb root 预写）；正文可编辑但未自动化验证改后批准。
+- 未真实登录；usesCleartextTraffic 仍临时；compose-ui active。
+
 ## v0.3.11-compose-preview · 2026-12-20 · Compose outbox ACK 映射与发送回执
 
 ### Added

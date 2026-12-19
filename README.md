@@ -21,15 +21,15 @@
 - **0.9.0 的真实 QR 生成已重验**（QA-only relay → `status=qr, hasQr=true`，`realBridgeQr()` 非空 229,206 字符，截图 59）；**未扫码，linked 仍 false**，真实登录 / 历史 / ACK 仍属 v0.4 blocked。arm64 只编译未真机运行。详见 [docs/V0.3.6-BRIDGE-090.md](docs/V0.3.6-BRIDGE-090.md)。
 截图：[57 桥版本 0.2.0](screenshots/57-apk-v036-bridge-090.png) · [58 桥内 3 会话](screenshots/58-apk-v036-real-inbox.png) · [59 0.9.0 真实 QR](screenshots/59-apk-v036-qr-090.png)
 
-### Compose 原生 UI 预览（v0.3.11-compose-preview · outbox ACK 映射）
+### Compose 原生 UI 预览（v0.3.12-compose-preview · AI 网关 + 草稿审核）
 
-**下载**：[CtomallAI-Compose-preview-v0.3.11.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.11-compose-preview/CtomallAI-Compose-preview-v0.3.11.apk) · 本地 `release/CtomallAI-Compose-preview-v0.3.11.apk` · 13,615,465 bytes · SHA-256 `4b56ce41b542dca40bb76c3583a4a4ce2b753670df632c0c4188435291471d22`
+**下载**：[CtomallAI-Compose-preview-v0.3.12.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.12-compose-preview/CtomallAI-Compose-preview-v0.3.12.apk) · 本地 `release/CtomallAI-Compose-preview-v0.3.12.apk` · 13,631,849 bytes · SHA-256 `f40c99ce03914cba591c9285cff2a0bd93962762924e4b7e35491309858eb804`
 
-- 独立 `applicationId com.ctomall.ai.compose`，code 15；同一把 RSA 3072 密钥 / 同一证书 `f6163de8…d6a78a3`；Gradle 9.6.0 / Kotlin 2.3.21 / Compose BOM 2026.11.01；`assembleRelease` 成功。
-- 已有：消息 / 线程 / 我的 + AI 占位；发送、2s 轮询；outbox（linked=true 自动退避重试 15/30/60/120/300s、手动重试 / 移除）；PreviewCache 缓存回退；QA Mock 徽标。
-- **v0.3.11**：outbox 增加 `state`（queued / sent / delivered / read）与 `bridgeMsgId`；成功发送后保留「发送回执 · ACK 映射」卡，`reconcile` 从 `/api/messages` 的 fromMe 同文本消息状态更新 delivered→read。实测 QA Mock 发 `QA compose ack` → delivered（截图 74）→ read（截图 75）→ SharedPreferences `state=read`、`bridgeMsgId=mock-out-1-1797699114386`。
-- **仍未替换 WebView**：无 BridgeService/JNI、AI 审核 / 回执 / 凭据 / Keystore / OTA；自动 flush 只在线程页；无真实账号 / 真实 ACK；预览为独立 pre-release；`update.json` 仍 v0.3.6；`usesCleartextTraffic=true` 仍临时。
-截图：[74 delivered 回执](screenshots/74-apk-compose311-delivered.png) · [75 read 回执](screenshots/75-apk-compose311-read.png) · [72 自动重试](screenshots/72-apk-compose310-auto1.png) · [70 缓存线程](screenshots/70-apk-compose39-cache-thread.png) · 详情 [docs/V0.3.11-COMPOSE-ACK.md](docs/V0.3.11-COMPOSE-ACK.md)
+- 独立 `applicationId com.ctomall.ai.compose`，code 16；同一把 RSA 3072 密钥 / 同一证书 `f6163de8…d6a78a3`；Gradle 9.6.0 / Kotlin 2.3.21 / Compose BOM 2026.11.01；`assembleRelease` 成功。
+- 已有：消息 / 线程 / 发送 / outbox（自动退避重试、ACK 映射、发送回执、移除）/ 本地缓存回退 / QA Mock 徽标。
+- **v0.3.12**：AI 审阅从占位变为可用：AI 网关配置（endpoint / model / key）、上下文卡（最近 10 条消息 + 最后 3 条 incoming 为 sources）、「用 AI 起草回复」→ 草稿卡（可编辑正文 / 引用依据 / risk / 无效引用计数）→ 拒绝不发送 / 批准并发送才走 `/api/send`，成功 `trackSent`、失败入 outbox。只用 QA Mock 模型（qa-mock）验证；生成使用 `withContext(Dispatchers.IO)`。
+- **仍未替换 WebView**：没有 BridgeService/JNI、AI 运行回执落盘、Keystore（AI 配置仍是明文 SharedPreferences）、OTA updater；上下文用 selectedChat 或第一个会话；依赖主 App 或 QA Mock 的 8788。`update.json` 仍 v0.3.6；预览为独立 pre-release；`usesCleartextTraffic=true` 仍临时。
+截图：[76 Compose AI 草稿](screenshots/76-apk-compose312-ai-draft.png) · [77 批准并发送](screenshots/77-apk-compose312-ai-approved.png) · [74 delivered 回执](screenshots/74-apk-compose311-delivered.png) · [75 read 回执](screenshots/75-apk-compose311-read.png) · 详情 [docs/V0.3.12-COMPOSE-AI.md](docs/V0.3.12-COMPOSE-AI.md)
 
 **v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
 
@@ -76,7 +76,7 @@
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
 | 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.3.6](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.6) |
-| 看 Kotlin + Compose 原生预览（独立包） | [docs/V0.3.11-COMPOSE-ACK.md](docs/V0.3.11-COMPOSE-ACK.md) · [Release v0.3.11-compose-preview](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.11-compose-preview) |
+| 看 Kotlin + Compose 原生预览（独立包） | [docs/V0.3.12-COMPOSE-AI.md](docs/V0.3.12-COMPOSE-AI.md) · [Release v0.3.12-compose-preview](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.12-compose-preview) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
@@ -152,7 +152,7 @@ F:\wahtsapp-app
 │   ├── V0.3.5-AI-TRUST.md      Keystore AES-GCM key 迁移、AI 运行回执与审计证据
 │   ├── V0.3.6-BRIDGE-090.md    whatsapp-rust 0.9.0 升级、双 ABI 产物与运行时边界
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   75 张截图（H5 界面 + 桌面展示 + 49 张 APK 模拟器实拍）
+├── screenshots/                   77 张截图（H5 界面 + 桌面展示 + 51 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md
