@@ -1,0 +1,205 @@
+# Ctomall AI
+
+> **每一条询盘，都接得住。**
+>
+> 基于 `whatsapp-rust` 协议桥、带 AI 辅助的 WhatsApp 业务手机 App 设计。
+> 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 截图与自动验收。
+
+![Ctomall AI 首屏](screenshots/01-inbox.png)
+
+## Android 首发预览 APK（v0.1.0）
+
+**下载**：[CtomallAI-v0.1.0.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.1.0/CtomallAI-v0.1.0.apk)（本地也有 [release/CtomallAI-v0.1.0.apk](release/CtomallAI-v0.1.0.apk)）
+**仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
+**版本**：`0.1.0 (1)` · Android 8.0+ · 349,274 bytes · SHA-256 `f907707d0833d3461ff08c0b0652eb19f17487f25c5491b4259d14815ca21b69`
+
+这个 APK 是**可安装的 Android 原生外壳 + 内置 H5 设计原型**，并带真实的 **GitHub 在线一键升级**：
+
+- 启动自动检查 Release；「我的 → 检查更新」可手动检查；
+- 有新版本时弹出更新说明 → 立即更新 → 下载进度 → SHA-256 校验 → 系统安装器；
+- 第一次更新需要允许「安装未知应用」，授权返回后会自动继续安装已下载的包；
+- 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
+
+> **必须说清楚：v0.1.0 是设计预览版，尚未接入 whatsapp-rust 桥 / 真实 AI；** 所有消息、联系人、价格、用量都是演示数据。进入 App 后页面顶部有「设计预览 v0.1.0 · 演示数据，尚未接入真实 WhatsApp 桥」的常驻标识；桥接状态写「演示桥接 · 模拟在线」。真正接桥与 Compose 原生 UI 属于 v0.2+。详见 [docs/ANDROID.md](docs/ANDROID.md)。
+
+模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png)
+
+## 先看什么
+
+| 想看 | 打开 |
+|---|---|
+| 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
+| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.1.0](https://github.com/ctomall/ctomall-ai/releases/tag/v0.1.0) |
+| 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
+| 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
+| 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| 看自动验收结果 | [docs/QA.md](docs/QA.md) |
+| 看关键界面 | [screenshots/](screenshots/) · 桌面展示 [00-desktop.png](screenshots/00-desktop.png) |
+
+> 这是**设计原型**：所有客户、价格、通话、消息都是演示数据；不连接真实 WhatsApp、不调用真实 AI、不读取你手机上的任何内容。
+> 演示时钟锚定在 **2026-12-17 15:40（周四）** 并继续走动；这样「今天 16:00 到期」「等报价已逾期 1 天」等文案互相成立。首屏的日期与状态栏都使用这一演示快照。
+
+## 30 秒走一遍
+
+1. 打开首屏：大号结论条读「**4 条 AI 草稿，等你过目**」，次行「还有 4 位客户等你跟进，其中 1 位已逾期」，右上桥接器在线 42 ms。
+2. 点「**打开审阅台**」→ 第一条是 Ayesha Khan 的报价回复。点「**查看 3 个依据**」看到产品目录 C-102、客户原话和国际运费规则；点「修改」可改草稿。
+3. 点「**批准并发送**」：卡片收起，待审数从 4→3；回到消息页，结论条同步为「3 条 AI 草稿」；Ayesha 的会话里多了发出的绿色气泡、✓✓ 已送达。
+4. 或者点 Ayesha 会话：输入框上方是 AI 草稿卡，可切换「稳妥 / 推进 / 简短」三个口吻、修改、看依据、发送；也可以自己打字发一条。
+5. 点底部「**客户**」：到期队列按逾期与 AI 意向排序；点 Lucy 打开客户档案，看到评分依据、原话、下一步和时间线。
+6. 点底部「**通话**」：打开 Lucy 的摘要 → 要点 / 待办 → 「确认并加入客户记录」。
+7. 点底部「**我的**」→「whatsapp-rust 桥接器」→「**模拟断线**」：桥接器离线、首页出现橙色横幅；离线时发消息会进入「待发」队列；恢复连接后 900ms 自动补发并变为已送达。→「重新配对」可以看二维码与 8 位配对码流程。
+8. 在 Peshawari Kitchen 会话里：AI 已把一条「高风险账号，24 小时内点【开始验证】」的疑似钓鱼消息折叠成安全提醒；展开原文时链接也已被移除、不可点击。
+9. 点顶部搜索：可搜会话名、消息原文与译文；首屏筛选可切未读 / 高意向 / 待确认 / 已归档。
+
+所有状态变化都在同一个页面内真实联动（不是静态切图）：批准 / 拒绝 / 修改 / 换口吻 / 手动回复 / 断线 / 重连 / 配对 / 通话摘要 / 搜索 / 归档都有逻辑。
+
+## 为什么是这款 App
+
+截图里是 Ctomall 的真实 WhatsApp Business 账号：商业会话、通话、工具、归档混在一个标准 WhatsApp 界面里。业务员每天要回答的是：
+
+- 现在该处理谁？哪条询盘是高意向、今天到期、或者已经逾期？
+- AI 替我回了什么，我凭什么信？价格、交期、运费有没有来源？
+- 我点发送之后，whatsapp-rust 桥接器到底有没有把消息送到？断线时去哪了？
+
+所以这款 App 不是又一个聊天壳，也不是只会聊天的机器人：
+
+- **中国 UI 的习惯 + WhatsApp 的肌肉记忆**：底部五个 tab（消息 / 通话 / AI / 客户 / 我的）、圆形头像、浅色聊天气泡、底部输入栏。
+- **首屏结论条**只显示可计算、可行动的数字；没草稿时文案会换成「草稿都处理完了」并给下一步。
+- **AI 审阅台**把三种时态放一屏：顶部运行条（未来 / 现在）、待审草稿与三种动作（现在）、运行记录与费用回执（过去）。
+- **AI 草稿卡**钉在输入框上方，始终带风险说明、口吻与来源数；**不点批准，什么都不会发出去。AI 没有发送工具权限。**
+- **安全提醒**来自你截图里的那条钓鱼消息：识别、折叠、去链接化、指向 WhatsApp 官方入口。
+- **桥接器可信感**：在线 / 离线 / 待发队列 / 同步游标 / 心跳都是有出处的变量；断线时绝不假装在线，离线发送显示「待发」而不是假成功。
+- **视觉**：薄荷白 + WhatsApp 绿 + 一点柿橙色（表示「等你决定」），深绿墨色，大号编辑式数字；不用紫色 AI 霓虹、玻璃磨砂、星光图标或假人像照片。所有头像都是姓名首字母色块。
+
+## 目录
+
+```
+F:\wahtsapp-app
+├── index.html                     可点击原型入口（手机 390×844 基准；桌面显示手机框）
+├── assets/
+│   ├── styles.css                 设计 token + 全部组件样式（含 reduced-motion / safe-area）
+│   ├── data.js                    演示数据（聊天 / 消息 / 草稿 / 线索 / 通话 / runs）
+│   ├── app.js                     状态机、渲染与交互（零依赖）
+│   ├── app-icon.svg
+│   └── fonts/                     Geist、Geist Mono、Noto Sans SC 子集 + OFL 许可
+├── docs/
+│   ├── PRODUCT.md                 产品定义（用户 / 首屏结论条 / 数据地板 / 验收）
+│   ├── DESIGN.md                  设计系统、组件、状态、可访问性
+│   ├── ARCHITECTURE.md            whatsapp-rust 桥、事件 / outbox / 数据模型、AI Orchestrator、安全
+│   ├── ANDROID.md                 APK、原生外壳、GitHub OTA、签名与版本发布
+│   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
+├── screenshots/                   28 张截图（H5 界面 + 桌面展示 + 2 张 APK 模拟器实拍）
+├── tools/
+│   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
+│   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md
+│   ├── serve.mjs                  本地静态服务（默认 5173）
+│   ├── fix-zip-paths.mjs          修正 aapt2 在 Windows 上生成的 APK asset 反斜杠路径
+│   └── publish-android.ps1        按 last-build.json 生成 update.json 并发布 GitHub Release
+├── android/                       Android 原生外壳源码（Java + aapt2/d8 构建脚本，非 Gradle）
+├── release/                       本地 APK 产物（gitignore；同时上传到 GitHub Release）
+├── CHANGELOG.md                   版本记录
+├── .workbench/spec.md             定义稿（字段、写入者、页面树、冷启动等）
+└── .finesse/log.json              本地构建记录
+```
+
+## 原型里能实际操作的东西
+
+| 路径 | 可验证的变化 |
+|---|---|
+| 审阅台 → 依据 / 修改 | 依据 sheet（3 个来源）；textarea 修改保存 → `edited`；换口吻 → 文本 / 选中态变化 |
+| 审阅台 / 会话 → 批准 → 发送 | draft pending → sending → sent；outbox 消息 → delivered；待审数、tab 徽标、首屏结论条 +1/-1 同步；卡片收起 |
+| 拒绝 | draft → rejected；不创建消息；toast 说明未发送 |
+| 手动发消息 | 新消息入会话、摘要更新；该会话 AI 草稿 `superseded` 并收起 |
+| 我的 → 桥接诊断 | 在线 / 离线切换；断线横幅；发送 → 待发；恢复 → 补发；重新配对 → 二维码 → 握手 → 成功自动返回 |
+| 8 位配对码 | 手机号校验；生成 `K7M4 92QX`；模拟输入；握手；同步 |
+| 客户 | 阶段筛选 / 到期筛选 / 客户档案 / 去聊天（可叠层返回） |
+| 通话 | 摘要 sheet；确认加入客户记录；相关 run 从 partial → done；未接来电明确无摘要 |
+| 安全提醒 | 折叠 / 展开（链接始终不可点）；显示官方检查入口 |
+| 搜索 | 搜「样品」等；会话命中与消息命中；空查询显示最近搜索建议 |
+| 我的 → AI 规则 / 用量 / 隐私 / 关于 | FAQ 自动回复与每日摘要 switch 可切换；规则锁定 pill 不可关；用量与预算回执 |
+| 附件菜单 | 六个入口只给「原生版才会打开系统选择器」的诚实 toast |
+
+## 自动化验收
+
+```powershell
+node tools/qa.mjs
+```
+
+- 依赖：Node 24+（使用内置 `WebSocket`）和本机 Chrome；无需 npm install。
+- 默认读取 `C:/Program Files/Google/Chrome/Application/chrome.exe`，可用环境变量 `CHROME_PATH` 指定。
+- 脚本用真实 DOM 点击在 390×844（DPR 2）手机视口操作，输出 `screenshots/*.png`，并写入 [docs/QA.md](docs/QA.md)。
+- 最近一次：**56 条断言全部通过**，0 console error；390×844 与 375×667 均无横向溢出，可见交互按钮无 `<44px` 命中区。
+
+手动预览：
+
+```powershell
+node tools/serve.mjs
+# http://127.0.0.1:5173/
+```
+手机与电脑同一 Wi-Fi 时，终端会打印局域网地址；用手机浏览器打开即可。真实 Android 上建议 Chrome；Safari 对 `backdrop-filter` 等有差异（它只是视觉增强，不影响功能）。
+
+## 技术路线（更细见 ARCHITECTURE）
+
+```
+Android App（生产 Compose；本次原型 H5）
+   │
+   ├─ Domain Store（Room/SQLite）：chats · messages · outbox · ai_drafts · leads · runs
+   │
+   ├─ whatsapp-rust 0.9.x（内嵌 .so / JNI）
+   │     MobileCompanion（g.whatsapp.net:443，TCP）
+   │     配对 · 历史同步 · E2EE 收发 · ACK / 回执
+   │     会话凭据在本机加密 SQLite，Keystore 包裹密钥
+   │
+   ├─ BridgeService（Android 前台服务）
+   │     连接状态机 · 心跳 · 指数退避 · 429 冷却 · 重连补发
+   │     本地 API / SSE：seq 事件流、幂等 outbox
+   │
+   └─ AI Orchestrator（没有任何发送工具）
+         上下文 + 本地检索（目录 / 政策 / 原话）
+         → Model Gateway（默认 deepseek-chat，可换）→ JSON schema
+         → 校验来源 / 价格 / 承诺 → ai_drafts pending_review + evidence
+         → 用户批准 → outbox → BridgeService → 客户
+```
+
+- 依据：`whatsapp-rust` 0.9.0 是 MIT、Rust 1.95、crates.io 2026-12-18 发布的异步 WhatsApp Web 客户端库，README 自述支持扫码 / 配对码、E2EE 私聊群聊、媒体、回执、历史同步、联系人、隐私与可选通话。**非官方**，可能违反 Meta 服务条款并带来账号限制风险。
+- 既有 Ctomall 工程已用 `whatsapp-rust` 做 Android 内嵌 `.so`（前台服务保活，本地 HTTP 回环 + SQLite）；其记录显示目标网络中 `MobileCompanionSession` 可完成真机扫码登录。本项目沿用该路线，并明确要求把历史同步、去重、outbox、AI 审核闭环补齐。
+- 原型不是最终 UI 壳；生产 UI 用 Kotlin / Compose，H5 是设计规格与自动验收参照。
+- 没有引入服务器端桥：v1 让凭据只留在手机；未来多坐席再拆云端 sidecar；官方 WhatsApp Cloud API 适配器接口保留。
+- Android 首发预览版的真实现状：原生 Activity + WebView 壳 + GitHub OTA；**真桥接入排在 v0.2**。不要把演示界面当作已上线系统。
+
+## Android 构建与在线升级（v0.1.0）
+
+```powershell
+# 构建（需要 JDK 17 + Android SDK build-tools 36 + platforms/android-36）
+powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 1 -VersionName 0.1.0
+# 产物: release\CtomallAI-v0.1.0.apk
+
+# 发布（先创建好 ctomall/ctomall-ai 仓库并 push main）
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.1.0
+```
+
+- 更新检查与下载只认 HTTPS GitHub Release；更新包必须通过清单中的 SHA-256 校验。
+- 签名私钥保存在 `android/signing/`（已 gitignore），**不要提交或丢失**；同一密钥才能覆盖升级。
+- 上传的 `update.json` 同时放在仓库根与 Release 资产里；App 读取 `releases/latest/download/update.json`。
+- 首次打开「检查更新」若网络不可达会明确报错；不会假报「已是最新」。
+- 详细接口、安装步骤、验收与下一版路线见 [docs/ANDROID.md](docs/ANDROID.md)。
+
+## 设计与安全边界（摘要）
+
+- **AI 只起草，不发送。** 发送必须由用户点击；草稿有 `evidence[]`（产品目录 / 客户原话 / 规则）；找不到来源就标「需要你确认」。
+- **不编造。** 运费与到货承诺未经货代确认，草稿明说会向货代确认；草稿的 risk note 显式提醒；不会在 UI 显示「准确率 98%」这类假精确数字。
+- **Prompt injection 防御。** 客户消息 / 目录文本是不可信数据，放在结构化数据区而不是 system；v1 模型没有任何工具；校验器拦截外部链接、账号验证码要求等。
+- **隐私。** 凭据不外传、不进模型；只发送当前会话相关片段 + 检索到的知识；数据与隐私 sheet 说明保留与断开方式。
+- **非官方协议风险。** 「我的」/ 桥接诊断 / 关于都有显著提示：业务专号、控制频率、不群发不骚扰；上线前需法务评估。
+- **原型边界。** H5 没有推送、系统文件选择、真实语音 / 视频通话；真实账号接入需要真机验证与 Phase 1 的桥升级。详见 `ARCHITECTURE.md` 第 10–11 节。
+
+## 设计 / 素材许可
+
+- 界面与代码：本项目产物。
+- 拉丁字体 [Geist / Geist Mono](https://fonts.google.com/specimen/Geist)（SIL OFL 1.1；许可在 `assets/fonts/OFL-Geist.txt`）。
+- 中文子集字体 Noto Sans SC（SIL OFL 1.1；见 `assets/fonts/OFL-NotoSansSC.txt`）。子集只包含界面使用的汉字，回退到系统中文。
+- 图标为项目内联 SVG（自绘线性图标），没有引入图标库或第三方插画；头像为姓名首字母色块，无外部图片。
+
+## 许可 / 声明
+
+这是设计与原型仓库。`whatsapp-rust` 及其相关项目有各自许可；WhatsApp 是 Meta 的商标。Ctomall AI 不是 WhatsApp / Meta 官方产品，也不代表其认可。生产使用前请完成服务条款、数据保护与账号风险的法律评估。

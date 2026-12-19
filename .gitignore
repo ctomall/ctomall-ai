@@ -1,0 +1,11 @@
+.finesse/
+node_modules/
+*.log
+screenshots/_wip-*
+tools/_session_dump.txt
+android/build/
+android/assets/www/
+android/signing/
+android/local.properties
+android/_icon.html
+release/

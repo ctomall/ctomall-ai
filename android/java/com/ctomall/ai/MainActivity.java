@@ -1,0 +1,302 @@
+package com.ctomall.ai;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.ProgressDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.File;
+import java.util.Locale;
+
+/**
+ * Ctomall AI v0.1 preview shell.
+ *
+ * The product design is shipped as the bundled H5 prototype in assets/www. This
+ * native Activity owns the immersive window, back-handling, safe URL policy and
+ * the GitHub OTA updater. It deliberately does NOT claim to bridge WhatsApp yet:
+ * the page shows a "设计预览 / 演示数据" banner in this shell.
+ */
+public class MainActivity extends Activity {
+    private static final String START_URL = "file:///android_asset/www/index.html";
+    private WebView webView;
+    private File pendingApk;
+    private volatile boolean checking = false;
+    private boolean autoChecked = false;
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#F5F8F2"));
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+        settings.setAllowFileAccessFromFileURLs(true);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setTextZoom(100);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleUri(request.getUrl());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleUri(Uri.parse(url));
+            }
+        });
+        webView.setWebChromeClient(new WebChromeClient());
+        webView.addJavascriptInterface(new NativeBridge(), "CtomallNative");
+        setContentView(webView);
+        // DecorView exists only after setContentView; calling getInsetsController()
+        // before that throws on some Android builds.
+        enterImmersive();
+        webView.loadUrl(START_URL);
+
+        // Silent automatic check on launch. Manual checks via 我的 → 检查更新.
+        uiHandler.postDelayed(() -> {
+            if (!autoChecked) {
+                autoChecked = true;
+                checkForUpdates(false);
+            }
+        }, 2200);
+    }
+
+    private boolean handleUri(Uri uri) {
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        String value = uri.toString();
+        if ("file".equalsIgnoreCase(scheme) && value.startsWith("file:///android_asset/")) {
+            return false;
+        }
+        if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException ignored) {
+                Toast.makeText(this, "没有可打开该链接的应用", Toast.LENGTH_SHORT).show();
+            }
+            return true;
+        }
+        // Never let bundled content navigate to arbitrary custom schemes.
+        return true;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void enterImmersive() {
+        Window window = getWindow();
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            window.getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) enterImmersive();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        enterImmersive();
+        // Returning from the "install unknown apps" settings screen: continue the
+        // already downloaded update without making the user tap check again.
+        if (pendingApk != null && pendingApk.exists() && Updater.canInstall(this)) {
+            File apk = pendingApk;
+            pendingApk = null;
+            Updater.install(this, apk);
+        }
+    }
+
+    private final class NativeBridge {
+        @JavascriptInterface
+        public String getVersionName() {
+            return Updater.currentVersionName(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public int getVersionCode() {
+            return Updater.currentVersionCode(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void checkForUpdate() {
+            runOnUiThread(() -> checkForUpdates(true));
+        }
+    }
+
+    private void checkForUpdates(final boolean manual) {
+        if (checking) {
+            if (manual) Toast.makeText(this, "正在检查更新…", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        checking = true;
+        new Thread(() -> {
+            try {
+                JSONObject manifest = Updater.fetch(Updater.UPDATE_URL);
+                final int latest = manifest.optInt("versionCode", 0);
+                final int current = Updater.currentVersionCode(this);
+                runOnUiThread(() -> {
+                    checking = false;
+                    if (latest > current) {
+                        showUpdateDialog(manifest);
+                    } else if (manual) {
+                        Toast.makeText(this, "已是最新版本 v" + Updater.currentVersionName(this), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (final Exception error) {
+                runOnUiThread(() -> {
+                    checking = false;
+                    if (manual) {
+                        new AlertDialog.Builder(this)
+                                .setTitle("检查更新失败")
+                                .setMessage("无法连接 GitHub 更新服务：\n" + safeMessage(error) + "\n\n请确认网络可以访问 github.com 后重试。")
+                                .setPositiveButton("知道了", null)
+                                .show();
+                    }
+                });
+            }
+        }, "ctomall-update-check").start();
+    }
+
+    private static String safeMessage(Exception error) {
+        String message = error.getMessage();
+        return message == null ? error.getClass().getSimpleName() : message;
+    }
+
+    private void showUpdateDialog(JSONObject manifest) {
+        String versionName = manifest.optString("versionName", "?");
+        long size = manifest.optLong("size", 0);
+        String notes = manifest.optString("notes", "发现新版本");
+        String message = notes
+                + "\n\n当前版本 v" + Updater.currentVersionName(this) + "  →  最新版本 v" + versionName
+                + (size > 0 ? "\n安装包大小：" + String.format(Locale.ROOT, "%.2f MB", size / 1048576.0) : "")
+                + "\n下载后会校验 SHA-256，再交给 Android 系统安装器。";
+        new AlertDialog.Builder(this)
+                .setTitle("发现新版本 v" + versionName)
+                .setMessage(message)
+                .setPositiveButton("立即更新", (dialog, which) -> downloadUpdate(manifest))
+                .setNegativeButton("稍后", null)
+                .show();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void downloadUpdate(JSONObject manifest) {
+        final String label = manifest.optString("versionName", "更新");
+        final ProgressDialog progress = new ProgressDialog(this);
+        progress.setTitle("正在下载更新 v" + label);
+        progress.setMessage("准备下载…");
+        progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
+        progress.setMax(100);
+        progress.setProgress(0);
+        progress.setCancelable(false);
+        progress.setCanceledOnTouchOutside(false);
+        progress.show();
+
+        new Thread(() -> {
+            try {
+                File apk = Updater.download(this, manifest, (read, total) -> {
+                    final int percent = total > 0 ? (int) Math.min(100, Math.round(read * 100.0 / total)) : -1;
+                    runOnUiThread(() -> {
+                        if (!progress.isShowing()) return;
+                        progress.setMessage(percent >= 0 ? percent + "%" : "正在下载…");
+                        if (percent >= 0) progress.setProgress(percent);
+                    });
+                });
+                runOnUiThread(() -> {
+                    try { progress.dismiss(); } catch (Exception ignored) {}
+                    pendingApk = apk;
+                    if (Updater.canInstall(this)) {
+                        pendingApk = null;
+                        Updater.install(this, apk);
+                    } else {
+                        Toast.makeText(this, "更新已下载。请允许本应用安装未知应用，返回后会自动安装。", Toast.LENGTH_LONG).show();
+                        Updater.openInstallPermission(this);
+                    }
+                });
+            } catch (final Exception error) {
+                runOnUiThread(() -> {
+                    try { progress.dismiss(); } catch (Exception ignored) {}
+                    new AlertDialog.Builder(this)
+                            .setTitle("更新失败")
+                            .setMessage("下载或校验更新包失败：\n" + safeMessage(error))
+                            .setPositiveButton("知道了", null)
+                            .show();
+                });
+            }
+        }, "ctomall-update-download").start();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView == null) {
+            super.onBackPressed();
+            return;
+        }
+        // Let the H5 state machine close its top sheet/screen first. If it has
+        // nothing left to close, leave the app.
+        webView.evaluateJavascript(
+                "(function(){try{return (window.CTOMALL && CTOMALL.handleBack) ? String(CTOMALL.handleBack()) : 'false';}catch(e){return 'false';}})()",
+                value -> {
+                    boolean handled = value != null && value.contains("true");
+                    if (!handled) MainActivity.super.onBackPressed();
+                });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.removeJavascriptInterface("CtomallNative");
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+}
