@@ -127,7 +127,9 @@ android/
 - `apksigner verify --verbose --print-certs`：v2 true、v3 true，1 个 signer `CN=Ctomall AI…`；证书 SHA-256 见上。
 - 安装到两套模拟器之一（`emulator-5554`，Android 16 / API 36，x86_64），`am start` 返回 `Status: ok`、`LaunchState: COLD`。
 - 启动截图：[25-apk-inbox.png](../screenshots/25-apk-inbox.png)（带 preview banner，WebView 正常渲染、字体与图标正常）；点底部 AI： [26-apk-ai-review.png](../screenshots/26-apk-ai-review.png)。
-- 启动后 logcat 无 FATAL；`MainActivity` 保持前台。返回键、更新检查与未知来源安装的实际交互见 Release 验证一节 / 手工验证。
+- 启动后 logcat 无 FATAL；按系统返回键从「我的」回到消息 tab，仍在 `MainActivity`（H5 的 `handleBack` 被原生调用）。
+- 在模拟器里点「我的 → 检查更新」，2 秒内出现原生 toast「**已是最新版本 v0.1.0**」——证明它成功读取了 GitHub Release 的 `releases/latest/download/update.json`，并把版本号与已安装包比较；截图：[27-apk-update-latest.png](../screenshots/27-apk-update-latest.png)。
+- **尚未端到端实测**：「发现新版本 → 下载进度 → SHA-256 → 系统安装器 → 覆盖安装」这一段。代码路径已实现（沿用既有 Ctomall OTA 流程并增加 HTTPS / 重定向 / SHA-256 的显式校验），但要等发布下一个 versionCode 后，用一台已装 v0.1.0 的设备验证并确认签名一致、能覆盖升级。在那之前不要把它宣称为「升级成功已验证」。
 - 浏览器版 H5 的 56 条断言仍全部通过（`docs/QA.md`）。
 
 ## 6. 下一版（路线）
@@ -141,4 +143,3 @@ android/
 5. 每次发布保持相同的 `versionCode` 单调递增与签名，以便现有 GitHub OTA 直接升级到 v0.2、v0.3……
 
 注意：接真桥后 `usesCleartextTraffic` 等设置需要重新审查（本版只使用 HTTPS OTA；真实桥是 Rust TCP 层，不经过 WebView）。`v0.1.0` 的 WebView 预览壳不是最终安全边界。
-

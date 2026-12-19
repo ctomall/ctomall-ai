@@ -61,8 +61,12 @@ if ($LASTEXITCODE -eq 0) {
 }
 
 # Create the release if missing, otherwise replace its assets.
-& gh release view $Tag --repo $Repo *> $null
-if ($LASTEXITCODE -ne 0) {
+# gh writes "release not found" to stderr for a missing tag; that is an expected
+# probe, so temporarily continue instead of treating it as a terminating error.
+$ErrorActionPreference = 'Continue'
+& gh release view $Tag --repo $Repo 2>$null | Out-Null
+$releaseExists = ($LASTEXITCODE -eq 0)
+if (-not $releaseExists) {
     & gh release create $Tag $apk (Join-Path $root 'update.json') --repo $Repo --title "Ctomall AI $Tag" --notes $Notes
     if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
     Write-Host "created release $Tag"

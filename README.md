@@ -22,7 +22,7 @@
 
 > **必须说清楚：v0.1.0 是设计预览版，尚未接入 whatsapp-rust 桥 / 真实 AI；** 所有消息、联系人、价格、用量都是演示数据。进入 App 后页面顶部有「设计预览 v0.1.0 · 演示数据，尚未接入真实 WhatsApp 桥」的常驻标识；桥接状态写「演示桥接 · 模拟在线」。真正接桥与 Compose 原生 UI 属于 v0.2+。详见 [docs/ANDROID.md](docs/ANDROID.md)。
 
-模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png)
+模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [检查更新：已是最新版本](screenshots/27-apk-update-latest.png)
 
 ## 先看什么
 
@@ -88,7 +88,7 @@ F:\wahtsapp-app
 │   ├── ARCHITECTURE.md            whatsapp-rust 桥、事件 / outbox / 数据模型、AI Orchestrator、安全
 │   ├── ANDROID.md                 APK、原生外壳、GitHub OTA、签名与版本发布
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   28 张截图（H5 界面 + 桌面展示 + 2 张 APK 模拟器实拍）
+├── screenshots/                   29 张截图（H5 界面 + 桌面展示 + 3 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md
