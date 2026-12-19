@@ -66,13 +66,19 @@ if ($LASTEXITCODE -eq 0) {
 $ErrorActionPreference = 'Continue'
 & gh release view $Tag --repo $Repo 2>$null | Out-Null
 $releaseExists = ($LASTEXITCODE -eq 0)
+$notesPath = Join-Path $root 'android\build\release-notes.md'
+[IO.File]::WriteAllText($notesPath, $Notes, (New-Object System.Text.UTF8Encoding($false)))
 if (-not $releaseExists) {
-    & gh release create $Tag $apk (Join-Path $root 'update.json') --repo $Repo --title "Ctomall AI $Tag" --notes $Notes
+    # Use --notes-file: passing multi-line notes (with JSON quotes / backticks) as one
+    # Windows argument is unreliable and made gh look for a bogus filename in v0.3.0.
+    & gh release create $Tag $apk (Join-Path $root 'update.json') --repo $Repo --title "Ctomall AI $Tag" --notes-file $notesPath
     if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
     Write-Host "created release $Tag"
 } else {
     & gh release upload $Tag $apk (Join-Path $root 'update.json') --repo $Repo --clobber
     if ($LASTEXITCODE -ne 0) { throw 'gh release upload failed' }
+    & gh release edit $Tag --repo $Repo --notes-file $notesPath
+    if ($LASTEXITCODE -ne 0) { throw 'gh release edit failed' }
     Write-Host "updated release $Tag assets"
 }
 
