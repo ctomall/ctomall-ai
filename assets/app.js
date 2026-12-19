@@ -37,7 +37,7 @@
   // hide the mock status bar entirely so there is only one top bar, even when
   // the OS keeps its status bar visible (some OEMs / after permission dialogs).
   if (NATIVE) document.documentElement.classList.add("native-shell");
-  let APP_VERSION = "0.3.2";
+  let APP_VERSION = "0.3.3";
   try {
     if (NATIVE && typeof NATIVE.getVersionName === "function") APP_VERSION = String(NATIVE.getVersionName());
   } catch (_) {}
@@ -1034,6 +1034,7 @@
       activeJid: "",
       draft: "",
       linked: false,
+      mock: false,
       status: "starting",
       session: null,
       loading: true,
@@ -1102,15 +1103,20 @@
 
   function realOutboxRow(row) {
     const busy = Boolean(ui.real && ui.real.retryingId === row.id);
+    const nextAt = Number(row.nextRetryAt || 0);
+    const retryHint = Number(row.attempts || 0) < 5 && nextAt > Date.now() ? " · 下次自动 " + realClock(nextAt, true) : "";
     const meta = busy
       ? "正在重试…"
-      : "尝试 " + (row.attempts == null ? 0 : row.attempts) + " 次 · " + (row.lastError || "待重试");
+      : "尝试 " + (row.attempts == null ? 0 : row.attempts) + " 次" + retryHint + " · " + (row.lastError || "待重试");
     return `<div class="real-outbox-row">
       <div class="real-outbox-main">
         <b>${esc(row.text || "")}</b>
         <small>${esc(meta)}</small>
       </div>
-      <button class="real-outbox-retry" type="button" data-action="real-outbox-retry" data-outbox="${esc(row.id || "")}"${busy ? " disabled" : ""}>${busy ? "重试中" : "重试"}</button>
+      <div class="real-outbox-actions">
+        <button class="real-outbox-cancel" type="button" data-action="real-outbox-cancel" data-outbox="${esc(row.id || "")}"${busy ? " disabled" : ""}>移除</button>
+        <button class="real-outbox-retry" type="button" data-action="real-outbox-retry" data-outbox="${esc(row.id || "")}"${busy ? " disabled" : ""}>${busy ? "重试中" : "重试"}</button>
+      </div>
     </div>`;
   }
 
@@ -1119,6 +1125,7 @@
     if (r.activeJid) return realThreadTemplate(r);
     const chats = Array.isArray(r.chats) ? r.chats : [];
     const linked = Boolean(r.linked);
+    const mock = Boolean(r.mock);
     const loading = Boolean(r.loading);
     const status = r.status || "starting";
     const body = loading && !chats.length
@@ -1137,13 +1144,15 @@
           <p class="kicker">REAL BRIDGE DATA · v${esc(APP_VERSION)}</p>
           <h1 class="real-title">${chats.length} 个会话，${r.cached ? "来自本地缓存。" : "来自本机 Rust 桥。"}</h1>
           <div class="real-state-row">
-            <span class="pill ${linked ? "green" : "needs"}">${linked ? "已登录真实账号" : "未登录 · 桥内回放"}</span>
+            <span class="pill ${linked && !mock ? "green" : "needs"}">${mock ? "QA Mock · 非真实账号" : linked ? "已登录真实账号" : "未登录 · 桥内回放"}</span>
             <span class="real-state-code mono">status ${esc(status)} · ${chats.length} chats</span>
             ${r.outboxCount ? `<span class="pill needs">待发 ${esc(r.outboxCount)}</span>` : ""}
           </div>
-          <p class="real-disclaimer">${linked
-            ? "这些会话直接从本机桥的 /api/chats 读取。历史同步 / 完整消息 / ACK 仍需用真实账号逐项验收。"
-            : "当前 linked=false。下面是桥内测试种子 / 回放（POST /api/demo/seed 写入），由本机桥 /api/chats 返回；它们不是从 WhatsApp 账号同步来的真实消息。"}</p>
+          <p class="real-disclaimer">${mock
+            ? "QA Mock 桥返回 linked=true 的测试数据：用来验证 outbox 自动重试与 ACK 状态机，不是真实 WhatsApp 账号，也不是真实消息。"
+            : linked
+              ? "这些会话直接从本机桥的 /api/chats 读取。历史同步 / 完整消息 / ACK 仍需用真实账号逐项验收。"
+              : "当前 linked=false。下面是桥内测试种子 / 回放（POST /api/demo/seed 写入），由本机桥 /api/chats 返回；它们不是从 WhatsApp 账号同步来的真实消息。"}</p>
         </div>
         ${r.cached ? `<div class="real-cache-note">${ic("shield")}<span>桥暂不可用，正在显示本地缓存 · 同步于 ${esc(realClock(r.cacheAt, true))}</span></div>` : ""}
         ${r.error ? `<div class="real-error">${ic("shield")}<span>${esc(r.error)}</span></div>` : ""}
@@ -1159,6 +1168,7 @@
     const name = (chat && chat.name) || realShortJid(r.activeJid);
     const messages = Array.isArray(r.messages) ? r.messages : [];
     const linked = Boolean(r.linked);
+    const mock = Boolean(r.mock);
     const msgBody = r.threadLoading && !messages.length
       ? `<div class="real-loading"><span class="spin-ring" aria-hidden="true"></span><span>正在读取 /api/messages…</span></div>`
       : messages.length
@@ -1172,8 +1182,8 @@
       </header>
       <div class="screen-scroll chat-scroll real-thread" id="realScroll">
         <div class="real-thread-banner">
-          <span class="pill ${linked ? "green" : "needs"}">${linked ? "已登录真实账号" : "未登录 · 桥内回放"}</span>
-          <span>${linked ? "来自本机桥 /api/messages" : "桥内测试种子，不是真实 WhatsApp 同步"}</span>
+          <span class="pill ${linked && !mock ? "green" : "needs"}">${mock ? "QA Mock · 非真实账号" : linked ? "已登录真实账号" : "未登录 · 桥内回放"}</span>
+          <span>${mock ? "Mock 桥 QA 数据 · 仅验证 outbox / ACK 状态机" : linked ? "来自本机桥 /api/messages" : "桥内测试种子，不是真实 WhatsApp 同步"}</span>
         </div>
         ${r.threadCached ? `<div class="real-cache-note">${ic("shield")}<span>桥暂不可用，正在显示本地缓存 · 同步于 ${esc(realClock(r.threadCacheAt, true))}</span></div>` : ""}
         ${r.threadError ? `<div class="real-error">${ic("shield")}<span>${esc(r.threadError)}</span></div>` : ""}
@@ -1198,7 +1208,7 @@
 
   function realInboxSig(r) {
     return JSON.stringify([
-      r.chats, r.messages, r.activeJid, r.status, r.linked,
+      r.chats, r.messages, r.activeJid, r.status, r.linked, r.mock,
       r.loading, r.error, r.threadLoading, r.threadError,
       r.cached, r.cacheAt, r.threadCached, r.threadCacheAt,
       r.outbox, r.outboxCount
@@ -1227,6 +1237,7 @@
       if (se && se.session) {
         next.session = se.session;
         next.linked = Boolean(se.session.linked);
+        next.mock = Boolean(se.session.mock);
         if (se.session.status) next.status = se.session.status;
       } else if (se && se.error) {
         error = String(se.error);
@@ -1257,6 +1268,19 @@
       }
     } catch (errorCaught) {
       error = String((errorCaught && errorCaught.message) || errorCaught);
+    }
+    if (next.linked) {
+      try {
+        const flush = parseJsonSafe(NATIVE.realOutboxAutoFlush());
+        if (flush && Number(flush.attempted) > 0) {
+          clearTimeout(ui.realAutoTimer);
+          ui.realAutoTimer = setTimeout(() => {
+            if (topScreen() && topScreen().type === "realinbox") refreshRealInbox(true);
+          }, 500);
+        }
+      } catch (flushError) {
+        // Auto flush is best-effort; the queue stays persisted for manual retry.
+      }
     }
     try {
       const allOutbox = parseJsonSafe(NATIVE.realOutboxList(""));
@@ -1383,6 +1407,11 @@
     const result = parseJsonSafe(raw) || { error: String(raw) };
     if (result && result.ok) {
       r.draft = "";
+      try {
+        NATIVE.realOutboxTrackSent(r.activeJid, text);
+      } catch (trackError) {
+        // ACK tracking is best-effort; the bridge's own message status remains visible.
+      }
       r.notice = "已交给真实桥发送。等待桥通过 /api/messages 回写；ACK 状态以桥为准。";
       r.noticeKind = "";
     } else {
@@ -1431,6 +1460,29 @@
       r.noticeKind = "error";
     }
     r.retryingId = "";
+    r.sig = "";
+    renderAll();
+    scrollRealToBottom();
+    refreshRealInbox(true);
+  }
+
+  function cancelRealOutbox(id) {
+    const r = ui.real;
+    if (!r || !id || r.retryingId) return;
+    let raw = "";
+    try {
+      raw = NATIVE.realOutboxCancel(id);
+    } catch (error) {
+      raw = JSON.stringify({ error: String((error && error.message) || error) });
+    }
+    const result = parseJsonSafe(raw) || { error: String(raw) };
+    if (result && result.ok) {
+      r.notice = "已从待发队列移除（未发送）。";
+      r.noticeKind = "";
+    } else {
+      r.notice = "移除失败：" + String((result && result.error) || raw || "未知错误");
+      r.noticeKind = "error";
+    }
     r.sig = "";
     renderAll();
     scrollRealToBottom();
@@ -1848,8 +1900,8 @@
   function aboutSheet() {
     return {
       title: "关于这个原型",
-      sub: "Ctomall AI · v0.3.2 · 2026-12-19",
-      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.2 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages，并能尝试 /api/send；没有扫码登录时显示桥内回放（linked=false），发送会显示桥返回的 not connected。桥快照会缓存到本机 SQLite；失败的发送进入持久待发队列（仍不算已发送）。真实账号下的历史同步 / 收发 / AI 联动仍待验证。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
+      sub: "Ctomall AI · v0.3.3 · 2026-12-19",
+      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.3 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages，并能尝试 /api/send；没有扫码登录时显示桥内回放（linked=false），发送会显示桥返回的 not connected。桥快照会缓存到本机 SQLite；失败的发送进入持久待发队列，回到已连接桥时按退避自动重试；桥回写 fromMe 消息后映射 delivered/read。真实账号下的历史同步 / 收发 / AI 联动仍待验证。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
         <div class="detail-card">
           <div class="signal-list">
             <div class="signal-item">${ic("check")}<span>先读「消息」首屏的结论条，再点「打开审阅台」批准一条草稿。</span></div>
@@ -2585,6 +2637,9 @@
         break;
       case "real-outbox-retry":
         retryRealOutbox(t.dataset.outbox);
+        break;
+      case "real-outbox-cancel":
+        cancelRealOutbox(t.dataset.outbox);
         break;
       default:
         break;

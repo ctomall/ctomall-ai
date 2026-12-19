@@ -1,21 +1,21 @@
-# Ctomall AI · Android v0.3.2 · 双层顶部修复、真实桥接与本地 outbox
+# Ctomall AI · Android v0.3.3 · outbox 自动重试、ACK 映射与真实桥接
 
 > 当前可安装 APK：**Android 原生外壳（已修复双层顶部）+ 真实 whatsapp-rust 内嵌桥 + 桥内消息读路径 + 本机 SQLite 缓存 / 持久 outbox + GitHub 在线一键升级**。
 >
-> 发布仓库：<https://github.com/ctomall/ctomall-ai> · Release：<https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.2>
-> 本轮修复：[V0.3.2-TOPBAR.md](./V0.3.2-TOPBAR.md) · 本地缓存 / outbox：[V0.3.1-DOMAIN-STORE.md](./V0.3.1-DOMAIN-STORE.md) · 桥内读路径：[V0.3-BRIDGE-INBOX.md](./V0.3-BRIDGE-INBOX.md)
+> 发布仓库：<https://github.com/ctomall/ctomall-ai> · Release：<https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.3>
+> 本轮验证：[V0.3.3-OUTBOX-ACK.md](./V0.3.3-OUTBOX-ACK.md) · 顶层修复：[V0.3.2-TOPBAR.md](./V0.3.2-TOPBAR.md) · 本地缓存 / outbox：[V0.3.1-DOMAIN-STORE.md](./V0.3.1-DOMAIN-STORE.md) · 桥内读路径：[V0.3-BRIDGE-INBOX.md](./V0.3-BRIDGE-INBOX.md)
 
 | 项 | 值 |
 |---|---|
 | 应用名 / 包名 | Ctomall AI / `com.ctomall.ai` |
-| versionName / versionCode | `0.3.2` / `6` |
-| APK 文件 | `release/CtomallAI-v0.3.2.apk`（不提交进 git；本地保留并作为 Release 资产上传） |
-| 大小 | 9,028,930 bytes（约 8.6 MiB；含两套 ABI 的真实桥 .so） |
-| SHA-256 | `7757f56f4a919a7984f8e7b9f45891167a38d4ef8245950958411715ba5abd89` |
-| 下载 | <https://github.com/ctomall/ctomall-ai/releases/download/v0.3.2/CtomallAI-v0.3.2.apk> |
+| versionName / versionCode | `0.3.3` / `7` |
+| APK 文件 | `release/CtomallAI-v0.3.3.apk`（不提交进 git；本地保留并作为 Release 资产上传） |
+| 大小 | 9,033,026 bytes（约 8.6 MiB；含两套 ABI 的真实桥 .so） |
+| SHA-256 | `7eacbf70d69ff11c4c9ed1ce7310a799f9d32bf07accaba80bdb0b223536d2df` |
+| 下载 | <https://github.com/ctomall/ctomall-ai/releases/download/v0.3.3/CtomallAI-v0.3.3.apk> |
 | 更新清单 | <https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json> |
 | minSdk / targetSdk | 26 (Android 8.0) / 35 (Android 15) |
-| 签名 | APK Signature Scheme v2 + v3；RSA 3072；证书 SHA-256 `f6163de8add6e07da70f95dd6f187d0ad96a2a81285f1825fb6cc1c91d6a78a3`（与 v0.1.0–v0.3.1 相同） |
+| 签名 | APK Signature Scheme v2 + v3；RSA 3072；证书 SHA-256 `f6163de8add6e07da70f95dd6f187d0ad96a2a81285f1825fb6cc1c91d6a78a3`（与 v0.1.0–v0.3.2 相同） |
 | 实测设备 | Android 模拟器 sdk_gphone64_x86_64，Android 16 (API 36)，1170×2532（override） |
 
 ## 1. 这个 APK 是什么（以及不是什么）
@@ -29,7 +29,8 @@
 - **v0.3 新增真实发送入口**：线程里的输入框走 `POST /api/send`；`linked=false` 时真实返回 `HTTP 400 {"error":"not connected"}`，页面如实显示并保留草稿，**不伪造“已发送”气泡**。截图 [37](../screenshots/37-apk-v030-send-error.png)。
 - **v0.3.1 新增 DomainStore + 持久 outbox**：`DomainStore.java`（SQLite：chats / messages / outbox）；桥 `/api/chats`、`/api/messages` 成功读取时保存快照，桥回环失败且本地有快照时返回 `cached:true` 并显示「显示本地缓存 · 同步于 …」。`/api/send` 失败后自动把消息写入 outbox、显示「待发队列 / 未发送 · 本机持久保存」、尝试次数与最后错误；可手动重试，重启后仍在。相同 jid+text 只保留一条 queued。截图 [38](../screenshots/38-apk-v031-list-outbox.png) · [39](../screenshots/39-apk-v031-outbox.png) · [40](../screenshots/40-apk-v031-outbox-retry.png) · [41](../screenshots/41-apk-v031-local-cache.png) · [42](../screenshots/42-apk-v031-outbox-persisted.png)。
 - **v0.3.2 修复双层顶部**：有 `CtcomallNative` 时给 HTML 根加 `native-shell`，隐藏 H5 模拟状态栏（15:40 / 5G / 电池）；只保留 Android 系统状态栏。`--status-h: env(safe-area-inset-top)`；inbox 的 topbar `top:0` 并在自身 `padding-top` 加一次安全区；其余 tab 的 `.view` 加 `padding-top: env(safe-area-inset-top)`；浏览器 H5 / `?preview` 不变。截图 [43](../screenshots/43-apk-v032-single-top.png)。
-- 顶部 banner：「**真实桥接 v0.3.2 · 扫码 / 桥内消息为真；主消息页仍为演示**」。
+- **v0.3.3 outbox 状态机**：DomainStore schema v2（`next_retry_at`、`bridge_msg_id`）；`linked:true` 时消息页轮询调用 `realOutboxAutoFlush`，到期 queued 自动重试，失败退避 15/30/60/120/300s、attempts≥5 停自动（手动仍可）；`saveMessages` 按 fromMe+text+时间窗口把 outbox 从 sent→delivered→read 并写 bridge_msg_id；queued 可「移除」。**这轮发送成功 / ACK 来自 `tools/mock-bridge.mjs` 的 QA Mock 桥（不入 APK），UI 显示「QA Mock · 非真实账号」；不是真实 WhatsApp ACK。** 截图 [44](../screenshots/44-apk-v033-mock-open.png)–[48](../screenshots/48-apk-v033-cancelled.png)。
+- 顶部 banner：「**真实桥接 v0.3.3 · 扫码 / 桥内消息为真；主消息页仍为演示**」。
 - 原生返回键接入 H5 状态机（先关 sheet → 退 screen → 回消息 tab → 再退出 App）。真实消息线程里按系统返回先回桥内会话列表。
 - 原生 **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 更新说明与大小 →「立即更新」→ 下载进度 → SHA-256 校验 → 系统安装器 → 覆盖升级。
 - 版本号动态读自 `PackageManager`，显示在「我的 → 检查更新」与 update.json 中。
@@ -48,7 +49,7 @@
 
 ## 2. 安装与体验
 
-1. 在 Android 手机（Android 8.0+）上打开下载链接，或把 `release/CtomallAI-v0.3.2.apk` 发送到手机；覆盖安装自 v0.3.1（同一签名）即可。
+1. 在 Android 手机（Android 8.0+）上打开下载链接，或把 `release/CtomallAI-v0.3.3.apk` 发送到手机；覆盖安装自 v0.3.2（同一签名）即可。
 2. 启动 **Ctomall AI**；`我的 → 检查更新` 在安装版里会访问 GitHub，在浏览器原型里只给出一句「浏览器原型不联网」的 toast。
 3. 点底部「**我的**」→「**连接真实 WhatsApp**」：Android 13+ 同意通知权限后进入「真实桥接」页面；这里显示真实状态与真实二维码。
 4. 回到「我的」→「**真实消息（桥内）**」：读取本机桥 `/api/chats`。未登录时显示「未登录 · 桥内回放」；有桥内数据（QA seed）时列出会话，点开看线程。
@@ -58,7 +59,7 @@
 adb 覆盖安装：
 
 ```powershell
-adb install -r release\CtomallAI-v0.3.2.apk
+adb install -r release\CtomallAI-v0.3.3.apk
 adb shell pm grant com.ctomall.ai android.permission.POST_NOTIFICATIONS   # Android 13+，可选；也可在系统弹窗里允许
 adb shell am start -n com.ctomall.ai/.MainActivity
 ```
@@ -145,16 +146,16 @@ BridgeService（前台 dataSync 服务）
 - **未知来源授权**：Android 8+ 若未允许「安装未知应用」，会先打开系统授权页；授权完成回到 App 时 `onResume` 会自动继续安装已下载的包。
 - **清单地址**已烧录在 `Updater.UPDATE_URL`：`https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json`。`latest` 指向 GitHub 最新非草稿、非预发布 Release；清单与 APK 都是 Release 资产。
 
-### 清单格式（v0.3.2）
+### 清单格式（v0.3.3）
 
 ```json
 {
-  "versionCode": 6,
-  "versionName": "0.3.2",
-  "size": 9028930,
-  "sha256": "7757f56f4a919a7984f8e7b9f45891167a38d4ef8245950958411715ba5abd89",
-  "apkUrl": "https://github.com/ctomall/ctomall-ai/releases/download/v0.3.2/CtomallAI-v0.3.2.apk",
-  "notes": "v0.3.2：修复 Android APK 双层顶部；原生 shell 隐藏 H5 模拟状态栏，只保留真实系统状态栏。",
+  "versionCode": 7,
+  "versionName": "0.3.3",
+  "size": 9033026,
+  "sha256": "7eacbf70d69ff11c4c9ed1ce7310a799f9d32bf07accaba80bdb0b223536d2df",
+  "apkUrl": "https://github.com/ctomall/ctomall-ai/releases/download/v0.3.3/CtomallAI-v0.3.3.apk",
+  "notes": "v0.3.3：outbox 自动重试/退避、ACK 映射（sent→delivered→read）与手动移除；用 mock 桥验证状态机，未登录真实账号。",
   "publishedAt": "…"
 }
 ```
@@ -163,17 +164,17 @@ BridgeService（前台 dataSync 服务）
 
 - v0.1.0 检查线上 latest → toast「已是最新版本 v0.1.0」；之后临时发布 v0.1.1（versionCode 2，内容同 v0.1.0）→ 发现更新 → 立即更新 → 下载 → 校验 → 系统安装器 → Update → `dumpsys` 显示 versionCode 2 / 0.1.1 → 重开 banner。临时 Release / tag 验证后撤下（截图 28 / 29 / 30）。
 - 测试期间新 Release 资产刚替换时曾出现一次短暂 HTTP 404，手动重试即成功；自动检查失败时静默不打扰。
-- v0.2.0、v0.3.0、v0.3.1、v0.3.2 依次通过 GitHub Release 发布；Latest 清单与 APK 均从 `releases/latest/download/...` 实际下载校验过。
+- v0.2.0、v0.3.0、v0.3.1、v0.3.2、v0.3.3 依次通过 GitHub Release 发布；Latest 清单与 APK 均从 `releases/latest/download/...` 实际下载校验过。
 
 ### 发布下一个版本（一步一版本）
 
-1. 更新 H5 / Android 代码与 `CHANGELOG.md`，`VersionCode` +1、`VersionName` 按语义化版本递增；**current=6 / 0.3.2**；
+1. 更新 H5 / Android 代码与 `CHANGELOG.md`，`VersionCode` +1、`VersionName` 按语义化版本递增；**current=7 / 0.3.3**；
 2. 构建：
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 7 -VersionName 0.3.3 -Notes "这一版改了什么"
+   powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 8 -VersionName 0.3.4 -Notes "这一版改了什么"
    ```
-3. 产物 `release/CtomallAI-v0.3.3.apk` 与 `android/build/last-build.json`（version / size / sha256）会产生；
-4. 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.3.3`：脚本写 `update.json` 并提交推送，创建 / 更新 GitHub Release，上传 APK 与 update.json；
+3. 产物 `release/CtomallAI-v0.3.4.apk` 与 `android/build/last-build.json`（version / size / sha256）会产生；
+4. 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.3.4`：脚本写 `update.json` 并提交推送，创建 / 更新 GitHub Release，上传 APK 与 update.json；
 5. 旧版 App 下次启动（或手动点检查更新）读取 latest 清单 → 下载校验 → 安装。**签名密钥必须保持不变**：`android/signing/ctomall-ai-release.jks` 与 `keystore.properties` 不进 git（`.gitignore`），请单独保管并备份；丢失后无法对已安装用户做覆盖升级。
 
 ## 5. 从源码构建
@@ -181,7 +182,7 @@ BridgeService（前台 dataSync 服务）
 不需要 Gradle / AndroidX / npm；只需要 Windows PowerShell、JDK 17（`JAVA_HOME`）、Android SDK（`ANDROID_HOME`，build-tools 36.0.0 与 platforms/android-36）。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 6 -VersionName 0.3.2 -Notes "v0.3.2…"
+powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 7 -VersionName 0.3.3 -Notes "v0.3.3…"
 ```
 
 工程结构：
@@ -218,7 +219,17 @@ android/
 
 ## 6. 验收记录
 
-### v0.3.2（当前）
+### v0.3.3（当前）
+
+- `aapt2 dump badging`：`versionCode='7' versionName='0.3.3'`，minSdk 26 / targetSdk 35；`apksigner verify` v2/v3 true，签名证书与 v0.3.2 相同。
+- 覆盖安装自 v0.3.2（code 6）；DomainStore schema v1→v2 迁移成功（旧 outbox 保留）；logcat 无 FATAL。
+- QA Mock 桥（`tools/mock-bridge.mjs`，host only，不入 APK）`linked:true, mock:true`/open：旧 `QA outbox test` 自动 flush 成功 → outbox sent attempts=2 → 开聊天 `/api/messages` 后 → read, bridge_msg_id=mock-out-1-…。
+- 新发 `QA ack flow`：1.2s 时 DB `delivered attempts=1 bridge_msg_id=mock-out-2-…`；7.2s 时 `read`（同一 bridge_msg_id）。
+- `FAIL cancel test`：mock 400 → queued attempts=1 next_retry≈+15s；约 17.6s 后无手动操作 attempts=2；点移除后 queued 行删除，已 sent/read 行保留。截图 44–48。
+- H5 QA 56 条断言全部通过、0 console error；总截图数 50。
+- **所有 delivered/read 都来自 QA Mock 桥；真实账号未登录（linked=false），不是真实 WhatsApp 发送 / ACK。**
+
+### v0.3.2（上一版）
 
 - `aapt2 dump badging`：`versionCode='6' versionName='0.3.2'`，minSdk 26 / targetSdk 35；`apksigner verify` v2/v3 true，签名证书与 v0.3.1 相同。
 - 覆盖安装自 v0.3.1（code 5）；启动首页、Me tab、真实消息路径均正常；logcat 无 FATAL。
@@ -256,11 +267,10 @@ android/
 
 ## 7. 下一版（路线）
 
-`v0.3.2` 修复了 APK 双层顶部，并保留 v0.3.1 的本机 SQLite 缓存和持久 outbox。接下来：
+`v0.3.3` 用 QA Mock 桥验证了 outbox 自动重试 / 退避、ACK 映射与移除；真实账号仍未登录。接下来：
 
-1. 用专用测试号扫码（`linked=true`），实测历史同步、真实收发、ACK、断线恢复；目前只验证了 QR 与 seed 回放。
-2. 补 ACK → outbox 状态映射、重连后自动 flush、指数退避 / 最大重试 / 取消；把真实会话接入 AI 草稿 / 证据 / 人工批准。
-3. 把 `whatsapp-rust` 从当前旧基线升级到 0.9.x 并 pin commit；再验证历史同步 / 媒体 / 回执。
-4. 接断开 / 重新配对 / 退出清理与错误恢复；用 Compose 原生 UI 替换 WebView；保留同一签名、versionCode 递增与 GitHub OTA 通道。
+1. 用专用测试号扫码（`linked=true`），把 mock 换成真实桥：验证历史同步、真实收发、真实 ACK 格式、断线恢复；目前 mock 状态机成功不等于真实账号验证完成。
+2. 把真实会话接入 AI 草稿 / 证据 / 人工批准；随后评估 whatsapp-rust 0.9.x（pin commit）与历史 / 媒体 / 回执回归。
+3. 接断开 / 重新配对 / 退出清理、系统级网络回调与后台重试；用 Compose 原生 UI 替换 WebView；保留同一签名、versionCode 递增与 GitHub OTA 通道。
 
 注意：真实桥的凭据 / 数据库只在本机；当前没有多坐席云端桥。发布前务必重新完成非官方协议合规与账号风险提示。

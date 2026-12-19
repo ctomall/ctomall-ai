@@ -452,6 +452,7 @@ ai_generating → pending_review
 - v0.2.0 **真实桥接垂直切片**：内嵌旧 `libglassbridge.so` + `BridgeService` 前台服务 + JNI/回环 HTTP；「我的 → 连接真实 WhatsApp」显示真实配对二维码与状态（实测 `status=qr, hasQr=true, linked=false`）。**没有扫码登录，也没有接会话 / AI / outbox**；不能当作 Phase 1 已完成。详见 `docs/V0.2-BRIDGE.md`。
 - v0.3.0 **真实桥内消息读路径**：把 `/api/chats`、`/api/messages`、`/api/send` 接到 App 的「真实消息（桥内）」页。实测无登录状态下读到 `/api/demo/seed` 的桥内回放，`/api/send` 返回 `not connected` 并如实显示。**没有真实登录、历史同步、成功发送、ACK、Domain Store 或真实 AI**；仍不能当作 Phase 1 已完成。详见 `docs/V0.3-BRIDGE-INBOX.md`。
 - v0.3.1 **DomainStore 与持久 outbox 基础**：本机 SQLite 快照（chats/messages）+ 桥失败回退；失败发送写入幂等 outbox，可手动重试、重启保留、attempts / last_error。实测阻断回环 8788 后可显示缓存；仍然 `linked=false`，**没有成功发送 / ACK 映射 / 自动 flush / 真实历史同步**。详见 `docs/V0.3.1-DOMAIN-STORE.md`。
+- v0.3.2 / v0.3.3：v0.3.2 仅修原生 shell 的双层顶部；v0.3.3 把 outbox 做成状态机（`next_retry_at` 退避自动重试 attempts<5、sent→delivered→read ACK 映射、queued 可移除），并用 **QA Mock 桥**验证。**mock 不代表真实账号**；真实登录 / 真实 ACK 仍属 v0.4。详见 `docs/V0.3.3-OUTBOX-ACK.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）

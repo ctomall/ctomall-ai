@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.3.3 · 2026-12-19 · outbox 自动重试、ACK 映射与移除
+
+### Added
+- **DomainStore schema v2**：outbox 增 `next_retry_at`、`bridge_msg_id`（v1→v2 用 `ALTER TABLE` 迁移，不清数据）。
+- **自动 flush / 退避**：`realOutboxAutoFlush` 仅在 `/api/session` 返回 `linked:true` 时由消息页轮询调用；到期行 attempts+1，失败间隔 15s→30s→60s→120s→300s，attempts≥5 停自动（手动重试仍可）。`markOutboxAttempt` 保存 next_retry_at；`dueOutbox` 只取到期 queued。
+- **ACK 映射**：`/api/send` 成功后 `trackSent` / `markOutboxAttempt` 置 `sent`；`saveMessages` 每次取 `/api/messages` 时按 fromMe + 相同 text + ts≥created_at−2s 匹配 → `delivered`，桥 status=read → `read`，并写 `bridge_msg_id`。
+- **移除**：`realOutboxCancel` 只删除 queued 行；outbox 卡片有「移除 / 重试」按钮。
+- **QA Mock 桥（host only，不入 APK）**：`tools/mock-bridge.mjs`；`/api/session` 返 `linked:true, mock:true`，成功 send 先 delivered、5s 后 read；含 FAIL 的文本返 400；H5 用「QA Mock · 非真实账号」徽标，不冒充真实账号。
+
+### Verification
+- APK `0.3.3 (7)`，9,033,026 bytes，SHA-256 `7eacbf70d69ff11c4c9ed1ce7310a799f9d32bf07accaba80bdb0b223536d2df`；覆盖自 v0.3.2；logcat 无 FATAL。
+- v1→v2 迁移后旧 `QA outbox test`（queued attempts=1）：mock linked=true 时自动 POST `/api/send` 成功 → DB `state=sent, attempts=2` → 开聊读取消息 → `state=read, bridge_msg_id=mock-out-1-…`。
+- 新发 `QA ack flow`：1.2s 时 `delivered attempts=1 bridge_msg_id=mock-out-2-…` → 7.2s 时 `read`。
+- `FAIL cancel test`（mock 400）：attempts 1 / next_retry +15s；约 17.6s 后**无手动操作** attempts=2、next 约 +30s；点移除后该 queued 行删除，已 sent/read 记录保留。
+- H5 QA 56 条断言通过；截图 44–48；总截图 50。
+
+### Boundaries
+- 真实账号仍未扫码登录（linked=false）；本轮发送成功 / delivered / read 全部来自 QA Mock 桥，不是真实 WhatsApp ACK。真实账号验证仍属 v0.4（blocked）。
+- 自动 flush 依赖用户打开真实消息页轮询；无系统网络回调 / 后台 Job；真实历史同步 / 真实 ACK 格式尚未验证；不是 Compose；仍是旧 whatsapp-rust 基线。
+
 ## v0.3.2 · 2026-12-19 · 修复 APK 双层顶部
 
 ### Fixed

@@ -328,6 +328,53 @@ public class MainActivity extends Activity {
                 return jsonError(error);
             }
         }
+
+        @JavascriptInterface
+        public String realOutboxTrackSent(String jid, String text) {
+            try {
+                return DomainStore.get(MainActivity.this).trackSent(jid, text).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String realOutboxAutoFlush() {
+            try {
+                DomainStore store = DomainStore.get(MainActivity.this);
+                JSONArray due = store.dueOutbox(System.currentTimeMillis(), DomainStore.MAX_AUTO_ATTEMPTS);
+                int attempted = 0;
+                int succeeded = 0;
+                for (int i = 0; i < due.length(); i++) {
+                    JSONObject item = due.optJSONObject(i);
+                    if (item == null) continue;
+                    attempted++;
+                    String id = item.optString("id", "");
+                    JSONObject body = new JSONObject();
+                    body.put("to", item.optString("jid", ""));
+                    body.put("text", item.optString("text", ""));
+                    try {
+                        BridgeApi.post("/api/send", body);
+                        JSONObject updated = store.markOutboxAttempt(id, true, null);
+                        if (updated != null && "sent".equals(updated.optString("state"))) succeeded++;
+                    } catch (Exception sendError) {
+                        store.markOutboxAttempt(id, false, safeMessage(sendError));
+                    }
+                }
+                return new JSONObject().put("attempted", attempted).put("succeeded", succeeded).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String realOutboxCancel(String id) {
+            try {
+                return DomainStore.get(MainActivity.this).cancelOutbox(id).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
     }
 
     private static String jsonError(Exception error) {

@@ -21,12 +21,17 @@ import java.util.UUID;
  */
 public final class DomainStore extends SQLiteOpenHelper {
     private static final String DB_NAME = "ctomall_domain.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
     private static DomainStore instance;
 
     private static final String T_CHATS = "chats";
     private static final String T_MESSAGES = "messages";
     private static final String T_OUTBOX = "outbox";
+    private static final String[] OUTBOX_COLS = {
+            "id", "jid", "body", "created_at", "state", "attempts", "last_error", "updated_at",
+            "next_retry_at", "bridge_msg_id"
+    };
+    public static final int MAX_AUTO_ATTEMPTS = 5;
 
     public static synchronized DomainStore get(Context context) {
         if (instance == null) {
@@ -66,14 +71,18 @@ public final class DomainStore extends SQLiteOpenHelper {
                 + "state TEXT NOT NULL, "
                 + "attempts INTEGER NOT NULL DEFAULT 0, "
                 + "last_error TEXT, "
-                + "updated_at INTEGER NOT NULL)");
+                + "updated_at INTEGER NOT NULL, "
+                + "next_retry_at INTEGER NOT NULL DEFAULT 0, "
+                + "bridge_msg_id TEXT)");
         db.execSQL("CREATE INDEX idx_outbox_chat_state ON outbox (jid, state, created_at)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // v0.4 starts at schema 1; future upgrades get explicit migrations here.
-        android.util.Log.w("CtomallAI", "DomainStore upgrade " + oldVersion + " -> " + newVersion);
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE outbox ADD COLUMN next_retry_at INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE outbox ADD COLUMN bridge_msg_id TEXT");
+        }
     }
 
     /* --------------------------------------------------------- bridge cache */
@@ -107,7 +116,7 @@ public final class DomainStore extends SQLiteOpenHelper {
     }
 
     /** Replaces the message snapshot for one chat. */
-    public synchronized void saveMessages(String chatJid, JSONArray messages) {
+    public synchronized void saveMessages(String chatJid, JSONArray messages) throws Exception {
         if (chatJid == null || chatJid.isEmpty() || messages == null) return;
         long now = System.currentTimeMillis();
         SQLiteDatabase db = getWritableDatabase();
@@ -130,6 +139,7 @@ public final class DomainStore extends SQLiteOpenHelper {
                 v.put("synced_at", now);
                 db.insertWithOnConflict(T_MESSAGES, null, v, SQLiteDatabase.CONFLICT_REPLACE);
             }
+            reconcileOutboxFromMessages(db, chatJid, messages, now);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
@@ -221,6 +231,8 @@ public final class DomainStore extends SQLiteOpenHelper {
         v.put("attempts", 0);
         v.put("last_error", lastError == null ? "" : lastError);
         v.put("updated_at", now);
+        v.put("next_retry_at", 0L);
+        v.put("bridge_msg_id", "");
         db.insertOrThrow(T_OUTBOX, null, v);
         return getOutboxItem(id);
     }
@@ -232,7 +244,7 @@ public final class DomainStore extends SQLiteOpenHelper {
         String where = jid == null || jid.isEmpty() ? "state='queued'" : "state='queued' AND jid=?";
         String[] args = jid == null || jid.isEmpty() ? null : new String[]{jid};
         try (Cursor c = db.query(T_OUTBOX,
-                new String[]{"id", "jid", "body", "created_at", "state", "attempts", "last_error", "updated_at"},
+                OUTBOX_COLS,
                 where, args, null, null, "created_at ASC")) {
             while (c.moveToNext()) outbox.put(outboxFromCursor(c));
         }
@@ -246,7 +258,7 @@ public final class DomainStore extends SQLiteOpenHelper {
         if (id == null || id.isEmpty()) return null;
         SQLiteDatabase db = getReadableDatabase();
         try (Cursor c = db.query(T_OUTBOX,
-                new String[]{"id", "jid", "body", "created_at", "state", "attempts", "last_error", "updated_at"},
+                OUTBOX_COLS,
                 "id=?", new String[]{id}, null, null, null, "1")) {
             if (c.moveToFirst()) return outboxFromCursor(c);
         }
@@ -257,14 +269,133 @@ public final class DomainStore extends SQLiteOpenHelper {
     public synchronized JSONObject markOutboxAttempt(String id, boolean ok, String error) throws Exception {
         JSONObject prev = getOutboxItem(id);
         if (prev == null) return null;
+        int attempts = prev.optInt("attempts", 0) + 1;
+        long now = System.currentTimeMillis();
         ContentValues v = new ContentValues();
-        v.put("attempts", prev.optInt("attempts", 0) + 1);
-        v.put("state", ok ? "sent" : "queued");
-        if (ok) v.putNull("last_error");
-        else v.put("last_error", error == null ? "" : error);
-        v.put("updated_at", System.currentTimeMillis());
+        v.put("attempts", attempts);
+        if (ok) {
+            v.put("state", "sent");
+            v.putNull("last_error");
+            v.put("next_retry_at", 0L);
+        } else {
+            v.put("state", "queued");
+            v.put("last_error", error == null ? "" : error);
+            v.put("next_retry_at", now + backoffMs(attempts));
+        }
+        v.put("updated_at", now);
         getWritableDatabase().update(T_OUTBOX, v, "id=?", new String[]{id});
         return getOutboxItem(id);
+    }
+
+    /** First-try /api/send success: keep a row in state=sent until a matching bridge message appears. */
+    public synchronized JSONObject trackSent(String jid, String text) throws Exception {
+        if (jid == null || jid.isEmpty()) throw new IllegalArgumentException("jid required");
+        if (text == null || text.isEmpty()) throw new IllegalArgumentException("text required");
+        long now = System.currentTimeMillis();
+        SQLiteDatabase db = getWritableDatabase();
+        String existingId = null;
+        try (Cursor existing = db.query(T_OUTBOX, new String[]{"id"},
+                "jid=? AND body=? AND state IN ('queued','sent')",
+                new String[]{jid, text}, null, null, "created_at DESC", "1")) {
+            if (existing.moveToFirst()) existingId = existing.getString(0);
+        }
+        if (existingId != null) {
+            JSONObject prev = getOutboxItem(existingId);
+            ContentValues update = new ContentValues();
+            update.put("state", "sent");
+            update.put("attempts", prev.optInt("attempts", 0) + 1);
+            update.putNull("last_error");
+            update.put("next_retry_at", 0L);
+            update.put("updated_at", now);
+            db.update(T_OUTBOX, update, "id=?", new String[]{existingId});
+            return getOutboxItem(existingId);
+        }
+        String id = UUID.randomUUID().toString();
+        ContentValues v = new ContentValues();
+        v.put("id", id);
+        v.put("jid", jid);
+        v.put("body", text);
+        v.put("created_at", now);
+        v.put("state", "sent");
+        v.put("attempts", 1);
+        v.put("last_error", "");
+        v.put("updated_at", now);
+        v.put("next_retry_at", 0L);
+        v.put("bridge_msg_id", "");
+        db.insertOrThrow(T_OUTBOX, null, v);
+        return getOutboxItem(id);
+    }
+
+    /** Queued rows due for auto-flush: attempts < maxAttempts and next_retry_at <= now (0 = due). */
+    public synchronized JSONArray dueOutbox(long now, int maxAttempts) throws Exception {
+        JSONArray due = new JSONArray();
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor c = db.query(T_OUTBOX, OUTBOX_COLS,
+                "state='queued' AND attempts < ? AND (next_retry_at = 0 OR next_retry_at <= ?)",
+                new String[]{String.valueOf(maxAttempts), String.valueOf(now)},
+                null, null, "created_at ASC")) {
+            while (c.moveToNext()) due.put(outboxFromCursor(c));
+        }
+        return due;
+    }
+
+    /** Manual cancel for a queued row only. */
+    public synchronized JSONObject cancelOutbox(String id) throws Exception {
+        JSONObject out = new JSONObject();
+        if (id == null || id.isEmpty()) {
+            out.put("ok", false).put("error", "missing id");
+            return out;
+        }
+        int n = getWritableDatabase().delete(T_OUTBOX, "id=? AND state='queued'", new String[]{id});
+        out.put("ok", n > 0);
+        if (n == 0) out.put("error", "not queued or not found");
+        return out;
+    }
+
+    /**
+     * ACK mapping: after a sent outbox row's text appears as a fromMe message in
+     * /api/messages, move sent -> delivered -> read. Matches only messages at or
+     * after the outbox created_at (2s tolerance) so old history cannot count.
+     */
+    private static void reconcileOutboxFromMessages(SQLiteDatabase db, String jid, JSONArray messages, long now)
+            throws Exception {
+        JSONArray pending = new JSONArray();
+        try (Cursor c = db.query(T_OUTBOX, OUTBOX_COLS,
+                "jid=? AND state IN ('sent','delivered')", new String[]{jid},
+                null, null, "created_at ASC")) {
+            while (c.moveToNext()) pending.put(outboxFromCursor(c));
+        }
+        for (int p = 0; p < pending.length(); p++) {
+            JSONObject row = pending.optJSONObject(p);
+            if (row == null) continue;
+            String body = row.optString("text", "");
+            long created = row.optLong("createdAt", 0L);
+            for (int i = 0; i < messages.length(); i++) {
+                JSONObject m = messages.optJSONObject(i);
+                if (m == null || !m.optBoolean("fromMe", false)) continue;
+                if (!body.equals(m.optString("text", ""))) continue;
+                if (m.optLong("ts", 0L) < created - 2000L) continue;
+                String bridgeStatus = m.optString("status", "");
+                String newState = "read".equalsIgnoreCase(bridgeStatus) ? "read" : "delivered";
+                ContentValues v = new ContentValues();
+                v.put("state", newState);
+                v.put("bridge_msg_id", m.optString("id", ""));
+                v.put("updated_at", now);
+                v.put("next_retry_at", 0L);
+                db.update(T_OUTBOX, v, "id=? AND state IN ('sent','delivered')", new String[]{row.optString("id")});
+                break;
+            }
+        }
+    }
+
+    private static long backoffMs(int attempts) {
+        switch (attempts) {
+            case 1: return 15000L;
+            case 2: return 30000L;
+            case 3: return 60000L;
+            case 4: return 120000L;
+            default: return 300000L;
+        }
     }
 
     private static JSONObject outboxFromCursor(Cursor c) throws Exception {
@@ -277,6 +408,8 @@ public final class DomainStore extends SQLiteOpenHelper {
         o.put("attempts", c.getInt(5));
         o.put("lastError", c.isNull(6) ? "" : c.getString(6));
         o.put("updatedAt", c.getLong(7));
+        o.put("nextRetryAt", c.getLong(8));
+        o.put("bridgeMsgId", c.isNull(9) ? "" : c.getString(9));
         return o;
     }
 }

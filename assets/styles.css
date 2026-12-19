@@ -2582,6 +2582,18 @@ html.native-shell .view:not([data-view="inbox"]) { padding-top: env(safe-area-in
   font-weight: 650;
 }
 .real-outbox-retry:disabled { opacity: 0.5; }
+.real-outbox-actions { display: flex; flex: none; align-items: center; gap: 4px; }
+.real-outbox-cancel {
+  min-height: 32px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 550;
+}
+.real-outbox-cancel:disabled { opacity: 0.5; }
 
 /* — small-height refinements — */
 @media (max-height: 720px) {
