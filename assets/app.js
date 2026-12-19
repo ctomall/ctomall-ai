@@ -37,7 +37,7 @@
   // hide the mock status bar entirely so there is only one top bar, even when
   // the OS keeps its status bar visible (some OEMs / after permission dialogs).
   if (NATIVE) document.documentElement.classList.add("native-shell");
-  let APP_VERSION = "0.3.4";
+  let APP_VERSION = "0.3.5";
   try {
     if (NATIVE && typeof NATIVE.getVersionName === "function") APP_VERSION = String(NATIVE.getVersionName());
   } catch (_) {}
@@ -594,6 +594,7 @@
       <p class="menu-title">AI 与数据</p>
       <div class="menu-card">
         ${menuRow("chat", "真实 AI 网关", "OpenAI 兼容 · endpoint / model / key", "realai")}
+        ${menuRow("receipt", "AI 运行回执", "生成 / 批准 / 拒绝 · 本机留档", "airuns")}
         ${menuRow("sliders", "AI 回复规则", "发送前必须由我确认", "airules")}
         ${menuRow("receipt", "本月用量", `¥${u.spent.toFixed(2)} / ¥${u.budget.toFixed(2)} · 每次运行留回执`, "usage")}
         ${menuRow("lock", "数据与隐私", "凭据留在本机 · AI 最小上下文", "privacy")}
@@ -1548,6 +1549,29 @@
     refreshRealInbox(true);
   }
 
+  function recordAiReceipt(obj) {
+    if (!NATIVE || typeof NATIVE.aiReceiptCreate !== "function") return null;
+    try {
+      const out = parseJsonSafe(NATIVE.aiReceiptCreate(JSON.stringify(obj)));
+      return out && !out.error ? out : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function recordAiErrorReceipt(pending, errorText) {
+    const chat = ((ui.real && ui.real.chats) || []).find((c) => c.jid === pending.jid);
+    recordAiReceipt({
+      id: pending.requestId, createdAt: pending.startedAt || Date.now(),
+      chatJid: pending.jid, chatName: chat ? chat.name : "",
+      model: pending.model || "", endpointHost: pending.endpointHost || "",
+      sourceIds: (pending.sources || []).map((s) => String(s.id)),
+      reply: "", evidence: [], risk: "", rejectedEvidence: 0,
+      decision: "error", durationMs: Math.max(0, Date.now() - (pending.startedAt || Date.now())),
+      error: String(errorText || "")
+    });
+  }
+
   function requestRealAiDraft() {
     const r = ui.real;
     if (!r || !r.activeJid) return;
@@ -1578,7 +1602,12 @@
       .slice(-3)
       .map((m) => ({ id: "m:" + m.id, quote: String(m.text) }));
     const requestId = "ai-" + Date.now() + "-" + Math.floor(Math.random() * 1000000);
-    r.aiDraft = { status: "loading", jid: r.activeJid, requestId, sources, model: cfg.model || "" };
+    let endpointHost = "";
+    try { endpointHost = new URL(cfg.endpoint).host; } catch (_) {}
+    r.aiDraft = {
+      status: "loading", jid: r.activeJid, requestId, sources,
+      model: cfg.model || "", endpointHost, startedAt: Date.now()
+    };
     renderAll();
     scrollRealToBottom();
     try {
@@ -1586,7 +1615,9 @@
         requestId, chatJid: r.activeJid, messages, sources
       }));
     } catch (error) {
-      r.aiDraft = { status: "error", jid: r.activeJid, error: String((error && error.message) || error) };
+      const errorText = String((error && error.message) || error);
+      recordAiErrorReceipt(r.aiDraft, errorText);
+      r.aiDraft = { status: "error", jid: r.activeJid, error: errorText };
       renderAll();
     }
   }
@@ -1598,7 +1629,9 @@
     if (!r || !pending || pending.status !== "loading") return;
     if (res.requestId && pending.requestId && String(res.requestId) !== String(pending.requestId)) return;
     if (!res.ok) {
-      r.aiDraft = { status: "error", jid: pending.jid, error: String(res.error || "AI 网关失败") };
+      const errorText = String(res.error || "AI 网关失败");
+      recordAiErrorReceipt(pending, errorText);
+      r.aiDraft = { status: "error", jid: pending.jid, error: errorText };
       if (topScreen() && topScreen().type === "realinbox") renderAll();
       scrollRealToBottom();
       return;
@@ -1612,9 +1645,11 @@
       data = JSON.parse(content);
     } catch (_) {}
     if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+      const errorText = "模型没有返回合法 JSON 草稿：" + content.slice(0, 140);
+      recordAiErrorReceipt(pending, errorText);
       r.aiDraft = {
         status: "error", jid: pending.jid,
-        error: "模型没有返回合法 JSON 草稿：" + content.slice(0, 140)
+        error: errorText
       };
       if (topScreen() && topScreen().type === "realinbox") renderAll();
       scrollRealToBottom();
@@ -1628,11 +1663,21 @@
       if (byId.has(id)) evidence.push({ id, quote: byId.get(id).quote });
       else rejected++;
     }
+    const riskText = String(data.risk || "AI 草稿，请核对后再发送。");
+    const chat = (r.chats || []).find((c) => c.jid === pending.jid);
+    recordAiReceipt({
+      id: pending.requestId, createdAt: pending.startedAt || Date.now(),
+      chatJid: pending.jid, chatName: chat ? chat.name : "",
+      model: res.model || pending.model || "", endpointHost: pending.endpointHost || "",
+      sourceIds: (pending.sources || []).map((s) => String(s.id)),
+      reply: data.reply, evidence, risk: riskText, rejectedEvidence: rejected,
+      decision: "pending", durationMs: Math.max(0, Date.now() - (pending.startedAt || Date.now()))
+    });
     r.aiDraft = {
       status: "pending", jid: pending.jid, requestId: pending.requestId,
       sources: pending.sources || [], reply: data.reply,
       evidence, rejectedEvidence: rejected,
-      risk: String(data.risk || "AI 草稿，请核对后再发送。"),
+      risk: riskText,
       model: res.model || pending.model || ""
     };
     if (topScreen() && topScreen().type === "realinbox") renderAll();
@@ -1656,9 +1701,11 @@
       raw = JSON.stringify({ error: String((error && error.message) || error) });
     }
     const result = parseJsonSafe(raw) || { error: String(raw) };
+    let linkedOutboxId = "";
     if (result && result.ok) {
       try {
-        NATIVE.realOutboxTrackSent(r.activeJid, text);
+        const tracked = parseJsonSafe(NATIVE.realOutboxTrackSent(r.activeJid, text));
+        if (tracked && tracked.id) linkedOutboxId = tracked.id;
       } catch (_) {}
       r.draft = "";
       r.notice = "已批准并交给真实桥发送。等待 /api/messages 回写；ACK 状态以桥为准。";
@@ -1668,9 +1715,15 @@
       r.notice = "AI 草稿发送失败，已加入待发队列（仍未发送）：" + errorText;
       r.noticeKind = "error";
       try {
-        NATIVE.realOutboxAdd(r.activeJid, text, errorText);
+        const queued = parseJsonSafe(NATIVE.realOutboxAdd(r.activeJid, text, errorText));
+        if (queued && queued.id) linkedOutboxId = queued.id;
       } catch (_) {}
     }
+    try {
+      if (d.requestId && NATIVE && typeof NATIVE.aiReceiptDecide === "function") {
+        NATIVE.aiReceiptDecide(d.requestId, "approved", linkedOutboxId);
+      }
+    } catch (_) {}
     r.aiDraft = null;
     r.sig = "";
     renderAll();
@@ -1681,8 +1734,13 @@
   function rejectRealAiDraft() {
     const r = ui.real;
     if (!r || !r.aiDraft) return;
+    try {
+      if (r.aiDraft.requestId && NATIVE && typeof NATIVE.aiReceiptDecide === "function") {
+        NATIVE.aiReceiptDecide(r.aiDraft.requestId, "rejected", "");
+      }
+    } catch (_) {}
     r.aiDraft = null;
-    r.notice = "已拒绝真实 AI 草稿，没有发送。";
+    r.notice = "已拒绝真实 AI 草稿，没有发送；运行回执已记录。";
     r.noticeKind = "";
     r.sig = "";
     renderAll();
@@ -2130,8 +2188,8 @@
   function aboutSheet() {
     return {
       title: "关于这个原型",
-      sub: "Ctomall AI · v0.3.4 · 2026-12-19",
-      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.4 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages；「我的 → 真实 AI 网关」可配置 OpenAI 兼容 endpoint / model / API key，由真实 AI 起草（QA Mock 模型验证）且只在你批准后才调用 /api/send。没有扫码登录时显示桥内回放（linked=false）。桥快照会缓存到本机 SQLite；失败的发送进入持久待发队列，回到已连接桥时按退避自动重试；桥回写 fromMe 消息后映射 delivered/read。真实账号下的历史同步 / 收发 / AI 联动仍待验证。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
+      sub: "Ctomall AI · v0.3.5 · 2026-12-19",
+      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.5 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages；「我的 → 真实 AI 网关」可配置 OpenAI 兼容 endpoint / model / API key（Android Keystore AES-GCM 加密保存），AI 只能起草，只在你批准后才调用 /api/send；每次生成与决定写入本机「AI 运行回执」。本轮用 QA Mock 模型验证，没有真实模型 key / 真实账号。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
         <div class="detail-card">
           <div class="signal-list">
             <div class="signal-item">${ic("check")}<span>先读「消息」首屏的结论条，再点「打开审阅台」批准一条草稿。</span></div>
@@ -2261,7 +2319,7 @@
     return {
       title: "真实 AI 网关",
       sub: NATIVE ? "OpenAI 兼容接口 · 仅 Android APK 可用" : "浏览器原型 · 不调用真实模型",
-      body: `<p class="sheet-note" style="margin-top:0">真实 AI 草稿通过这个接口生成。AI 只能起草；你在线程里点「批准并发送」才会调用 /api/send。API key 存在 App 私有 SharedPreferences（原型未加密），请勿截图或分享。</p>
+      body: `<p class="sheet-note" style="margin-top:0">真实 AI 草稿通过这个接口生成。AI 只能起草；你在消息线程里点「批准并发送」才会调用 /api/send。API key 经 Android Keystore AES-GCM 加密后存在 App 私有 SharedPreferences；请勿截图或分享。</p>
         <div class="real-ai-field"><label for="aiEndpointInput">Endpoint（完整 chat/completions 地址）</label><input id="aiEndpointInput" type="text" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(cfg.endpoint || "")}" placeholder="https://api.deepseek.com/chat/completions"></div>
         <div class="real-ai-field"><label for="aiModelInput">Model</label><input id="aiModelInput" type="text" value="${esc(cfg.model || "")}" placeholder="deepseek-chat"></div>
         <div class="real-ai-field"><label for="aiKeyInput">API key</label><input id="aiKeyInput" type="password" value="" autocomplete="off" placeholder="${cfg.hasKey ? "已保存；留空沿用原 key" : "sk-…"}" aria-describedby="aiKeyHint"></div>
@@ -2270,6 +2328,34 @@
           <button class="btn ghost" type="button" data-action="close-sheet">取消</button>
           <button class="btn primary" type="button" data-action="save-ai-config">${ic("check")} 保存网关配置</button>
         </div>`
+    };
+  }
+
+  function aiRunsSheet() {
+    let data = { receipts: [] };
+    if (NATIVE && typeof NATIVE.aiReceiptList === "function") {
+      try {
+        data = parseJsonSafe(NATIVE.aiReceiptList(30)) || data;
+      } catch (_) {}
+    }
+    const rows = Array.isArray(data.receipts) ? data.receipts : [];
+    const labels = { pending: "待确认", approved: "已批准", rejected: "已拒绝", error: "失败" };
+    const cards = rows.map((r) => {
+      const text = String(r.reply || "").replace(/\s+/g, " ").trim();
+      const decision = String(r.decision || "unknown");
+      return `<div class="ai-receipt-row">
+        <div class="ai-receipt-top"><b class="ai-receipt-${esc(decision)}">${esc(labels[decision] || decision)}</b><span>${esc(realClock(r.createdAt, true))}</span></div>
+        <p class="ai-receipt-text">${esc(text ? text.slice(0, 140) : "(没有草稿正文)")}</p>
+        <div class="ai-receipt-meta">${esc(r.model || "—")}${r.endpointHost ? " · " + esc(r.endpointHost) : ""} · 引用 ${Array.isArray(r.evidence) ? r.evidence.length : 0} 条${r.outboxId ? " · outbox " + esc(String(r.outboxId).slice(0, 8)) : ""}</div>
+        ${r.error ? `<div class="ai-receipt-error">${esc(String(r.error).slice(0, 200))}</div>` : ""}
+      </div>`;
+    }).join("");
+    return {
+      title: "AI 运行回执",
+      sub: "最近 30 条 · 仅本机 · 不含 API key",
+      body: `<p class="sheet-note" style="margin-top:0">每次 AI 生成后记录：模型、引用、草稿、耗时与人工决定。回执只用于留档，不会发送消息。</p>
+        ${cards || `<p class="sheet-note">还没有 AI 运行回执。先在真实线程里用 AI 起草一次。</p>`}
+        <div class="sheet-actions"><button class="btn primary" type="button" data-action="close-sheet">完成</button></div>`
     };
   }
 
@@ -2299,6 +2385,8 @@
         return aboutSheet();
       case "realai":
         return realAiConfigSheet();
+      case "airuns":
+        return aiRunsSheet();
       case "attach":
         return attachSheet();
       case "call": {

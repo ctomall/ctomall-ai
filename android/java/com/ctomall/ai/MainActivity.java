@@ -422,6 +422,36 @@ public class MainActivity extends Activity {
                         null));
             }, "ctomall-model-gateway").start();
         }
+
+        /* — local AI run receipts (v0.3.5) — */
+
+        @JavascriptInterface
+        public String aiReceiptCreate(String receiptJson) {
+            try {
+                return AiReceiptStore.get(MainActivity.this).create(receiptJson).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String aiReceiptDecide(String id, String decision, String outboxId) {
+            try {
+                JSONObject item = AiReceiptStore.get(MainActivity.this).decide(id, decision, outboxId);
+                return item == null ? jsonError(new Exception("receipt not found")) : item.toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String aiReceiptList(int limit) {
+            try {
+                return AiReceiptStore.get(MainActivity.this).list(limit).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
     }
 
     private static String jsonError(Exception error) {

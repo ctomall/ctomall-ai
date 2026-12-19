@@ -2671,6 +2671,15 @@ html.native-shell .view:not([data-view="inbox"]) { padding-top: env(safe-area-in
 .real-ai-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 .real-ai-actions .btn { min-height: 36px; padding: 0 11px; font-size: 11px; }
 .real-ai-error-text { margin-top: 6px; color: var(--needs-ink); font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+.ai-receipt-row { margin-top: 8px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.ai-receipt-top { display: flex; align-items: center; gap: 8px; }
+.ai-receipt-top b { font-size: 10.5px; font-weight: 650; color: var(--ink-2); }
+.ai-receipt-top b.ai-receipt-approved { color: var(--brand-deep); }
+.ai-receipt-top b.ai-receipt-rejected, .ai-receipt-top b.ai-receipt-error { color: var(--needs-ink); }
+.ai-receipt-top span { margin-left: auto; color: var(--ink-3); font-size: 9.5px; }
+.ai-receipt-text { margin-top: 5px; color: var(--ink-2); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.ai-receipt-meta { margin-top: 4px; color: var(--ink-3); font-size: 9.5px; line-height: 1.5; }
+.ai-receipt-error { margin-top: 4px; color: var(--needs-ink); font-size: 9.5px; line-height: 1.5; overflow-wrap: anywhere; }
 
 /* — small-height refinements — */
 @media (max-height: 720px) {

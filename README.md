@@ -7,15 +7,23 @@
 
 ![Ctomall AI 首屏](screenshots/01-inbox.png)
 
-## Android 预览 APK（v0.3.4 · 真实 AI 网关 / 草稿审核闭环）
+## Android 预览 APK（v0.3.5 · Keystore 加密 key + AI 运行回执）
 
-**下载**：[CtomallAI-v0.3.4.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.4/CtomallAI-v0.3.4.apk)（本地构建产物在 `release/CtomallAI-v0.3.4.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
+**下载**：[CtomallAI-v0.3.5.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.5/CtomallAI-v0.3.5.apk)（本地构建产物在 `release/CtomallAI-v0.3.5.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.3.4 (8)` · Android 8.0+ · 9,041,218 bytes · SHA-256 `d577c98ee32cdfe5acc02f11c45893b5fcd48baa2ba81c22859810e07d1114eb`
+**版本**：`0.3.5 (9)` · Android 8.0+ · 9,045,314 bytes · SHA-256 `3f79c1f31e6cc93094b0c36d9ac21f0e0df85222a70b9d30a518fff91b6fb614`
+
+**v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
+
+- **Keystore 加密 API key**：AndroidKeyStore alias `ctomall_ai_gateway_aes_v1`，AES-256-GCM；SharedPreferences 只保存 `apiKeyCipher` / `apiKeyIv`，删明文 `apiKey`。旧版明文自动迁移。`aiConfigGet` 返回 `hasKey` / `keyStorage: android-keystore-aes-gcm` 不回显 key。实测迁移前 prefs 有 `apiKey=qa-key`，迁移后 `plaintextPresent=false`、有 cipher / iv。
+- **AI 运行回执**：新库 `ctomall_ai.db` / `ai_receipts`，记录模型、endpoint host、source ids、草稿、证据、risk、耗时、decision（pending/approved/rejected/error）、decision_at、outbox_id、error。生成后 pending；批准写 outbox 关联 id；拒绝不发送；模型非法 JSON 写 error。
+- **查看**：「我的 → AI 运行回执」sheet，最近 30 条：状态、时间、草稿摘要、model / host / 引用数、outbox id 前缀、错误。实测 4 条：rejected / approved（outbox c325fed5… → read）/ rejected / error（QA 注入 `BADJSON` 触发 `not valid json`）；强杀重启后 key 仍 hasKey、回执 count=4。
+- Mock model 现在要求 `Authorization: Bearer`，日志见 `auth=Bearer present`（证明解密后的 key 真的用于请求）；仍为 **QA Mock 模型**，不是真实 DeepSeek。真实账号仍未登录。
+截图：[54 加密配置](screenshots/54-apk-v035-ai-config-keystore.png) · [55 AI 回执](screenshots/55-apk-v035-ai-runs.png) · [56 错误回执 / 错误卡](screenshots/56-apk-v035-ai-error.png) · 详细 [docs/V0.3.5-AI-TRUST.md](docs/V0.3.5-AI-TRUST.md)
 
 **v0.3.4：真实线程接入可配置的 OpenAI 兼容 Model Gateway（本轮用 QA Mock 模型验证，未配置真实模型 key）**
 
-- 「我的 → AI 与数据 → **真实 AI 网关**」配置 endpoint / model / API key；默认 `https://api.deepseek.com/chat/completions` / `deepseek-chat`；`aiConfigGet` 不回显 key，允许 https 或本机 QA http。key 存 App 私有 SharedPreferences（原型未加密，边界见文档）。
+- 「我的 → AI 与数据 → **真实 AI 网关**」配置 endpoint / model / API key；默认 `https://api.deepseek.com/chat/completions` / `deepseek-chat`；`aiConfigGet` 不回显 key，允许 https 或本机 QA http。v0.3.4 当时是 SharedPreferences 明文；v0.3.5 已迁移为 Keystore AES-GCM 密文并自动删除旧明文。
 - 真实线程新增「**用真实 AI 起草回复**」：把最近 10 条消息 + 最近 3 条 incoming 文本作为 sources 发到 OpenAI 兼容接口，要求只返回 `{reply,evidence,risk}` JSON。只接受 sources 内 id 的证据，未知引用被忽略并计数。
 - 草稿可**修改 / 拒绝 / 批准并发送**：AI 没有 `/api/send` 调用路径；只有用户点击批准才发送，成功走 `trackSent` → ACK 映射，失败进入 outbox。实测生成→批准→delivered→read、拒绝不新增消息、修改后批准收到的是改过的正文。
 - **QA Mock 模型** `tools/mock-model.mjs`（host-only，不编进 APK）只返回固定 `qa-mock` 结果，不是 DeepSeek 推理；UI 显示 `qa-mock` 和 QA risk 文案。没有真实 provider key 的验证边界写进 [docs/V0.3.4-REAL-AI.md](docs/V0.3.4-REAL-AI.md)。
@@ -39,7 +47,7 @@
 - **持久 outbox + 幂等 enqueue**：`/api/send` 失败后把消息写入本机 SQLite `outbox` 并保留草稿，不伪造已发送气泡；显示待发队列、尝试次数与最后错误。点「重试」会再次真实调用 `/api/send`，失败则 attempts+1 并保留；强杀重启后仍在；相同 jid+text 重复发送只保留一条 queued。截图：[38-apk-v031-list-outbox.png](screenshots/38-apk-v031-list-outbox.png) · [39-apk-v031-outbox.png](screenshots/39-apk-v031-outbox.png) · [40-apk-v031-outbox-retry.png](screenshots/40-apk-v031-outbox-retry.png) · [42-apk-v031-outbox-persisted.png](screenshots/42-apk-v031-outbox-persisted.png)。
 - **仍是未登录的真实边界**：`linked=false`，3 个会话是 `/api/demo/seed` 的桥内回放（阿哲 / 妈妈 / 设计组），不是真实 WhatsApp 消息；`/api/send` 只验证到 `not connected` 的失败与 outbox 留存，没有成功发送 / ACK / 历史同步 / 真实 AI。详见 [docs/V0.3.1-DOMAIN-STORE.md](docs/V0.3.1-DOMAIN-STORE.md) 与 [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md)。
 - **继承的真实桥能力**：APK 内 `libglassbridge.so`（arm64-v8a + x86_64）+ `BridgeService`；「连接真实 WhatsApp」页显示真实配对二维码 / 状态（v0.2 实测，截图 [31](screenshots/31-apk-v020-me-entry.png) · [32](screenshots/32-apk-v020-real-qr.png)）；主消息 tab 的 6 个演示会话与 AI 仍是演示数据。
-- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。现在 Latest 是 v0.3.4。
+- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。现在 Latest 是 v0.3.5。
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
 
 模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png) · [v0.3 我的页入口](screenshots/33-apk-v030-me-entry.png) · [桥内会话](screenshots/35-apk-v030-real-chats.png) · [v0.3.1 待发 outbox](screenshots/39-apk-v031-outbox.png) · [本地缓存回退](screenshots/41-apk-v031-local-cache.png) · [v0.3.2 单层顶部](screenshots/43-apk-v032-single-top.png) · [v0.3.3 read 映射](screenshots/46-apk-v033-ack-read.png)
@@ -49,7 +57,7 @@
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.3.4](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.4) |
+| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.3.5](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.5) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
@@ -59,6 +67,7 @@
 | 看 v0.3.2 双层顶部修复 | [docs/V0.3.2-TOPBAR.md](docs/V0.3.2-TOPBAR.md) |
 | 看 v0.3.3 outbox 自动重试 / ACK（Mock 验证） | [docs/V0.3.3-OUTBOX-ACK.md](docs/V0.3.3-OUTBOX-ACK.md) |
 | 看 v0.3.4 真实 AI 网关 / 草稿审核（QA Mock 模型） | [docs/V0.3.4-REAL-AI.md](docs/V0.3.4-REAL-AI.md) |
+| 看 v0.3.5 Keystore 加密 key / AI 运行回执 | [docs/V0.3.5-AI-TRUST.md](docs/V0.3.5-AI-TRUST.md) |
 | 看自动验收结果 | [docs/QA.md](docs/QA.md) |
 | 看关键界面 | [screenshots/](screenshots/) · 桌面展示 [00-desktop.png](screenshots/00-desktop.png) |
 
@@ -76,7 +85,7 @@
 7. 点底部「**我的**」→「whatsapp-rust 桥接器」→「**模拟断线**」：桥接器离线、首页出现橙色横幅；离线时发消息会进入「待发」队列；恢复连接后 900ms 自动补发并变为已送达。→「重新配对」可以看二维码与 8 位配对码流程。
 8. 在 Peshawari Kitchen 会话里：AI 已把一条「高风险账号，24 小时内点【开始验证】」的疑似钓鱼消息折叠成安全提醒；展开原文时链接也已被移除、不可点击。
 9. 点顶部搜索：可搜会话名、消息原文与译文；首屏筛选可切未读 / 高意向 / 待确认 / 已归档。
-10. 装 v0.3.4 APK 后：顶部只保留真实系统状态栏。底部「我的」→「连接真实 WhatsApp」看真实配对二维码与状态；再点「真实消息（桥内）」看 `/api/chats` / `/api/messages` 线程。发送失败入本机待发队列，`linked` 时自动退避重试，回写 fromMe 映射 delivered/read。**v0.3.3 的 delivered/read 与 v0.3.4 的 AI 草稿都来自 QA Mock（不是真实 WhatsApp / 不是实际 DeepSeek 推理）。** 「我的 → 真实 AI 网关」可配置 endpoint / model / key 后在线程里「用真实 AI 起草回复」。
+10. 装 v0.3.5 APK 后：顶部只保留真实系统状态栏。底部「我的」→「连接真实 WhatsApp」看真实配对二维码与状态；再点「真实消息（桥内）」看 `/api/chats` / `/api/messages` 线程。发送失败入本机待发队列，`linked` 时自动退避重试，回写 fromMe 映射 delivered/read。**v0.3.3 的 delivered/read 与 v0.3.4 / v0.3.5 的 AI 草稿都来自 QA Mock（不是真实 WhatsApp / 不是实际 DeepSeek 推理）。** 「我的 → 真实 AI 网关」可配置 endpoint / model / key（v0.3.5 起 Keystore AES-GCM 加密），在线程里「用真实 AI 起草回复」；「AI 运行回执」可查看生成 / 批准 / 拒绝 / 错误。
 
 所有状态变化都在同一个页面内真实联动（不是静态切图）：批准 / 拒绝 / 修改 / 换口吻 / 手动回复 / 断线 / 重连 / 配对 / 通话摘要 / 搜索 / 归档都有逻辑。
 
@@ -120,8 +129,9 @@ F:\wahtsapp-app
 │   ├── V0.3.2-TOPBAR.md         双层顶部修复、根因与 CDP 验收
 │   ├── V0.3.3-OUTBOX-ACK.md    outbox 自动重试/退避、ACK 映射与 Mock QA 证据
 │   ├── V0.3.4-REAL-AI.md       真实 AI 网关契约、草稿审核闭环与 QA Mock 模型
+│   ├── V0.3.5-AI-TRUST.md      Keystore AES-GCM key 迁移、AI 运行回执与审计证据
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   55 张截图（H5 界面 + 桌面展示 + 29 张 APK 模拟器实拍）
+├── screenshots/                   58 张截图（H5 界面 + 桌面展示 + 32 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md
@@ -199,17 +209,17 @@ Android App（生产 Compose；本次原型 H5）
 - 既有 Ctomall 工程已用 `whatsapp-rust` 做 Android 内嵌 `.so`（前台服务保活，本地 HTTP 回环 + SQLite）；其记录显示目标网络中 `MobileCompanionSession` 可完成真机扫码登录。本项目沿用该路线，并明确要求把历史同步、去重、outbox、AI 审核闭环补齐。
 - 原型不是最终 UI 壳；生产 UI 用 Kotlin / Compose，H5 是设计规格与自动验收参照。
 - 没有引入服务器端桥：v1 让凭据只留在手机；未来多坐席再拆云端 sidecar；官方 WhatsApp Cloud API 适配器接口保留。
-- Android v0.3.4 的真实现状：原生 Activity + WebView 壳 + GitHub OTA + **真实 whatsapp-rust 内嵌桥**；扫码 / 状态与 `/api/chats`、`/api/messages` 读路径是真的（真实账号未登录时为 seed 回放）。v0.3.1 加 SQLite 缓存与持久 outbox；v0.3.2 修双层顶部；v0.3.3 加 outbox 退避自动重试、ACK 映射、移除；v0.3.4 加可配置的 OpenAI 兼容 Model Gateway 与人工审核草稿——**成功发送 / ACK 仅在 QA Mock 桥验证，AI 生成仅用 QA Mock 模型验证，真实 DeepSeek / 真实账号都未验证**。主消息页与演示 AI 仍是演示；不要把它当作已上线系统。
+- Android v0.3.5 的真实现状：原生 Activity + WebView 壳 + GitHub OTA + **真实 whatsapp-rust 内嵌桥**；扫码 / 状态与 `/api/chats`、`/api/messages` 读路径是真的（真实账号未登录时为 seed 回放）。v0.3.1 加 SQLite 缓存与持久 outbox；v0.3.2 修双层顶部；v0.3.3 加 outbox 退避自动重试、ACK 映射、移除；v0.3.4 加可配置的 OpenAI 兼容 Model Gateway 与人工审核草稿；v0.3.5 加 Keystore AES-GCM API key 与 AI 运行回执——**成功发送 / ACK 仅在 QA Mock 桥验证，AI 生成仅用 QA Mock 模型验证，真实 DeepSeek / 真实账号都未验证**。主消息页与演示 AI 仍是演示；不要把它当作已上线系统。
 
 ## Android 构建与在线升级（v0.3.4）
 
 ```powershell
 # 构建（需要 JDK 17 + Android SDK build-tools 36 + platforms/android-36）
-powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 8 -VersionName 0.3.4
-# 产物: release\CtomallAI-v0.3.4.apk
+powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 9 -VersionName 0.3.5
+# 产物: release\CtomallAI-v0.3.5.apk
 
 # 发布（先创建好 ctomall/ctomall-ai 仓库并 push main）
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.3.4
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.3.5
 ```
 
 - 更新检查与下载只认 HTTPS GitHub Release；更新包必须通过清单中的 SHA-256 校验。

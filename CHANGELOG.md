@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.3.5 · 2026-12-19 · Keystore 加密 API key + AI 运行回执
+
+### Added
+- **Android Keystore AES-GCM**：`ModelGateway` 使用 `AndroidKeyStore` alias `ctomall_ai_gateway_aes_v1`（AES-256-GCM / no padding / AAD）加密 API key；SharedPreferences 只存 `apiKeyCipher` + `apiKeyIv`，删除旧 `apiKey` 明文；旧版明文自动迁移。`aiConfigGet` 只返回 hasKey / `keyStorage:"android-keystore-aes-gcm"`。保存时空 key 沿用原密文。
+- **AiReceiptStore.java**：`ctomall_ai.db` v1 `ai_receipts`（id/created_at/updated_at/chat_jid/chat_name/model/endpoint_host/source_ids/reply/evidence/risk/rejected_evidence/decision/decision_at/outbox_id/duration_ms/error）。
+- **回执闭环**：模型合法 JSON → `aiReceiptCreate` pending；拒绝 → `aiReceiptDecide(rejected)`；批准 → approved + outbox id；`!ok` / 非法 JSON → error 回执。NativeBridge 新方法 `aiReceiptCreate / aiReceiptDecide / aiReceiptList`。
+- **H5**「我的 → AI 运行回执」sheet（最近 30 条，状态 / 时间 / 草稿摘要 / model / endpoint host / 引用数 / outbox 前缀 / error）。配置 sheet 文案改为 Keystore 加密。
+
+### Verification
+- APK `0.3.5 (9)`，9,045,314 bytes，SHA-256 `3f79c1f31e6cc93094b0c36d9ac21f0e0df85222a70b9d30a518fff91b6fb614`；覆盖安装自 v0.3.4；logcat 无 FATAL。
+- 迁移前 prefs `apiKey` 明文存在；安装后调 `aiConfigGet`，再拉 XML：hasPlainApiKey=false / hasCipher=true / hasIv=true / plaintextPresent=false；`keyStorage=android-keystore-aes-gcm`。
+- Mock model 加 Bearer 校验后重新请求：日志 `auth=Bearer present` → `answered with source=m:mock-in-2`；生成 pending 回执，duration=87ms，evidence 1 条。
+- 拒绝：DB `decision=rejected`；批准：`decision=approved, outbox_id=c325fed5…`，outbox 最终 `state=read, bridge_msg_id=mock-out-1-1797695532455`。
+- QA `BADJSON` 触发 mock 返回 `not valid json` → 错误卡 + DB error 回执；最终 4 条回执 rejected/approved/rejected/error；强杀重启后 hasKey=true、回执数 4（持久化）。
+- H5 QA 56 条断言通过；截图 54–56；总截图 58。
+
+### Boundaries
+- 未配置/未调用真实模型 provider；qa-mock 仍不是 DeepSeek 推理。真实账号仍未登录（linked=false）。
+- Keystore 未要求用户认证 / 生物识别；回执 SQLite 含草稿正文未额外加密；无导出 / 删除 / 保留期。HTTP 错误（401 / 429 / 超时）路径代码有但本轮只实测非法 JSON 错误回执。
+
 ## v0.3.4 · 2026-12-19 · 真实 AI 网关、草稿审核闭环
 
 ### Added

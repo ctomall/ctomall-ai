@@ -36,6 +36,12 @@ const server = http.createServer(async (req, res) => {
   if (req.method !== "POST" || !path.includes("chat/completions")) {
     return sendJson(res, 404, { error: { message: "mock-model: not found" } });
   }
+  const auth = String(req.headers["authorization"] || "");
+  if (!auth.startsWith("Bearer ") || auth.length < 10) {
+    console.log(`[${new Date().toISOString().slice(11, 23)}] 401 missing Bearer auth`);
+    return sendJson(res, 401, { error: { message: "mock-model: Bearer key required" } });
+  }
+  console.log(`[${new Date().toISOString().slice(11, 23)}] auth=Bearer present`);
   let body;
   try { body = JSON.parse((await readBody(req)) || "{}"); }
   catch (_) { return sendJson(res, 400, { error: { message: "invalid json body" } }); }
@@ -48,7 +54,7 @@ const server = http.createServer(async (req, res) => {
   const sources = context && Array.isArray(context.sources) ? context.sources : [];
   const last = sources[sources.length - 1];
   const quote = last ? String(last.quote || "").replace(/\s+/g, " ").trim() : "";
-  if (context && context.messages && context.messages.some((m) => String(m.text || "").includes("FAILAI"))) {
+  if (context && context.messages && context.messages.some((m) => String(m.text || "").includes("BADJSON"))) {
     return sendJson(res, 200, {
       id: "chatcmpl-qa-" + (++reqSeq), object: "chat.completion", model: body.model || "qa-mock",
       choices: [{ index: 0, message: { role: "assistant", content: "not valid json" }, finish_reason: "stop" }]

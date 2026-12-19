@@ -454,6 +454,7 @@ ai_generating → pending_review
 - v0.3.1 **DomainStore 与持久 outbox 基础**：本机 SQLite 快照（chats/messages）+ 桥失败回退；失败发送写入幂等 outbox，可手动重试、重启保留、attempts / last_error。实测阻断回环 8788 后可显示缓存；仍然 `linked=false`，**没有成功发送 / ACK 映射 / 自动 flush / 真实历史同步**。详见 `docs/V0.3.1-DOMAIN-STORE.md`。
 - v0.3.2 / v0.3.3：v0.3.2 仅修原生 shell 的双层顶部；v0.3.3 把 outbox 做成状态机（`next_retry_at` 退避自动重试 attempts<5、sent→delivered→read ACK 映射、queued 可移除），并用 **QA Mock 桥**验证。**mock 不代表真实账号**；真实登录 / 真实 ACK 仍属 v0.4。详见 `docs/V0.3.3-OUTBOX-ACK.md`。
 - v0.3.4：`ModelGateway`（OpenAI 兼容 chat/completions，App 私有配置）+ 真实线程「AI 起草回复」→ 只接受 sources 内证据的草稿卡 → 人工修改 / 拒绝 / 批准发送。AI 无 /api/send 路径。**用 QA Mock 模型（qa-mock）验证；没有真实模型 credential，也没有真实账号。** 详见 `docs/V0.3.4-REAL-AI.md`。
+- v0.3.5：API key 迁移到 Android Keystore AES-GCM 加密（SharedPreferences 只存 cipher/iv，旧明文自动迁移并删除）；新增 `ctomall_ai.db` 的 `ai_receipts` 与「AI 运行回执」sheet（pending / approved / rejected / error，带 outbox_id 关联）。仍用 QA Mock 模型验证；真实 provider / 账号未验证。详见 `docs/V0.3.5-AI-TRUST.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）
