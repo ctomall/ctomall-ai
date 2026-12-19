@@ -91,6 +91,16 @@ $zip = [System.IO.Compression.ZipFile]::Open("$build\base.apk", 'Update')
 [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
     $zip, "$build\dex\classes.dex", 'classes.dex',
     [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+$jniDir = Join-Path $root 'jniLibs'
+if (Test-Path $jniDir) {
+    Get-ChildItem $jniDir -Recurse -Filter *.so | ForEach-Object {
+        $entry = 'lib/{0}/{1}' -f $_.Directory.Name, $_.Name
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $zip, $_.FullName, $entry,
+            [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+        Write-Host "packed $entry ($([math]::Round($_.Length / 1KB)) KB)"
+    }
+}
 $zip.Dispose()
 
 # Normalise aapt2's Windows backslash asset paths in place (byte length unchanged),

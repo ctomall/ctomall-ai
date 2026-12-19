@@ -32,7 +32,8 @@
     }
   })();
   const PREVIEW_MODE = Boolean(NATIVE) || new URLSearchParams(location.search).has("preview");
-  let APP_VERSION = "0.1.0";
+  const REAL_BRIDGE = Boolean(NATIVE && typeof NATIVE.startRealBridge === "function");
+  let APP_VERSION = "0.2.0";
   try {
     if (NATIVE && typeof NATIVE.getVersionName === "function") APP_VERSION = String(NATIVE.getVersionName());
   } catch (_) {}
@@ -133,7 +134,9 @@
 
   function previewBanner() {
     if (!PREVIEW_MODE) return "";
-    return `<div class="preview-banner">${ic("shield")}<span><b>设计预览 v${esc(APP_VERSION)}</b> · 演示数据，尚未接入真实 WhatsApp 桥</span></div>`;
+    return REAL_BRIDGE
+      ? `<div class="preview-banner">${ic("shield")}<span><b>真实桥接 v${esc(APP_VERSION)}</b> · 扫码 / 状态为真；会话与 AI 仍为演示数据</span></div>`
+      : `<div class="preview-banner">${ic("shield")}<span><b>设计预览 v${esc(APP_VERSION)}</b> · 演示数据，尚未接入真实 WhatsApp 桥</span></div>`;
   }
 
   function topbar() {
@@ -569,6 +572,16 @@
       </span>
     </button>
     <div class="menu-group">
+      <p class="menu-title">WhatsApp 真实桥接</p>
+      <div class="menu-card">
+        <button class="menu-row" type="button" data-action="open-live-bridge">
+          <span class="menu-ico">${ic("bridge")}</span>
+          <span class="menu-main"><strong>连接真实 WhatsApp</strong><span>${REAL_BRIDGE ? "内嵌 Rust 桥 · 真实扫码二维码 / 连接状态" : "仅 Android APK 内可用 · 浏览器为演示"}</span></span>
+          ${ic("chevron-right")}
+        </button>
+      </div>
+    </div>
+    <div class="menu-group">
       <p class="menu-title">AI 与数据</p>
       <div class="menu-card">
         ${menuRow("sliders", "AI 回复规则", "发送前必须由我确认", "airules")}
@@ -579,7 +592,7 @@
     <div class="menu-group">
       <p class="menu-title">应用</p>
       <div class="menu-card">
-        ${menuRow("bridge", "关于这个原型", "概念原型 v0.1 · 演示数据", "about")}
+        ${menuRow("bridge", "关于这个原型", "v0.2 · 真实桥接 + 演示会话", "about")}
         <button class="menu-row" type="button" data-action="check-update">
           <span class="menu-ico">${ic("refresh")}</span>
           <span class="menu-main"><strong>检查更新</strong><span>v${esc(APP_VERSION)} · GitHub 在线升级</span></span>
@@ -824,6 +837,176 @@
   }
 
   /* ————————————————————————————————
+     real whatsapp-rust bridge (v0.2)
+     Real: pairing QR / connection status through the embedded Rust .so.
+     Not yet: the H5 chats above are still demo data.
+  ———————————————————————————————— */
+  function liveStatusLabel(status, linked) {
+    if (status === "open") return "已连接";
+    if (status === "qr" || status === "pairing") return "等待扫码";
+    if (status === "connecting") return linked ? "正在重连…" : "正在连接 WhatsApp…";
+    if (typeof status === "string" && (status.startsWith("error") || status.startsWith("failed"))) return "连接失败";
+    return "准备中…";
+  }
+
+  function liveBridgeTemplate() {
+    const l = ui.live || {};
+    const st = l.status || {};
+    const wrap = l.session || {};
+    const sess = wrap.session || {};
+    const status = st.status || sess.status || "starting";
+    const linked = Boolean(sess.linked) || status === "open";
+    const hasQr = Boolean(l.qr);
+    const label = liveStatusLabel(status, linked);
+    const error = l.error || (wrap && wrap.error ? String(wrap.error) : "");
+    const net = st.net || sess.net || "";
+    const messages = st.messages != null ? st.messages : wrap.messages != null ? wrap.messages : 0;
+    const chats = wrap.chats != null ? wrap.chats : "—";
+
+    let desc;
+    if (status === "open") {
+      desc = "真实 WhatsApp 已连接。v0.2 先打通真实配对与状态；演示会话仍与真实账号分开展示。";
+    } else if (hasQr) {
+      desc = "这是 whatsapp-rust 真实生成的配对二维码，不是上面的演示二维码。用手机 WhatsApp 扫码；本页会自动刷新真实状态。";
+    } else if (error) {
+      desc = "真实桥接暂时没有返回有效状态：" + error;
+    } else {
+      desc = "正在启动内嵌 Rust 桥并请求真实二维码。首次启动可能需要几秒；请保持网络可用。";
+    }
+
+    const qrBlock = hasQr
+      ? `<div class="live-qr-card">
+          <div class="live-qr-frame"><img src="${esc(l.qr)}" alt="真实 WhatsApp 配对二维码"></div>
+          <p class="live-qr-hint"><b>用手机 WhatsApp 扫这个真实二维码</b></p>
+          <ol class="live-steps">
+            <li><b>1</b><span>手机 WhatsApp → 设置 → 已关联的设备 → 连接设备</span></li>
+            <li><b>2</b><span>扫描上方二维码（真实 QR，由本机 Rust 桥生成）</span></li>
+            <li><b>3</b><span>保持手机与网络可用；本页约每 1.6 秒刷新真实状态</span></li>
+          </ol>
+        </div>`
+      : status === "open"
+        ? `<div class="live-qr-card live-connected-card">
+            <span class="live-connected-badge">${ic("check")}</span>
+            <h2>真实 WhatsApp 已连接</h2>
+            <p>配对成功。要让真实会话进入消息页、AI 草稿读取真实上下文，还需要 v0.3 的消息流接入。</p>
+          </div>`
+        : `<div class="live-qr-card live-waiting-card">
+            <div class="live-qr-frame"><span class="spin-ring" aria-hidden="true"></span></div>
+            <p class="live-qr-hint"><b>正在等待真实二维码…</b></p>
+            <p class="live-wait-note">真实桥正在启动 / 连接 WhatsApp。保持网络可用，或点右上角刷新；如果长时间没有二维码，请查看下方原生回包。</p>
+          </div>`;
+
+    const raw = JSON.stringify({ status: st, session: wrap }, null, 2);
+    return `<div class="screen-wrap">
+      <header class="screen-head">
+        <button class="icon-btn" type="button" data-action="back-screen" aria-label="返回">${ic("back")}</button>
+        <div class="screen-head-title"><strong>真实桥接</strong><span>whatsapp-rust · 内嵌 Rust .so</span></div>
+        <button class="icon-btn" type="button" data-action="live-refresh" aria-label="刷新真实桥接状态">${ic("refresh")}</button>
+      </header>
+      <div class="screen-scroll live-scroll">
+        <div class="live-hero">
+          <div class="live-status-line">
+            <span class="live-status-dot ${status === "open" ? "ok" : status === "qr" || status === "pairing" ? "wait" : ""}"></span>
+            <span class="live-status-text">${esc(label)}</span>
+            <span class="pill ${linked ? "green" : "needs"}">${linked ? "已关联" : "待配对"}</span>
+          </div>
+          <h1 class="live-title">${esc(label)}</h1>
+          <p class="page-sub">${esc(desc)}</p>
+        </div>
+        ${qrBlock}
+        <div class="detail-card live-detail">
+          <div class="bridge-kv">
+            <dt>真实桥版本</dt><dd>${esc(l.version || "读取中…")}</dd>
+            <dt>原生状态</dt><dd class="mono">${esc(status)}</dd>
+            <dt>网络</dt><dd>${esc(net || "—")}</dd>
+            <dt>本地存储</dt><dd>${esc((sess.storeKind || "—") + (sess.storeMode ? " · " + sess.storeMode : ""))}</dd>
+            <dt>真实桥消息 / 会话</dt><dd class="mono">${esc(messages)} / ${esc(chats)}</dd>
+          </div>
+        </div>
+        <details class="live-raw">
+          <summary>真实桥原生回包（状态）</summary>
+          <pre>${esc(raw)}</pre>
+        </details>
+        <p class="live-note">${ic("shield")} 真实桥与演示数据严格分开：这里显示真实扫码、配对与连接状态；上面的消息页与 AI 仍然使用演示数据，v0.3 再把真实消息流接进来。</p>
+        <div class="sheet-actions">
+          <button class="btn ghost" type="button" data-action="live-refresh">刷新状态</button>
+          <button class="btn primary" type="button" data-action="back-screen">返回</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function parseJsonSafe(raw) {
+    try {
+      return JSON.parse(String(raw));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function refreshLiveBridge(force) {
+    if (!REAL_BRIDGE) return;
+    const prev = ui.live || {};
+    const next = {
+      status: prev.status || null,
+      session: prev.session || null,
+      qr: prev.qr || "",
+      version: prev.version || "",
+      error: "",
+      sig: prev.sig || ""
+    };
+    try {
+      const st = parseJsonSafe(NATIVE.realBridgeStatus());
+      if (st) next.status = st;
+      const se = parseJsonSafe(NATIVE.realBridgeSession());
+      if (se) next.session = se;
+      if (se && se.error) next.error = String(se.error);
+      next.version = String(NATIVE.getBridgeVersion());
+      const sessionInfo = (next.session && next.session.session) || {};
+      const hasQrSignal = Boolean((next.status && next.status.hasQr) || sessionInfo.hasQr);
+      next.qr = hasQrSignal ? NATIVE.realBridgeQr() || "" : "";
+      if (!st && !se && !next.error) next.error = "真实桥还没有返回状态。";
+    } catch (error) {
+      next.error = String((error && error.message) || error);
+    }
+    // Include the whole QR data URL: WhatsApp rotates the code and two QR PNGs
+    // can have the same byte length. Comparing only length would leave an
+    // expired QR on screen while the bridge already has a fresher one.
+    const sig = JSON.stringify([next.status, next.session, next.qr, next.version, next.error]);
+    if (force || sig !== prev.sig) {
+      next.sig = sig;
+      ui.live = next;
+      if (topScreen() && topScreen().type === "livebridge") renderAll();
+    }
+  }
+
+  function startLivePolling() {
+    clearTimeout(ui.liveTimer);
+    const tick = () => {
+      const top = topScreen();
+      if (!top || top.type !== "livebridge") return;
+      refreshLiveBridge(false);
+      ui.liveTimer = setTimeout(tick, 1600);
+    };
+    ui.liveTimer = setTimeout(tick, 900);
+  }
+
+  function openLiveBridge() {
+    if (!REAL_BRIDGE) {
+      toast("真实桥接只在 Android APK 内可用；浏览器原型使用演示数据。");
+      return;
+    }
+    ui.live = { status: null, session: null, qr: "", version: "", error: "", sig: "" };
+    try {
+      NATIVE.startRealBridge();
+    } catch (error) {
+      ui.live.error = String((error && error.message) || error);
+    }
+    pushScreen({ type: "livebridge" });
+    startLivePolling();
+  }
+
+  /* ————————————————————————————————
      pairing screen
   ———————————————————————————————— */
   function fakeQrSvg() {
@@ -958,6 +1141,7 @@
     if (spec.type === "lead") return leadTemplate(spec.leadId);
     if (spec.type === "pair") return pairTemplate();
     if (spec.type === "search") return searchTemplate();
+    if (spec.type === "livebridge") return liveBridgeTemplate();
     return "";
   }
 
@@ -972,6 +1156,7 @@
     }
     if (spec.type === "pair") return "配对 WhatsApp";
     if (spec.type === "search") return "搜索";
+    if (spec.type === "livebridge") return "真实桥接";
     return "";
   }
 
@@ -1230,14 +1415,15 @@
   function aboutSheet() {
     return {
       title: "关于这个原型",
-      sub: "Ctomall AI · 概念原型 v0.1 · 2026-12-19",
-      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">这是一个可点击的设计原型，演示数据不会连接真实 WhatsApp 或 AI 服务。正式实现：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
+      sub: "Ctomall AI · v0.2 · 2026-12-19",
+      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">H5 里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.2.0 APK 新增「我的 → 连接真实 WhatsApp」：内嵌 Rust 桥仅用于真实二维码 / 状态；真实会话与 AI 联动仍待 v0.3。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
         <div class="detail-card">
           <div class="signal-list">
             <div class="signal-item">${ic("check")}<span>先读「消息」首屏的结论条，再点「打开审阅台」批准一条草稿。</span></div>
             <div class="signal-item">${ic("check")}<span>在 Ayesha Khan 的会话里换口吻、修改草稿，或自己发一条消息。</span></div>
             <div class="signal-item">${ic("check")}<span>到「我的 → 桥接诊断」模拟断线，观察待发队列与恢复补发。</span></div>
-            <div class="signal-item">${ic("check")}<span>到「配对」查看二维码与 8 位配对码的流程。</span></div>
+            <div class="signal-item">${ic("check")}<span>到「配对」查看演示二维码与 8 位配对码的流程。</span></div>
+            <div class="signal-item">${ic("check")}<span>装 Android APK 后，从「我的 → 连接真实 WhatsApp」查看真实桥生成的二维码与状态。</span></div>
           </div>
         </div>
         <p class="sheet-note">完整产品定义、架构与桥接约定见项目中的 docs/PRODUCT.md、docs/ARCHITECTURE.md。产品依据来自你提供的 WhatsApp 实拍截图与既有 whatsapp-rust 工程。</p>
@@ -1935,6 +2121,18 @@
           NATIVE.checkForUpdate();
         } else {
           toast("浏览器原型不联网；安装 APK 后会从 GitHub 检查更新。");
+        }
+        break;
+      case "open-live-bridge":
+        openLiveBridge();
+        break;
+      case "live-refresh":
+        if (REAL_BRIDGE) {
+          try {
+            NATIVE.startRealBridge();
+          } catch (_) {}
+          refreshLiveBridge(true);
+          toast("正在刷新真实桥接状态…");
         }
         break;
       default:

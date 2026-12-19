@@ -449,6 +449,7 @@ ai_generating → pending_review
 
 - 产品定义、信息架构、设计系统、可点击 H5 原型、架构文档、自动化浏览器验收。
 - 额外的 Android v0.1.0 **设计预览 APK**：Java 原生 Activity + WebView 内置 H5 + GitHub OTA；**不含 whatsapp-rust 桥**，只用于安装体验设计与验证升级链路，不能当作 Phase 1 已完成的证据。详见 `docs/ANDROID.md`。
+- v0.2.0 **真实桥接垂直切片**：内嵌旧 `libglassbridge.so` + `BridgeService` 前台服务 + JNI/回环 HTTP；「我的 → 连接真实 WhatsApp」显示真实配对二维码与状态（实测 `status=qr, hasQr=true, linked=false`）。**没有扫码登录，也没有接会话 / AI / outbox**；不能当作 Phase 1 已完成。详见 `docs/V0.2-BRIDGE.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）

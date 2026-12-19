@@ -2252,6 +2252,138 @@ p {
   z-index: 999;
 }
 
+/* — real whatsapp-rust bridge screen (v0.2) — */
+.live-scroll { padding: 8px 18px calc(env(safe-area-inset-bottom) + 30px); }
+.live-hero { padding: 2px 2px 0; }
+.live-status-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.live-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  box-shadow: 0 0 0 3px rgba(99, 119, 109, 0.14);
+  flex: none;
+}
+.live-status-dot.ok { background: var(--brand); box-shadow: 0 0 0 3px rgba(0, 125, 99, 0.13); }
+.live-status-dot.wait { background: var(--needs); box-shadow: 0 0 0 3px rgba(181, 77, 25, 0.13); animation: live 1.7s ease-in-out infinite; }
+.live-status-text { font-size: 11px; font-weight: 650; letter-spacing: 0.04em; color: var(--ink-2); }
+.live-title { margin-top: 4px; font-size: 29px; line-height: 1.16; letter-spacing: -0.04em; font-weight: 770; }
+.live-hero .page-sub { max-width: 330px; }
+.live-qr-card {
+  margin-top: 15px;
+  padding: 16px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fbfdf9 0%, #f2f8f2 100%);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+.live-qr-frame {
+  display: grid;
+  place-items: center;
+  width: 248px;
+  height: 248px;
+  margin: 0 auto;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fdfefb;
+}
+.live-qr-frame img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 14px; }
+.live-qr-hint { margin-top: 11px; font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+.live-qr-hint b { font-weight: 680; }
+.live-wait-note { margin: 6px auto 0; max-width: 280px; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
+.live-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 310px;
+  margin: 11px auto 0;
+  text-align: left;
+  list-style: none;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.live-steps li { display: flex; align-items: flex-start; gap: 7px; }
+.live-steps b {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #f4fcf8;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+}
+.live-waiting-card .live-qr-frame .spin-ring { width: 34px; height: 34px; border-width: 2.5px; }
+.live-connected-card { padding-top: 22px; }
+.live-connected-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #f4fcf8;
+}
+.live-connected-badge .ic { width: 27px; height: 27px; stroke-width: 2; }
+.live-connected-card h2 { margin-top: 10px; font-size: 18px; font-weight: 720; letter-spacing: -0.03em; }
+.live-connected-card p { max-width: 280px; margin: 6px auto 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.live-detail { margin-top: 12px; padding: 4px 14px; }
+.live-detail .bridge-kv { margin-top: 0; padding: 8px 0; }
+.live-detail .bridge-kv dt { font-size: 11px; }
+.live-detail .bridge-kv dd { font-size: 11px; }
+.live-raw {
+  margin-top: 10px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.live-raw summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.live-raw pre {
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 0 0 12px;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: none;
+}
+.live-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 11px;
+  padding: 10px 12px;
+  border: 1px solid rgba(0, 125, 99, 0.14);
+  border-radius: 14px;
+  background: var(--brand-softer);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.live-note .ic { width: 14px; height: 14px; flex: none; margin-top: 1px; color: var(--brand-deep); }
+
 /* — small-height refinements — */
 @media (max-height: 720px) {
   .hook { padding-top: 10px; }

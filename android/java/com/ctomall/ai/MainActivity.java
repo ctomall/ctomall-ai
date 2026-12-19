@@ -1,16 +1,19 @@
 package com.ctomall.ai;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -23,18 +26,22 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import com.glass.chat.WaNative;
+import com.glass.chat.ui.BridgeApi;
+
 import org.json.JSONObject;
 
 import java.io.File;
 import java.util.Locale;
 
 /**
- * Ctomall AI v0.1 preview shell.
+ * Ctomall AI v0.2 shell.
  *
  * The product design is shipped as the bundled H5 prototype in assets/www. This
- * native Activity owns the immersive window, back-handling, safe URL policy and
- * the GitHub OTA updater. It deliberately does NOT claim to bridge WhatsApp yet:
- * the page shows a "设计预览 / 演示数据" banner in this shell.
+ * Activity owns the immersive window, back-handling, URL policy, GitHub OTA and
+ * the real embedded whatsapp-rust bridge (via WaNative / BridgeService).
+ * v0.2 makes pairing / QR / bridge status real; chat and AI data shown in the
+ * H5 pages are still demo data and the page says so.
  */
 public class MainActivity extends Activity {
     private static final String START_URL = "file:///android_asset/www/index.html";
@@ -169,6 +176,63 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void checkForUpdate() {
             runOnUiThread(() -> checkForUpdates(true));
+        }
+
+        /* — real whatsapp-rust bridge (v0.2 vertical slice) — */
+
+        @JavascriptInterface
+        public String getBridgeVersion() {
+            return WaNative.version();
+        }
+
+        @JavascriptInterface
+        public void startRealBridge() {
+            runOnUiThread(() -> requestBridgeStart());
+        }
+
+        @JavascriptInterface
+        public String realBridgeStatus() {
+            return WaNative.status();
+        }
+
+        @JavascriptInterface
+        public String realBridgeSession() {
+            try {
+                return BridgeApi.get("/api/session").toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String realBridgeQr() {
+            try {
+                byte[] png = BridgeApi.getBytes("/api/qr.png");
+                if (png == null || png.length == 0) return "";
+                return "data:image/png;base64," + Base64.encodeToString(png, Base64.NO_WRAP);
+            } catch (Exception error) {
+                return "";
+            }
+        }
+    }
+
+    private static String jsonError(Exception error) {
+        try {
+            return new JSONObject().put("error", safeMessage(error)).toString();
+        } catch (Exception ignored) {
+            return "{\"error\":\"unknown\"}";
+        }
+    }
+
+    private void requestBridgeStart() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7101);
+        }
+        try {
+            BridgeService.start(getApplicationContext());
+        } catch (Exception error) {
+            Toast.makeText(this, "启动真实桥接服务失败：" + safeMessage(error), Toast.LENGTH_LONG).show();
         }
     }
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.2.0 · 2026-12-19 · 真实 whatsapp-rust 桥接垂直切片
+
+### Added
+- **真实桥接进入 APK**：并入既有 `libglassbridge.so`（arm64-v8a 7.93 MB / x86_64 9.66 MB）、JNI `com.glass.chat.WaNative`、`StoreKey`、`BridgeApi`；新增 `com.ctomall.ai.BridgeService`（`dataSync` 前台服务，Keystore 存储密钥，桥回环 `127.0.0.1:8788`）。
+- **真实桥接页面**：`我的 → WhatsApp 真实桥接 → 连接真实 WhatsApp`；显示真实桥版本（`glassbridge 0.1.0`）、状态、网络、SQLite 加密存储、真实回环 API 回包；显示 `/api/qr.png` 的**真实配对二维码**并约每 1.6s 刷新（二维码轮换自动换图）；`network_security_config` 只对 loopback 放行明文 HTTP。
+- **H5 新入口与状态机**：`livebridge` 屏幕、真实/演示边界文案、banner 改为「真实桥接 v0.2.0 · 扫码 / 状态为真；会话与 AI 仍为演示数据」。
+- **QA 网络垫片（仅测试用）**：`tools/whatsapp-relay.mjs`；宿主代理 + adb reverse + iptables DNAT 仅用于让模拟器原生 socket 走代理。
+
+### Verification
+- APK：`0.2.0 (3)`，9,020,738 bytes，SHA-256 `b53f8567d1156f1a70346d43fc18b59004a3ae0e54346e38401f245531cec61f`；同一签名覆盖安装自 v0.1.1 (code 2)；日志无 FATAL。
+- 真实桥：`WaNative.version()` = `glassbridge 0.1.0 (android x86_64)`；启动后 `/api/session` 从 `status=idle` 到 `status=qr, hasQr=true, storeKind=sqlite, storeMode=encrypted, linked=false`；桥日志 `companion session ready` → `qr received (239 chars)`；App 显示真实二维码（截图 32）。`/api/qr.png` 的 SHA-256 在约 28 秒后变化，App 自动更新。
+- H5 QA 仍 56 条断言通过、0 console error；截图总数 34。
+
+### Preview boundaries
+- 只打通真实**扫码二维码 / 桥接状态**；没有扫码登录（`linked=false`），因此没有真实 chats/messages、历史同步、发送、ACK、outbox 验证。
+- 消息 / 客户 / 通话 / AI 草稿与依据仍是演示数据；没有真实 AI 调用，不是 Compose 原生 UI，也没有实体 arm64 手机测试。
+- 本版真实库是旧 whatsapp-rust 基线（自报 glassbridge 0.1.0），**不是** 0.9.x；升库属于后续。
+
 ## v0.1.0 · 2026-12-19 · 首个 Android 预览版
 
 ### Added
@@ -23,6 +41,6 @@
 - SHA-256：`f907707d0833d3461ff08c0b0652eb19f17487f25c5491b4259d14815ca21b69`（349,274 bytes）。
 
 ## 下一步
-- v0.2：真桥接入（whatsapp-rust 0.9.x + MobileCompanion 配对 / 历史同步 / 文本收发 / ACK）；真实 AI 草稿与审阅；Compose 原生 UI 替换。
+- v0.3：把真实桥的 `/api/chats`、`/api/messages`、`/api/send` 接到 Domain Store 与 UI（历史同步 + 文本收发 + ACK）；升级到 whatsapp-rust 0.9.x；真实 AI 草稿与审阅；Compose 原生 UI 替换。
 
 完整发布说明与下载地址见 [docs/ANDROID.md](docs/ANDROID.md) 与 GitHub Release。

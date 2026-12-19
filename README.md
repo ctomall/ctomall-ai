@@ -7,37 +7,35 @@
 
 ![Ctomall AI 首屏](screenshots/01-inbox.png)
 
-## Android 首发预览 APK（v0.1.0）
+## Android 预览 APK（v0.2.0 · 真实桥接垂直切片）
 
-**下载**：[CtomallAI-v0.1.0.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.1.0/CtomallAI-v0.1.0.apk)（本地构建产物在 `release/CtomallAI-v0.1.0.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
+**下载**：[CtomallAI-v0.2.0.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.2.0/CtomallAI-v0.2.0.apk)（本地构建产物在 `release/CtomallAI-v0.2.0.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.1.0 (1)` · Android 8.0+ · 349,274 bytes · SHA-256 `f907707d0833d3461ff08c0b0652eb19f17487f25c5491b4259d14815ca21b69`
+**版本**：`0.2.0 (3)` · Android 8.0+ · 9,020,738 bytes · SHA-256 `b53f8567d1156f1a70346d43fc18b59004a3ae0e54346e38401f245531cec61f`
 
-这个 APK 是**可安装的 Android 原生外壳 + 内置 H5 设计原型**，并带真实的 **GitHub 在线一键升级**：
+**v0.2.0 第一次把真实 whatsapp-rust 内嵌桥装进 APK**，同时保留 v0.1.0 的 GitHub OTA 与可交互 H5 原型：
 
-- 启动自动检查 Release；「我的 → 检查更新」可手动检查；
-- 有新版本时弹出更新说明 → 立即更新 → 下载进度 → SHA-256 校验 → 系统安装器；
-- 第一次更新需要允许「安装未知应用」，授权返回后会自动继续安装已下载的包；
+- **真实桥接（扫码 / 状态）**：APK 内打包 `libglassbridge.so`（arm64-v8a + x86_64）+ `BridgeService` 前台服务。点「我的 → 连接真实 WhatsApp」会启动本机 Rust 桥（回环 8788），页面显示真实桥版本、状态、加密存储，以及 `/api/qr.png` 生成的真实配对二维码；约每 1.6 秒刷新，二维码轮换会自动换图。截图：[31-apk-v020-me-entry.png](screenshots/31-apk-v020-me-entry.png) · [32-apk-v020-real-qr.png](screenshots/32-apk-v020-real-qr.png)。
+- **仍是演示**：消息、客户、通话、AI 草稿与用量依旧是演示数据；本轮没有扫码登录真实账号（`status=qr, hasQr=true, linked=false`），也没有真实收发、历史同步或 AI 调用。详见 [docs/V0.2-BRIDGE.md](docs/V0.2-BRIDGE.md)。
+- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」手动检查 → 更新说明 → 立即更新 → 下载进度 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测，证据 [28-apk-after-ota-v0.1.1.png](screenshots/28-apk-after-ota-v0.1.1.png) · [29-apk-update-available.png](screenshots/29-apk-update-available.png) · [30-apk-installer.png](screenshots/30-apk-installer.png)。现在 Latest 是 v0.2.0。
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
-- **OTA 已实测**：临时发布 `v0.1.1`（versionCode 2，内容同 v0.1.0）→ 模拟器从 v0.1.0 检查更新 → 出现更新对话框 → 下载 → 校验 → 系统安装器 → 安装成功后重开显示 `v0.1.1`；测试版已撤下，Latest 回到 v0.1.0。证据：[29-apk-update-available.png](screenshots/29-apk-update-available.png) · [30-apk-installer.png](screenshots/30-apk-installer.png) · [28-apk-after-ota-v0.1.1.png](screenshots/28-apk-after-ota-v0.1.1.png)。
 
-> **必须说清楚：v0.1.0 是设计预览版，尚未接入 whatsapp-rust 桥 / 真实 AI；** 所有消息、联系人、价格、用量都是演示数据。进入 App 后页面顶部有「设计预览 v0.1.0 · 演示数据，尚未接入真实 WhatsApp 桥」的常驻标识；桥接状态写「演示桥接 · 模拟在线」。真正接桥与 Compose 原生 UI 属于 v0.2+。详见 [docs/ANDROID.md](docs/ANDROID.md)。
-
-模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [检查更新：已是最新版本](screenshots/27-apk-update-latest.png)
+模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [检查更新：已是最新版本](screenshots/27-apk-update-latest.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png)
 
 ## 先看什么
 
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.1.0](https://github.com/ctomall/ctomall-ai/releases/tag/v0.1.0) |
+| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.2.0](https://github.com/ctomall/ctomall-ai/releases/tag/v0.2.0) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| 看 v0.2 真桥实测与边界 | [docs/V0.2-BRIDGE.md](docs/V0.2-BRIDGE.md) |
 | 看自动验收结果 | [docs/QA.md](docs/QA.md) |
 | 看关键界面 | [screenshots/](screenshots/) · 桌面展示 [00-desktop.png](screenshots/00-desktop.png) |
 
-> 这是**设计原型**：所有客户、价格、通话、消息都是演示数据；不连接真实 WhatsApp、不调用真实 AI、不读取你手机上的任何内容。
+> 这是**设计原型**：H5 中的客户、价格、通话、消息仍是演示数据，不调用真实 AI；唯一真实的是 v0.2 APK 的扫码二维码 / 桥接状态（见上）。浏览器 H5 不连接真实 WhatsApp，也不读取你手机上的任何内容。
 > 演示时钟锚定在 **2026-12-17 15:40（周四）** 并继续走动；这样「今天 16:00 到期」「等报价已逾期 1 天」等文案互相成立。首屏的日期与状态栏都使用这一演示快照。
 
 ## 30 秒走一遍
@@ -51,6 +49,7 @@
 7. 点底部「**我的**」→「whatsapp-rust 桥接器」→「**模拟断线**」：桥接器离线、首页出现橙色横幅；离线时发消息会进入「待发」队列；恢复连接后 900ms 自动补发并变为已送达。→「重新配对」可以看二维码与 8 位配对码流程。
 8. 在 Peshawari Kitchen 会话里：AI 已把一条「高风险账号，24 小时内点【开始验证】」的疑似钓鱼消息折叠成安全提醒；展开原文时链接也已被移除、不可点击。
 9. 点顶部搜索：可搜会话名、消息原文与译文；首屏筛选可切未读 / 高意向 / 待确认 / 已归档。
+10. 装 v0.2.0 APK 后：底部「我的」→「连接真实 WhatsApp」→ 看本机 Rust 桥真实生成的配对二维码与状态；未扫码时显示「等待扫码 / 待配对」。
 
 所有状态变化都在同一个页面内真实联动（不是静态切图）：批准 / 拒绝 / 修改 / 换口吻 / 手动回复 / 断线 / 重连 / 配对 / 通话摘要 / 搜索 / 归档都有逻辑。
 
@@ -88,15 +87,17 @@ F:\wahtsapp-app
 │   ├── DESIGN.md                  设计系统、组件、状态、可访问性
 │   ├── ARCHITECTURE.md            whatsapp-rust 桥、事件 / outbox / 数据模型、AI Orchestrator、安全
 │   ├── ANDROID.md                 APK、原生外壳、GitHub OTA、签名与版本发布
+│   ├── V0.2-BRIDGE.md           真实桥垂直切片、实测证据与边界
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   32 张截图（H5 界面 + 桌面展示 + 6 张 APK 模拟器实拍）
+├── screenshots/                   34 张截图（H5 界面 + 桌面展示 + 8 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md
 │   ├── serve.mjs                  本地静态服务（默认 5173）
 │   ├── fix-zip-paths.mjs          修正 aapt2 在 Windows 上生成的 APK asset 反斜杠路径
+│   ├── whatsapp-relay.mjs         模拟器 QA 用 host 代理隧道（不属于 APK）
 │   └── publish-android.ps1        按 last-build.json 生成 update.json 并发布 GitHub Release
-├── android/                       Android 原生外壳源码（Java + aapt2/d8 构建脚本，非 Gradle）
+├── android/                       Android 外壳 + JNI 桥（WaNative/StoreKey/BridgeService）+ jniLibs
 ├── release/                       本地 APK 产物（gitignore；同时上传到 GitHub Release）
 ├── CHANGELOG.md                   版本记录
 ├── .workbench/spec.md             定义稿（字段、写入者、页面树、冷启动等）
@@ -166,17 +167,17 @@ Android App（生产 Compose；本次原型 H5）
 - 既有 Ctomall 工程已用 `whatsapp-rust` 做 Android 内嵌 `.so`（前台服务保活，本地 HTTP 回环 + SQLite）；其记录显示目标网络中 `MobileCompanionSession` 可完成真机扫码登录。本项目沿用该路线，并明确要求把历史同步、去重、outbox、AI 审核闭环补齐。
 - 原型不是最终 UI 壳；生产 UI 用 Kotlin / Compose，H5 是设计规格与自动验收参照。
 - 没有引入服务器端桥：v1 让凭据只留在手机；未来多坐席再拆云端 sidecar；官方 WhatsApp Cloud API 适配器接口保留。
-- Android 首发预览版的真实现状：原生 Activity + WebView 壳 + GitHub OTA；**真桥接入排在 v0.2**。不要把演示界面当作已上线系统。
+- Android v0.2.0 的真实现状：原生 Activity + WebView 壳 + GitHub OTA + **真实 whatsapp-rust 内嵌桥（仅扫码 / 状态）**；会话与 AI 仍是演示。不要把演示界面当作已上线系统。
 
-## Android 构建与在线升级（v0.1.0）
+## Android 构建与在线升级（v0.2.0）
 
 ```powershell
 # 构建（需要 JDK 17 + Android SDK build-tools 36 + platforms/android-36）
-powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 1 -VersionName 0.1.0
-# 产物: release\CtomallAI-v0.1.0.apk
+powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 3 -VersionName 0.2.0
+# 产物: release\CtomallAI-v0.2.0.apk
 
 # 发布（先创建好 ctomall/ctomall-ai 仓库并 push main）
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.1.0
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.2.0
 ```
 
 - 更新检查与下载只认 HTTPS GitHub Release；更新包必须通过清单中的 SHA-256 校验。
