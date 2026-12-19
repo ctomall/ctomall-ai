@@ -19,6 +19,7 @@
 - 有新版本时弹出更新说明 → 立即更新 → 下载进度 → SHA-256 校验 → 系统安装器；
 - 第一次更新需要允许「安装未知应用」，授权返回后会自动继续安装已下载的包；
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
+- **OTA 已实测**：临时发布 `v0.1.1`（versionCode 2，内容同 v0.1.0）→ 模拟器从 v0.1.0 检查更新 → 出现更新对话框 → 下载 → 校验 → 系统安装器 → 安装成功后重开显示 `v0.1.1`；测试版已撤下，Latest 回到 v0.1.0。证据：[29-apk-update-available.png](screenshots/29-apk-update-available.png) · [30-apk-installer.png](screenshots/30-apk-installer.png) · [28-apk-after-ota-v0.1.1.png](screenshots/28-apk-after-ota-v0.1.1.png)。
 
 > **必须说清楚：v0.1.0 是设计预览版，尚未接入 whatsapp-rust 桥 / 真实 AI；** 所有消息、联系人、价格、用量都是演示数据。进入 App 后页面顶部有「设计预览 v0.1.0 · 演示数据，尚未接入真实 WhatsApp 桥」的常驻标识；桥接状态写「演示桥接 · 模拟在线」。真正接桥与 Compose 原生 UI 属于 v0.2+。详见 [docs/ANDROID.md](docs/ANDROID.md)。
 
@@ -88,7 +89,7 @@ F:\wahtsapp-app
 │   ├── ARCHITECTURE.md            whatsapp-rust 桥、事件 / outbox / 数据模型、AI Orchestrator、安全
 │   ├── ANDROID.md                 APK、原生外壳、GitHub OTA、签名与版本发布
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   29 张截图（H5 界面 + 桌面展示 + 3 张 APK 模拟器实拍）
+├── screenshots/                   32 张截图（H5 界面 + 桌面展示 + 6 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md

@@ -129,7 +129,9 @@ android/
 - 启动截图：[25-apk-inbox.png](../screenshots/25-apk-inbox.png)（带 preview banner，WebView 正常渲染、字体与图标正常）；点底部 AI： [26-apk-ai-review.png](../screenshots/26-apk-ai-review.png)。
 - 启动后 logcat 无 FATAL；按系统返回键从「我的」回到消息 tab，仍在 `MainActivity`（H5 的 `handleBack` 被原生调用）。
 - 在模拟器里点「我的 → 检查更新」，2 秒内出现原生 toast「**已是最新版本 v0.1.0**」——证明它成功读取了 GitHub Release 的 `releases/latest/download/update.json`，并把版本号与已安装包比较；截图：[27-apk-update-latest.png](../screenshots/27-apk-update-latest.png)。
-- **尚未端到端实测**：「发现新版本 → 下载进度 → SHA-256 → 系统安装器 → 覆盖安装」这一段。代码路径已实现（沿用既有 Ctomall OTA 流程并增加 HTTPS / 重定向 / SHA-256 的显式校验），但要等发布下一个 versionCode 后，用一台已装 v0.1.0 的设备验证并确认签名一致、能覆盖升级。在那之前不要把它宣称为「升级成功已验证」。
+- **OTA 端到端实测（临时 v0.1.1）**：用同一签名密钥构建 `versionCode=2 / versionName=0.1.1`（内容与 0.1.0 一致，仅版本号不同），临时以 Release `v0.1.1` 发布（含 `CtomallAI-v0.1.1.apk` 与 `update.json` 资产）。模拟器上已装 v0.1.0 的 App 点「检查更新」→ 出现「**发现新版本 v0.1.1**」对话框（[29-apk-update-available.png](../screenshots/29-apk-update-available.png)）→「立即更新」→ 进度下载 → SHA-256 校验 → 系统安装器「Do you want to update this app?」（[30-apk-installer.png](../screenshots/30-apk-installer.png)）→「Update」→ `dumpsys package` 显示 `versionCode=2 / versionName=0.1.1` → 重新启动后 preview banner 显示 `v0.1.1`（[28-apk-after-ota-v0.1.1.png](../screenshots/28-apk-after-ota-v0.1.1.png)）。**完整升级链路通过。**
+- 验证完成后已删除临时 `v0.1.1` Release 与 tag，GitHub Latest 回到 `v0.1.0`；模拟器上留下的 v0.1.1 只是测试证据。测试期间曾遇到新 Release 资产刚替换时的一次短暂 HTTP 404：手动检查弹出「检查更新失败」；重试即成功。自动检查失败时按设计静默不打扰；启动 2.2 秒后的自动弹窗路径本轮没有单独截图（与手动检查共用 fetch / 比较 / 弹窗代码）。
+- 验证环境细节：模拟器设备时间与宿主同步；下载通过 HTTPS 并跟随 GitHub 重定向；因为本次临时版本只是 versionCode 升级，签名指纹必须与 v0.1.0 一致，否则 Android 会拒绝覆盖安装——实际安装成功说明签名一致。
 - 浏览器版 H5 的 56 条断言仍全部通过（`docs/QA.md`）。
 
 ## 6. 下一版（路线）

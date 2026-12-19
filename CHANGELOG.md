@@ -18,7 +18,8 @@
 ### Verification
 - 浏览器 H5：56 条断言通过，0 console error；390×844 与 375×667 无横向溢出，可见 view / tab 按钮命中区均 ≥44px。
 - APK：`aapt2 dump badging` version 0.1.0 (1)，minSdk 26 / targetSdk 35；`apksigner verify` v2/v3 true；模拟器 Android 16 (API 36) 安装、启动、截图、AI tab 切换、返回键回到消息页均成功；点击检查更新读到线上 GitHub manifest 并显示「已是最新版本 v0.1.0」；无 FATAL。
-- 尚未端到端验证的环节：发现新版本后的下载进度、SHA-256 校验、系统安装器与覆盖安装（等下一个 versionCode 的 Release 后验证）。
+- OTA 端到端已实测（内部验证版 `v0.1.1`，versionCode 2，内容同 v0.1.0）：v0.1.0 设备检查更新 → 「发现新版本 v0.1.1」→ 下载进度 → SHA-256 校验 → 系统安装器「Do you want to update this app?」→ Update → `dumpsys package` 显示 versionCode 2 / 0.1.1 → 重开后 preview banner 显示 v0.1.1。临时 v0.1.1 Release 与 tag 验证后撤下，Latest 仍为 v0.1.0；截图 28/29/30。
+- 发布注意：本次测试中刚替换 Release 资产时曾出现一次短暂 HTTP 404，手动重试即恢复；自动检查失败时会静默，不把“检查不到”当成“已是最新”。
 - SHA-256：`f907707d0833d3461ff08c0b0652eb19f17487f25c5491b4259d14815ca21b69`（349,274 bytes）。
 
 ## 下一步
