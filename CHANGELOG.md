@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.3.9-compose-preview · 2026-12-20 · Compose 本地缓存回退与 outbox 移除
+
+### Added
+- `PreviewCache.kt` + SharedPreferences `compose_preview_cache`：缓存 `/api/chats` 快照（chatsAt / mock / linked）与每个线程 `/api/messages`（at）。`BridgeApi.loadSnapshot(context)` / `loadMessages(context,jid)` 成功写缓存，失败有缓存时返回 `fromCache=true`。
+- Compose UI 缓存回退：列表「桥暂不可用 · 显示本地缓存」「本地缓存 · 3 个会话 · 同步于 HH:mm」；线程黄色条「桥暂不可用，显示本地缓存 · 同步于 HH:mm」仍显示缓存消息；不回到 demo 列表或 error 卡。QA Mock 缓存仍带 mock 标记。
+- `OutboxPanel` 新增「移除」；只删 SharedPreferences 中 queued 项，不发网络；notice「已从待发队列移除（未发送）」。
+- versionCode 13 / versionName `0.3.9-compose-preview`；APK 13,599,081 bytes，SHA-256 `ddda84e07d36a3665659c56cd4901562bb86bda0827e198538d496f16d9aa15a`。
+
+### Verification
+- 覆盖安装自 v0.3.8 preview(code 12)；Gradle `assembleRelease` 成功；logcat 无 FATAL。
+- 主桥在线加载 3 会话 + 阿哲 4 条消息 → force-stop 主 App（桥停）→ 线程仍显 4 条 + 缓存条（同步于 00:41），无 error 卡；返回刷新列表显示「桥暂不可用 · 显示本地缓存」+「本地缓存 · 3 个会话 · 同步于 00:41」，未回退 demo。
+- 缓存线程 `QA remove` 发送失败入 outbox → 点「移除」→ outbox 面板消失；notice 经 uiautomator 确认。
+- 截图 70（缓存线程）/71（缓存列表）；总截图 71。
+
+### Boundaries
+- 独立预览仍不替换 WebView 主 OTA；未打包 BridgeService/JNI、自动退避/取消/ACK→outbox 映射、AI/回执/Keystore/OTA。
+- SharedPreferences 缓存/outbox 未加密、无 TTL/容量/清空；仅上次成功快照；未单独测试预览进程重启后的缓存恢复。
+- 未真实登录 / 真实 AI；seed 缓存不是真实 WhatsApp 消息；`usesCleartextTraffic=true` 仍临时。
+
 ## v0.3.8-compose-preview · 2026-12-20 · Compose 发送、失败 outbox 与手动重试
 
 ### Added

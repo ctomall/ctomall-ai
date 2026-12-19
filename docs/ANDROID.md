@@ -35,6 +35,7 @@
 - **v0.3.6 whatsapp-rust 0.9.0**：依赖精确 `=0.9.0`（Cargo.lock 0.9.0 全套），glassbridge 0.2.0；新 .so arm64 8,599,752 bytes / x86_64 10,565,768 bytes；`getBridgeVersion()` → `glassbridge 0.2.0 (android x86_64)`；`realBridgeSession()` → `status=idle, linked=false, storeMode=encrypted, chats=3, messages=6, net=tcp ok`；旧 0.1.0 加密 store 可读，`/api/chats` 3 会话、线程 4 条、`/api/send` 未登录 not connected。QA-only relay 下约 1s 后 `status=qr, hasQr=true`，`realBridgeQr()` 229,206 字符；**未扫码登录 / 真实收发 / ACK 未验**。
 - **v0.3.7-compose-preview（独立预览包）**：新 Gradle + Kotlin 2.3.21 + Jetpack Compose 工程 `compose-preview/`，applicationId `com.ctomall.ai.compose`（与主 App 并存），同签名证书；消息列表 / 线程只读主 App 本机桥 `/api/session`、`/api/chats`、`/api/messages`；AI 审阅仅占位；**没有替换 WebView / OTA / BridgeService / 发送 / AI 回执**。详见 [V0.3.7-COMPOSE-PREVIEW.md](./V0.3.7-COMPOSE-PREVIEW.md)。截图 [60](../screenshots/60-apk-compose-preview-inbox.png)–[63](../screenshots/63-apk-compose-preview-me.png)。
 - **v0.3.8-compose-preview（独立预览包）**：Compose 线程新增发送（`POST /api/send`）与 2s `/api/messages` 轮询；失败入 `SharedPreferences` outbox（按 jid+body 去重、attempts / lastError），线程内手动重试；实测未登录主桥 not connected → outbox → 重启保留；QA Mock 桥下重试/直接发送成功并出现 `delivered` 气泡。`session.mock=true` 显示「QA Mock · 非真实账号 · linked=true」。**仍未替换 WebView / OTA / BridgeService / AI / 回执**，无自动退避 / ACK 映射。详见 [V0.3.8-COMPOSE-SEND.md](./V0.3.8-COMPOSE-SEND.md)。截图 [64](../screenshots/64-apk-compose38-outbox.png)–[67](../screenshots/67-apk-compose38-direct-success.png)。
+- **v0.3.9-compose-preview（独立预览包）**：`PreviewCache.kt` + SharedPreferences `compose_preview_cache` 缓存 chats / messages 快照（含时间 / mock / linked）；主 App force-stop 后 Compose 线程仍显示 4 条缓存消息 +「桥暂不可用，显示本地缓存 · 同步于 00:41」，列表刷新显示缓存条 + 3 个缓存会话；outbox 新增「移除」。仍未替换 WebView / OTA，未打包 BridgeService/JNI、AI、回执、Keystore；缓存未加密、无 TTL。详见 [V0.3.9-COMPOSE-CACHE.md](./V0.3.9-COMPOSE-CACHE.md)。截图 [70](../screenshots/70-apk-compose39-cache-thread.png)–[71](../screenshots/71-apk-compose39-cache-list.png)。
 - 顶部 banner：「**真实桥接 v0.3.6 · 扫码 / 桥内消息为真；主消息页仍为演示**」。
 - 原生返回键接入 H5 状态机（先关 sheet → 退 screen → 回消息 tab → 再退出 App）。真实消息线程里按系统返回先回桥内会话列表。
 - 原生 **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 更新说明与大小 →「立即更新」→ 下载进度 → SHA-256 校验 → 系统安装器 → 覆盖升级。
@@ -227,7 +228,7 @@ android/
 ### v0.3.6（当前）
 
 - `aapt2 dump badging`：`versionCode='10' versionName='0.3.6'`，minSdk 26 / targetSdk 35；`apksigner verify` v2/v3 true，签名证书与 v0.3.5 相同。
-- 覆盖安装自 v0.3.5（code 9）；logcat 无 FATAL；H5 QA 56 条断言通过；总截图 69（APK 43，含 Compose 预览 8 张）。
+- 覆盖安装自 v0.3.5（code 9）；logcat 无 FATAL；H5 QA 56 条断言通过；总截图 71（APK 45，含 Compose 预览 10 张）。
 - 依赖：`whatsapp-rust` / sqlite-storage / tokio-transport / ureq-http-client 全为 crates.io 0.9.0；`cargo ndk -t x86_64 check` 通过（4m17s）；release 双 ABI 构建 exit 0（glassbridge 0.2.0）。新 .so：arm64 8,599,752 `fc88c9d8…`；x86_64 10,565,768 `e43e67b3…`。
 - 运行时：`getBridgeVersion()` → `glassbridge 0.2.0 (android x86_64)`；`realBridgeSession()` status=idle, linked=false, hasQr=false, storeMode=encrypted, storeBytes=4096, chats=3, messages=6, net=tcp ok；旧 0.1.0 加密 store 仍可读。
 - 真实消息页 3 个 seed 会话；阿哲线程 4 条消息无报错；未登录 `/api/send` 仍返回 not connected。截图 57–58。

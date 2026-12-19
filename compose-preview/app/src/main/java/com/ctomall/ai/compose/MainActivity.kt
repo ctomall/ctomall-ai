@@ -1,5 +1,6 @@
 package com.ctomall.ai.compose
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -102,10 +103,13 @@ data class BridgeSnapshot(
     val linked: Boolean,
     val mock: Boolean,
     val chats: List<PreviewChat>,
-    val error: String?
+    val error: String?,
+    val fromCache: Boolean = false,
+    val cacheAt: Long = 0L
 )
 
 data class SendResult(val ok: Boolean, val error: String)
+data class MessageLoad(val messages: List<PreviewMessage>, val fromCache: Boolean, val cacheAt: Long)
 
 private val demoChats = listOf(
     PreviewChat("demo:azhe", "阿哲", "行，我提前半小时到", 0L, 4),
@@ -141,38 +145,62 @@ private object BridgeApi {
         )
     }
 
-    suspend fun loadSnapshot(): BridgeSnapshot = withContext(Dispatchers.IO) {
+    suspend fun loadSnapshot(context: Context): BridgeSnapshot = withContext(Dispatchers.IO) {
         try {
             val se = getJson("/api/session").optJSONObject("session")
             val array = getJson("/api/chats").optJSONArray("chats") ?: JSONArray()
             val chats = (0 until array.length()).mapNotNull { i ->
                 array.optJSONObject(i)?.let { parseChat(it) }
             }
+            val linked = se?.optBoolean("linked", false) ?: false
+            val mock = se?.optBoolean("mock", false) ?: false
+            PreviewCache.saveChats(context, chats, mock, linked, System.currentTimeMillis())
             BridgeSnapshot(
                 online = true,
                 status = se?.optString("status", "") ?: "",
-                linked = se?.optBoolean("linked", false) ?: false,
-                mock = se?.optBoolean("mock", false) ?: false,
+                linked = linked,
+                mock = mock,
                 chats = chats,
                 error = null
             )
         } catch (error: Throwable) {
-            BridgeSnapshot(false, "", false, false, emptyList(), error.message ?: error.javaClass.simpleName)
+            val cached = PreviewCache.loadChats(context)
+            if (cached != null) {
+                BridgeSnapshot(
+                    online = false,
+                    status = "",
+                    linked = cached.linked,
+                    mock = cached.mock,
+                    chats = cached.chats,
+                    error = error.message ?: error.javaClass.simpleName,
+                    fromCache = true,
+                    cacheAt = cached.at
+                )
+            } else {
+                BridgeSnapshot(false, "", false, false, emptyList(), error.message ?: error.javaClass.simpleName)
+            }
         }
     }
 
-    suspend fun loadMessages(jid: String): List<PreviewMessage> = withContext(Dispatchers.IO) {
-        val encoded = URLEncoder.encode(jid, "UTF-8")
-        val array = getJson("/api/messages?chat=$encoded").optJSONArray("messages") ?: JSONArray()
-        (0 until array.length()).mapNotNull { i ->
-            val m = array.optJSONObject(i) ?: return@mapNotNull null
-            PreviewMessage(
-                id = m.optString("id", ""),
-                fromMe = m.optBoolean("fromMe", false),
-                text = m.optString("text", ""),
-                ts = m.optLong("ts", 0L),
-                status = m.optString("status", "")
-            )
+    suspend fun loadMessages(context: Context, jid: String): MessageLoad = withContext(Dispatchers.IO) {
+        try {
+            val encoded = URLEncoder.encode(jid, "UTF-8")
+            val array = getJson("/api/messages?chat=$encoded").optJSONArray("messages") ?: JSONArray()
+            val list = (0 until array.length()).mapNotNull { i ->
+                val m = array.optJSONObject(i) ?: return@mapNotNull null
+                PreviewMessage(
+                    id = m.optString("id", ""),
+                    fromMe = m.optBoolean("fromMe", false),
+                    text = m.optString("text", ""),
+                    ts = m.optLong("ts", 0L),
+                    status = m.optString("status", "")
+                )
+            }
+            PreviewCache.saveMessages(context, jid, list, System.currentTimeMillis())
+            MessageLoad(list, false, 0L)
+        } catch (error: Throwable) {
+            val cached = PreviewCache.loadMessages(context, jid)
+            if (cached != null) MessageLoad(cached.first, true, cached.second) else throw error
         }
     }
 
@@ -211,6 +239,7 @@ private fun clock(ts: Long): String {
 
 @Composable
 private fun CtomallComposePreview() {
+    val context = LocalContext.current
     var tab by remember { mutableStateOf("chats") }
     var selectedChat by remember { mutableStateOf<PreviewChat?>(null) }
     var snapshot by remember { mutableStateOf<BridgeSnapshot?>(null) }
@@ -219,7 +248,7 @@ private fun CtomallComposePreview() {
 
     LaunchedEffect(refreshKey) {
         loading = true
-        snapshot = BridgeApi.loadSnapshot()
+        snapshot = BridgeApi.loadSnapshot(context)
         loading = false
     }
 
@@ -290,9 +319,11 @@ private fun ChatListScreen(
     onRefresh: () -> Unit,
     onOpen: (PreviewChat) -> Unit
 ) {
-    val online = snapshot?.online == true
-    val chats = if (online && snapshot.chats.isNotEmpty()) snapshot.chats else demoChats
-    val usingBridge = online && snapshot.chats.isNotEmpty()
+    val snap = snapshot
+    val online = snap?.online == true
+    val cached = snap?.fromCache == true
+    val usingBridge = snap != null && (online || cached) && snap.chats.isNotEmpty()
+    val chats = if (usingBridge) snap!!.chats else demoChats
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 8.dp),
@@ -312,8 +343,10 @@ private fun ChatListScreen(
             item { BridgeCard(snapshot, loading, onRefresh) }
             item {
                 Text(
-                    if (usingBridge)
-                        "桥内数据 · ${snapshot!!.chats.size} 个会话 · 预览"
+                    if (usingBridge && cached)
+                        "本地缓存 · ${snap!!.chats.size} 个会话 · 同步于 ${clock(snap.cacheAt)}"
+                    else if (usingBridge)
+                        "桥内数据 · ${snap!!.chats.size} 个会话 · 预览"
                     else "演示列表 · 尚未连上本机桥",
                     color = CtomallInk3,
                     fontSize = 10.sp,
@@ -323,10 +356,10 @@ private fun ChatListScreen(
             items(chats, key = { it.jid }) { chat ->
                 ChatRow(chat = chat, onOpen = { onOpen(chat) })
             }
-            if (usingBridge && (!snapshot!!.linked || snapshot.mock)) {
+            if (usingBridge && (!snap!!.linked || snap.mock)) {
                 item {
                     Text(
-                        if (snapshot.mock)
+                        if (snap.mock)
                             "QA Mock 桥返回 linked=true 的测试数据；不是真实 WhatsApp 账号，也不是真实消息。"
                         else "当前 linked=false。桥内 seed / 回放不是真实 WhatsApp 同步消息；真实账号验证仍待完成。",
                         color = CtomallInk3,
@@ -344,6 +377,7 @@ private fun ChatListScreen(
 private fun BridgeCard(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: () -> Unit) {
     val online = snapshot?.online == true
     val mock = snapshot?.mock == true
+    val cached = snapshot?.fromCache == true
     Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -352,6 +386,8 @@ private fun BridgeCard(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: (
                 Text(
                     if (online && mock) "QA Mock · 非真实账号 · linked=${snapshot?.linked == true}"
                     else if (online) "本机桥在线 · ${snapshot?.status ?: ""} · linked=${snapshot?.linked == true}"
+                    else if (cached && mock) "QA Mock · 非真实账号 · 本地缓存"
+                    else if (cached) "桥暂不可用 · 显示本地缓存"
                     else if (loading) "正在读取本机桥…" else "本机桥未连接 · 显示演示列表",
                     color = CtomallDeep,
                     fontSize = 12.sp,
@@ -361,6 +397,7 @@ private fun BridgeCard(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: (
             Text(
                 if (online && mock) "QA Mock 桥返回 linked=true 的测试数据；不是真实 WhatsApp 账号，也不是真实消息。"
                 else if (online) "数据源：/api/session + /api/chats（桥内列表）"
+                else if (cached) "读取失败：${snapshot?.error ?: "—"}。显示上次成功缓存 · 同步于 ${clock(snapshot?.cacheAt ?: 0L)}。"
                 else "先打开主 App 的「真实桥接」启动桥，再点刷新。Compose 预览不伪造成登录。",
                 color = CtomallInk2,
                 fontSize = 11.sp,
@@ -413,6 +450,8 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit) {
     var messages by remember(chat.jid) { mutableStateOf<List<PreviewMessage>?>(null) }
     var error by remember(chat.jid) { mutableStateOf<String?>(null) }
     var reload by remember(chat.jid) { mutableStateOf(0) }
+    var fromCache by remember(chat.jid) { mutableStateOf(false) }
+    var cacheAt by remember(chat.jid) { mutableStateOf(0L) }
     var draft by remember(chat.jid) { mutableStateOf("") }
     var sending by remember(chat.jid) { mutableStateOf(false) }
     var notice by remember(chat.jid) { mutableStateOf("") }
@@ -427,9 +466,14 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit) {
         }
         messages = null
         error = null
+        fromCache = false
+        cacheAt = 0L
         while (true) {
             try {
-                messages = BridgeApi.loadMessages(chat.jid)
+                val loaded = BridgeApi.loadMessages(context, chat.jid)
+                messages = loaded.messages
+                fromCache = loaded.fromCache
+                cacheAt = loaded.cacheAt
                 error = null
             } catch (t: Throwable) {
                 error = t.message ?: t.javaClass.simpleName
@@ -498,6 +542,19 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit) {
             }
             TextButton(onClick = { reload += 1 }) { Text("刷新", color = CtomallGreen) }
         }
+        if (!demo && fromCache) {
+            Surface(
+                color = CtomallAmber,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    "桥暂不可用，显示本地缓存 · 同步于 ${clock(cacheAt)}",
+                    color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
+                )
+            }
+        }
         if (demo) {
             InfoCard("演示会话", "这个预览条目没有桥内消息。请连接主 App 的真实桥后从会话列表打开桥内线程。")
         } else if (messages == null && error == null) {
@@ -518,7 +575,17 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit) {
             ) {
                 items(list, key = { it.id.ifBlank { "${it.ts}-${it.text}" } }) { MessageBubble(it) }
                 if (outbox.isNotEmpty()) {
-                    item { OutboxPanel(outbox, sending, onRetry = { retryOutbox(it) }) }
+                    item {
+                        OutboxPanel(
+                            outbox, sending,
+                            onRetry = { retryOutbox(it) },
+                            onRemove = {
+                                OutboxStore.remove(context, it.id)
+                                refreshOutbox()
+                                notice = "已从待发队列移除（未发送）。"
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -558,7 +625,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit) {
                 }
             }
             Text(
-                "Compose 预览：发送 / 失败入本机 outbox / 手动重试已接；自动退避、ACK 映射、AI 草稿与回执仍在主 App。",
+                "Compose 预览：发送 / outbox / 手动重试 / 移除 / 本地缓存回退已接；自动退避、ACK 映射、AI 草稿与回执仍在主 App。",
                 color = CtomallInk3, fontSize = 9.sp, lineHeight = 13.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp)
             )
@@ -582,7 +649,8 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit) {
 private fun OutboxPanel(
     items: List<PreviewOutboxItem>,
     busy: Boolean,
-    onRetry: (PreviewOutboxItem) -> Unit
+    onRetry: (PreviewOutboxItem) -> Unit,
+    onRemove: (PreviewOutboxItem) -> Unit
 ) {
     Surface(shape = RoundedCornerShape(18.dp), color = CtomallAmber) {
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
@@ -596,6 +664,9 @@ private fun OutboxPanel(
                         modifier = Modifier.padding(top = 3.dp)
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { onRemove(item) }, enabled = !busy) {
+                            Text("移除", color = CtomallInk2)
+                        }
                         TextButton(onClick = { onRetry(item) }, enabled = !busy) {
                             Text("重试", color = CtomallGreen, fontWeight = FontWeight.SemiBold)
                         }
@@ -697,10 +768,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
         ScreenTitle("我的", "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.8-compose-preview · versionCode 12（独立预览包，与主 App 并存）")
+            ProfileCard("版本", "0.3.9-compose-preview · versionCode 13（独立预览包，与主 App 并存）")
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
-            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / 本地 outbox（手动重试）；AI 审阅只是入口占位。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
+            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / 本地 outbox（手动重试 / 移除）/ 本地缓存回退；AI 审阅只是入口占位。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
             Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text("本机桥状态", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -717,7 +788,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
                 }
             }
             Text(
-                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so / OTA / AI 网关 / 回执；发送与本地 outbox 仅预览手动重试。界面数据中的 seed 不是真实 WhatsApp 消息。",
+                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so / OTA / AI 网关 / 回执；发送 / outbox / 本地缓存仅预览部分实现。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 22.dp)
             )
