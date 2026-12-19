@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.3.0 · 2026-12-19 · 真实桥内消息读路径
+
+### Added
+- **真实消息（桥内）**：`我的 → 真实消息（桥内）` 新屏幕（`realinbox`），直读本机 Rust 桥 `/api/chats`、`/api/messages?chat=…`；会话列表 + 线程 + 每 2 秒轮询；显示真实状态、`linked` 徽标、桥时间戳与 `status` 字段。
+- **原生 JNI 桥方法**：`CtcomallNative.realBridgeChats()`、`realBridgeMessages(jid)`、`realBridgeSend(jid, text)`；发送走 `BridgeApi.post("/api/send", …)`。
+- **真实发送失败路径**：未登录账号时 `/api/send` 返回 `HTTP 400 {"error":"not connected"}`，页面显示该错误并保留草稿，不插入伪造的已发送气泡。
+- **H5 QA 边界文案**：屏幕头部 / 正文 / 线程横幅都写明 `linked=false` 时是「桥内回放」，不是 WhatsApp 同步的真实消息。
+
+### Verification
+- APK：`0.3.0 (4)`，9,024,834 bytes，SHA-256 `c3b57dac2810a14e61033d275bf3fa1264bf5743b859306f44b7a56e2ddef10e`；从 v0.2.0 覆盖安装；`versionCode=4 versionName=0.3.0`；logcat 无 FATAL。
+- 桥 `/api/chats` 在 QA `POST /api/demo/seed` 后返回 3 个会话 / 6 条消息（阿哲 4、妈妈 1、设计组 1）；App 的「真实消息（桥内）」页读到并渲染；`/api/messages?chat=…` 返回四条交替 fromMe 的消息。截图 34–37。
+- 在真实桥线程里发送 `QA bridge test` → UI 显示 `发送失败：HTTP 400: {"error":"not connected"}`；未伪造成功。截图 37。
+- H5 QA 仍 56 条断言全过、0 console error；截图总数 39。
+
+### Boundaries
+- 没有真实扫码登录（`linked=false`）；3 个会话是桥自带 `/api/demo/seed` 的测试种子，不是真实联系人 / 真实 WhatsApp 消息；没有历史同步、真实成功发送、ACK、outbox、Domain Store 或 AI 真调用的验收。
+- 本轮未开代理 relay，`/api/session` 为 `idle`；v0.2 的真实二维码需要 relay，见 v0.2 文档。
+- 主消息 tab 仍为演示；不是 Compose；真实桥仍是旧 whatsapp-rust 基线；无实体 arm64 手机验证。
+
 ## v0.2.0 · 2026-12-19 · 真实 whatsapp-rust 桥接垂直切片
 
 ### Added
@@ -41,6 +60,6 @@
 - SHA-256：`f907707d0833d3461ff08c0b0652eb19f17487f25c5491b4259d14815ca21b69`（349,274 bytes）。
 
 ## 下一步
-- v0.3：把真实桥的 `/api/chats`、`/api/messages`、`/api/send` 接到 Domain Store 与 UI（历史同步 + 文本收发 + ACK）；升级到 whatsapp-rust 0.9.x；真实 AI 草稿与审阅；Compose 原生 UI 替换。
+- v0.4：用专用测试号扫码（`linked=true`）实测历史同步、真实收发与 ACK；建 Domain Store / outbox；把真实会话接入 AI；升 whatsapp-rust 0.9.x；Compose 原生 UI。
 
 完整发布说明与下载地址见 [docs/ANDROID.md](docs/ANDROID.md) 与 GitHub Release。

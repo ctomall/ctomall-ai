@@ -33,7 +33,7 @@
   })();
   const PREVIEW_MODE = Boolean(NATIVE) || new URLSearchParams(location.search).has("preview");
   const REAL_BRIDGE = Boolean(NATIVE && typeof NATIVE.startRealBridge === "function");
-  let APP_VERSION = "0.2.0";
+  let APP_VERSION = "0.3.0";
   try {
     if (NATIVE && typeof NATIVE.getVersionName === "function") APP_VERSION = String(NATIVE.getVersionName());
   } catch (_) {}
@@ -135,7 +135,7 @@
   function previewBanner() {
     if (!PREVIEW_MODE) return "";
     return REAL_BRIDGE
-      ? `<div class="preview-banner">${ic("shield")}<span><b>真实桥接 v${esc(APP_VERSION)}</b> · 扫码 / 状态为真；会话与 AI 仍为演示数据</span></div>`
+      ? `<div class="preview-banner">${ic("shield")}<span><b>真实桥接 v${esc(APP_VERSION)}</b> · 扫码 / 桥内消息为真；主消息页仍为演示</span></div>`
       : `<div class="preview-banner">${ic("shield")}<span><b>设计预览 v${esc(APP_VERSION)}</b> · 演示数据，尚未接入真实 WhatsApp 桥</span></div>`;
   }
 
@@ -579,6 +579,11 @@
           <span class="menu-main"><strong>连接真实 WhatsApp</strong><span>${REAL_BRIDGE ? "内嵌 Rust 桥 · 真实扫码二维码 / 连接状态" : "仅 Android APK 内可用 · 浏览器为演示"}</span></span>
           ${ic("chevron-right")}
         </button>
+        <button class="menu-row" type="button" data-action="open-real-inbox">
+          <span class="menu-ico">${ic("chat")}</span>
+          <span class="menu-main"><strong>真实消息（桥内）</strong><span>${REAL_BRIDGE ? "读本机桥 /api/chats · /api/messages" : "仅 Android APK 内可用 · 浏览器为演示"}</span></span>
+          ${ic("chevron-right")}
+        </button>
       </div>
     </div>
     <div class="menu-group">
@@ -865,7 +870,7 @@
 
     let desc;
     if (status === "open") {
-      desc = "真实 WhatsApp 已连接。v0.2 先打通真实配对与状态；演示会话仍与真实账号分开展示。";
+      desc = "真实 WhatsApp 已连接。v0.3 的「真实消息（桥内）」页可直接读取桥的 /api/chats 与 /api/messages；历史同步 / 收发 / ACK 仍需真实账号验证。";
     } else if (hasQr) {
       desc = "这是 whatsapp-rust 真实生成的配对二维码，不是上面的演示二维码。用手机 WhatsApp 扫码；本页会自动刷新真实状态。";
     } else if (error) {
@@ -888,7 +893,7 @@
         ? `<div class="live-qr-card live-connected-card">
             <span class="live-connected-badge">${ic("check")}</span>
             <h2>真实 WhatsApp 已连接</h2>
-            <p>配对成功。要让真实会话进入消息页、AI 草稿读取真实上下文，还需要 v0.3 的消息流接入。</p>
+            <p>配对成功。v0.3 已加入「真实消息（桥内）」页读取桥的会话与消息；真实账号下的历史同步 / 收发 / ACK 仍需你扫码后验证。</p>
           </div>`
         : `<div class="live-qr-card live-waiting-card">
             <div class="live-qr-frame"><span class="spin-ring" aria-hidden="true"></span></div>
@@ -923,11 +928,16 @@
             <dt>真实桥消息 / 会话</dt><dd class="mono">${esc(messages)} / ${esc(chats)}</dd>
           </div>
         </div>
+        <button class="real-entry-btn" type="button" data-action="open-real-inbox">
+          ${ic("chat")}
+          <span><b>真实消息（桥内）</b><small>读本机桥 /api/chats · /api/messages · 尝试 /api/send</small></span>
+          ${ic("arrow-right")}
+        </button>
         <details class="live-raw">
           <summary>真实桥原生回包（状态）</summary>
           <pre>${esc(raw)}</pre>
         </details>
-        <p class="live-note">${ic("shield")} 真实桥与演示数据严格分开：这里显示真实扫码、配对与连接状态；上面的消息页与 AI 仍然使用演示数据，v0.3 再把真实消息流接进来。</p>
+        <p class="live-note">${ic("shield")} 真实桥与演示数据严格分开：这里显示真实扫码、配对与连接状态；主消息页与 AI 仍用演示数据。「真实消息（桥内）」页从本机桥 /api/chats 读取，未登录时显示桥内测试种子，不代表真实账号消息。</p>
         <div class="sheet-actions">
           <button class="btn ghost" type="button" data-action="live-refresh">刷新状态</button>
           <button class="btn primary" type="button" data-action="back-screen">返回</button>
@@ -1004,6 +1014,324 @@
     }
     pushScreen({ type: "livebridge" });
     startLivePolling();
+  }
+
+  /* ————————————————————————————————
+     real bridge inbox (v0.3)
+     Reads the real bridge's /api/chats and /api/messages. Without a linked
+     account this shows the bridge's QA seed, clearly labelled as replay data.
+     /api/send is real too: with no client the bridge returns "not connected"
+     and the UI shows that error instead of faking a sent bubble.
+  ———————————————————————————————— */
+  function newRealState() {
+    return {
+      chats: [],
+      messages: [],
+      activeJid: "",
+      draft: "",
+      linked: false,
+      status: "starting",
+      session: null,
+      loading: true,
+      attempts: 0,
+      error: "",
+      notice: "",
+      noticeKind: "",
+      sending: false,
+      threadLoading: false,
+      threadError: "",
+      sig: ""
+    };
+  }
+
+  function realClock(ts, withDate) {
+    const n = Number(ts);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    const d = new Date(n);
+    const hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    return withDate ? pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + hm : hm;
+  }
+
+  function realShortJid(jid) {
+    const value = String(jid || "");
+    const at = value.indexOf("@");
+    const head = at > 0 ? value.slice(0, at) : value;
+    return head.length > 22 ? head.slice(0, 12) + "…" + head.slice(-6) : head;
+  }
+
+  function realInitial(name) {
+    const chars = Array.from(String(name || "").trim());
+    return chars.length ? chars[0].toUpperCase() : "?";
+  }
+
+  function realChatRow(chat) {
+    const name = chat.name || realShortJid(chat.jid);
+    return `<button class="real-chat-row" type="button" data-action="real-open-chat" data-jid="${esc(chat.jid || "")}">
+      <span class="real-chat-avatar" aria-hidden="true">${esc(realInitial(name))}</span>
+      <span class="real-chat-main">
+        <strong>${esc(name)}</strong>
+        <span>${esc(chat.lastText || "（没有文本消息）")}</span>
+      </span>
+      <span class="real-chat-side">
+        <b class="mono">${esc(realClock(chat.lastAt))}</b>
+        <small>${esc(chat.count == null ? 0 : chat.count)} 条</small>
+      </span>
+    </button>`;
+  }
+
+  function realMessageHtml(m) {
+    const out = Boolean(m.fromMe);
+    const text = String(m.text == null ? "" : m.text).trim();
+    const status = out ? " · " + esc(m.status ? m.status : "已交给桥") : "";
+    return `<div class="msg ${out ? "out" : "in"}">
+      <div class="bubble">${esc(text || (m.media ? "[媒体消息暂未展示]" : "（空消息）"))}</div>
+      <div class="bmeta">${esc(realClock(m.ts, true))}${status}</div>
+    </div>`;
+  }
+
+  function realInboxTemplate() {
+    const r = ui.real || newRealState();
+    if (r.activeJid) return realThreadTemplate(r);
+    const chats = Array.isArray(r.chats) ? r.chats : [];
+    const linked = Boolean(r.linked);
+    const loading = Boolean(r.loading);
+    const status = r.status || "starting";
+    const body = loading && !chats.length
+      ? `<div class="real-loading"><span class="spin-ring" aria-hidden="true"></span><span>正在通过本机桥读取 /api/chats…</span></div>`
+      : chats.length
+        ? `<div class="real-chat-list">${chats.map(realChatRow).join("")}</div>`
+        : `<div class="real-empty">${ic("chat")}<h2>桥里还没有会话</h2><p>${linked ? "当前桥没有返回会话；历史同步尚未接入。" : "扫码登录真实账号后，/api/chats 返回的会话会出现在这里；或由 QA 给桥内写入测试种子。"}</p></div>`;
+    return `<div class="screen-wrap real-screen">
+      <header class="screen-head">
+        <button class="icon-btn" type="button" data-action="back-screen" aria-label="返回">${ic("back")}</button>
+        <div class="screen-head-title"><strong>真实消息（桥内）</strong><span>本机桥 /api/chats · ${esc(status)}</span></div>
+        <button class="icon-btn" type="button" data-action="real-refresh" aria-label="刷新真实桥消息">${ic("refresh")}</button>
+      </header>
+      <div class="screen-scroll real-scroll" id="realScroll">
+        <div class="real-hero">
+          <p class="kicker">REAL BRIDGE DATA · v0.3</p>
+          <h1 class="real-title">${chats.length} 个会话，来自本机 Rust 桥。</h1>
+          <div class="real-state-row">
+            <span class="pill ${linked ? "green" : "needs"}">${linked ? "已登录真实账号" : "未登录 · 桥内回放"}</span>
+            <span class="real-state-code mono">status ${esc(status)} · ${chats.length} chats</span>
+          </div>
+          <p class="real-disclaimer">${linked
+            ? "这些会话直接从本机桥的 /api/chats 读取。历史同步 / 完整消息 / ACK 仍需用真实账号逐项验收。"
+            : "当前 linked=false。下面是桥内测试种子 / 回放（POST /api/demo/seed 写入），由本机桥 /api/chats 返回；它们不是从 WhatsApp 账号同步来的真实消息。"}</p>
+        </div>
+        ${r.error ? `<div class="real-error">${ic("shield")}<span>${esc(r.error)}</span></div>` : ""}
+        ${body}
+        <p class="real-footnote">读路径：/api/chats → /api/messages。写路径：/api/send（未登录真实账号会返回 not connected，不会伪造成功）。<br>主消息 tab 的 6 个会话与 AI 草稿仍是演示数据；这里才是桥内数据页。</p>
+      </div>
+    </div>`;
+  }
+
+  function realThreadTemplate(r) {
+    const chats = Array.isArray(r.chats) ? r.chats : [];
+    const chat = chats.find((c) => c.jid === r.activeJid);
+    const name = (chat && chat.name) || realShortJid(r.activeJid);
+    const messages = Array.isArray(r.messages) ? r.messages : [];
+    const linked = Boolean(r.linked);
+    const msgBody = r.threadLoading && !messages.length
+      ? `<div class="real-loading"><span class="spin-ring" aria-hidden="true"></span><span>正在读取 /api/messages…</span></div>`
+      : messages.length
+        ? messages.map(realMessageHtml).join("")
+        : `<div class="real-thread-empty">这个会话还没有消息。</div>`;
+    return `<div class="screen-wrap real-screen">
+      <header class="screen-head">
+        <button class="icon-btn" type="button" data-action="real-back" aria-label="返回桥内会话列表">${ic("back")}</button>
+        <div class="screen-head-title"><strong>${esc(name)}</strong><span>真实桥线程 · ${esc(realShortJid(r.activeJid))}</span></div>
+        <button class="icon-btn" type="button" data-action="real-refresh" aria-label="刷新真实桥消息">${ic("refresh")}</button>
+      </header>
+      <div class="screen-scroll chat-scroll real-thread" id="realScroll">
+        <div class="real-thread-banner">
+          <span class="pill ${linked ? "green" : "needs"}">${linked ? "已登录真实账号" : "未登录 · 桥内回放"}</span>
+          <span>${linked ? "来自本机桥 /api/messages" : "桥内测试种子，不是真实 WhatsApp 同步"}</span>
+        </div>
+        ${r.threadError ? `<div class="real-error">${ic("shield")}<span>${esc(r.threadError)}</span></div>` : ""}
+        ${msgBody}
+        ${r.notice ? `<div class="real-notice${r.noticeKind === "error" ? " err" : ""}">${esc(r.notice)}</div>` : ""}
+      </div>
+      <form class="composer-zone real-composer" data-form="real-send">
+        <div class="composer">
+          <input id="realReplyInput" type="text" placeholder="通过真实桥发送消息…" value="${esc(r.draft || "")}" aria-label="通过真实桥发送消息" autocomplete="off" enterkeyhint="send">
+          <button class="send-btn" type="submit" aria-label="通过真实桥发送"${r.draft && r.draft.trim() && !r.sending ? "" : " disabled"}>${ic("send")}</button>
+        </div>
+        <p class="real-compose-hint">${linked
+          ? "点发送会交给本机 Rust 桥的 /api/send；消息与 ACK 以桥回写为准。"
+          : "未登录真实账号：发送会真实调用 /api/send，并显示桥返回的 not connected；不会伪造成功。"}</p>
+      </form>
+    </div>`;
+  }
+
+  function realInboxSig(r) {
+    return JSON.stringify([
+      r.chats, r.messages, r.activeJid, r.status, r.linked,
+      r.loading, r.error, r.threadLoading, r.threadError
+    ]);
+  }
+
+  function scrollRealToBottom() {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!ui.real || !ui.real.activeJid) return;
+      if (!topScreen() || topScreen().type !== "realinbox") return;
+      const el = document.getElementById("realScroll");
+      if (el) el.scrollTop = el.scrollHeight;
+    }));
+  }
+
+  function refreshRealInbox(force) {
+    if (!REAL_BRIDGE) return;
+    const prev = ui.real || newRealState();
+    const next = Object.assign({}, prev);
+    let error = "";
+    let gotChats = false;
+    try {
+      const st = parseJsonSafe(NATIVE.realBridgeStatus());
+      if (st && st.status) next.status = st.status;
+      const se = parseJsonSafe(NATIVE.realBridgeSession());
+      if (se && se.session) {
+        next.session = se.session;
+        next.linked = Boolean(se.session.linked);
+        if (se.session.status) next.status = se.session.status;
+      } else if (se && se.error) {
+        error = String(se.error);
+      }
+      const chatsRaw = NATIVE.realBridgeChats();
+      const chats = parseJsonSafe(chatsRaw);
+      if (chats && Array.isArray(chats.chats)) {
+        gotChats = true;
+        next.chats = chats.chats;
+      } else {
+        error = chats && chats.error ? String(chats.error) : String(chatsRaw || "").slice(0, 160);
+      }
+      if (next.activeJid) {
+        const msgRaw = NATIVE.realBridgeMessages(next.activeJid);
+        const msgs = parseJsonSafe(msgRaw);
+        if (msgs && Array.isArray(msgs.messages)) {
+          next.messages = msgs.messages;
+          next.threadLoading = false;
+          next.threadError = "";
+        } else {
+          next.threadLoading = false;
+          next.threadError = msgs && msgs.error ? String(msgs.error) : String(msgRaw || "").slice(0, 160);
+        }
+      }
+    } catch (errorCaught) {
+      error = String((errorCaught && errorCaught.message) || errorCaught);
+    }
+    if (gotChats) {
+      next.loading = false;
+      next.attempts = 0;
+      next.error = "";
+    } else {
+      next.attempts = (prev.attempts || 0) + 1;
+      next.loading = next.attempts < 6;
+      next.error = next.loading ? "" : error || "无法读取 /api/chats";
+    }
+    next.sig = realInboxSig(next);
+    if ((force || next.sig !== prev.sig) && topScreen() && topScreen().type === "realinbox") {
+      ui.real = next;
+      renderAll();
+      scrollRealToBottom();
+    }
+  }
+
+  function startRealInboxPolling() {
+    clearTimeout(ui.realTimer);
+    const tick = () => {
+      const top = topScreen();
+      if (!top || top.type !== "realinbox") return;
+      refreshRealInbox(false);
+      ui.realTimer = setTimeout(tick, 2000);
+    };
+    ui.realTimer = setTimeout(tick, 1200);
+  }
+
+  function openRealInbox() {
+    if (!REAL_BRIDGE) {
+      toast("真实桥内消息只在 Android APK 内可用；浏览器原型使用演示数据。");
+      return;
+    }
+    ui.real = newRealState();
+    try {
+      NATIVE.startRealBridge();
+    } catch (error) {
+      ui.real.error = String((error && error.message) || error);
+    }
+    pushScreen({ type: "realinbox" });
+    refreshRealInbox(true);
+    startRealInboxPolling();
+  }
+
+  function openRealChat(jid) {
+    if (!ui.real || !jid) return;
+    ui.real.activeJid = String(jid);
+    ui.real.messages = [];
+    ui.real.threadLoading = true;
+    ui.real.threadError = "";
+    ui.real.notice = "";
+    ui.real.noticeKind = "";
+    ui.real.draft = "";
+    ui.real.sig = "";
+    renderAll();
+    refreshRealInbox(true);
+    startRealInboxPolling();
+  }
+
+  function realBack() {
+    if (ui.real && ui.real.activeJid) {
+      ui.real.activeJid = "";
+      ui.real.messages = [];
+      ui.real.threadLoading = false;
+      ui.real.threadError = "";
+      ui.real.notice = "";
+      ui.real.noticeKind = "";
+      ui.real.draft = "";
+      ui.real.sig = "";
+      renderAll();
+      refreshRealInbox(true);
+      startRealInboxPolling();
+      return;
+    }
+    popScreen();
+  }
+
+  function sendRealMessage() {
+    const r = ui.real;
+    if (!r || !r.activeJid || r.sending) return;
+    const input = document.getElementById("realReplyInput");
+    const text = String(input ? input.value : r.draft || "").trim();
+    if (!text) {
+      toast("先写一条要发的消息。");
+      return;
+    }
+    r.draft = text;
+    r.sending = true;
+    r.notice = "";
+    r.noticeKind = "";
+    r.sig = "";
+    renderAll();
+    let raw = "";
+    try {
+      raw = NATIVE.realBridgeSend(r.activeJid, text);
+    } catch (error) {
+      raw = JSON.stringify({ error: String((error && error.message) || error) });
+    }
+    const result = parseJsonSafe(raw) || { error: String(raw) };
+    if (result && result.ok) {
+      r.draft = "";
+      r.notice = "已交给真实桥发送。等待桥通过 /api/messages 回写；ACK 状态以桥为准。";
+      r.noticeKind = "";
+    } else {
+      r.notice = "发送失败：" + String((result && result.error) || raw || "桥没有返回结果");
+      r.noticeKind = "error";
+    }
+    r.sending = false;
+    r.sig = realInboxSig(r);
+    renderAll();
+    scrollRealToBottom();
+    refreshRealInbox(true);
   }
 
   /* ————————————————————————————————
@@ -1142,6 +1470,7 @@
     if (spec.type === "pair") return pairTemplate();
     if (spec.type === "search") return searchTemplate();
     if (spec.type === "livebridge") return liveBridgeTemplate();
+    if (spec.type === "realinbox") return realInboxTemplate();
     return "";
   }
 
@@ -1157,6 +1486,7 @@
     if (spec.type === "pair") return "配对 WhatsApp";
     if (spec.type === "search") return "搜索";
     if (spec.type === "livebridge") return "真实桥接";
+    if (spec.type === "realinbox") return "真实消息（桥内）";
     return "";
   }
 
@@ -1415,15 +1745,15 @@
   function aboutSheet() {
     return {
       title: "关于这个原型",
-      sub: "Ctomall AI · v0.2 · 2026-12-19",
-      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">H5 里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.2.0 APK 新增「我的 → 连接真实 WhatsApp」：内嵌 Rust 桥仅用于真实二维码 / 状态；真实会话与 AI 联动仍待 v0.3。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
+      sub: "Ctomall AI · v0.3 · 2026-12-19",
+      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.0 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages，并能尝试 /api/send；没有扫码登录时显示桥内回放（linked=false），发送会显示桥返回的 not connected。真实账号下的历史同步 / 收发 / AI 联动仍待验证。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
         <div class="detail-card">
           <div class="signal-list">
             <div class="signal-item">${ic("check")}<span>先读「消息」首屏的结论条，再点「打开审阅台」批准一条草稿。</span></div>
             <div class="signal-item">${ic("check")}<span>在 Ayesha Khan 的会话里换口吻、修改草稿，或自己发一条消息。</span></div>
             <div class="signal-item">${ic("check")}<span>到「我的 → 桥接诊断」模拟断线，观察待发队列与恢复补发。</span></div>
             <div class="signal-item">${ic("check")}<span>到「配对」查看演示二维码与 8 位配对码的流程。</span></div>
-            <div class="signal-item">${ic("check")}<span>装 Android APK 后，从「我的 → 连接真实 WhatsApp」查看真实桥生成的二维码与状态。</span></div>
+            <div class="signal-item">${ic("check")}<span>装 Android APK 后，从「我的 → 连接真实 WhatsApp」查看真实桥生成的二维码与状态，再从「真实消息（桥内）」读桥内会话。</span></div>
           </div>
         </div>
         <p class="sheet-note">完整产品定义、架构与桥接约定见项目中的 docs/PRODUCT.md、docs/ARCHITECTURE.md。产品依据来自你提供的 WhatsApp 实拍截图与既有 whatsapp-rust 工程。</p>
@@ -2135,6 +2465,21 @@
           toast("正在刷新真实桥接状态…");
         }
         break;
+      case "open-real-inbox":
+        openRealInbox();
+        break;
+      case "real-refresh":
+        if (REAL_BRIDGE) {
+          refreshRealInbox(true);
+          toast("正在刷新真实桥数据…");
+        }
+        break;
+      case "real-open-chat":
+        openRealChat(t.dataset.jid);
+        break;
+      case "real-back":
+        realBack();
+        break;
       default:
         break;
     }
@@ -2152,6 +2497,10 @@
     } else if (t.id === "pairPhoneInput") {
       ui.pair.phone = t.value;
       ui.pair.error = "";
+    } else if (t.id === "realReplyInput") {
+      if (ui.real) ui.real.draft = t.value;
+      const btn = t.closest("form") ? t.closest("form").querySelector(".send-btn") : null;
+      if (btn) btn.disabled = !t.value.trim();
     }
   }
 
@@ -2160,6 +2509,7 @@
     if (!form) return;
     event.preventDefault();
     if (form.dataset.form === "composer") sendManual(form);
+    else if (form.dataset.form === "real-send") sendRealMessage();
   }
 
   function handleKeydown(event) {
@@ -2205,6 +2555,11 @@
   function handleBack() {
     if (ui.sheet) {
       closeSheet();
+      return true;
+    }
+    if (ui.screens.length && topScreen() && topScreen().type === "realinbox"
+        && ui.real && ui.real.activeJid) {
+      realBack();
       return true;
     }
     if (ui.screens.length) {

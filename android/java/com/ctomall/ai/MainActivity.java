@@ -214,6 +214,39 @@ public class MainActivity extends Activity {
                 return "";
             }
         }
+
+        /* — real bridge data: chats / messages / send (v0.3) — */
+
+        @JavascriptInterface
+        public String realBridgeChats() {
+            try {
+                return BridgeApi.get("/api/chats").toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String realBridgeMessages(String chat) {
+            try {
+                String encoded = java.net.URLEncoder.encode(chat == null ? "" : chat, "UTF-8");
+                return BridgeApi.get("/api/messages?chat=" + encoded).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String realBridgeSend(String to, String text) {
+            try {
+                JSONObject body = new JSONObject();
+                body.put("to", to == null ? "" : to);
+                body.put("text", text == null ? "" : text);
+                return BridgeApi.post("/api/send", body).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
     }
 
     private static String jsonError(Exception error) {
