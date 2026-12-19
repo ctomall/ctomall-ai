@@ -1394,7 +1394,7 @@ private fun PreviewOtaCard() {
 private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: () -> Unit) {
     val context = LocalContext.current
     val mainPackage = context.packageName == "com.ctomall.ai"
-    val versionNote = if (mainPackage) " · Compose 主客户端候选" else " · 独立预览包，与主 App 并存"
+    val versionNote = if (mainPackage) " · Compose 原生主客户端" else " · 独立预览包，与主 App 并存"
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle("我的", if (mainPackage) "Ctomall AI · Compose" else "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1405,7 +1405,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             ProfileCard(
                 "当前状态",
                 if (mainPackage)
-                    "Compose 原生主客户端候选（applicationId com.ctomall.ai）：已替换 WebView 入口；消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可启动内嵌 whatsapp-rust 桥并显示 QR（未扫码）。"
+                    "Compose 原生主客户端 v0.4.0-compose（applicationId com.ctomall.ai）：已替换 WebView 入口；消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可启动内嵌 whatsapp-rust 桥并显示 QR（未扫码）。"
                 else
                     "Compose 预览：消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可手动启动内嵌 whatsapp-rust 桥并在 qr 状态显示配对二维码（未扫码）。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。"
             )
@@ -1428,7 +1428,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             PreviewOtaCard()
             Text(
                 if (mainPackage)
-                    "边界：本包是 Compose 原生主客户端候选（同 com.ctomall.ai 包名与签名，code 23 > 0.3.6 code10；已尝试从旧 ai_gateway / ctomall_domain.db 一次性迁移；尚未把 update.json 指向它）。未真实扫码登录 / 历史 / ACK；QR 在 QA relay 下生成后未扫码；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；OTA 仅 QA manifest 验证；seed 不是真实 WhatsApp 消息。"
+                    "边界：Compose 原生主客户端 v0.4.0-compose（同 com.ctomall.ai 包名与签名，code 24 > 0.3.6 code10；已接 GitHub OTA latest/update.json；旧 ai_gateway / ctomall_domain.db 一次性迁移）。未真实扫码登录 / 历史 / ACK；真实账号验证仍 blocked；QR 仅在 QA relay 下生成过（未扫码）；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
                 else
                     "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,

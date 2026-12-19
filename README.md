@@ -7,13 +7,21 @@
 
 ![Ctomall AI 首屏](screenshots/01-inbox.png)
 
-## Android 预览 APK（v0.3.6 · whatsapp-rust 0.9.0 升级）
+## Android APK（v0.4.0-compose · Compose 原生主客户端）
 
-**下载**：[CtomallAI-v0.3.6.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.6/CtomallAI-v0.3.6.apk)（本地构建产物在 `release/CtomallAI-v0.3.6.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
+**下载**：[CtomallAI-v0.4.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.4.0-compose/CtomallAI-v0.4.0-compose.apk)（本地构建产物在 `release/CtomallAI-v0.4.0-compose.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.3.6 (10)` · Android 8.0+ · 9,688,386 bytes · SHA-256 `777a13468aaf3a637a5a98b05c6f93f744e33973081a691df2c36cdc7ccce472`
+**版本**：`0.4.0-compose (24)` · Android 8.0+ · 32,855,072 bytes · SHA-256 `0223c8a14cd515192a467c63eb66974a01dcd0cc7daf663783d6e97e213c2f5d`
 
-**v0.3.6：内嵌桥升级到 `whatsapp-rust 0.9.0`（glassbridge 0.2.0）**
+**v0.4.0-compose：Compose 原生主客户端上线 GitHub 主 OTA（latest 已从 WebView v0.3.6 切换）**
+
+- 同 `applicationId com.ctomall.ai`、同主签名；versionCode 24 > 0.3.6 code10。旧 v0.3.6 新包升级后可读旧 bridge store（3 seed 会话），并一次性迁移旧 `ai_gateway`（旧 Keystore AES-GCM key 重加密）、`ctomall_domain.db`（3 chats / 4 messages / 5 read outbox）。
+- Compose 主客户端：消息 / 线程 / 发送 / outbox（退避、手动重试、移除、ACK 映射、回执）/ 缓存回退 / AI 网关 + 草稿 + 证据 + 人工批准修改拒绝 + AI 运行回执 / Keystore / 内嵌 whatsapp-rust 0.9.x 桥（启动 + 真实 QR 显示，QA relay 下验证）/ OTA 检查下载 SHA-256 校验 / installer。
+- 本轮验证：`-PcomposeMain=true` 构建 `com.ctomall.ai` code24 `0.4.0-compose` / label Ctomall AI / 同签名；candidate.2 覆盖安装成功，数据/迁移缓存保留（截图 89）；`update.json` 已改并作为 release asset 附在 latest；`/releases/latest/download/update.json` = code24 / 0.4.0-compose / 32,855,072 bytes / SHA 0223c8a1…。
+- **边界仍是 v0.4 真实账号验证 blocked**：linked=false，未用户专用测试号扫码；无真实历史 / 真实收发 ACK / 断线重连；3 seed 会话 / QA Mock 不是真实 WhatsApp；未对旧 WebView→GitHub 主 OTA→安装完整链重测；`usesCleartextTraffic=true` 仍临时。详见 [docs/V0.4.0-COMPOSE-RELEASE.md](docs/V0.4.0-COMPOSE-RELEASE.md)。
+截图：[89 v0.4.0-compose 我的页](screenshots/89-apk-v040-compose-my.png)
+
+### 上一版（WebView）：v0.3.6 · whatsapp-rust 0.9.0 升级
 
 - 依赖从旧 git 基线 `d1e0791…` 切到 crates.io 精确版本 **`=0.9.0`**（whatsapp-rust / sqlite-storage / tokio-transport / ureq-http-client 全部 0.9.0）；Cargo.lock 记录 checksum，上游 v0.9.0 tag commit `8574c261…`。未改 Java JNI / HTTP / UI 协议。
 - 重新构建两 ABI：arm64-v8a 8,599,752 bytes（`fc88c9d8…`）/ x86_64 10,565,768 bytes（`e43e67b3…`）。工具链 cargo 1.100.1、rustc 1.100.1、cargo-ndk 4.1.2、NDK 29.0.14206865。
@@ -21,15 +29,10 @@
 - **0.9.0 的真实 QR 生成已重验**（QA-only relay → `status=qr, hasQr=true`，`realBridgeQr()` 非空 229,206 字符，截图 59）；**未扫码，linked 仍 false**，真实登录 / 历史 / ACK 仍属 v0.4 blocked。arm64 只编译未真机运行。详见 [docs/V0.3.6-BRIDGE-090.md](docs/V0.3.6-BRIDGE-090.md)。
 截图：[57 桥版本 0.2.0](screenshots/57-apk-v036-bridge-090.png) · [58 桥内 3 会话](screenshots/58-apk-v036-real-inbox.png) · [59 0.9.0 真实 QR](screenshots/59-apk-v036-qr-090.png)
 
-### Compose 主客户端候选（v0.4.0-compose-candidate.2 · 主 App 旧数据迁移；未 promote）
+### Compose 预览 / 候选历史
 
-**下载**：[CtomallAI-v0.4.0-compose-candidate.2.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.4.0-compose-candidate.2/CtomallAI-v0.4.0-compose-candidate.2.apk) · 本地 `release/CtomallAI-v0.4.0-compose-candidate.2.apk` · 32,855,080 bytes · SHA-256 `ebf5b9ae95dc09021f709188b41e7175bf79940e7a62e258b80ef8a25728e551`
-
-- **applicationId `com.ctomall.ai`**（同主 App 包名/同签名；覆盖 v0.3.6 的候选）；versionCode 23 / `0.4.0-compose-candidate.2`；label `Ctomall AI`；-PcomposeMain=true 构建。默认预览仍 com.ctomall.ai.compose / code21。
-- **v0.4.0-compose-candidate.2**：`LegacyUpgradeImport` 一次性迁移：旧 `ai_gateway` endpoint/model + Keystore AES-GCM key → Compose `compose_preview_ai`（重加密）；旧 `ctomall_domain.db` 3 chats/4 messages → PreviewCache，5 条 outbox read 回执 → OutboxStore；flag `compose_preview_migration.legacy_main_v1`；旧文件保留。
-- 实测（删 Compose prefs 模拟首次从 WebView 升级）：桥未启动显示 `本地缓存 · 3 个会话 · 同步于 00:15`（截图 87）；AI 审阅显示 endpoint qa-mock + API key Android Keystore AES-GCM 已保存（截图 88）；prefs 有 3 chats/4 messages、5 read outbox、migration flag；阿哲线程 4 条 + 已读回执。
-- **未 promote**：`update.json` / 主 latest 仍 v0.3.6 code10。未真实扫码 / linked=false；旧主 App 的 seed/QA 数据不是真实 WhatsApp；未在候选包重跑 AI 生成审批 / OTA / Keystore / QR 全量回归；best-effort 迁移失败不重试。
-截图：[87 迁移后缓存](screenshots/87-apk-compose-maincand2-cache-migrated.png) · [88 迁移后 AI 配置](screenshots/88-apk-compose-maincand2-ai-migrated.png) · 详情 [docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md](docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md)
+主 OTA 已是 v0.4.0-compose。早期独立预览与候选文档：
+[v0.3.17 预览 QR](docs/V0.3.17-COMPOSE-QR.md) · [v0.4.0 candidate.2 迁移](docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md) · [候选 Release v0.4.0-compose-candidate.2](https://github.com/ctomall/ctomall-ai/releases/tag/v0.4.0-compose-candidate.2)
 
 **v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
 
@@ -65,7 +68,7 @@
 - **持久 outbox + 幂等 enqueue**：`/api/send` 失败后把消息写入本机 SQLite `outbox` 并保留草稿，不伪造已发送气泡；显示待发队列、尝试次数与最后错误。点「重试」会再次真实调用 `/api/send`，失败则 attempts+1 并保留；强杀重启后仍在；相同 jid+text 重复发送只保留一条 queued。截图：[38-apk-v031-list-outbox.png](screenshots/38-apk-v031-list-outbox.png) · [39-apk-v031-outbox.png](screenshots/39-apk-v031-outbox.png) · [40-apk-v031-outbox-retry.png](screenshots/40-apk-v031-outbox-retry.png) · [42-apk-v031-outbox-persisted.png](screenshots/42-apk-v031-outbox-persisted.png)。
 - **仍是未登录的真实边界**：`linked=false`，3 个会话是 `/api/demo/seed` 的桥内回放（阿哲 / 妈妈 / 设计组），不是真实 WhatsApp 消息；`/api/send` 只验证到 `not connected` 的失败与 outbox 留存，没有成功发送 / ACK / 历史同步 / 真实 AI。详见 [docs/V0.3.1-DOMAIN-STORE.md](docs/V0.3.1-DOMAIN-STORE.md) 与 [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md)。
 - **继承的真实桥能力**：APK 内 `libglassbridge.so`（arm64-v8a + x86_64）+ `BridgeService`；「连接真实 WhatsApp」页显示真实配对二维码 / 状态（v0.2 实测，截图 [31](screenshots/31-apk-v020-me-entry.png) · [32](screenshots/32-apk-v020-real-qr.png)）；主消息 tab 的 6 个演示会话与 AI 仍是演示数据。
-- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。现在 Latest 是 v0.3.6。
+- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。现在 Latest 是 v0.4.0-compose。
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
 
 模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png) · [v0.3 我的页入口](screenshots/33-apk-v030-me-entry.png) · [桥内会话](screenshots/35-apk-v030-real-chats.png) · [v0.3.1 待发 outbox](screenshots/39-apk-v031-outbox.png) · [本地缓存回退](screenshots/41-apk-v031-local-cache.png) · [v0.3.2 单层顶部](screenshots/43-apk-v032-single-top.png) · [v0.3.3 read 映射](screenshots/46-apk-v033-ack-read.png)
@@ -75,8 +78,8 @@
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.3.6](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.6) |
-| 看 Compose 主客户端候选（同主 App 包名 / 同签名，未 promote） | [docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md](docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md) · [Release v0.4.0-compose-candidate.2](https://github.com/ctomall/ctomall-ai/releases/tag/v0.4.0-compose-candidate.2) |
+| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.4.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.4.0-compose) |
+| 看 Compose 主客户端发布说明 / 验证边界 | [docs/V0.4.0-COMPOSE-RELEASE.md](docs/V0.4.0-COMPOSE-RELEASE.md) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
@@ -152,7 +155,7 @@ F:\wahtsapp-app
 │   ├── V0.3.5-AI-TRUST.md      Keystore AES-GCM key 迁移、AI 运行回执与审计证据
 │   ├── V0.3.6-BRIDGE-090.md    whatsapp-rust 0.9.0 升级、双 ABI 产物与运行时边界
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   88 张截图（H5 界面 + 桌面展示 + 62 张 APK 模拟器实拍）
+├── screenshots/                   89 张截图（H5 界面 + 桌面展示 + 63 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md
