@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -1141,12 +1142,116 @@ private fun AiReceiptCard(r: PreviewAiReceipt) {
 }
 
 @Composable
+private fun PreviewOtaCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var downloading by remember { mutableStateOf(false) }
+    var manifest by remember { mutableStateOf<PreviewUpdateManifest?>(null) }
+    var downloadedPath by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var canInstall by remember { mutableStateOf(PreviewUpdater.canInstall(context)) }
+    val current = PreviewUpdater.currentVersionLabel(context)
+    val url = PreviewOtaConfig.manifestUrl(context)
+    Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Text("在线更新 · GitHub OTA", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("当前 $current", color = CtomallInk2, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            Text(
+                "清单：${url.take(150)}${if (url.length > 150) "…" else ""}",
+                color = CtomallInk3, fontSize = 9.sp, lineHeight = 14.sp,
+                modifier = Modifier.padding(top = 3.dp)
+            )
+            Button(
+                onClick = {
+                    busy = true
+                    manifest = null
+                    downloadedPath = ""
+                    message = ""
+                    scope.launch {
+                        when (val result = PreviewUpdater.check(context, url)) {
+                            is PreviewUpdateCheck.Available -> {
+                                manifest = result.manifest
+                                message = "发现新版本 ${result.manifest.versionName} (code ${result.manifest.versionCode})"
+                            }
+                            is PreviewUpdateCheck.Latest -> message =
+                                "已是最新：清单 ${result.manifest.versionName} (code ${result.manifest.versionCode}) ≤ 当前 code"
+                            is PreviewUpdateCheck.Failed -> message = "检查失败：${result.error}"
+                        }
+                        busy = false
+                    }
+                },
+                enabled = !busy && !downloading,
+                modifier = Modifier.padding(top = 6.dp)
+            ) { Text(if (busy) "检查中…" else "检查更新") }
+            manifest?.let { m ->
+                Text(
+                    "新版本 ${m.versionName} · code ${m.versionCode} · ${m.size} bytes",
+                    color = CtomallInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                Text("SHA-256 ${m.sha256.take(24)}…", color = CtomallInk3, fontSize = 9.sp,
+                    modifier = Modifier.padding(top = 2.dp))
+                if (m.notes.isNotBlank()) {
+                    Text(m.notes.take(360), color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
+                        modifier = Modifier.padding(top = 4.dp))
+                }
+                Button(
+                    onClick = {
+                        downloading = true
+                        message = "下载并校验中…"
+                        scope.launch {
+                            val result = PreviewUpdater.download(context, m)
+                            if (result.ok) {
+                                downloadedPath = result.path
+                                message = "下载完成，SHA-256 已校验（${result.bytes} bytes）"
+                            } else {
+                                message = "下载失败：${result.error}"
+                            }
+                            canInstall = PreviewUpdater.canInstall(context)
+                            downloading = false
+                        }
+                    },
+                    enabled = !downloading && downloadedPath.isBlank(),
+                    modifier = Modifier.padding(top = 4.dp)
+                ) { Text(if (downloading) "下载并校验中…" else "下载并校验") }
+            }
+            if (downloadedPath.isNotBlank()) {
+                Text(
+                    "更新包：${File(downloadedPath).name}（本地 ota 目录）",
+                    color = CtomallInk2, fontSize = 10.sp, modifier = Modifier.padding(top = 6.dp)
+                )
+                if (!canInstall) {
+                    Text("需先允许本应用安装未知应用。", color = CtomallInk2, fontSize = 10.sp,
+                        modifier = Modifier.padding(top = 4.dp))
+                    Button(onClick = {
+                        PreviewUpdater.openInstallPermission(context)
+                        canInstall = PreviewUpdater.canInstall(context)
+                    }) { Text("授权安装未知应用") }
+                    TextButton(onClick = { canInstall = PreviewUpdater.canInstall(context) }) {
+                        Text("已授权，刷新状态", color = CtomallGreen, fontSize = 10.sp)
+                    }
+                }
+                Button(
+                    onClick = { PreviewUpdater.install(context, File(downloadedPath)) },
+                    enabled = canInstall
+                ) { Text("安装更新") }
+            }
+            if (message.isNotBlank()) {
+                Text(message, color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
+                    modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+    }
+}
+
+@Composable
 private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle("我的", "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.14-compose-preview · versionCode 18（独立预览包，与主 App 并存）")
+            ProfileCard("版本", "0.3.15-compose-preview · versionCode 19（独立预览包，与主 App 并存）")
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
             ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox（自动退避重试、ACK 映射）/ 本地缓存回退；AI 审阅可配置网关、起草、修改 / 拒绝 / 批准，并保存运行回执。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
@@ -1165,8 +1270,9 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
                     }
                 }
             }
+            PreviewOtaCard()
             Text(
-                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so / OTA；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
+                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so；OTA 在预览里仅验证清单 / 下载 / 校验（尚无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 22.dp)
             )

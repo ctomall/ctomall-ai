@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.3.15-compose-preview · 2026-12-20 · Compose OTA 检查 / 下载 / SHA-256 校验
+
+### Added
+- `PreviewUpdater.kt`：`PreviewOtaConfig`（manifestUrl prefs，默认 GitHub 主 latest update.json）；`check`（重定向 ≤6、HTTPS / 仅 localhost HTTP、清单 ≤256KB、versionCode / sha256 / apkUrl 校验、code 比较）；`download`（filesDir/ota temp → SHA-256 + size → update-<code>.apk）；`canInstall` / `openInstallPermission` / `install`。
+- `PreviewApkProvider`（authority `${applicationId}.apk` = `com.ctomall.ai.compose.apk`，exported=false，grantUriPermissions）只服务 filesDir/ota 的 update*.apk；AndroidManifest 加 `REQUEST_INSTALL_PACKAGES`。
+- 「我的」页 OTA 卡：当前版本 / 清单 URL / 检查更新 / 新版本+notes / 下载并校验 / 未授权提示 / 安装更新。
+- versionCode 19 / versionName `0.3.15-compose-preview`；APK 13,664,733 bytes，SHA-256 `ede28a949369847c357a802d8f4e2de1a8035f77d275fb79487ce95d102a9d70`。
+
+### Verification
+- v0.3.14(code18) → v0.3.15(code19) adb install -r；Gradle assembleRelease 成功（修掉 Intent.setClipData 链不能 addFlags）；logcat 无 FATAL。
+- QA localhost server 8792 + adb reverse；预写 compose_preview_ota.xml；QA manifest code99 / 0.3.99-qa-ota / 13664733 bytes / sha ede28a…；检查更新 → 新版本显示；下载并校验 → files/ota/update-99.apk 13,664,733 bytes，sha256sum 与清单一致（截图 80）。
+- adb appops 允许未知来源 → 刷新 → 安装更新 → 系统 Installer 「Do you want to update this app?」（截图 81）→ App installed.，仍 versionCode 19 / 0.3.15（同版本重装，数据保留）。
+- 清理：appops 恢复 default、移除 reverse、删除 QA OTA prefs + update-99.apk、停 server。总截图 81。
+
+### Boundaries
+- 独立预览不替换 WebView / 主 OTA；无正式 Compose update 渠道；默认 URL 是主 App latest 0.3.6 code10 → 显示 Latest。
+- QA 清单 99 仅测试数字，实际安装的是 v0.3.15 code19 APK；未验证真实跨版本升级。
+- 仅测 QA localhost manifest；未测真实 GitHub 网络、SHA 不符、404、重定向、大清单；安装授权通过 adb appops 不是 UI 设置。
+- 无断点续传 / 后台下载 / 通知 / 旧包清理；仍仅 QA Mock 模型；无真实账号；usesCleartextTraffic 仍临时。
+
 ## v0.3.14-compose-preview · 2026-12-20 · Android Keystore 加密 AI API key
 
 ### Added

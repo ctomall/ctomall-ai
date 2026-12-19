@@ -464,6 +464,7 @@ ai_generating → pending_review
 - v0.3.12-compose-preview：Compose AI 网关配置（明文 prefs）+ 用 AI 起草（最近 10 条消息 / 3 条 sources，Dispatchers.IO）+ 可编辑草稿 / 证据 / risk / 拒绝 / 批准并发送（才走 `/api/send`）。QA Mock 模型验证；无 Keystore / AI 回执 / OTA；仍未替换 WebView。详见 `docs/V0.3.12-COMPOSE-AI.md`。
 - v0.3.13-compose-preview：Compose AI 运行回执 `PreviewAiReceiptStore`（SharedPreferences，最多 50 条；pending / error / rejected / approved+outboxId）；AI 页底部最近 10 条回执；QA Mock 下 pending→approved→rejected 实测。详见 `docs/V0.3.13-COMPOSE-AI-RECEIPTS.md`。
 - v0.3.14-compose-preview：Compose AI API key 改 Android Keystore AES-256-GCM（cipher+IV 存 prefs，旧明文 `apiKey` 自动迁移并移除）；跨进程解密生成草稿实测；其他 prefs 仍未加密。详见 `docs/V0.3.14-COMPOSE-KEYSTORE.md`。
+- v0.3.15-compose-preview：Compose OTA `PreviewUpdater`（update.json 检查、重定向、本地 HTTPS 例外、下载、SHA-256 + size 校验）+ `PreviewApkProvider` + OTA 卡 + installer handoff；QA localhost 清单和同版本重装实测；无正式 Compose 更新渠道。详见 `docs/V0.3.15-COMPOSE-OTA.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）
