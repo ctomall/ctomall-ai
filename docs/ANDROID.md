@@ -1,21 +1,21 @@
-# Ctomall AI · Android v0.3.0 · 真实桥接、桥内消息与在线升级
+# Ctomall AI · Android v0.3.1 · 真实桥接、桥内消息与本地 outbox
 
-> 当前可安装 APK：**Android 原生外壳 + 内置最终 H5 原型 + 真实 whatsapp-rust 内嵌桥 + 桥内消息读路径 + GitHub 在线一键升级**。
+> 当前可安装 APK：**Android 原生外壳 + 内置最终 H5 原型 + 真实 whatsapp-rust 内嵌桥 + 桥内消息读路径 + 本机 SQLite 缓存 / 持久 outbox + GitHub 在线一键升级**。
 >
-> 发布仓库：<https://github.com/ctomall/ctomall-ai> · Release：<https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.0>
-> 本轮实测：[V0.3-BRIDGE-INBOX.md](./V0.3-BRIDGE-INBOX.md) · 上一版真 QR 验收：[V0.2-BRIDGE.md](./V0.2-BRIDGE.md)
+> 发布仓库：<https://github.com/ctomall/ctomall-ai> · Release：<https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.1>
+> 本轮实测：[V0.3.1-DOMAIN-STORE.md](./V0.3.1-DOMAIN-STORE.md) · 桥内读路径：[V0.3-BRIDGE-INBOX.md](./V0.3-BRIDGE-INBOX.md) · 上一版真 QR 验收：[V0.2-BRIDGE.md](./V0.2-BRIDGE.md)
 
 | 项 | 值 |
 |---|---|
 | 应用名 / 包名 | Ctomall AI / `com.ctomall.ai` |
-| versionName / versionCode | `0.3.0` / `4` |
-| APK 文件 | `release/CtomallAI-v0.3.0.apk`（不提交进 git；本地保留并作为 Release 资产上传） |
-| 大小 | 9,024,834 bytes（约 8.6 MiB；含两套 ABI 的真实桥 .so） |
-| SHA-256 | `c3b57dac2810a14e61033d275bf3fa1264bf5743b859306f44b7a56e2ddef10e` |
-| 下载 | <https://github.com/ctomall/ctomall-ai/releases/download/v0.3.0/CtomallAI-v0.3.0.apk> |
+| versionName / versionCode | `0.3.1` / `5` |
+| APK 文件 | `release/CtomallAI-v0.3.1.apk`（不提交进 git；本地保留并作为 Release 资产上传） |
+| 大小 | 9,028,930 bytes（约 8.6 MiB；含两套 ABI 的真实桥 .so） |
+| SHA-256 | `f6e63cad94ac8dfa15dd4f33abdea443cc05cab37f5370253e93d498574cd54e` |
+| 下载 | <https://github.com/ctomall/ctomall-ai/releases/download/v0.3.1/CtomallAI-v0.3.1.apk> |
 | 更新清单 | <https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json> |
 | minSdk / targetSdk | 26 (Android 8.0) / 35 (Android 15) |
-| 签名 | APK Signature Scheme v2 + v3；RSA 3072；证书 SHA-256 `f6163de8add6e07da70f95dd6f187d0ad96a2a81285f1825fb6cc1c91d6a78a3`（与 v0.1.0 / v0.2.0 相同） |
+| 签名 | APK Signature Scheme v2 + v3；RSA 3072；证书 SHA-256 `f6163de8add6e07da70f95dd6f187d0ad96a2a81285f1825fb6cc1c91d6a78a3`（与 v0.1.0–v0.3.0 相同） |
 | 实测设备 | Android 模拟器 sdk_gphone64_x86_64，Android 16 (API 36)，1170×2532（override） |
 
 ## 1. 这个 APK 是什么（以及不是什么）
@@ -27,17 +27,18 @@
 - **「我的 → 连接真实 WhatsApp」**：真实桥版本（自报 `glassbridge 0.1.0`）、状态 / 网络 / SQLite 加密存储 / 原生回包；`/api/qr.png` 是**真实配对二维码**，约每 1.6 秒刷新（QR 轮换自动换图）。截图 [31](../screenshots/31-apk-v020-me-entry.png) · [32](../screenshots/32-apk-v020-real-qr.png)。
 - **v0.3 新增「我的 → 真实消息（桥内）」**：直接读真实桥的 `/api/chats` 与 `/api/messages?chat=…`；会话列表 + 线程 + 每 2 秒轮询；显示桥状态、`linked` 徽标、桥时间戳与 `status` 字段。截图 [35](../screenshots/35-apk-v030-real-chats.png) · [36](../screenshots/36-apk-v030-real-thread.png)。
 - **v0.3 新增真实发送入口**：线程里的输入框走 `POST /api/send`；`linked=false` 时真实返回 `HTTP 400 {"error":"not connected"}`，页面如实显示并保留草稿，**不伪造“已发送”气泡**。截图 [37](../screenshots/37-apk-v030-send-error.png)。
-- 顶部 banner：「**真实桥接 v0.3.0 · 扫码 / 桥内消息为真；主消息页仍为演示**」。
+- **v0.3.1 新增 DomainStore + 持久 outbox**：`DomainStore.java`（SQLite：chats / messages / outbox）；桥 `/api/chats`、`/api/messages` 成功读取时保存快照，桥回环失败且本地有快照时返回 `cached:true` 并显示「显示本地缓存 · 同步于 …」。`/api/send` 失败后自动把消息写入 outbox、显示「待发队列 / 未发送 · 本机持久保存」、尝试次数与最后错误；可手动重试，重启后仍在。相同 jid+text 只保留一条 queued。截图 [38](../screenshots/38-apk-v031-list-outbox.png) · [39](../screenshots/39-apk-v031-outbox.png) · [40](../screenshots/40-apk-v031-outbox-retry.png) · [41](../screenshots/41-apk-v031-local-cache.png) · [42](../screenshots/42-apk-v031-outbox-persisted.png)。
+- 顶部 banner：「**真实桥接 v0.3.1 · 扫码 / 桥内消息为真；主消息页仍为演示**」。
 - 原生返回键接入 H5 状态机（先关 sheet → 退 screen → 回消息 tab → 再退出 App）。真实消息线程里按系统返回先回桥内会话列表。
 - 原生 **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 更新说明与大小 →「立即更新」→ 下载进度 → SHA-256 校验 → 系统安装器 → 覆盖升级。
 - 版本号动态读自 `PackageManager`，显示在「我的 → 检查更新」与 update.json 中。
 
 **不是什么（必须说清楚）：**
 
-- **没有扫码登录真实账号**：`linked=false`。v0.3 截图中的 3 个会话 / 6 条消息是桥自带 QA 端点 `POST /api/demo/seed` 写入的**桥内回放数据**（阿哲 / 妈妈 / 设计组是固定测试数据，不是真实联系人），页面明确标「未登录 · 桥内回放」。
-- 没有真实历史同步、成功发送、实时 ACK、断线队列 / outbox、Domain Store 或真实 AI 的验收。`status:"read"` 只是 seed 里的字符串；`/api/send` 只验证了 `not connected` 失败路径。
+- **没有扫码登录真实账号**：`linked=false`。v0.3 / v0.3.1 截图中的 3 个会话 / 6 条消息是桥自带 QA 端点 `POST /api/demo/seed` 写入的**桥内回放数据**（阿哲 / 妈妈 / 设计组是固定测试数据，不是真实联系人），页面明确标「未登录 · 桥内回放」。
+- 没有真实历史同步、成功发送、实时 ACK 或真实 AI 的验收。`status:"read"` 只是 seed 里的字符串；`/api/send` 只验证了 `not connected` 失败路径。v0.3.1 的 outbox 只验证了失败入队、手动重试、attempts 记录、重启保留与去重；**没有成功 flush、ACK→outbox 映射或自动退避**。
 - 主消息 tab 的 6 个会话、客户、通话、AI 草稿与依据仍是演示数据；**没有**把真实桥消息混进它们。
-- 没有独立 Domain Store / Room；真实消息页是 H5 → NativeBridge → BridgeApi → bridge 直接读，轮询而非 WebSocket；桥自己的 SQLite 仍加密保存。
+- v0.3.1 有独立的 `DomainStore`（原生 SQLite 缓存 / outbox），但不是 Room，也没有完整 Relation 投影；读取仍是 H5 → NativeBridge → BridgeApi → bridge，轮询而非 WebSocket；桥自己的 SQLite 仍加密保存。
 - 仍不是 Compose 原生 UI；是 Java 原生外壳 + WebView H5。
 - 真实库仍是旧 whatsapp-rust 基线（自报 `glassbridge 0.1.0`，whatsapp-rust commit `d1e0791…`），**不是 0.9.x**。
 - arm64 库已打进 APK，但本轮只在 x86_64 模拟器实测；没有实体手机验证。
@@ -46,15 +47,17 @@
 
 ## 2. 安装与体验
 
-1. 在 Android 手机（Android 8.0+）上打开下载链接，或把 `release/CtomallAI-v0.3.0.apk` 发送到手机；覆盖安装自 v0.2.0（同一签名）即可。
+1. 在 Android 手机（Android 8.0+）上打开下载链接，或把 `release/CtomallAI-v0.3.1.apk` 发送到手机；覆盖安装自 v0.3.0（同一签名）即可。
 2. 启动 **Ctomall AI**；`我的 → 检查更新` 在安装版里会访问 GitHub，在浏览器原型里只给出一句「浏览器原型不联网」的 toast。
 3. 点底部「**我的**」→「**连接真实 WhatsApp**」：Android 13+ 同意通知权限后进入「真实桥接」页面；这里显示真实状态与真实二维码。
 4. 回到「我的」→「**真实消息（桥内）**」：读取本机桥 `/api/chats`。未登录时显示「未登录 · 桥内回放」；有桥内数据（QA seed）时列出会话，点开看线程。
+5. 在线程里发送会先走 `/api/send`；失败时消息进入「待发队列」（仍显示未发送），可点「重试」。**强杀后重进**，队列仍在；发送成功前不会出现已发送气泡。
+6. 若桥回环 API 暂不可用，页面会回退本机 SQLite 快照并显示「显示本地缓存 · 同步于 …」；桥恢复后下一次轮询回到实时。
 
 adb 覆盖安装：
 
 ```powershell
-adb install -r release\CtomallAI-v0.3.0.apk
+adb install -r release\CtomallAI-v0.3.1.apk
 adb shell pm grant com.ctomall.ai android.permission.POST_NOTIFICATIONS   # Android 13+，可选；也可在系统弹窗里允许
 adb shell am start -n com.ctomall.ai/.MainActivity
 ```
@@ -85,6 +88,8 @@ MainActivity.NativeBridge
   ├─ WaNative.start(dir, 8788)        → 由 BridgeService 的后台线程调用
   ├─ realBridgeStatus / Session / Qr  → 状态、/api/session、/api/qr.png
   └─ realBridgeChats / Messages / Send → /api/chats、/api/messages?chat=…、POST /api/send
+      ↕ DomainStore（ctomall_domain.db：chats / messages 快照 + outbox）
+      realOutboxAdd / List / Retry   → 失败入队（幂等）、读取 queued、重试 /api/send
       ↓
 BridgeService（前台 dataSync 服务）
   ├─ StoreKey.hex(context)             Android Keystore AES-GCM 包裹数据密钥
@@ -95,7 +100,16 @@ BridgeService（前台 dataSync 服务）
 - 页面用 `REAL_BRIDGE = Boolean(NATIVE && typeof NATIVE.startRealBridge === "function")` 判定原生能力；浏览器 H5 点真实入口只得到「只在 Android APK 内可用」的 toast。
 - **真实桥接页**：`status` / `/api/session` / `/api/qr.png` 约每 1.6 秒刷新。只有状态签名变化时才重绘；签名包含**完整 QR data URL**（不是长度），因为二维码轮换后 PNG 字节数可能相同。
 - **真实消息页**：`realBridgeChats()` 每 2 秒轮询；点开会话后读取 `/api/messages?chat=…`；发送时 POST `/api/send`。`linked=false` 时页面文案明确写桥内回放 / `not connected`，并显示桥返回的错误。
+- **缓存与 outbox**：`realBridgeChats/Messages` 成功时写 `DomainStore` 快照；桥回环失败而本地有快照时返回 `cached:true` 与 `syncedAt`。发送失败后 H5 调 `realOutboxAdd`（相同 jid+body queued 只留一条）；`realOutboxRetry` 重新 POST `/api/send`，失败则 attempts+1 并保留 queued；成功才 sent。**只有手动重试，尚无自动 flush / ACK 映射。**
 - 启动方式：用户在「我的」点真实入口 → `NATIVE.startRealBridge()` → `BridgeService.start()` → 前台通知 → `WaNative.setStoreKey` → `WaNative.start`。**不会在 App 冷启动时自动启动桥。**
+
+### v0.3.1 验收摘要（详细：[V0.3.1-DOMAIN-STORE.md](./V0.3.1-DOMAIN-STORE.md)）
+
+- 从 v0.3.0 (code 4) 覆盖到 v0.3.1 (code 5)；`dumpsys package` 显示 `versionCode=5 versionName=0.3.1`；同签名；logcat 无 FATAL。
+- `ctomall_domain.db` 经 `adb pull` + `node:sqlite` 查询：`chats=3`、`messages=4`（2 条 status=read、2 条空）；`outbox` 发送 `QA outbox test` 后 1 行 queued attempts=0；点重试后 attempts=1；强杀重启后仍 1 行 attempts=1。
+- 阻断回环 8788 后点刷新，页面显示「桥暂不可用，正在显示本地缓存 · 同步于 …」并仍显示消息与待发队列（截图 41）；移除规则后恢复实时。
+- 重复发送同一文本（仍 `not connected`），outbox 仍为 1 行、attempts 仍 1（幂等入队）。
+- 仍未扫码登录；没有成功发送 / ACK / 历史同步 / 真实 AI；截图 38–42。
 
 ### v0.3 验收摘要（详细：[V0.3-BRIDGE-INBOX.md](./V0.3-BRIDGE-INBOX.md)）
 
@@ -123,16 +137,16 @@ BridgeService（前台 dataSync 服务）
 - **未知来源授权**：Android 8+ 若未允许「安装未知应用」，会先打开系统授权页；授权完成回到 App 时 `onResume` 会自动继续安装已下载的包。
 - **清单地址**已烧录在 `Updater.UPDATE_URL`：`https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json`。`latest` 指向 GitHub 最新非草稿、非预发布 Release；清单与 APK 都是 Release 资产。
 
-### 清单格式（v0.3.0）
+### 清单格式（v0.3.1）
 
 ```json
 {
-  "versionCode": 4,
-  "versionName": "0.3.0",
-  "size": 9024834,
-  "sha256": "c3b57dac2810a14e61033d275bf3fa1264bf5743b859306f44b7a56e2ddef10e",
-  "apkUrl": "https://github.com/ctomall/ctomall-ai/releases/download/v0.3.0/CtomallAI-v0.3.0.apk",
-  "notes": "v0.3.0：真实桥 /api/chats、/api/messages、/api/send 接到真实消息（桥内）页；未登录时显示桥内回放与 not connected。",
+  "versionCode": 5,
+  "versionName": "0.3.1",
+  "size": 9028930,
+  "sha256": "f6e63cad94ac8dfa15dd4f33abdea443cc05cab37f5370253e93d498574cd54e",
+  "apkUrl": "https://github.com/ctomall/ctomall-ai/releases/download/v0.3.1/CtomallAI-v0.3.1.apk",
+  "notes": "v0.3.1：真实桥 /api/chats、/api/messages、/api/send 接到真实消息（桥内）页；未登录时显示桥内回放与 not connected。",
   "publishedAt": "…"
 }
 ```
@@ -141,17 +155,17 @@ BridgeService（前台 dataSync 服务）
 
 - v0.1.0 检查线上 latest → toast「已是最新版本 v0.1.0」；之后临时发布 v0.1.1（versionCode 2，内容同 v0.1.0）→ 发现更新 → 立即更新 → 下载 → 校验 → 系统安装器 → Update → `dumpsys` 显示 versionCode 2 / 0.1.1 → 重开 banner。临时 Release / tag 验证后撤下（截图 28 / 29 / 30）。
 - 测试期间新 Release 资产刚替换时曾出现一次短暂 HTTP 404，手动重试即成功；自动检查失败时静默不打扰。
-- v0.2.0、v0.3.0 依次通过 GitHub Release 发布；Latest 清单与 APK 均从 `releases/latest/download/...` 实际下载校验过。
+- v0.2.0、v0.3.0、v0.3.1 依次通过 GitHub Release 发布；Latest 清单与 APK 均从 `releases/latest/download/...` 实际下载校验过。
 
 ### 发布下一个版本（一步一版本）
 
-1. 更新 H5 / Android 代码与 `CHANGELOG.md`，`VersionCode` +1、`VersionName` 按语义化版本递增；**current=4 / 0.3.0**；
+1. 更新 H5 / Android 代码与 `CHANGELOG.md`，`VersionCode` +1、`VersionName` 按语义化版本递增；**current=5 / 0.3.1**；
 2. 构建：
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 5 -VersionName 0.3.1 -Notes "这一版改了什么"
+   powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 6 -VersionName 0.3.2 -Notes "这一版改了什么"
    ```
-3. 产物 `release/CtomallAI-v0.3.1.apk` 与 `android/build/last-build.json`（version / size / sha256）会产生；
-4. 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.3.1`：脚本写 `update.json` 并提交推送，创建 / 更新 GitHub Release，上传 APK 与 update.json；
+3. 产物 `release/CtomallAI-v0.3.2.apk` 与 `android/build/last-build.json`（version / size / sha256）会产生；
+4. 运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.3.2`：脚本写 `update.json` 并提交推送，创建 / 更新 GitHub Release，上传 APK 与 update.json；
 5. 旧版 App 下次启动（或手动点检查更新）读取 latest 清单 → 下载校验 → 安装。**签名密钥必须保持不变**：`android/signing/ctomall-ai-release.jks` 与 `keystore.properties` 不进 git（`.gitignore`），请单独保管并备份；丢失后无法对已安装用户做覆盖升级。
 
 ## 5. 从源码构建
@@ -159,7 +173,7 @@ BridgeService（前台 dataSync 服务）
 不需要 Gradle / AndroidX / npm；只需要 Windows PowerShell、JDK 17（`JAVA_HOME`）、Android SDK（`ANDROID_HOME`，build-tools 36.0.0 与 platforms/android-36）。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 4 -VersionName 0.3.0 -Notes "v0.3.0…"
+powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 5 -VersionName 0.3.1 -Notes "v0.3.1…"
 ```
 
 工程结构：
@@ -171,6 +185,7 @@ android/
 ├── java/com/ctomall/ai/
 │   ├── MainActivity.java          WebView、沉浸式全屏、返回键桥、更新、NativeBridge（JNI / 回环 API）
 │   ├── BridgeService.java         v0.2 真实桥前台服务（dataSync）
+│   ├── DomainStore.java           v0.3.1 SQLite：chats / messages 缓存 + 持久 outbox
 │   ├── Updater.java               HTTPS 清单获取、重定向、下载、SHA-256、未知来源授权、install intent
 │   └── ApkProvider.java           仅提供私有更新目录 update*.apk 的 ContentProvider
 ├── java/com/glass/chat/           JNI 原包名：WaNative.java / StoreKey.java / ui/BridgeApi.java
@@ -195,7 +210,16 @@ android/
 
 ## 6. 验收记录
 
-### v0.3.0（当前）
+### v0.3.1（当前）
+
+- `aapt2 dump badging`：`versionCode='5' versionName='0.3.1'`，minSdk 26 / targetSdk 35；`apksigner verify` v2/v3 true，签名证书与 v0.3.0 相同。
+- 覆盖安装自 v0.3.0（code 4）；启动、真实消息读路径、失败入队 → 重试 → 强杀重启 → 缓存回退均通过；logcat 无 FATAL。
+- `ctomall_domain.db` 经 `adb pull` + `node:sqlite`：`chats=3`、`messages=4`、发送后 `outbox` 1 行 queued attempts=0 → 重试 attempts=1 → 重启仍 1 行 attempts=1；重复发送同文本仍 1 行。
+- 阻断回环 8788 后点刷新，页面显示本地缓存提示与 4 条缓存消息（截图 41）；移除规则后恢复实时。
+- H5 QA 56 条断言全部通过、0 console error；截图 38–42；总截图数 44。
+- 未做：真实登录 / history sync / 成功发送 / 实时 ACK / 自动 flush / ACK 映射 / 真实 AI / 实体 arm64 手机；无 Compose。
+
+### v0.3.0（上一版）
 
 - `aapt2 dump badging`：`versionCode='4' versionName='0.3.0'`，minSdk 26 / targetSdk 35；`apksigner verify` v2/v3 true，签名证书与 v0.2.0 相同。
 - 覆盖安装自 v0.2.0（code 3）；启动、Me tab、真实消息空状态 → 桥内 seed 列表 → 线程 → send 错误提示流程通过；logcat 无 FATAL。
@@ -216,10 +240,10 @@ android/
 
 ## 7. 下一版（路线）
 
-`v0.3.0` 建立了真实桥的读路径与 send 真实错误路径。接下来：
+`v0.3.1` 在真实桥的读路径与 send 真实错误路径上，加了本机 SQLite 缓存和持久 outbox。接下来：
 
 1. 用专用测试号扫码（`linked=true`），实测历史同步、真实收发、ACK、断线恢复；目前只验证了 QR 与 seed 回放。
-2. 建 Domain Store（会话 / 消息 / outbox）、已读回执映射与幂等 outbox；把真实会话接入 AI 草稿 / 证据 / 人工批准。
+2. 补 ACK → outbox 状态映射、重连后自动 flush、指数退避 / 最大重试 / 取消；把真实会话接入 AI 草稿 / 证据 / 人工批准。
 3. 把 `whatsapp-rust` 从当前旧基线升级到 0.9.x 并 pin commit；再验证历史同步 / 媒体 / 回执。
 4. 接断开 / 重新配对 / 退出清理与错误恢复；用 Compose 原生 UI 替换 WebView；保留同一签名、versionCode 递增与 GitHub OTA 通道。
 

@@ -7,34 +7,35 @@
 
 ![Ctomall AI 首屏](screenshots/01-inbox.png)
 
-## Android 预览 APK（v0.3.0 · 真实桥内消息读路径）
+## Android 预览 APK（v0.3.1 · 本地缓存与待发 outbox）
 
-**下载**：[CtomallAI-v0.3.0.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.0/CtomallAI-v0.3.0.apk)（本地构建产物在 `release/CtomallAI-v0.3.0.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
+**下载**：[CtomallAI-v0.3.1.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.3.1/CtomallAI-v0.3.1.apk)（本地构建产物在 `release/CtomallAI-v0.3.1.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.3.0 (4)` · Android 8.0+ · 9,024,834 bytes · SHA-256 `c3b57dac2810a14e61033d275bf3fa1264bf5743b859306f44b7a56e2ddef10e`
+**版本**：`0.3.1 (5)` · Android 8.0+ · 9,028,930 bytes · SHA-256 `f6e63cad94ac8dfa15dd4f33abdea443cc05cab37f5370253e93d498574cd54e`
 
-**v0.3.0 把真实桥的 `/api/chats`、`/api/messages`、`/api/send` 接到了 App 的新页面**，并保留 v0.2 的真实二维码 / 状态、v0.1 的 GitHub OTA 与可交互 H5 原型：
+**v0.3.1 在 v0.3.0 的「真实消息（桥内）」上加了本机可靠性基础**：保留 v0.2 的真实二维码 / 状态、v0.1 的 GitHub OTA 与可交互 H5 原型：
 
-- **真实消息（桥内）**：从「我的 → 真实消息（桥内）」进入；读本机 Rust 桥的 `/api/chats` / `/api/messages`，显示会话列表与线程，每 2 秒轮询。页面显示真实状态、`linked` 徽标与桥时间戳。截图：[35-apk-v030-real-chats.png](screenshots/35-apk-v030-real-chats.png) · [36-apk-v030-real-thread.png](screenshots/36-apk-v030-real-thread.png)。
-- **发送路径也真实接到桥**：输入框 → `/api/send`。当前没有扫码登录（`linked=false`），桥真实返回 `HTTP 400 {"error":"not connected"}`，页面如实显示并保留草稿，**不伪造“已发送”气泡**。截图：[37-apk-v030-send-error.png](screenshots/37-apk-v030-send-error.png)。
-- **截图数据的边界**：本轮用桥自带 QA 端点 `POST /api/demo/seed` 写入了 3 个桥内回放会话 / 6 条消息（阿哲 / 妈妈 / 设计组），它们由真实 `/api/chats`、`/api/messages` 返回，但**不是从真实 WhatsApp 账号同步来的消息**；页面明确显示「未登录 · 桥内回放」。成功发送、真实历史同步、实时 ACK 和真实 AI 仍未验证。详见 [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md)。
+- **Domain Store 本地缓存**：成功读取的 `/api/chats`、`/api/messages` 快照写入本机 SQLite；桥暂不可用时页面自动回退本地缓存并标注同步时间。实测缓存 3 个会话 / 4 条线程消息；阻断回环 8788 后仍能显示，并出现「显示本地缓存」提示。截图：[41-apk-v031-local-cache.png](screenshots/41-apk-v031-local-cache.png)。
+- **持久 outbox + 幂等 enqueue**：`/api/send` 失败后把消息写入本机 SQLite `outbox` 并保留草稿，不伪造已发送气泡；显示待发队列、尝试次数与最后错误。点「重试」会再次真实调用 `/api/send`，失败则 attempts+1 并保留；强杀重启后仍在；相同 jid+text 重复发送只保留一条 queued。截图：[38-apk-v031-list-outbox.png](screenshots/38-apk-v031-list-outbox.png) · [39-apk-v031-outbox.png](screenshots/39-apk-v031-outbox.png) · [40-apk-v031-outbox-retry.png](screenshots/40-apk-v031-outbox-retry.png) · [42-apk-v031-outbox-persisted.png](screenshots/42-apk-v031-outbox-persisted.png)。
+- **仍是未登录的真实边界**：`linked=false`，3 个会话是 `/api/demo/seed` 的桥内回放（阿哲 / 妈妈 / 设计组），不是真实 WhatsApp 消息；`/api/send` 只验证到 `not connected` 的失败与 outbox 留存，没有成功发送 / ACK / 历史同步 / 真实 AI。详见 [docs/V0.3.1-DOMAIN-STORE.md](docs/V0.3.1-DOMAIN-STORE.md) 与 [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md)。
 - **继承的真实桥能力**：APK 内 `libglassbridge.so`（arm64-v8a + x86_64）+ `BridgeService`；「连接真实 WhatsApp」页显示真实配对二维码 / 状态（v0.2 实测，截图 [31](screenshots/31-apk-v020-me-entry.png) · [32](screenshots/32-apk-v020-real-qr.png)）；主消息 tab 的 6 个演示会话与 AI 仍是演示数据。
-- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。现在 Latest 是 v0.3.0。
+- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。现在 Latest 是 v0.3.1。
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
 
-模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [检查更新：已是最新版本](screenshots/27-apk-update-latest.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png) · [v0.3 我的页入口](screenshots/33-apk-v030-me-entry.png) · [桥内会话](screenshots/35-apk-v030-real-chats.png) · [桥内线程](screenshots/36-apk-v030-real-thread.png)
+模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png) · [v0.3 我的页入口](screenshots/33-apk-v030-me-entry.png) · [桥内会话](screenshots/35-apk-v030-real-chats.png) · [v0.3.1 待发 outbox](screenshots/39-apk-v031-outbox.png) · [本地缓存回退](screenshots/41-apk-v031-local-cache.png)
 
 ## 先看什么
 
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.3.0](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.0) |
+| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.3.1](https://github.com/ctomall/ctomall-ai/releases/tag/v0.3.1) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | 看 v0.2 真桥实测与边界 | [docs/V0.2-BRIDGE.md](docs/V0.2-BRIDGE.md) |
 | 看 v0.3 桥内消息读路径与边界 | [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md) |
+| 看 v0.3.1 本地缓存与待发 outbox | [docs/V0.3.1-DOMAIN-STORE.md](docs/V0.3.1-DOMAIN-STORE.md) |
 | 看自动验收结果 | [docs/QA.md](docs/QA.md) |
 | 看关键界面 | [screenshots/](screenshots/) · 桌面展示 [00-desktop.png](screenshots/00-desktop.png) |
 
@@ -52,7 +53,7 @@
 7. 点底部「**我的**」→「whatsapp-rust 桥接器」→「**模拟断线**」：桥接器离线、首页出现橙色横幅；离线时发消息会进入「待发」队列；恢复连接后 900ms 自动补发并变为已送达。→「重新配对」可以看二维码与 8 位配对码流程。
 8. 在 Peshawari Kitchen 会话里：AI 已把一条「高风险账号，24 小时内点【开始验证】」的疑似钓鱼消息折叠成安全提醒；展开原文时链接也已被移除、不可点击。
 9. 点顶部搜索：可搜会话名、消息原文与译文；首屏筛选可切未读 / 高意向 / 待确认 / 已归档。
-10. 装 v0.3.0 APK 后：底部「我的」→「连接真实 WhatsApp」看真实配对二维码与状态；再点「真实消息（桥内）」看 `/api/chats` 返回的会话与 `/api/messages` 线程。本轮截图是 `linked=false` 下的桥内 seed 回放，不是真实 WhatsApp 消息。
+10. 装 v0.3.1 APK 后：底部「我的」→「连接真实 WhatsApp」看真实配对二维码与状态；再点「真实消息（桥内）」看 `/api/chats` 返回的会话与 `/api/messages` 线程。发送失败会进入本机待发队列（可重试 / 重启保留）；桥暂不可用时会回退本地缓存。本轮截图是 `linked=false` 下的桥内 seed 回放，不是真实 WhatsApp 消息。
 
 所有状态变化都在同一个页面内真实联动（不是静态切图）：批准 / 拒绝 / 修改 / 换口吻 / 手动回复 / 断线 / 重连 / 配对 / 通话摘要 / 搜索 / 归档都有逻辑。
 
@@ -92,8 +93,9 @@ F:\wahtsapp-app
 │   ├── ANDROID.md                 APK、原生外壳、GitHub OTA、签名与版本发布
 │   ├── V0.2-BRIDGE.md           真实桥垂直切片、实测证据与边界
 │   ├── V0.3-BRIDGE-INBOX.md     桥内消息读路径、send 失败边界与实测证据
+│   ├── V0.3.1-DOMAIN-STORE.md   Domain Store 缓存、持久 outbox 与实测证据
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   39 张截图（H5 界面 + 桌面展示 + 13 张 APK 模拟器实拍）
+├── screenshots/                   44 张截图（H5 界面 + 桌面展示 + 18 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md
@@ -171,17 +173,17 @@ Android App（生产 Compose；本次原型 H5）
 - 既有 Ctomall 工程已用 `whatsapp-rust` 做 Android 内嵌 `.so`（前台服务保活，本地 HTTP 回环 + SQLite）；其记录显示目标网络中 `MobileCompanionSession` 可完成真机扫码登录。本项目沿用该路线，并明确要求把历史同步、去重、outbox、AI 审核闭环补齐。
 - 原型不是最终 UI 壳；生产 UI 用 Kotlin / Compose，H5 是设计规格与自动验收参照。
 - 没有引入服务器端桥：v1 让凭据只留在手机；未来多坐席再拆云端 sidecar；官方 WhatsApp Cloud API 适配器接口保留。
-- Android v0.3.0 的真实现状：原生 Activity + WebView 壳 + GitHub OTA + **真实 whatsapp-rust 内嵌桥**；桥接口的扫码 / 状态和 `/api/chats`、`/api/messages` 读路径是真的（未登录时是 seed 回放），`/api/send` 已接但只验证到 `not connected`。主消息页与 AI 仍是演示；不要把它当作已上线系统。
+- Android v0.3.1 的真实现状：原生 Activity + WebView 壳 + GitHub OTA + **真实 whatsapp-rust 内嵌桥**；桥接口的扫码 / 状态和 `/api/chats`、`/api/messages` 读路径是真的（未登录时是 seed 回放），`/api/send` 已接但只验证到 `not connected`。v0.3.1 新增本机 SQLite 缓存与持久 outbox（失败重试、重启保留、相同 payload 只入队一次）。主消息页与 AI 仍是演示；不要把它当作已上线系统。
 
-## Android 构建与在线升级（v0.3.0）
+## Android 构建与在线升级（v0.3.1）
 
 ```powershell
 # 构建（需要 JDK 17 + Android SDK build-tools 36 + platforms/android-36）
-powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 4 -VersionName 0.3.0
-# 产物: release\CtomallAI-v0.3.0.apk
+powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 -VersionCode 5 -VersionName 0.3.1
+# 产物: release\CtomallAI-v0.3.1.apk
 
 # 发布（先创建好 ctomall/ctomall-ai 仓库并 push main）
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.3.0
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-android.ps1 -Tag v0.3.1
 ```
 
 - 更新检查与下载只认 HTTPS GitHub Release；更新包必须通过清单中的 SHA-256 校验。

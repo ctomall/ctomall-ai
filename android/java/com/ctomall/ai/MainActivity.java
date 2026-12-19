@@ -29,6 +29,7 @@ import android.widget.Toast;
 import com.glass.chat.WaNative;
 import com.glass.chat.ui.BridgeApi;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -220,18 +221,49 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String realBridgeChats() {
             try {
-                return BridgeApi.get("/api/chats").toString();
+                JSONObject live = BridgeApi.get("/api/chats");
+                JSONArray chats = live.optJSONArray("chats");
+                if (chats != null) DomainStore.get(MainActivity.this).saveChats(chats);
+                live.put("cached", false);
+                return live.toString();
             } catch (Exception error) {
+                try {
+                    DomainStore store = DomainStore.get(MainActivity.this);
+                    JSONObject cached = store.getChatsJson();
+                    JSONArray chats = cached.optJSONArray("chats");
+                    if (chats != null && chats.length() > 0) {
+                        cached.put("cached", true);
+                        cached.put("cacheError", safeMessage(error));
+                        return cached.toString();
+                    }
+                } catch (Exception ignored) {
+                }
                 return jsonError(error);
             }
         }
 
         @JavascriptInterface
         public String realBridgeMessages(String chat) {
+            final String jid = chat == null ? "" : chat;
             try {
-                String encoded = java.net.URLEncoder.encode(chat == null ? "" : chat, "UTF-8");
-                return BridgeApi.get("/api/messages?chat=" + encoded).toString();
+                String encoded = java.net.URLEncoder.encode(jid, "UTF-8");
+                JSONObject live = BridgeApi.get("/api/messages?chat=" + encoded);
+                JSONArray messages = live.optJSONArray("messages");
+                if (messages != null) DomainStore.get(MainActivity.this).saveMessages(jid, messages);
+                live.put("cached", false);
+                return live.toString();
             } catch (Exception error) {
+                try {
+                    DomainStore store = DomainStore.get(MainActivity.this);
+                    JSONObject cached = store.getMessagesJson(jid);
+                    JSONArray messages = cached.optJSONArray("messages");
+                    if (cached.optLong("syncedAt", 0L) > 0L) {
+                        cached.put("cached", true);
+                        cached.put("cacheError", safeMessage(error));
+                        return cached.toString();
+                    }
+                } catch (Exception ignored) {
+                }
                 return jsonError(error);
             }
         }
@@ -243,6 +275,55 @@ public class MainActivity extends Activity {
                 body.put("to", to == null ? "" : to);
                 body.put("text", text == null ? "" : text);
                 return BridgeApi.post("/api/send", body).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        /* — durable outbox (v0.3.1 groundwork for real account sending) — */
+
+        @JavascriptInterface
+        public String realOutboxAdd(String jid, String text, String lastError) {
+            try {
+                return DomainStore.get(MainActivity.this).addOutbox(jid, text, lastError).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String realOutboxList(String jid) {
+            try {
+                return DomainStore.get(MainActivity.this).listOutbox(jid).toString();
+            } catch (Exception error) {
+                return jsonError(error);
+            }
+        }
+
+        @JavascriptInterface
+        public String realOutboxRetry(String id) {
+            try {
+                DomainStore store = DomainStore.get(MainActivity.this);
+                JSONObject item = store.getOutboxItem(id);
+                if (item == null) {
+                    return new JSONObject().put("error", "outbox item not found").toString();
+                }
+                JSONObject body = new JSONObject();
+                body.put("to", item.optString("jid", ""));
+                body.put("text", item.optString("text", ""));
+                try {
+                    BridgeApi.post("/api/send", body);
+                    JSONObject updated = store.markOutboxAttempt(id, true, null);
+                    if (updated == null) return new JSONObject().put("error", "outbox item not found").toString();
+                    updated.put("ok", true);
+                    return updated.toString();
+                } catch (Exception sendError) {
+                    JSONObject updated = store.markOutboxAttempt(id, false, safeMessage(sendError));
+                    if (updated == null) return jsonError(sendError);
+                    updated.put("ok", false);
+                    updated.put("error", safeMessage(sendError));
+                    return updated.toString();
+                }
             } catch (Exception error) {
                 return jsonError(error);
             }

@@ -2500,6 +2500,77 @@ p {
 .real-notice.err { border-color: rgba(181, 77, 25, 0.22); background: #fff4ec; color: var(--needs-ink); }
 .real-composer { padding-top: 7px; }
 .real-compose-hint { margin-top: 5px; text-align: center; color: var(--ink-3); font-size: 9.5px; line-height: 1.45; }
+.real-cache-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(181, 77, 25, 0.18);
+  border-radius: 14px;
+  background: #fff4ec;
+  color: var(--needs-ink);
+  font-size: 10.3px;
+  line-height: 1.55;
+}
+.real-cache-note .ic { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+.real-outbox {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid rgba(181, 77, 25, 0.2);
+  border-radius: 18px;
+  background: #fffaf4;
+  box-shadow: 0 12px 30px -26px rgba(74, 42, 22, 0.45);
+}
+.real-outbox-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--needs-ink);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+.real-outbox-head .ic { width: 15px; height: 15px; flex: none; }
+.real-outbox-head span { margin-left: auto; color: var(--ink-3); font-size: 9.5px; font-weight: 500; }
+.real-outbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(181, 77, 25, 0.14);
+}
+.real-outbox-head + .real-outbox-row { border-top: 0; }
+.real-outbox-main { flex: 1; min-width: 0; }
+.real-outbox-main b {
+  display: block;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.real-outbox-main small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-3);
+  font-size: 9.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.real-outbox-retry {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(181, 77, 25, 0.25);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--needs-ink);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+.real-outbox-retry:disabled { opacity: 0.5; }
 
 /* — small-height refinements — */
 @media (max-height: 720px) {

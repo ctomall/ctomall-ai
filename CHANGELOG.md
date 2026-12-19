@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.3.1 · 2026-12-19 · 本地缓存与持久 outbox
+
+### Added
+- **DomainStore（SQLite）**：`android/java/com/ctomall/ai/DomainStore.java`，表 `chats` / `messages` / `outbox`；成功读取 `/api/chats`、`/api/messages` 时写入本机快照。JNI `realBridgeChats` / `realBridgeMessages` 在桥回环请求失败且本地有快照时回退返回 `cached:true, syncedAt`。
+- **持久 outbox**：`realOutboxAdd`（相同 jid + text 的 queued 行只保留一条）、`realOutboxList`、`realOutboxRetry`（真实再次 POST `/api/send`，记录 attempts 与 last_error；成功才标 sent）。
+- **H5 待发队列 UI**：发送失败自动入队、保留草稿，显示「待发队列 / 未发送 · 本机持久保存」、尝试次数、最后错误与重试按钮；列表显示「待发 N」；桥不可用回退时显示「显示本地缓存 · 同步于 …」。
+- 版本 / 文案更新至 v0.3.1；未新增权限、未改签名。
+
+### Verification
+- APK：`0.3.1 (5)`，9,028,930 bytes，SHA-256 `f6e63cad94ac8dfa15dd4f33abdea443cc05cab37f5370253e93d498574cd54e`；从 v0.3.0 覆盖安装；logcat 无 FATAL。
+- SQLite（adb pull 后用 node:sqlite 检查）：`chats=3`, `messages=4`（`status` 列 2 条 read、2 条空），`outbox`：发送 `QA outbox test` 后 1 行 queued attempts=0；点重试后 attempts=1；强杀重启后仍为同 1 行且 attempts=1。
+- 阻断回环 8788（`iptables -A OUTPUT -o lo -p tcp --dport 8788 -j REJECT`）后点刷新，界面显示「桥暂不可用，正在显示本地缓存 · 同步于 12-19 23:15」并仍渲染 4 条消息与待发队列；移除规则后恢复实时。
+- 幂等：同样 jid+text 再次发送失败，outbox 行数仍为 1，attempts 仍为 1。
+- H5 QA 56 条断言全过、0 console error；截图 38–42；截图总数 44。
+
+### Boundaries
+- 仍未扫码登录（`linked=false`）；3 个会话是 `/api/demo/seed` 桥内回放，不是真实 WhatsApp 消息。
+- 已实现并验证的是失败发送的持久排队 / 重试 / 去重；**成功发送、ACK 映射、重连自动 flush、真实历史同步仍未验证**。没有真实 AI；不是 Compose；无实体 arm64 手机测试。
+
 ## v0.3.0 · 2026-12-19 · 真实桥内消息读路径
 
 ### Added
@@ -60,6 +79,6 @@
 - SHA-256：`f907707d0833d3461ff08c0b0652eb19f17487f25c5491b4259d14815ca21b69`（349,274 bytes）。
 
 ## 下一步
-- v0.4：用专用测试号扫码（`linked=true`）实测历史同步、真实收发与 ACK；建 Domain Store / outbox；把真实会话接入 AI；升 whatsapp-rust 0.9.x；Compose 原生 UI。
+- v0.4：用专用测试号扫码（`linked=true`）实测历史同步、真实收发与 ACK；补 ACK 映射 / 重连自动 flush；把真实会话接入 AI；升 whatsapp-rust 0.9.x；Compose 原生 UI。
 
 完整发布说明与下载地址见 [docs/ANDROID.md](docs/ANDROID.md) 与 GitHub Release。

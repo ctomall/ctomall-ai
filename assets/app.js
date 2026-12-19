@@ -33,7 +33,7 @@
   })();
   const PREVIEW_MODE = Boolean(NATIVE) || new URLSearchParams(location.search).has("preview");
   const REAL_BRIDGE = Boolean(NATIVE && typeof NATIVE.startRealBridge === "function");
-  let APP_VERSION = "0.3.0";
+  let APP_VERSION = "0.3.1";
   try {
     if (NATIVE && typeof NATIVE.getVersionName === "function") APP_VERSION = String(NATIVE.getVersionName());
   } catch (_) {}
@@ -1040,6 +1040,13 @@
       sending: false,
       threadLoading: false,
       threadError: "",
+      cached: false,
+      cacheAt: 0,
+      threadCached: false,
+      threadCacheAt: 0,
+      outbox: [],
+      outboxCount: 0,
+      retryingId: "",
       sig: ""
     };
   }
@@ -1089,6 +1096,20 @@
     </div>`;
   }
 
+  function realOutboxRow(row) {
+    const busy = Boolean(ui.real && ui.real.retryingId === row.id);
+    const meta = busy
+      ? "正在重试…"
+      : "尝试 " + (row.attempts == null ? 0 : row.attempts) + " 次 · " + (row.lastError || "待重试");
+    return `<div class="real-outbox-row">
+      <div class="real-outbox-main">
+        <b>${esc(row.text || "")}</b>
+        <small>${esc(meta)}</small>
+      </div>
+      <button class="real-outbox-retry" type="button" data-action="real-outbox-retry" data-outbox="${esc(row.id || "")}"${busy ? " disabled" : ""}>${busy ? "重试中" : "重试"}</button>
+    </div>`;
+  }
+
   function realInboxTemplate() {
     const r = ui.real || newRealState();
     if (r.activeJid) return realThreadTemplate(r);
@@ -1109,19 +1130,21 @@
       </header>
       <div class="screen-scroll real-scroll" id="realScroll">
         <div class="real-hero">
-          <p class="kicker">REAL BRIDGE DATA · v0.3</p>
-          <h1 class="real-title">${chats.length} 个会话，来自本机 Rust 桥。</h1>
+          <p class="kicker">REAL BRIDGE DATA · v${esc(APP_VERSION)}</p>
+          <h1 class="real-title">${chats.length} 个会话，${r.cached ? "来自本地缓存。" : "来自本机 Rust 桥。"}</h1>
           <div class="real-state-row">
             <span class="pill ${linked ? "green" : "needs"}">${linked ? "已登录真实账号" : "未登录 · 桥内回放"}</span>
             <span class="real-state-code mono">status ${esc(status)} · ${chats.length} chats</span>
+            ${r.outboxCount ? `<span class="pill needs">待发 ${esc(r.outboxCount)}</span>` : ""}
           </div>
           <p class="real-disclaimer">${linked
             ? "这些会话直接从本机桥的 /api/chats 读取。历史同步 / 完整消息 / ACK 仍需用真实账号逐项验收。"
             : "当前 linked=false。下面是桥内测试种子 / 回放（POST /api/demo/seed 写入），由本机桥 /api/chats 返回；它们不是从 WhatsApp 账号同步来的真实消息。"}</p>
         </div>
+        ${r.cached ? `<div class="real-cache-note">${ic("shield")}<span>桥暂不可用，正在显示本地缓存 · 同步于 ${esc(realClock(r.cacheAt, true))}</span></div>` : ""}
         ${r.error ? `<div class="real-error">${ic("shield")}<span>${esc(r.error)}</span></div>` : ""}
         ${body}
-        <p class="real-footnote">读路径：/api/chats → /api/messages。写路径：/api/send（未登录真实账号会返回 not connected，不会伪造成功）。<br>主消息 tab 的 6 个会话与 AI 草稿仍是演示数据；这里才是桥内数据页。</p>
+        <p class="real-footnote">读路径：/api/chats → /api/messages；成功读取会缓存到本机 SQLite，桥不可用时自动回退。<br>写路径：/api/send；失败会进入持久待发队列，可点「重试」。未登录真实账号会返回 not connected，不会伪造成功。<br>主消息 tab 的 6 个会话与 AI 草稿仍是演示数据；这里才是桥内数据页。</p>
       </div>
     </div>`;
   }
@@ -1148,8 +1171,13 @@
           <span class="pill ${linked ? "green" : "needs"}">${linked ? "已登录真实账号" : "未登录 · 桥内回放"}</span>
           <span>${linked ? "来自本机桥 /api/messages" : "桥内测试种子，不是真实 WhatsApp 同步"}</span>
         </div>
+        ${r.threadCached ? `<div class="real-cache-note">${ic("shield")}<span>桥暂不可用，正在显示本地缓存 · 同步于 ${esc(realClock(r.threadCacheAt, true))}</span></div>` : ""}
         ${r.threadError ? `<div class="real-error">${ic("shield")}<span>${esc(r.threadError)}</span></div>` : ""}
         ${msgBody}
+        ${r.outbox && r.outbox.length ? `<div class="real-outbox">
+          <div class="real-outbox-head">${ic("refresh")}<b>待发队列</b><span>未发送 · 本机持久保存</span></div>
+          ${r.outbox.map(realOutboxRow).join("")}
+        </div>` : ""}
         ${r.notice ? `<div class="real-notice${r.noticeKind === "error" ? " err" : ""}">${esc(r.notice)}</div>` : ""}
       </div>
       <form class="composer-zone real-composer" data-form="real-send">
@@ -1167,7 +1195,9 @@
   function realInboxSig(r) {
     return JSON.stringify([
       r.chats, r.messages, r.activeJid, r.status, r.linked,
-      r.loading, r.error, r.threadLoading, r.threadError
+      r.loading, r.error, r.threadLoading, r.threadError,
+      r.cached, r.cacheAt, r.threadCached, r.threadCacheAt,
+      r.outbox, r.outboxCount
     ]);
   }
 
@@ -1202,6 +1232,8 @@
       if (chats && Array.isArray(chats.chats)) {
         gotChats = true;
         next.chats = chats.chats;
+        next.cached = Boolean(chats.cached);
+        next.cacheAt = Number(chats.syncedAt || 0);
       } else {
         error = chats && chats.error ? String(chats.error) : String(chatsRaw || "").slice(0, 160);
       }
@@ -1212,6 +1244,8 @@
           next.messages = msgs.messages;
           next.threadLoading = false;
           next.threadError = "";
+          next.threadCached = Boolean(msgs.cached);
+          next.threadCacheAt = Number(msgs.syncedAt || 0);
         } else {
           next.threadLoading = false;
           next.threadError = msgs && msgs.error ? String(msgs.error) : String(msgRaw || "").slice(0, 160);
@@ -1219,6 +1253,22 @@
       }
     } catch (errorCaught) {
       error = String((errorCaught && errorCaught.message) || errorCaught);
+    }
+    try {
+      const allOutbox = parseJsonSafe(NATIVE.realOutboxList(""));
+      if (allOutbox && Array.isArray(allOutbox.outbox)) {
+        next.outboxCount = allOutbox.outbox.length;
+      }
+      if (next.activeJid) {
+        const chatOutbox = parseJsonSafe(NATIVE.realOutboxList(next.activeJid));
+        if (chatOutbox && Array.isArray(chatOutbox.outbox)) {
+          next.outbox = chatOutbox.outbox;
+        }
+      } else {
+        next.outbox = [];
+      }
+    } catch (outboxError) {
+      // A local outbox read must not hide a bridge read error.
     }
     if (gotChats) {
       next.loading = false;
@@ -1270,9 +1320,13 @@
     ui.real.messages = [];
     ui.real.threadLoading = true;
     ui.real.threadError = "";
+    ui.real.threadCached = false;
+    ui.real.threadCacheAt = 0;
     ui.real.notice = "";
     ui.real.noticeKind = "";
     ui.real.draft = "";
+    ui.real.outbox = [];
+    ui.real.retryingId = "";
     ui.real.sig = "";
     renderAll();
     refreshRealInbox(true);
@@ -1285,9 +1339,13 @@
       ui.real.messages = [];
       ui.real.threadLoading = false;
       ui.real.threadError = "";
+      ui.real.threadCached = false;
+      ui.real.threadCacheAt = 0;
       ui.real.notice = "";
       ui.real.noticeKind = "";
       ui.real.draft = "";
+      ui.real.outbox = [];
+      ui.real.retryingId = "";
       ui.real.sig = "";
       renderAll();
       refreshRealInbox(true);
@@ -1324,11 +1382,52 @@
       r.notice = "已交给真实桥发送。等待桥通过 /api/messages 回写；ACK 状态以桥为准。";
       r.noticeKind = "";
     } else {
-      r.notice = "发送失败：" + String((result && result.error) || raw || "桥没有返回结果");
+      const errorText = String((result && result.error) || raw || "桥没有返回结果");
+      r.notice = "发送失败：" + errorText;
       r.noticeKind = "error";
+      try {
+        const queued = parseJsonSafe(NATIVE.realOutboxAdd(r.activeJid, text, errorText));
+        if (queued && queued.id) {
+          r.notice = "发送失败，已加入待发队列（仍未发送）：" + errorText;
+        } else if (queued && queued.error) {
+          r.notice += "；待发入队失败：" + queued.error;
+        }
+      } catch (queueError) {
+        r.notice += "；待发入队失败：" + String((queueError && queueError.message) || queueError);
+      }
     }
     r.sending = false;
     r.sig = realInboxSig(r);
+    renderAll();
+    scrollRealToBottom();
+    refreshRealInbox(true);
+  }
+
+  function retryRealOutbox(id) {
+    const r = ui.real;
+    if (!r || !r.activeJid || !id || r.retryingId) return;
+    r.retryingId = id;
+    r.notice = "";
+    r.noticeKind = "";
+    r.sig = "";
+    renderAll();
+    let raw = "";
+    try {
+      raw = NATIVE.realOutboxRetry(id);
+    } catch (error) {
+      raw = JSON.stringify({ error: String((error && error.message) || error) });
+    }
+    const result = parseJsonSafe(raw) || { error: String(raw) };
+    if (result && result.state === "sent") {
+      r.notice = "已交给真实桥发送。等待 /api/messages 回写；ACK 状态以桥为准。";
+      r.noticeKind = "";
+    } else {
+      const errorText = String((result && result.error) || (result && result.lastError) || raw || "桥没有返回结果");
+      r.notice = "重试失败，仍在待发队列（未发送）：" + errorText;
+      r.noticeKind = "error";
+    }
+    r.retryingId = "";
+    r.sig = "";
     renderAll();
     scrollRealToBottom();
     refreshRealInbox(true);
@@ -1745,8 +1844,8 @@
   function aboutSheet() {
     return {
       title: "关于这个原型",
-      sub: "Ctomall AI · v0.3 · 2026-12-19",
-      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.0 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages，并能尝试 /api/send；没有扫码登录时显示桥内回放（linked=false），发送会显示桥返回的 not connected。真实账号下的历史同步 / 收发 / AI 联动仍待验证。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
+      sub: "Ctomall AI · v0.3.1 · 2026-12-19",
+      body: `<p class="sheet-note" style="margin-top:0;font-size:12px">主消息页里的消息与 AI 仍是演示数据，不会连接真实服务。Android v0.3.1 APK 的「我的 → 真实消息（桥内）」会读取本机 Rust 桥的 /api/chats 与 /api/messages，并能尝试 /api/send；没有扫码登录时显示桥内回放（linked=false），发送会显示桥返回的 not connected。桥快照会缓存到本机 SQLite；失败的发送进入持久待发队列（仍不算已发送）。真实账号下的历史同步 / 收发 / AI 联动仍待验证。正式实现方向：Android Kotlin / Compose + 内嵌 whatsapp-rust 桥接器 + 可配置的 Model Gateway。</p>
         <div class="detail-card">
           <div class="signal-list">
             <div class="signal-item">${ic("check")}<span>先读「消息」首屏的结论条，再点「打开审阅台」批准一条草稿。</span></div>
@@ -2479,6 +2578,9 @@
         break;
       case "real-back":
         realBack();
+        break;
+      case "real-outbox-retry":
+        retryRealOutbox(t.dataset.outbox);
         break;
       default:
         break;
