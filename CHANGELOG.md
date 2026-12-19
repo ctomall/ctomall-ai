@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.3.8-compose-preview · 2026-12-20 · Compose 发送、失败 outbox 与手动重试
+
+### Added
+- Compose 线程页新增 `OutlinedTextField` +「发送」；`BridgeApi.sendMessage(jid,text)` 走 `POST /api/send`；2 秒轮询 `/api/messages`（`delay(2000)`）；成功后清空草稿并等回写；失败则入本机 outbox。
+- 新 `OutboxStore.kt`：`SharedPreferences("compose_preview_outbox")` 存 JSON（id/jid/body/createdAt/attempts/lastError）；按 jid+body 去重；`markFailure` attempts+1；成功删除；手动重试。
+- `session.mock=true` → `BridgeSnapshot.mock`；状态卡显示「QA Mock · 非真实账号 · linked=true」与「不是真实 WhatsApp 账号 / 消息」。
+- versionCode 12 / versionName `0.3.8-compose-preview`；APK 13,599,081 bytes，SHA-256 `53ae05adbac205f6f670367e60b4a2bdacd6dead8605bc1c17a99af2d4c2ccc8`。
+
+### Verification
+- Gradle assembleRelease 成功；logcat 无 FATAL；与 v0.3.7 preview(code 11) 覆盖安装。
+- 主桥 linked=false：`QA compose send` → HTTP 400 not connected → outbox attempts=0 / lastError；force-stop 重启预览仍存在（uiautomator 确认）。
+- 切 QA Mock（host mock-bridge + adb reverse 8788）：线程轮询读 mock 消息；点重试 → mock `POST /api/send` accepted，气泡 `QA compose send` 出现（delivered），outbox 消失；列表刷新显示 QA Mock · linked=true、1 会话 5 条。
+- 直接发送 `QA compose direct` 成功：草稿清空，气泡出现，无 outbox。截图 64–67；总截图 69。
+- 清理：移除 adb reverse 8788、CDP forward、停止 mock bridge，force-stop 预览/主 App。
+
+### Boundaries
+- 仍是独立预览 `com.ctomall.ai.compose`，未替换 WebView / 主 OTA；未打包 BridgeService/JNI、自动退避/取消/ACK→outbox 映射、聊天缓存、AI 网关/回执/Keystore、OTA updater。
+- 所有 linked=true / 发送成功来自 QA Mock 桥，不是真实 WhatsApp；主桥未登录 still not connected。预览 `usesCleartextTraffic=true` 临时未收窄。
+
 ## v0.3.7-compose-preview · 2026-12-20 · Kotlin + Compose 原生 UI 预览（不替代主 App）
 
 ### Added

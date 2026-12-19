@@ -27,8 +27,8 @@ android {
         applicationId = "com.ctomall.ai.compose"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.3.7-compose-preview"
+        versionCode = 12
+        versionName = "0.3.8-compose-preview"
     }
 
     signingConfigs {
