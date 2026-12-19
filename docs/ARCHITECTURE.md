@@ -462,6 +462,7 @@ ai_generating → pending_review
 - v0.3.10-compose-preview：Outbox 增 nextRetryAt / 退避（15–300s，attempts<5）；线程页 linked=true 时到期自动 POST /api/send（成功删行，失败继续退避）；仅线程页内自动，不后台；QA Mock 下 attempts 1→2→3。详见 `docs/V0.3.10-COMPOSE-RETRY.md`。
 - v0.3.11-compose-preview：Compose outbox state 机（queued/sent/delivered/read）+ bridgeMsgId + receipt 卡；`/api/messages` 轮询 reconcile；手动/自动重试只处理 queued；QA Mock 下 delivered→read 实测。详见 `docs/V0.3.11-COMPOSE-ACK.md`。
 - v0.3.12-compose-preview：Compose AI 网关配置（明文 prefs）+ 用 AI 起草（最近 10 条消息 / 3 条 sources，Dispatchers.IO）+ 可编辑草稿 / 证据 / risk / 拒绝 / 批准并发送（才走 `/api/send`）。QA Mock 模型验证；无 Keystore / AI 回执 / OTA；仍未替换 WebView。详见 `docs/V0.3.12-COMPOSE-AI.md`。
+- v0.3.13-compose-preview：Compose AI 运行回执 `PreviewAiReceiptStore`（SharedPreferences，最多 50 条；pending / error / rejected / approved+outboxId）；AI 页底部最近 10 条回执；QA Mock 下 pending→approved→rejected 实测。详见 `docs/V0.3.13-COMPOSE-AI-RECEIPTS.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）

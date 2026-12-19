@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.3.13-compose-preview · 2026-12-20 · Compose AI 运行回执
+
+### Added
+- `PreviewAiReceipts.kt`：`PreviewAiReceipt`（id / createdAt / chatJid / chatName / model / endpointHost / reply / evidenceIds / risk / rejectedEvidence / decision / decisionAt / outboxId / error）与 `PreviewAiReceiptStore`（SharedPreferences `compose_preview_ai_receipts`，最多 50 条）。
+- 状态：生成成功 pending、生成失败 error、拒绝 rejected、批准 approved + outboxId（发送失败同时写 error）。
+- AI 审阅页底部「AI 运行回执 · 最近 N 条」：最近 10 条 pill / model+时间 / 草稿摘要 / 引用数·host·outbox 短 id / error。
+- versionCode 17 / versionName `0.3.13-compose-preview`；APK 13,631,849 bytes，SHA-256 `163dd1c757ef0fd5f1a8d0b669986251a9e6fab9cca78b74df4879f8d08c9fe3`。
+
+### Verification
+- 从 v0.3.12 preview(code16) 覆盖；Gradle assembleRelease 成功（修掉 `add` 只读 List 编译错误）；logcat 无 FATAL。
+- QA Mock bridge + model（8788/8791 reverse）：生成 → prefs `decision=pending`；批准 → prefs `decision=approved`, `outboxId=5bce735a-e1c0-42ce-b12a-69887de61e51`；再生成 → 拒绝 → prefs 两条 rejected / approved。
+- 向上滚动 AI 审阅页 → 截图 78「AI 运行回执 · 最近 2 条」：已拒绝 / 已批准 + outbox 5bce735a。总截图 78。
+
+### Boundaries
+- 本轮只测 pending→approved 与 pending→rejected；`error` 回执、发送失败入 outbox 的 approved 路径未自动验证。
+- 回执 / AI 配置 / outbox / cache 均未加密 SharedPreferences；最多 50 条；无清理 UI；无 Keystore。
+- 独立预览不替换 WebView / OTA；无 BridgeService/JNI；仅 QA Mock 模型；无真实账号 / 真实 ACK / 真实 AI。
+
 ## v0.3.12-compose-preview · 2026-12-20 · Compose AI 网关、草稿与人工批准
 
 ### Added

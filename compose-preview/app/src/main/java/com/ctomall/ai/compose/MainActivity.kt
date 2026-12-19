@@ -679,7 +679,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                 }
             }
             Text(
-                "Compose 预览：发送 / outbox / linked=true 自动退避重试 / ACK 映射 / 手动重试 / 移除 / 本地缓存回退；AI 草稿与运行回执仍在主 App。",
+                "Compose 预览：发送 / outbox / 自动退避重试 / ACK 映射 / 手动重试 / 移除 / 本地缓存回退 / AI 草稿与运行回执（本机 SharedPreferences）。",
                 color = CtomallInk3, fontSize = 9.sp, lineHeight = 13.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp)
             )
@@ -835,6 +835,8 @@ private fun AiPreviewScreen(
     var generating by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
+    var receiptId by remember(chat?.jid) { mutableStateOf("") }
+    var receipts by remember { mutableStateOf(PreviewAiReceiptStore.list(context)) }
 
     LaunchedEffect(chat?.jid) {
         messages = null
@@ -842,6 +844,8 @@ private fun AiPreviewScreen(
         draft = null
         aiError = ""
         notice = ""
+        receiptId = ""
+        receipts = PreviewAiReceiptStore.list(context)
         if (chat == null) return@LaunchedEffect
         try {
             val loaded = BridgeApi.loadMessages(context, chat.jid)
@@ -932,13 +936,41 @@ private fun AiPreviewScreen(
                         aiError = ""
                         notice = ""
                         draft = null
+                        val host = runCatching { URL(cfg.endpoint).host }.getOrNull() ?: ""
+                        val rid = "ai-" + System.currentTimeMillis()
+                        val now = System.currentTimeMillis()
                         scope.launch {
                             when (val outcome = PreviewModelGateway.requestDraft(context, chat.jid, messages.orEmpty())) {
                                 is PreviewAiOutcome.Ok -> {
                                     draft = outcome.draft
+                                    receiptId = rid
+                                    PreviewAiReceiptStore.add(context, PreviewAiReceipt(
+                                        id = rid, createdAt = now,
+                                        chatJid = chat.jid, chatName = chat.name,
+                                        model = outcome.draft.model, endpointHost = host,
+                                        reply = outcome.draft.reply,
+                                        evidenceIds = outcome.draft.evidence.map { it.id },
+                                        risk = outcome.draft.risk,
+                                        rejectedEvidence = outcome.draft.rejectedEvidence,
+                                        decision = "pending", decisionAt = 0L,
+                                        outboxId = "", error = ""
+                                    ))
+                                    receipts = PreviewAiReceiptStore.list(context)
                                     notice = "AI 已生成草稿，等待你确认。"
                                 }
-                                is PreviewAiOutcome.Failed -> aiError = outcome.error
+                                is PreviewAiOutcome.Failed -> {
+                                    aiError = outcome.error
+                                    PreviewAiReceiptStore.add(context, PreviewAiReceipt(
+                                        id = rid, createdAt = now,
+                                        chatJid = chat.jid, chatName = chat.name,
+                                        model = cfg.model, endpointHost = host,
+                                        reply = "", evidenceIds = emptyList(),
+                                        risk = "", rejectedEvidence = 0,
+                                        decision = "error", decisionAt = System.currentTimeMillis(),
+                                        outboxId = "", error = outcome.error
+                                    ))
+                                    receipts = PreviewAiReceiptStore.list(context)
+                                }
                             }
                             generating = false
                         }
@@ -994,6 +1026,11 @@ private fun AiPreviewScreen(
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
                         OutlinedButton(
                             onClick = {
+                                if (receiptId.isNotBlank()) {
+                                    PreviewAiReceiptStore.decide(context, receiptId, "rejected", "")
+                                    receipts = PreviewAiReceiptStore.list(context)
+                                }
+                                receiptId = ""
                                 draft = null
                                 notice = "已拒绝 AI 草稿，没有发送。"
                             },
@@ -1007,16 +1044,21 @@ private fun AiPreviewScreen(
                                     aiError = "草稿为空"
                                 } else {
                                     sending = true
+                                    val rid = receiptId
                                     scope.launch {
                                         val sent = BridgeApi.sendMessage(chat!!.jid, text)
                                         if (sent.ok) {
-                                            OutboxStore.trackSent(context, chat.jid, text)
+                                            val tracked = OutboxStore.trackSent(context, chat.jid, text)
+                                            PreviewAiReceiptStore.decide(context, rid, "approved", tracked.id)
                                             notice = "已批准并发送。等待消息页的 /api/messages 回写与 ACK。"
                                         } else {
-                                            OutboxStore.add(context, chat.jid, text, sent.error)
+                                            val queued = OutboxStore.add(context, chat.jid, text, sent.error)
+                                            PreviewAiReceiptStore.decide(context, rid, "approved", queued.id, error = sent.error)
                                             notice = "发送失败，已加入本机 outbox（未发送）：${sent.error}"
                                         }
                                         aiError = ""
+                                        receiptId = ""
+                                        receipts = PreviewAiReceiptStore.list(context)
                                         draft = null
                                         sending = false
                                     }
@@ -1035,11 +1077,60 @@ private fun AiPreviewScreen(
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onRefresh) { Text("刷新桥状态", color = CtomallGreen) }
         }
+        if (receipts.isNotEmpty()) {
+            Text(
+                "AI 运行回执 · 最近 ${minOf(receipts.size, 10)} 条",
+                color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
+            )
+            receipts.take(10).forEach { AiReceiptCard(it) }
+        }
         Text(
-            "边界：AI 只用本机对话快照 / QA Mock 模型验证；没有真实 provider key。AI 没有 /api/send 调用路径，只有你批准才会发送。Compose 版暂无运行回执落盘。",
+            "边界：AI 只用本机对话快照 / QA Mock 模型验证；没有真实 provider key。AI 没有 /api/send 调用路径，只有你批准才会发送。运行回执只存在本机未加密 SharedPreferences。",
             color = CtomallInk3, fontSize = 10.sp, lineHeight = 15.sp,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 22.dp)
         )
+    }
+}
+
+@Composable
+private fun AiReceiptCard(r: PreviewAiReceipt) {
+    val (bg, fg) = when (r.decision) {
+        "approved" -> CtomallMint to CtomallDeep
+        "rejected" -> CtomallAmber to Color(0xFF8A5A16)
+        "error" -> Color(0xFFFFE7D9) to Color(0xFF9C4120)
+        else -> Color(0xFFEAF2EC) to CtomallInk2
+    }
+    val label = when (r.decision) {
+        "pending" -> "待确认"
+        "approved" -> "已批准"
+        "rejected" -> "已拒绝"
+        "error" -> "失败"
+        else -> r.decision
+    }
+    Surface(shape = RoundedCornerShape(17.dp), color = Color.White,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Pill(label, bg, fg)
+                Spacer(Modifier.width(8.dp))
+                Text("${r.model} · ${clock(r.createdAt)}", color = CtomallInk3, fontSize = 10.sp)
+            }
+            Text(
+                r.reply.ifBlank { "(没有草稿正文)" }.take(150),
+                color = CtomallInk, fontSize = 12.sp, lineHeight = 18.sp,
+                modifier = Modifier.padding(top = 5.dp)
+            )
+            Text(
+                "引用 ${r.evidenceIds.size} 条 · ${r.endpointHost.ifBlank { "—" }}" +
+                    (if (r.outboxId.isNotBlank()) " · outbox ${r.outboxId.take(8)}" else ""),
+                color = CtomallInk3, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp)
+            )
+            if (r.error.isNotBlank()) {
+                Text(r.error.take(180), color = Color(0xFF9C4120), fontSize = 10.sp, lineHeight = 15.sp,
+                    modifier = Modifier.padding(top = 3.dp))
+            }
+        }
     }
 }
 
@@ -1049,10 +1140,10 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
         ScreenTitle("我的", "Ctomall Compose 预览")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileCard("包名 / applicationId", "com.ctomall.ai.compose")
-            ProfileCard("版本", "0.3.12-compose-preview · versionCode 16（独立预览包，与主 App 并存）")
+            ProfileCard("版本", "0.3.13-compose-preview · versionCode 17（独立预览包，与主 App 并存）")
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
-            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox（自动退避重试、ACK 映射）/ 本地缓存回退；AI 审阅可配置网关并用 AI 起草、修改 / 拒绝 / 批准。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
+            ProfileCard("当前状态", "Compose 预览：消息 / 线程 / 发送 / outbox（自动退避重试、ACK 映射）/ 本地缓存回退；AI 审阅可配置网关、起草、修改 / 拒绝 / 批准，并保存运行回执。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。")
             Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text("本机桥状态", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -1069,7 +1160,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
                 }
             }
             Text(
-                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so / OTA / Keystore / 运行回执；AI 网关配置为未加密 SharedPreferences，仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
+                "边界：Compose 预览还没有替换 WebView 主 App；未打包 whatsapp-rust .so / OTA / Keystore；AI 配置与运行回执均为未加密 SharedPreferences，仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 22.dp)
             )
