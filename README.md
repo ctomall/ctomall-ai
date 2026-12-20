@@ -17,8 +17,8 @@
 
 - 承接 v0.4.2 的 H5 视觉还原（tokens / 悬浮 5-tab dock / 品牌顶栏 + hero 大标题 / chips / 渐变头像扁平会话行 / 34sp 标题 / 我的账号卡 / 气泡圆角与圆发送）。
 - v0.4.3 新：线程消息区手绘 H5 160dp 涂鸦 pattern（#007A60 8% 线）；底部 AI tab 显示真实 pending 回执数的橙色 badge（本轮=1，非写死）；`查看 N 个会话 →` 可点并滚到会话区；我的账号卡副标题压缩为单行。截图 100–102。
-- 边界：涂鸦为近似重画；H5 woff2 字体未迁 Compose；chips / 搜索 icon 仍视觉；通话 / 客户为诚实占位页；AI badge 非实时 Flow；未重跑 AI 生成审批 / OTA / QR 全量回归。真实账号验证 / 真实 AI key 仍 blocked（linked=false，3 会话为 seed，AI 仅 QA Mock）；安全配置沿用 v0.4.1。
-截图：[100 主屏 AI badge](screenshots/100-apk-v043-h5-polish-ai-badge.png) · [101 线程涂鸦](screenshots/101-apk-v043-h5-polish-thread-pattern.png) · [102 查看会话滚动](screenshots/102-apk-v043-h5-polish-view-chats-scroll.png) · 详情 [docs/V0.4.3-COMPOSE-VISUAL-POLISH.md](docs/V0.4.3-COMPOSE-VISUAL-POLISH.md)
+- 边界：涂鸦为近似重画；H5 woff2 字体未迁 Compose；chips / 搜索 icon 仍视觉；通话 / 客户为诚实占位页；AI badge 非实时 Flow。后续已回归 QA Mock AI 草稿生成 + GitHub OTA latest 检查（截图 103–104）；批准 / 拒绝、QR relay 未重跑。真实账号验证 / 真实 AI key 仍 blocked（linked=false，3 会话为 seed，AI 仅 QA Mock）；安全配置沿用 v0.4.1。
+截图：[100 主屏 AI badge](screenshots/100-apk-v043-h5-polish-ai-badge.png) · [101 线程涂鸦](screenshots/101-apk-v043-h5-polish-thread-pattern.png) · [102 查看会话滚动](screenshots/102-apk-v043-h5-polish-view-chats-scroll.png) · [103 AI 草稿回归](screenshots/103-apk-v043-ai-draft-regression.png) · [104 OTA latest 检查](screenshots/104-apk-v043-ota-latest-check.png) · 详情 [docs/V0.4.3-COMPOSE-VISUAL-POLISH.md](docs/V0.4.3-COMPOSE-VISUAL-POLISH.md)
 
 ### 上一版（WebView）：v0.3.6 · whatsapp-rust 0.9.0 升级
 
@@ -154,7 +154,7 @@ F:\wahtsapp-app
 │   ├── V0.3.5-AI-TRUST.md      Keystore AES-GCM key 迁移、AI 运行回执与审计证据
 │   ├── V0.3.6-BRIDGE-090.md    whatsapp-rust 0.9.0 升级、双 ABI 产物与运行时边界
 │   └── QA.md                      自动走查的 56 条断言（tools/qa.mjs 生成）
-├── screenshots/                   102 张截图（H5 界面 + 桌面展示 + 76 张 APK 模拟器实拍）
+├── screenshots/                   104 张截图（H5 界面 + 桌面展示 + 78 张 APK 模拟器实拍）
 ├── tools/
 │   ├── cdp.mjs                    零依赖 CDP 驱动（Node 24 内置 WebSocket + 本机 Chrome）
 │   ├── qa.mjs                     视觉走查 + 功能断言 + 截图 + 生成 docs/QA.md

@@ -472,7 +472,7 @@ ai_generating → pending_review
 - v0.4.0-compose：Compose 原生主客户端正式上线 GitHub 主 OTA（latest `v0.4.0-compose`，code24，同 com.ctomall.ai / 同签名）；update.json 切到 v0.4.0-compose；v0.3.6 WebView 退为历史。**真实账号验证仍 blocked**（linked=false / 未扫码 / 无真实历史 ACK）。后续已端到端补测旧 v0.3.6 WebView → GitHub latest → installer → code24（截图 90–92，[V0.4.0-COMPOSE-OTA-UPGRADE.md](./V0.4.0-COMPOSE-OTA-UPGRADE.md)）。详见 `docs/V0.4.0-COMPOSE-RELEASE.md`。
 - v0.4.1-compose：安全收紧 cleartext 仅 loopback（networkSecurityConfig base false + 127.0.0.1/localhost 例外）+ usesCleartextTraffic=false + allowBackup=false；code25；v0.4.0 → install -r Success，loopback bridge 仍 online；真实账号仍 blocked。后续回归：QA Mock AI 草稿生成 + GitHub OTA 检查正常（截图 94–95）。详见 `docs/V0.4.1-COMPOSE-HARDENING.md`。
 - v0.4.2-compose：按 H5 原稿恢复 Compose 视觉（H5 tokens、悬浮 5-tab dock、brand/hero、chips、渐变头像扁平会话行、34sp ScreenTitle、我的账号卡、气泡圆角/圆发送）；通话/客户占位；非像素级。详见 `docs/V0.4.2-COMPOSE-H5-VISUAL.md`。
-- v0.4.3-compose：视觉收尾：线程 H5 涂鸦 pattern（Compose drawBehind）、AI dock pending badge（真实回执数）、`查看 N 个会话` 滚到会话区、账号卡副标题单行；截图 100–102；总截图 102。详见 `docs/V0.4.3-COMPOSE-VISUAL-POLISH.md`。
+- v0.4.3-compose：视觉收尾：线程 H5 涂鸦 pattern（Compose drawBehind）、AI dock pending badge（真实回执数）、`查看 N 个会话` 滚到会话区、账号卡副标题单行；截图 100–104；总截图 104；后续回归 AI 草稿生成 + GitHub OTA 检查（截图103–104）。详见 `docs/V0.4.3-COMPOSE-VISUAL-POLISH.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）

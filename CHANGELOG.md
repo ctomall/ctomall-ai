@@ -13,7 +13,8 @@
 - v0.4.2 code26 → adb install -r v0.4.3 code27 Success；cache 3 会话 / AI 配置保留；截图 100（主屏 AI badge=1）、101（线程涂鸦 pattern、dock 隐藏）、102（点查看会话后的滚动位置）；aapt2 package/code27/name 0.4.3-compose；apksigner 同证书；logcat 无 FATAL；总截图 102。
 
 ### Boundaries
-- 视觉 polish，未重跑 AI 生成审批 / OTA / QR relay 全量回归；AI badge 非 Flow（切 tab 后刷新）；涂鸦为近似重画；woff2 字体未迁；chips / 搜索仍视觉；通话 / 客户仍占位；真实账号 / 真实 AI 仍 blocked。
+- 后续功能回归：消息首页 `打开审阅台 →` 可进 AI 审阅；QA Mock 8791 生成草稿成功（截图 103）；我的 OTA 检查真实 GitHub HTTPS → 已是最新 0.4.3-compose code27（截图 104）；生成后切 tab AI badge 1→2（真实 pending）。清理 reverse/force-stop/停 mock；无 FATAL；总截图 104。
+- 仅做视觉 + 草稿生成/OTA 检查回归；未点批准/拒绝、未重跑 QR relay；AI badge 非 Flow（切 tab 后刷新）；涂鸦为近似重画；woff2 字体未迁；chips / 搜索仍视觉；通话 / 客户仍占位；真实账号 / 真实 AI 仍 blocked。
 
 ## v0.4.2-compose · 2026-12-20 · 按 H5 原稿恢复 Compose 主客户端视觉
 
