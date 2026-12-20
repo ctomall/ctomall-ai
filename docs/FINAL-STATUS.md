@@ -29,7 +29,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 - **发送未确认状态**：`OutboxStore.expireUnconfirmed`（20 秒无回写→`unconfirmed`），线程轮询每 2 秒检查；重试 `markSent/trackSent` 重置 `createdAt`；`reconcile` 仍能把后续回写从 unconfirmed 升级 delivered/read。
 - **UI**：琥珀气泡“未确认送达 · 点击查看或移除”；对话框“发送未确认”说明 ok 不代表送达，提供再试一次/移除/关闭；queued 失败路径、退避、移除和 ACK 映射不变。
-- **验证**：5558 `qa-whatsapp-ios-v087.ps1 -Fresh` → **35/35**，无 FATAL（430–447）；5554 保留数据安装 v0.8.7（未发新消息），旧 `sent` 无回写项自动变 `unconfirmed`，UI 文案与对话框验证通过；chats=5、真实测试会话 messages=9 未变。
+- **验证**：5558 `qa-whatsapp-ios-v087.ps1 -Fresh` → **35/35**，无 FATAL（430–447）；**发布后 OTA 实测通过**：官方 v0.8.6 code40 → latest v0.8.7 code41 → 系统安装器 → 已是新版（450–453），无 App ANR/FATAL。5554 保留数据安装 v0.8.7（未发新消息），旧 `sent` 无回写项自动变 `unconfirmed`，UI 文案与对话框验证通过；chats=5、真实测试会话 messages=9 未变。
 - **边界**：仅客户端诚实性改进，不修复原生发送；v1.0.0 仍暂缓；原生阻塞证据见 BRIDGE-SEND-INVESTIGATION。
 
 ## v0.8.6（上一版）

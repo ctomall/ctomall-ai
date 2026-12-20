@@ -20,7 +20,7 @@
 
 - **20 秒未回写 → 未确认**：`OutboxStore.expireUnconfirmed` 每 2 秒随 `/api/messages` 轮询检查；`/api/send` 返回 ok 后 20 秒没有匹配的 fromMe 回写/ACK，本地气泡从 `sent` 降为 `unconfirmed`，UI 显示 **“未确认送达 · 点击查看或移除”**；点开可看说明、**再试一次 / 移除 / 关闭**。仍不会显示已送达/已读；若稍后回写到达，`reconcile` 仍把 `unconfirmed` 升级为 delivered/read。
 - **outbox 细节**：重试/重新交给桥会重置 `createdAt`，避免旧消息刚重试就被判超时；queued 的失败路径、“立即重试/移除”与原 15–300 秒退避不变；直接原生 HTTP 探测不会写本地 outbox。
-- **验证**：5558 `qa-whatsapp-ios-v087.ps1 -Fresh` → **35/35**，无 FATAL（截图 430–447）；5554 上保留数据安装 v0.8.7 code41，**没有发新消息**，旧 `sent` 项自动变为 “未确认送达” 并可打开“发送未确认”说明对话框。原生发送阻塞仍在（v1.0.0 暂缓）。
+- **验证**：5558 `qa-whatsapp-ios-v087.ps1 -Fresh` → **35/35**，无 FATAL（截图 430–447）；**发布后 OTA 实测通过**：官方 v0.8.6 code40 → latest v0.8.7 code41 → 系统安装器 → 已是新版（450–453）。5554 上保留数据安装 v0.8.7 code41，**没有发新消息**，旧 `sent` 项自动变为 “未确认送达” 并可打开“发送未确认”说明对话框。原生发送阻塞仍在（v1.0.0 暂缓）。
 详情：[docs/QA-WHATSAPP-IOS-V087.md](docs/QA-WHATSAPP-IOS-V087.md) · 原生取证：[docs/BRIDGE-SEND-INVESTIGATION-2026-12-20.md](docs/BRIDGE-SEND-INVESTIGATION-2026-12-20.md)
 
 ### v0.8.6-compose（上一版）· 真实账号回归修复：空名称可读回退

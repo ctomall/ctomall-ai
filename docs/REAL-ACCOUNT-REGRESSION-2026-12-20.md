@@ -73,3 +73,9 @@
 - 新增测试文本：`v1.0.1-session-send-regression-test`（404，未发送）、`x`（ok 无回写）、`v1.0.1-quote-send-regression-test`（ok 无回写）；同样**无法确认真实送达、请勿重复发送**。
 - 本轮结束状态：5554 仍 v0.8.6 code40，linked=true/open，chats=5，真实测试会话 9 条，本地 outbox 仅 Round 10 UI 测试的 `sent` 项；未清数据。
 - 详细二进制证据与路由表：[BRIDGE-SEND-INVESTIGATION-2026-12-20.md](BRIDGE-SEND-INVESTIGATION-2026-12-20.md)。结论：包装层/路由不自洽且发送不生效，客户端无法修复；需原生源码或新 `.so`。
+
+## 7. Round 12 追加（v0.8.7，未发送新消息）
+
+- 在 5554 上保留数据安装 v0.8.7 code41（Success，17 秒后 linked/open，5 会话、真实测试会话 9 条历史仍在），**没有调用 `/api/send`、没有新发消息**。
+- 打开真实测试会话后，Round 10 的 UI 测试项 `v1.0.0-real-account-regression-test` 由 outbox `sent` 自动过期成 `unconfirmed`；UI 唯一显示“未确认送达 · 点击查看或移除”，点开为“发送未确认”对话框（说明 ok 不代表送达，按钮再试一次/移除/关闭），已关闭未再试/未移除。私有截图 `%TEMP%\ctomall-real-account\v087-unconfirmed-bubble.png` 未入库。
+- 结论：客户端不再把无回写的 ok 长期呈现为“已交给桥”；原生发送阻塞不变，v1.0.0 仍暂缓。QA 证据：[QA-WHATSAPP-IOS-V087.md](QA-WHATSAPP-IOS-V087.md)。

@@ -11,7 +11,7 @@
 - 5558 `qa-whatsapp-ios-v087.ps1 -Fresh` → **35/35**，无 FATAL（截图 430–447）；v0.8.5 上 font13/anim0/dark 各 35/35 与三轮性能证据仍适用。
 - 5554（已授权）：保留数据安装 v0.8.7，17 秒 relink；未发送新消息；旧 `sent` 无回写项自动变 `unconfirmed`，UI 出现“未确认送达 · 点击查看或移除”及“发送未确认”对话框；5 会话/9 历史保留。
 - 原生 `glassbridge 0.2.0` 发送阻塞仍在：`/api/session/send` 404；`/api/send`、`/api/quote` 只回 ok 无回写（Round 11 取证）；v1.0.0 暂缓。
-- 发布后 GitHub latest OTA 待发布后补。
+- **发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.6 code40 发现 `0.8.7-compose` code41 → 一键升级 → 系统安装器 → 安装为 code41 → 页面「已是最新版本 / latest: 0.8.7-compose · code 41」；截图 450–453，无 App ANR/FATAL。
 
 ### Boundaries
 - 本版只改善客户端诚实性/可移除/再试，不修复原生发送；真实送达仍未证实，勿对真实联系人重复发送。真实新入站、长时断网重连、真实 AI key、真机 GPU/耗电、Android 8–11、字号 1.5–2.0、完整 TalkBack 听写未验证；Haze2 仍撤回。
