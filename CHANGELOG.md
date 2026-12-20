@@ -10,7 +10,7 @@
 - 同一 5558 SwiftShader AVD 三轮（expG/G2/final）：长列表 Janky **34.63–36.62%**（v0.8.4 41.62–47.75%，v0.8.1 基线 59.41–60.62%），FPS **27.0–27.2**（v0.8.4 23.4–25.5），p50 38–40ms、p90 53ms、p95 53–61ms、p99 65–69ms。Jank≤40% 达成；FPS≥28 差约 1 FPS；仍未达 60fps。
 - 启动（排除冷机首测 expG）：fresh skip 82–84、warm 79–88；fresh/warm maxDavey 1439–1650/≤1671ms；warm TotalTime 1459–1543ms；仍未达 skip≤60。
 - 最终 APK：`qa-whatsapp-ios-v085.ps1 -Fresh` → **35/35**，无 FATAL（370–387）；0 新 App ANR。
-- 发布后 GitHub latest OTA：见 [QA-WHATSAPP-IOS-V085.md](docs/QA-WHATSAPP-IOS-V085.md)（待发布后补）。
+- **发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.4 code38 发现 `0.8.5-compose` code39 → 快路径说明 → 一键升级 → 系统安装器 → 安装为 code39 → 页面显示「已是最新版本 / latest: 0.8.5-compose · code 39」；截图 390–393，无 App ANR/FATAL。
 
 ### Boundaries
 - 仅首页聊天列表滚动快路径；线程列表仍实时 Haze；滚动中底栏不实时模糊是性能取舍；未重跑 font13/anim0/TalkBack；SwiftShader 单 AVD/真机 GPU/耗电未测；Haze2 仍撤回。

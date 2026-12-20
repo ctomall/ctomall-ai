@@ -24,7 +24,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **滚动快路径**：`iosGlass` 在 `blurEnabled=false`（首页滚动中）时不创建 `hazeEffect` 节点、不画 `shadow(2.dp)`；只 `clip + background(fallbackTint) + sheen + edge`。非滚动/其它页仍完整 Haze16 + shadow；v0.8.4 的 `collectLatest` 400ms 去抖 + 移除 `hazeSource(tabHaze)` 保持，停止 400ms 后恢复。
 - **实测（三轮 expG/G2/final）**：长列表 Janky **34.63–36.62%**（v0.8.4 41.62–47.75%，v0.8.1 基线 59.41–60.62%），FPS **27.0–27.2**（v0.8.4 23.4–25.5），p50 38–40ms、p90 53ms、p95 53–61ms、p99 65–69ms。Jank≤40% 达成；FPS≥28 差约 1 FPS；仍未达 60fps。
 - **启动（排除冷机 expG 首测）**：fresh skip 82–84、warm 79–88；fresh/warm maxDavey 1439–1650/≤1671ms；warm TotalTime 1459–1543ms；仍未达 skip≤60。
-- **验证**：最终 APK `qa-whatsapp-ios-v085.ps1 -Fresh` → **35/35**，无 FATAL（370–387）；0 新 App ANR。截图 `docs/perf/v085-final-scroll-paused.png` / `v085-final-scroll-settled.png`；未重跑 font13/anim0/TalkBack 专项（本轮只改滚动绘制分支）。
+- **验证**：最终 APK `qa-whatsapp-ios-v085.ps1 -Fresh` → **35/35**，无 FATAL（370–387）；0 新 App ANR。**发布后 OTA 实测通过**：官方 v0.8.4 code38 → latest v0.8.5 → 系统安装器 → code39（390–393），无 ANR/FATAL。截图 `docs/perf/v085-final-scroll-paused.png` / `v085-final-scroll-settled.png`；未重跑 font13/anim0/TalkBack 专项（本轮只改滚动绘制分支）。
 - **边界**：仅首页聊天列表；线程列表仍实时 Haze；滚动中底栏不实时模糊是性能取舍；SwiftShader 单 AVD/真机 GPU/耗电未测；Haze2 仍撤回。
 
 ## v0.8.4（上一版）

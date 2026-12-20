@@ -19,7 +19,7 @@
 - **快路径**：`iosGlass` 在 `blurEnabled=false`（首页滚动中）时不再创建 `hazeEffect` 节点，也不画 `shadow(2.dp)`；只画 `clip + background(fallbackTint) + sheen + edge`。非滚动/其它页面仍用原 Haze16 + shadow；v0.8.4 的 `collectLatest` 400ms 去抖与移除 `hazeSource(tabHaze)` 保持不变，停止滚动 400ms 后恢复完整 Haze。
 - **实测（5558 SwiftShader 三轮 expG/G2/final）**：长列表 Janky **34.63–36.62%**（v0.8.4 41.62–47.75%，v0.8.1 基线 59.41–60.62%）；FPS **27.0–27.2**（v0.8.4 23.4–25.5）；p50 38–40ms、p90 53ms、p95 53–61ms、p99 65–69ms。Jank≤40% 达成；FPS≥28 差约 1 FPS；仍未达 60fps。
 - **启动（预热后两轮）**：fresh skip **82–84**、warm **79–88**；fresh/warm maxDavey **1439–1650 / ≤1671ms**；warm TotalTime 1459–1543ms。仍未达 skip≤60（冷机 expG 的首轮启动不计入）。
-- **验证**：`qa-whatsapp-ios-v085.ps1 -Fresh` → **35/35**，无 FATAL（截图 370–387）；0 新 App ANR。滚动暂停/恢复截图 `docs/perf/v085-final-scroll-paused.png` / `v085-final-scroll-settled.png`。详见 [V0.8.5-PERF-SCROLL-FASTPATH.md](docs/V0.8.5-PERF-SCROLL-FASTPATH.md)。
+- **验证**：`qa-whatsapp-ios-v085.ps1 -Fresh` → **35/35**，无 FATAL（截图 370–387）；0 新 App ANR。**OTA 实测通过**：官方 v0.8.4 → v0.8.5 → 系统安装器 → code39（390–393）。滚动暂停/恢复截图 `docs/perf/v085-final-scroll-paused.png` / `v085-final-scroll-settled.png`。详见 [V0.8.5-PERF-SCROLL-FASTPATH.md](docs/V0.8.5-PERF-SCROLL-FASTPATH.md)。
 - **边界**：只对首页长列表；滚动中底栏不实时模糊是性能取舍；线程列表/font13/anim0/TalkBack 专项未重跑；真机 GPU/耗电待测；Haze2 仍撤回。
 详情：[docs/V0.8.5-PERF-SCROLL-FASTPATH.md](docs/V0.8.5-PERF-SCROLL-FASTPATH.md) · QA：[docs/QA-WHATSAPP-IOS-V085.md](docs/QA-WHATSAPP-IOS-V085.md)
 
