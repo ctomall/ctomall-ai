@@ -15,8 +15,11 @@
 - 5558 无互联网（network=dns failed）仍可返回 `status=qr` 并显示 QR；QA 放宽为不需要 `tcp ok`。`emulator-5556` 被别的会话切到 `dev.dsh.webnative.debug`，未再占用；5554 的 `linked=true` 会话与中继保持未动。
 - 文档：[docs/V0.7.0-LIQUID-GLASS.md](docs/V0.7.0-LIQUID-GLASS.md)、[docs/QA-WHATSAPP-IOS-V070.md](docs/QA-WHATSAPP-IOS-V070.md)；licenses：`docs/licenses/Inter-OFL.txt`、`docs/licenses/Haze-1.7.3-LICENSE.txt`。
 
-### Boundaries / release state
-- **本地候选，未发布 GitHub Release**；线上 latest / `update.json` 仍为 v0.6.0-compose (code 30)。待用户确认截图后再发布 v0.7.0。
+### Released
+- GitHub Release `v0.7.0-compose`（非 pre-release，latest）— 2026-12-20；资产 `CtomallAI-v0.7.0-compose.apk`（33,637,576 bytes）+ `update.json`。
+- latest 清单：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json> → versionCode 31 / versionName `0.7.0-compose` / SHA-256 `f98e7606…c5e7`；main 已推送。
+
+### Boundaries
 - 真实背景模糊已接入，但**没有完整 AGSL 折射/色散 shader**；高光/描边为自绘近似；未打包 SF Pro/苹方、无灵动岛/系统手势；仍是 Compose 原生实现。
 - 无 arm64 真机/帧率功耗/Android 8-11 降级实测；真实 `linked=true` 运行态、真实历史/发送/ACK/重连、AI key、OTA 实际升级本轮未回归；QA 仍用 `/api/demo/seed`。
 
