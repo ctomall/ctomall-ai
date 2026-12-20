@@ -56,7 +56,15 @@ adb -s emulator-5558 shell settings put global animator_duration_scale 0.0
 
 ## 5. 发布后 OTA 实测
 
-待发布 v0.8.2 后补入：官方 v0.8.1 code34 → latest v0.8.2 → 摘要 → 一键升级 → 系统安装器 → code36。截图编号待定。
+2026-12-20 发布后在同一 5558 AVD 上用**官方 v0.8.1 APK**（code34）实测 GitHub latest：
+
+1. 安装官方 `release/CtomallAI-v0.8.1-compose.apk`，`pm clear`，`appops set com.ctomall.ai REQUEST_INSTALL_PACKAGES allow`，进入「我 → 更新、缓存与诊断 → 在线升级」。
+2. 页面显示「发现新版本 0.8.2-compose / 当前 0.8.1-compose · code 34」、`0.8.2-compose · code 36 · 33686752 bytes`、SHA-256 前缀 `8b2f7be8…` 与 4 条用户向更新摘要（无 Markdown 原文）；截图 [300](../screenshots/300-apk-v082-ota-081-available.png)。
+3. 点「一键升级」→ 下载 → SHA-256 校验 → 打开 Android 系统安装器；系统安装器显示 Update，截图 [301](../screenshots/301-apk-v082-ota-081-installer.png)。点 Update 后系统完成安装（`App installed.`），截图 [302](../screenshots/302-apk-v082-ota-081-installed.png)。
+4. 点 Open → 等首页 → 进入在线升级页：`已是最新版本`、`当前 0.8.2-compose · code 36`、`latest: 0.8.2-compose · code 36`；截图 [303](../screenshots/303-apk-v082-ota-081-after.png)。
+5. `dumpsys package`：`versionCode=36 minSdk=26 targetSdk=35`、`versionName=0.8.2-compose`。之后 logcat 最近 3000 行无 `ANR in com.ctomall.ai` / `FATAL EXCEPTION`；`update.json` latest 与本地版本/大小/SHA 一致。
+
+说明：本次干净路径 appops 已允许，没有重复 v0.8.1 已实测的「首次未知来源授权 → 返回自动刷新」分支；该 UI 代码未改，v0.8.1 QA 244–249 是原分支证据。
 
 ## 6. 未覆盖 / 边界
 

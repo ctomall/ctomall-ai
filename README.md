@@ -19,7 +19,7 @@
 - **大字体**：线程顶栏外框由固定 44/46dp 改为 `heightIn(min=…)` + 内边距，`font_scale=1.3` 下「阿哲 / QA seed · 非真实消息」不再被裁切；底栏未读角标与行未读徽标改为最小高度、显式行高、单行不换行，角标数字保持可见。
 - **TalkBack**：底栏 5 个 tab 增加 `Role.Tab` + `selected`；未读角标读出「N 条未读」；会话行 `Role.Button`，头像文本从语义树移除避免重复读「阿」；筛选 chip 提供 `checked` 选中状态；补全图标按钮描述（更多/新聊天/搜索/筛选/返回/视频/语音/输入/发送等）与动作表/设置行按钮角色。
 - **减弱动效**：应用读取系统 `Settings.Global.ANIMATOR_DURATION_SCALE`（ON_RESUME 刷新，夹在 0–1）；为 0 时页面转场用 `EnterTransition.None / ExitTransition.None`，底栏按压 spring 与输入栏 `animateContentSize` 用 `snap()`；0<scale<1 时转场时长按比例缩短。触感反馈保持系统开关控制。
-- **验证**：`qa-whatsapp-ios-v082.ps1 -Fresh` **正常字体 35/35**（截图 280–297）；**font_scale 1.3 全套 35/35**（`docs/a11y-eval/font13/280…297`）；**animator_duration_scale=0 全套 35/35**（`docs/a11y-eval/reduced-motion/280…297`）；TalkBack 16.0.0 服务绑定且焦点框可见，UI 树含选中/未读语义。详见 [QA 文档](docs/QA-WHATSAPP-IOS-V082.md)。
+- **验证**：`qa-whatsapp-ios-v082.ps1 -Fresh` **正常字体 35/35**（截图 280–297）；**font_scale 1.3 全套 35/35**（`docs/a11y-eval/font13/280…297`）；**animator_duration_scale=0 全套 35/35**（`docs/a11y-eval/reduced-motion/280…297`）；TalkBack 16.0.0 服务绑定且焦点框可见，UI 树含选中/未读语义。**OTA 实测通过**：官方 v0.8.1 → v0.8.2 → 系统安装器 → code36（300–303）。详见 [QA 文档](docs/QA-WHATSAPP-IOS-V082.md)。
 - **边界**：只验了 1080×2400 / 420dpi / font_scale 1.3，不是 1.5/2.0 或平板；TalkBack 未做逐句语音听写；减弱动效通过代码路径+全量 UI QA 验证，未做逐帧录屏；Haze2 仍因启动性能撤回，不在本版。
 详情：[docs/V0.8.2-A11Y-MOTION.md](docs/V0.8.2-A11Y-MOTION.md) · QA：[docs/QA-WHATSAPP-IOS-V082.md](docs/QA-WHATSAPP-IOS-V082.md)
 

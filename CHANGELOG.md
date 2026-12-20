@@ -13,7 +13,7 @@
 ### Verification
 - 5558 只读 AVD：`qa-whatsapp-ios-v082.ps1 -Fresh` 正常字体 **35/35**（截图 280–297）；`font_scale=1.3` **35/35**（`docs/a11y-eval/font13/`）；`animator_duration_scale=0` **35/35**（`docs/a11y-eval/reduced-motion/`）。
 - TalkBack 16.0.0 服务绑定，焦点框可见；UI 树：当前 tab `selected=true`，筛选 chip `checked=true`，角标「2 条未读」；视频通话按钮可触发「通话尚未接入」提示。
-- 发布后真实 GitHub latest OTA 实测：见 `docs/QA-WHATSAPP-IOS-V082.md`（待发布后补）。
+- **发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.1 code34 发现 `0.8.2-compose` code36 → 4 条摘要 → 一键升级 → 系统安装器 → 安装成功 → 页面显示「已是最新版本 / latest 0.8.2-compose · code 36」；截图 300–303，无 ANR/FATAL；详见 `docs/QA-WHATSAPP-IOS-V082.md` 第 5 节。
 
 ### Boundaries
 - 未测 font_scale 1.5/2.0、平板/横屏、逐句 TalkBack 语音听写、逐帧动效录屏；Haze2 仍因启动性能撤回。

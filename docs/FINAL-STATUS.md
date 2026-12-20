@@ -24,7 +24,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **大字体**：线程顶栏 `heightIn(min=44/46dp)` + 内边距，`font_scale=1.3` 下副标题不裁切；未读角标 `heightIn(min=17/21dp)` + 显式行高 + 单行，底栏数字可见。修复前截图 `docs/a11y-eval/v081-font13-*.png`。
 - **TalkBack**：底栏 `Role.Tab` + `selected`；未读角标「N 条未读」；会话行/动作表/设置行/图标按钮角色与描述；头像初始字从语义树移除；筛选 chip 可检查选择状态。证据 `docs/a11y-eval/v082-home-tree.xml`、`v082-thread-tree.xml`、`talkback-*.png`。
 - **减弱动效**：读取系统 `ANIMATOR_DURATION_SCALE`（ON_RESUME 刷新），0 时转场 `Enter/ExitTransition.None`、按压/输入栏用 `snap()`；0<scale<1 按比例缩短转场。
-- **验证**：正常字体 35/35（280–297）；font_scale 1.3 35/35（`docs/a11y-eval/font13/`）；animator_duration_scale=0 35/35（`docs/a11y-eval/reduced-motion/`）；TalkBack 16.0.0 已绑定并触发焦点框/按钮提示。发布后 OTA 实测记录于 QA V082。
+- **验证**：正常字体 35/35（280–297）；font_scale 1.3 35/35（`docs/a11y-eval/font13/`）；animator_duration_scale=0 35/35（`docs/a11y-eval/reduced-motion/`）；TalkBack 16.0.0 已绑定并触发焦点框/按钮提示。**发布后 OTA 实测通过**：官方 v0.8.1 code34 → latest v0.8.2 → 系统安装器 → code36（300–303），无 ANR/FATAL。记录于 QA V082。
 - **边界**：只验 1080×2400/420dpi、font_scale 1.3；未测 1.5/2.0、平板、逐句 TalkBack 听写、逐帧动效录屏。Haze2 仍撤回。
 
 ## v0.8.1（上一版）
