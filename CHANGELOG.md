@@ -13,7 +13,7 @@
 - 独立只读 AVD 5558：`tools/qa-whatsapp-ios-v080.ps1 -Fresh` → 35/35 断言通过、无 FATAL；截图 187–204（202 为新在线升级页，203 为旧版诊断入口）。
 - 暗色 205–211；长列表 Haze 212/213；转场路径在 QA push/pop 流程中全程通过。
 - `aapt2`: versionCode 33 / 0.8.0-compose / label Ctomall AI；保留 `windowSoftInputMode=adjustResize`；签名同主 App。
-- 5554 的 v0.5.0 linked 实例未动；OTA 实测结果见 `docs/QA-WHATSAPP-IOS-V080.md`（发布后补充）。
+- 5554 的 v0.5.0 linked 实例未动；OTA 发布后实测：v0.7.1 旧入口经 GitHub latest 升级到 code33（214–217），v0.8.0 新页用同源 QA code32 包一键升级到 code33（218–222）；详见 `docs/QA-WHATSAPP-IOS-V080.md`。
 
 ### Released
 - GitHub Release `v0.8.0-compose`（非 pre-release，latest）；资产 APK + `update.json`（versionCode 33）。

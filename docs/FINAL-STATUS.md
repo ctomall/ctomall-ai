@@ -18,7 +18,7 @@
 - **页面转场**：`AnimatedContent` + `navForward`：push 右进+淡入，pop 向右退+反向淡入，300ms；tab 瞬切；BackHandler/IME 修复保持。QA 的 push/pop 全程经转场无回归。
 - **GitHub 在线一键升级**：设置「更新、缓存与诊断」→ 新 `IosUpdateScreen`。自动检查 GitHub latest `update.json`；发现新版后点「一键升级」→ 下载 APK → SHA-256/大小校验 → 系统安装器；无未知来源权限则引导授权、返回后「继续安装」不重复下载；旧诊断由右上角「旧版诊断」/底部卡片进入。
 - **长列表 Haze 验证**：`tools/mock-bridge.mjs 8788 long` 生成 16 个 QA 长列表会话（+阿哲）；滚动后行文本穿到底部玻璃栏下被模糊（212 light / 213 dark）。全部是 QA Mock，不冒充真实消息。
-- **验证**：5558 上 light QA 35/35 通过、无 FATAL（187–204）；暗色 205–211；长列表 212/213；`aapt2` = code33/0.8.0-compose/签名同前、`windowSoftInputMode=adjustResize` 保留；5554 linked 未动。OTA 实测结果待本文件/QA 文档发布后补记（见 QA V080）。
+- **验证**：5558 上 light QA 35/35 通过、无 FATAL（187–204）；暗色 205–211；长列表 212/213；`aapt2` = code33/0.8.0-compose/签名同前、`windowSoftInputMode=adjustResize` 保留；5554 linked 未动。**OTA 实测**：v0.7.1 旧入口经 GitHub latest 下载 v0.8.0、SHA 校验后由 Android 安装器安装 code33（214–217）；新页用同源 QA-only code32 包，「一键升级」一次点击完成下载/校验/拉起系统安装器，安装 code33 后显示 latest（218–222）。首次未知来源权限在测试前用 appops 授予，其引导分支未自动化。
 - **边界**：无 SF Pro/苹方、无灵动岛/系统手势；Haze 1.7.3 无完整 AGSL 折射/色散；一键升级最终仍由 Android 系统安装器确认；真实账号 v0.8.0 历史/发送/ACK/重连未回归（5554 仍 v0.5.0 linked）；动态截图未录屏/FPS，无 arm64 真机与 Android 8–11 实测。
 
 ## 上一版：v0.7.1-compose (code 32) / v0.7.0-compose (code 31)

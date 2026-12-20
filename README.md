@@ -20,7 +20,7 @@
 - **页面转场**：`AnimatedContent` + `navForward`：push 从右滑入+淡入，pop 向右退场；tab 切换不动画；保留 `BackHandler`、Haze 与键盘修复。
 - **GitHub 在线一键升级**：「我 → 更新、缓存与诊断」现在进入 iOS 风格「在线升级」页：进入自动读 GitHub latest 的 `update.json`；发现新版后一个「一键升级」按钮完成 APK 下载 → SHA-256 校验 → 打开 Android 系统安装器；首次无权限会跳到系统「安装未知应用」设置，返回后再点继续安装。旧版诊断仍可在右上角「旧版诊断」进入。
 - **长列表 Haze 验收**：`tools/mock-bridge.mjs … long` 生成 17 个 QA Mock 会话（16 个 QA 长列表），滚动后聊天行从玻璃底栏下穿过并被实时模糊；浅色/暗色截图 212/213，证明不只是壁纸采样。
-- **验证**：独立只读 AVD 5558 上 `qa-whatsapp-ios-v080.ps1 -Fresh` → **35/35 通过**，无 FATAL（187–204）；暗色截图 205–211；长列表 212–213。`aapt2`: code 33 / 0.8.0-compose。OTA 实测结果见 [QA 文档](docs/QA-WHATSAPP-IOS-V080.md)。
+- **验证**：独立只读 AVD 5558 上 `qa-whatsapp-ios-v080.ps1 -Fresh` → **35/35 通过**，无 FATAL（187–204）；暗色截图 205–211；长列表 212–213。`aapt2`: code 33 / 0.8.0-compose。**OTA 实测通过**：v0.7.1 旧入口经 GitHub latest 升级到 v0.8.0 code33（214–217）；同源 QA code32 包在新在线升级页一次点「一键升级」→ 下载→校验→系统安装器→code33（218–222）。详见 [QA 文档](docs/QA-WHATSAPP-IOS-V080.md)。
 - **边界**：暗色仍无 SF Pro/苹方；Haze 1.7.3 无完整 AGSL 折射/色散；一键升级不能绕过 Android 系统安装确认；真实账号在 v0.8.0 上的历史/发送/ACK/重连未回归（5554 仍为 v0.5.0 linked，未动）；成功发送专项与长列表均为 QA Mock。
 截图：[187 首页](screenshots/187-apk-v080-ios-inbox.png) · [205 暗色首页](screenshots/205-apk-v080-dark-inbox.png) · [206 暗色线程](screenshots/206-apk-v080-dark-thread.png) · [202 在线升级](screenshots/202-apk-v080-ios-update.png) · [212 长列表穿玻璃](screenshots/212-apk-v080-long-list-haze-light.png) · [213 暗色长列表](screenshots/213-apk-v080-long-list-haze-dark.png)
 详情：[docs/V0.8.0-DARK-TRANSITIONS-OTA.md](docs/V0.8.0-DARK-TRANSITIONS-OTA.md) · QA：[docs/QA-WHATSAPP-IOS-V080.md](docs/QA-WHATSAPP-IOS-V080.md)
