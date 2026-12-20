@@ -699,7 +699,7 @@ private fun IosBottomTabBar(
 ) {
     val shape = RoundedCornerShape(34.dp)
     Box(
-        modifier = modifier.fillMaxWidth(0.88f)
+        modifier = modifier.fillMaxWidth(0.87f)
             .navigationBarsPadding().padding(bottom = 9.dp)
     ) {
         // The reference dock is a bright white floating capsule. Keep it light in
@@ -708,10 +708,13 @@ private fun IosBottomTabBar(
         CompositionLocalProvider(LocalIosPalette provides IosLightPalette) {
             Box(
                 Modifier.fillMaxWidth().height(72.dp)
-                    .shadow(8.dp, shape, clip = false)
+                    .shadow(10.dp, shape, clip = false)
                     .clip(shape)
-                    .background(Color(0xFFFCFCFA), shape)
-                    .border(0.8.dp, Color(0xDDFFFFFF), shape)
+                    .background(
+                        Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF6F8F4))),
+                        shape
+                    )
+                    .border(0.8.dp, Color(0xEEFFFFFF), shape)
             )
             Row(
                 Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 2.dp),
@@ -819,14 +822,20 @@ private fun RowScope.IosAiDockItem(onClick: () -> Unit) {
                 onClick()
             },
             shape = CircleShape,
-            color = Color(0xFFF6A94B),
+            color = Color.Transparent,
             tonalElevation = 0.dp,
             shadowElevation = 8.dp,
             border = BorderStroke(1.dp, Color(0x66FFFFFF)),
             modifier = Modifier.size(56.dp).offset(y = (-13).dp)
                 .graphicsLayer { scaleX = scale; scaleY = scale }
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(listOf(Color(0xFFFFC26C), Color(0xFFF29A3C))),
+                    CircleShape
+                ),
+                contentAlignment = Alignment.Center
+            ) {
                 Icon(
                     Icons.Filled.AutoAwesome,
                     contentDescription = "AI 助手",
@@ -858,6 +867,45 @@ private fun IosCircleButton(
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size((size - 15).dp))
         }
+    }
+}
+
+@Composable
+private fun Modifier.iosHomeBackdrop(): Modifier {
+    val top = IosBackground
+    val bottom = IosGrouped
+    val greenGlow = IosGreen.copy(alpha = 0.095f)
+    val warmGlow = IosAmberInk.copy(alpha = 0.075f)
+    return drawBehind {
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(top, bottom),
+                startY = 0f,
+                endY = size.height
+            )
+        )
+        val greenCenter = Offset(size.width * 0.94f, size.height * 0.06f)
+        val greenRadius = size.width * 0.86f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(greenGlow, greenGlow.copy(alpha = 0f)),
+                center = greenCenter,
+                radius = greenRadius
+            ),
+            radius = greenRadius,
+            center = greenCenter
+        )
+        val warmCenter = Offset(size.width * 0.08f, size.height * 0.56f)
+        val warmRadius = size.width * 0.92f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(warmGlow, warmGlow.copy(alpha = 0f)),
+                center = warmCenter,
+                radius = warmRadius
+            ),
+            radius = warmRadius,
+            center = warmCenter
+        )
     }
 }
 
@@ -911,15 +959,16 @@ private fun IosChatsHome(
     val showCache = snap?.fromCache == true
     val showMock = snap?.mock == true
 
-    Box(Modifier.fillMaxSize().background(IosBackground)) {
+    Box(Modifier.fillMaxSize().iosHomeBackdrop()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).height(44.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).height(46.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IosCircleButton(Icons.Outlined.MoreHoriz, "更多选项", size = 40) { sheetOpen = true }
                 Text(
-                    "聊天", color = IosInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                    "聊天", color = IosInk, fontSize = 21.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.3).sp,
                     textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
                 )
                 IosCircleButton(
@@ -939,14 +988,27 @@ private fun IosChatsHome(
                 }
             }
             Surface(
-                onClick = onSearch, shape = RoundedCornerShape(14.dp), color = IosControl,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(40.dp)
+                onClick = onSearch, shape = RoundedCornerShape(22.dp),
+                color = IosBackground.copy(alpha = 0.92f),
+                border = BorderStroke(0.8.dp, IosSeparator.copy(alpha = 0.55f)),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(44.dp)
                     .semantics { role = Role.Button }
             ) {
-                Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Search, contentDescription = "搜索", tint = IosMuted, modifier = Modifier.size(19.dp))
-                    Spacer(Modifier.width(6.dp))
+                Row(Modifier.fillMaxSize().padding(start = 13.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Search, contentDescription = "搜索", tint = IosSecondary, modifier = Modifier.size(19.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text("搜索或向 AI 提问", color = IosMuted, fontSize = 15.5.sp)
+                    Spacer(Modifier.weight(1f))
+                    Surface(shape = RoundedCornerShape(50), color = IosGreenTint) {
+                        Row(
+                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = IosGreenDark, modifier = Modifier.size(11.dp))
+                            Spacer(Modifier.width(2.dp))
+                            Text("AI", color = IosGreenDark, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
             }
             Row(
@@ -962,11 +1024,11 @@ private fun IosChatsHome(
                             role = Role.Button
                         },
                         shape = RoundedCornerShape(50),
-                        color = if (selected) IosGreenTint else Color.Transparent,
-                        border = if (selected) null else BorderStroke(0.8.dp, IosSeparator)
+                        color = if (selected) IosInk else IosBackground.copy(alpha = 0.72f),
+                        border = if (selected) null else BorderStroke(0.8.dp, IosSeparator.copy(alpha = 0.55f))
                     ) {
                         Text(
-                            label, color = if (selected) IosGreenDark else IosMuted,
+                            label, color = if (selected) IosBackground else IosSecondary,
                             fontSize = 14.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 6.dp)
                         )
@@ -976,8 +1038,8 @@ private fun IosChatsHome(
                 Spacer(Modifier.weight(1f))
                 Surface(
                     onClick = { filterSheetOpen = true },
-                    shape = RoundedCornerShape(50), color = Color.Transparent,
-                    border = BorderStroke(0.8.dp, IosSeparator),
+                    shape = RoundedCornerShape(50), color = IosBackground.copy(alpha = 0.72f),
+                    border = BorderStroke(0.8.dp, IosSeparator.copy(alpha = 0.55f)),
                     modifier = Modifier.semantics { role = Role.Button }
                 ) {
                     Box {
@@ -1138,17 +1200,34 @@ private fun IosHintStrip(
     onAction: (() -> Unit)? = null
 ) {
     Surface(
-        color = background, shape = RoundedCornerShape(13.dp),
-        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 5.dp)
+        color = background, shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(0.8.dp, foreground.copy(alpha = 0.10f)),
+        modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 4.dp)
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 12.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
+            Modifier.fillMaxWidth().padding(start = 11.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text, color = foreground, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
+            Icon(
+                Icons.Outlined.AutoAwesome, contentDescription = null,
+                tint = foreground.copy(alpha = 0.78f), modifier = Modifier.size(15.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text, color = foreground, fontSize = 12.2.sp, lineHeight = 17.sp,
+                fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)
+            )
             if (actionLabel != null && onAction != null) {
-                TextButton(onClick = onAction, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                    Text(actionLabel, color = foreground, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(6.dp))
+                Surface(
+                    onClick = onAction, shape = RoundedCornerShape(50),
+                    color = foreground.copy(alpha = 0.10f)
+                ) {
+                    Text(
+                        actionLabel, color = foreground, fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
                 }
             }
         }
