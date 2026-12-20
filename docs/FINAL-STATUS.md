@@ -26,7 +26,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 ## v0.8.6（本轮）
 
 - **空名称回退修复**：`iosReadableChatName(rawName, jid)` 处理 `null`/空白/`"null"`；数字 JID → `+号码`，群 → `未命名群聊`，否则本地部分/`未命名会话`。`BridgeApi.parseChat` 与 `PreviewCache.loadChats` 共用；`lastText:null` → `""`。仅改命名解析/缓存+版本号。
-- **验证**：5558 `qa-whatsapp-ios-v086.ps1 -Fresh` → **35/35**，无 FATAL（400–417）。未重跑性能/大字体/减弱动效/暗色专项（v0.8.5 证据仍有效）。
+- **验证**：5558 `qa-whatsapp-ios-v086.ps1 -Fresh` → **35/35**，无 FATAL（400–417）。**发布后 OTA 实测通过**：官方 v0.8.5 code39 → latest v0.8.6 code40 → 系统安装器 → 已是新版（420–423），无 App ANR/FATAL。未重跑性能/大字体/减弱动效/暗色专项（v0.8.5 证据仍有效）。
 - **真实账号（授权）**：5554 上 `name:null` 时 UI 不再显示 “null”，回退 `+61…` 可读号码；保留 5 会话/9 历史；relink 14–18 秒。**发送/ACK 阻塞**（原生 /api/send 无回写）→ v1.0.0 暂缓，v0.8.6 只作为客户端小补丁。
 - **边界**：真实新入站消息/长时断网重连、真实 AI key、真机 GPU/耗电/旧 Android/字号 1.5–2.0/TalkBack 逐句听写未验证；Haze2 仍撤回。
 

@@ -21,7 +21,7 @@
 - **空名称修复**：新增 `iosReadableChatName(rawName, jid)`；name 为 `null`/空白/字面量 `"null"` 时：纯数字 JID → `+号码`，群 → `未命名群聊`，否则本地部分或 `未命名会话`。`BridgeApi.parseChat` 与 `PreviewCache.loadChats` 共用；`lastText:null` 按空串处理。仅改命名解析与版本号，性能/滚动/OTA/语义/布局未动。
 - **真实账号验证（授权）**：5554 上 v0.5.0 code29 → v0.8.5 → 候选 → v0.8.6 均保留数据；每次 14–18 秒重新 linked/open，5 个会话/真实测试会话 9 条历史完整；旧版 UI 显示 “null” → v0.8.6 UI 显示 `+61…`、`literal null` 计数 0。5554 仍含 3 个既有 QA seed 假会话，另有 2 个真实 `@lid` 会话。
 - **v1.0.0 阻塞**：真实 UI 发送与直接 `/api/send`（`@lid` 目标）、自发送均只得到 `ok`，`/api/messages` 数分钟不回写、无 ACK；outbox 状态 `sent`，UI 仅显示“已交给桥”。不把 `ok` 当作已发送；v1.0.0 暂缓，v0.8.6 作为小补丁 latest。
-- **验证**：`qa-whatsapp-ios-v086.ps1 -Fresh` → **35/35**，无 FATAL（截图 400–417）；未重跑性能/大字体/减弱动效/暗色专项（仅命名解析改动，v0.8.5 证据仍有效）。
+- **验证**：`qa-whatsapp-ios-v086.ps1 -Fresh` → **35/35**，无 FATAL（截图 400–417）；**发布后 OTA 实测通过**：官方 v0.8.5 code39 → latest v0.8.6 code40 → 系统安装器 → 已是新版（420–423）。未重跑性能/大字体/减弱动效/暗色专项（仅命名解析改动，v0.8.5 证据仍有效）。
 详情：[docs/QA-WHATSAPP-IOS-V086.md](docs/QA-WHATSAPP-IOS-V086.md) · 真实账号记录：[docs/REAL-ACCOUNT-REGRESSION-2026-12-20.md](docs/REAL-ACCOUNT-REGRESSION-2026-12-20.md) · 就绪清单：[docs/V1.0.0-READINESS.md](docs/V1.0.0-READINESS.md)
 
 ### v0.8.5-compose（上一版）· 第三轮性能优化：滚动无 HazeEffect 快路径
