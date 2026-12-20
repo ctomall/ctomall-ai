@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.4.4-compose · 2026-12-20 · H5 搜索页与系统返回键
+
+### Changed
+- 消息首页搜索 icon 从视觉占位改为可点：H5 风格 `ChatSearchScreen`（ArrowBack + 圆角描边搜索框 + placeholder「搜索会话和消息」+ 分隔线 + `会话` 结果计数 + 空 query / 无结果提示）。
+- 本地内存搜索当前 chats：name / lastText / jid 子串匹配（ignoreCase，trim）；结果复用 ChatRow 渐变头像/tag/条数；不请求 bridge、不改数据。
+- `BackHandler`：搜索页系统返回关闭搜索回消息首页（键盘显示时第一次先收键盘）；线程页系统返回回消息列表，不再退出 Activity。
+- versionCode 28 / versionName `0.4.4-compose`；APK 32,872,052 bytes，SHA-256 `db2f9fded44b29e06fd64d9077ee3d339f5f6b0942c1208a58efc9237af239b3`。
+
+### Verification
+- v0.4.3 code27 → adb install -r v0.4.4 code28 Success；cache 3 会话 / AI 配置保留；截图 105 搜索页空状态、106 输入 `8613912` → 1 个结果 阿哲（`861` 为 2 个结果）。
+- 系统返回：键盘先收、再退出搜索回消息首页；线程内系统返回回首页；aapt2 code28 / 0.4.4-compose；apksigner 同证书；logcat 无 FATAL；无 forward/reverse；总截图 106（APK 80）。
+
+### Boundaries
+- 搜索只匹配已加载 chats 的 name / lastText / jid，不是全部历史全文；无 H5「消息 · N」独立结果区；搜索页仍显示底部 dock。未重跑 AI 生成审批 / OTA / QR 全量回归；真实账号 / 真实 AI 仍 blocked。
+
 ## v0.4.3-compose · 2026-12-20 · H5 视觉还原收尾（线程涂鸦 / AI 徽标 / 查看会话）
 
 ### Changed

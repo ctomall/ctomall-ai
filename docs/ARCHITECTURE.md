@@ -473,6 +473,7 @@ ai_generating → pending_review
 - v0.4.1-compose：安全收紧 cleartext 仅 loopback（networkSecurityConfig base false + 127.0.0.1/localhost 例外）+ usesCleartextTraffic=false + allowBackup=false；code25；v0.4.0 → install -r Success，loopback bridge 仍 online；真实账号仍 blocked。后续回归：QA Mock AI 草稿生成 + GitHub OTA 检查正常（截图 94–95）。详见 `docs/V0.4.1-COMPOSE-HARDENING.md`。
 - v0.4.2-compose：按 H5 原稿恢复 Compose 视觉（H5 tokens、悬浮 5-tab dock、brand/hero、chips、渐变头像扁平会话行、34sp ScreenTitle、我的账号卡、气泡圆角/圆发送）；通话/客户占位；非像素级。详见 `docs/V0.4.2-COMPOSE-H5-VISUAL.md`。
 - v0.4.3-compose：视觉收尾：线程 H5 涂鸦 pattern（Compose drawBehind）、AI dock pending badge（真实回执数）、`查看 N 个会话` 滚到会话区、账号卡副标题单行；截图 100–104；总截图 104；后续回归 AI 草稿生成 + GitHub OTA 检查（截图103–104）。详见 `docs/V0.4.3-COMPOSE-VISUAL-POLISH.md`。
+- v0.4.4-compose：H5 风格搜索页（搜索 icon 可点；name/lastText/jid 本地过滤；空/无结果提示）；系统返回键（搜索→首页，线程→列表）。截图 105–106；总截图 106。详见 `docs/V0.4.4-COMPOSE-H5-SEARCH.md`。
 - 退出标准：`tools/qa.mjs` 56 条断言通过；关键路径见 `docs/QA.md`；用户确认视觉与产品方向。
 
 ### Phase 1 · 能用（MVP）

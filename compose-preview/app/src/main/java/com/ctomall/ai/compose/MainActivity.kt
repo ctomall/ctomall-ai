@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
@@ -578,6 +579,8 @@ private fun ChatListScreen(
     val pendingDrafts = PreviewAiReceiptStore.list(context).count { it.decision == "pending" }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    var searching by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
     val sectionMeta = if (cached) {
         "本地缓存 · ${snap!!.chats.size} 个会话 · ${clock(snap.cacheAt)}"
     } else if (bridgeConnected) {
@@ -592,12 +595,21 @@ private fun ChatListScreen(
         cached -> "本地缓存"
         else -> "桥内"
     }
+    if (searching) {
+        ChatSearchScreen(
+            chats = chats, rowTag = rowTag, query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            onClose = { searching = false; searchQuery = "" },
+            onOpen = onOpen
+        )
+        return
+    }
     LazyColumn(
         Modifier.fillMaxSize(),
         state = listState,
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 18.dp)
     ) {
-        item { InboxTopBar(onOpenProfile) }
+        item { InboxTopBar(onOpenProfile, onOpenSearch = { searching = true; searchQuery = "" }) }
         item { Spacer(Modifier.height(18.dp)) }
         item {
             InboxHero(pendingDrafts, chats.size, onOpenAi) {
@@ -643,7 +655,7 @@ private fun ChatListScreen(
 }
 
 @Composable
-private fun InboxTopBar(onOpenProfile: () -> Unit) {
+private fun InboxTopBar(onOpenProfile: () -> Unit, onOpenSearch: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -669,8 +681,8 @@ private fun InboxTopBar(onOpenProfile: () -> Unit) {
             )
         }
         Spacer(Modifier.weight(1f))
-        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Search, contentDescription = null, tint = CtomallInk2, modifier = Modifier.size(22.dp))
+        IconButton(onClick = onOpenSearch, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Outlined.Search, contentDescription = "搜索会话", tint = CtomallInk2, modifier = Modifier.size(22.dp))
         }
         Surface(onClick = onOpenProfile, shape = CircleShape, color = CtomallDeep, modifier = Modifier.size(32.dp)) {
             Box(contentAlignment = Alignment.Center) {
@@ -824,6 +836,76 @@ private fun SectionHeading(title: String, meta: String) {
 }
 
 @Composable
+private fun ChatSearchScreen(
+    chats: List<PreviewChat>,
+    rowTag: String,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClose: () -> Unit,
+    onOpen: (PreviewChat) -> Unit
+) {
+    BackHandler(onBack = onClose)
+    val q = query.trim()
+    val filtered = if (q.isEmpty()) chats else chats.filter {
+        it.name.contains(q, ignoreCase = true) ||
+            it.lastText.contains(q, ignoreCase = true) ||
+            it.jid.contains(q, ignoreCase = true)
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 10.dp, end = 20.dp, top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onClose, modifier = Modifier.size(44.dp)) {
+                Icon(Icons.Outlined.ArrowBack, contentDescription = "退出搜索", tint = CtomallInk)
+            }
+            OutlinedTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("搜索会话和消息", color = CtomallInk3, fontSize = 14.sp) },
+                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = CtomallInk3) },
+                singleLine = true,
+                shape = RoundedCornerShape(22.dp)
+            )
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(CtomallLine))
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)
+        ) {
+            item {
+                SectionHeading(
+                    "会话",
+                    if (q.isEmpty()) "输入关键词" else "${filtered.size} 个结果"
+                )
+            }
+            if (q.isEmpty()) {
+                item {
+                    Text(
+                        "输入联系人名字或消息关键词。", color = CtomallInk3,
+                        fontSize = 12.sp, lineHeight = 18.sp,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
+            } else if (filtered.isEmpty()) {
+                item {
+                    Text(
+                        "没有匹配的会话或消息。", color = CtomallInk3,
+                        fontSize = 12.sp, lineHeight = 18.sp,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
+            } else {
+                items(filtered, key = { it.jid }) { chat ->
+                    ChatRow(chat = chat, tag = rowTag, onOpen = { onOpen(chat) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun BridgeCard(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: () -> Unit) {
     val online = snapshot?.online == true
     val mock = snapshot?.mock == true
@@ -922,6 +1004,7 @@ private fun ChatRow(chat: PreviewChat, tag: String, onOpen: () -> Unit) {
 
 @Composable
 private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: Boolean) {
+    BackHandler(onBack = onBack)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var messages by remember(chat.jid) { mutableStateOf<List<PreviewMessage>?>(null) }
@@ -1912,7 +1995,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             PreviewOtaCard()
             Text(
                 if (mainPackage)
-                    "边界：Compose 原生主客户端 v0.4.3-compose（同 com.ctomall.ai 包名与签名，code 27 > 0.3.6 code10；H5 视觉还原 + 线程涂鸦背景 / AI 徽标 / 查看会话滚动）；未真实扫码登录 / 历史 / ACK；真实账号验证仍 blocked；QR 仅在 QA relay 下生成过（未扫码）；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
+                    "边界：Compose 原生主客户端 v0.4.4-compose（同 com.ctomall.ai 包名与签名，code 28 > 0.3.6 code10；H5 搜索页 + 系统返回键 + 视觉还原）；未真实扫码登录 / 历史 / ACK；真实账号验证仍 blocked；QR 仅在 QA relay 下生成过（未扫码）；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
                 else
                     "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
