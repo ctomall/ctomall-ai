@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.8.11-compose · 2026-12-20 · 底部 Dock 参考图重设计（白胶囊五栏 + 中央 AI 助手）
+
+### Changed
+- `IosBottomTabBar` 重做：固定浅色不透明暖白 `#FCFCFA` 大圆角浮动胶囊 + 8dp 软阴影 + 细白描边；5 栏等距，每栏图标在上、文字在下。`聊天`（保留未读角标）、`通话`、中央橙色 `AI 助手`（56dp、上浮 13dp、白色 AutoAwesome 星芒，点击打开 `IosOverlay.AiReview`）、`联系人`、`我`。选中项黑色加粗、其余中灰；保留 Role.Tab/selected、触感、按压缩放（animator=0 snap）。
+- 旧“更新”从 Dock 移出；仍由首页“我的状态”入口进入 updates（该页 Dock 高亮聊天），设置内更新/诊断入口不变。
+- `versionCode 45` / `versionName 0.8.11-compose`；APK **33,703,140 bytes** / SHA-256 `23e811d6d1e84bcb979cd60d4ae8c35e65407f766bce4bf912d4bf7ea549d4dd`；同签名/包名；沿用 v0.8.10 浅色 chrome 顶栏/输入栏与 v0.8.9 顶栏内容。
+
+### Verification
+- 5558 `qa-whatsapp-ios-v0811.ps1 -Fresh` → **36/36**，无 FATAL（截图 560–578）；新增“Dock 中央 AI 助手打开 AI 审阅”（577）；“更新/状态”从首页“我的状态”验证（569）。测试在“线程原文”断言前加了最多 10s 的 `Wait-Text` 以避免冷启动异步加载抖动，功能未变。
+- 5554：v0.8.11 已保留数据安装，但安装/重启期间 Android system_server 多次重启，之后 `Active default network: none`、bridge `linked=true/status=idle`；未清数据、未发新消息，Dock 最终视觉验收以 5558 截图 560/577 为准，5554 网络恢复后另行复核。
+- 原生 `glassbridge 0.2.0` 发送阻塞仍在；v1.0.0 暂缓；发布后 OTA 待补。
+
+### Boundaries
+- Dock 固定浅色（深色模式同样白胶囊）；参考图中的 Meditate/Sleep/Progress 等占位文案按本 App 功能替换为通话/联系人/我；AI 中心按钮进入既有 AI 审阅页，不代表真实 AI provider。
+- 未重跑 font13/anim0/dark/性能；真机/耗电/旧 Android/TalkBack 逐句未验；5554 状态见上。
+
 ## v0.8.10-compose · 2026-12-20 · 修复深色模式顶栏与输入栏变黑
 
 ### Fixed

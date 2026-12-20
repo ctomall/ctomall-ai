@@ -40,6 +40,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Check
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.DonutLarge
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -65,6 +67,7 @@ import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PeopleOutline
+import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
@@ -634,10 +637,10 @@ internal fun WhatsAppIosShell() {
                 IosBottomTabBar(
                     current = tab,
                     unreadTotal = unreadTotal,
-                    hazeState = tabHaze,
-                    blurEnabled = !chatsScrolling,
                     modifier = Modifier.align(Alignment.BottomCenter),
-                    onPick = { tab = it }
+                    onPick = { picked ->
+                        if (picked == "ai") push(IosOverlay.AiReview) else tab = picked
+                    }
                 )
             }
         }
@@ -691,29 +694,35 @@ internal fun WhatsAppIosShell() {
 private fun IosBottomTabBar(
     current: String,
     unreadTotal: Int,
-    hazeState: HazeState,
-    blurEnabled: Boolean = true,
     modifier: Modifier = Modifier,
     onPick: (String) -> Unit
 ) {
-    val shape = RoundedCornerShape(31.dp)
+    val shape = RoundedCornerShape(34.dp)
     Box(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 15.dp)
-            .navigationBarsPadding().padding(bottom = 7.dp)
-            .iosGlass(hazeState, shape, blurEnabled = blurEnabled)
+        modifier = modifier.fillMaxWidth(0.88f)
+            .navigationBarsPadding().padding(bottom = 9.dp)
     ) {
-        Row(
-            Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IosTabItem(current, "updates", "更新", Icons.Outlined.DonutLarge, Icons.Filled.DonutLarge, onPick)
-            IosTabItem(current, "calls", "通话", Icons.Outlined.Call, Icons.Filled.Call, onPick)
-            IosTabItem(current, "contacts", "联系人", Icons.Outlined.PeopleOutline, Icons.Filled.People, onPick)
-            IosTabItem(
-                current, "chats", "聊天", Icons.Outlined.ChatBubbleOutline, Icons.Filled.Chat, onPick,
-                badge = unreadTotal
+        // The reference dock is a bright white floating capsule. Keep it light in
+        // both themes (same chrome family as the thread header/composer) so it
+        // never falls back to a near-black Haze layer in dark mode.
+        CompositionLocalProvider(LocalIosPalette provides IosLightPalette) {
+            Box(
+                Modifier.fillMaxWidth().height(72.dp)
+                    .shadow(8.dp, shape, clip = false)
+                    .clip(shape)
+                    .background(Color(0xFFFCFCFA), shape)
+                    .border(0.8.dp, Color(0xDDFFFFFF), shape)
             )
-            IosYouTabItem(current, onPick)
+            Row(
+                Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IosTabItem(current, "chats", "聊天", Icons.Outlined.ChatBubbleOutline, Icons.Filled.Chat, onPick, badge = unreadTotal)
+                IosTabItem(current, "calls", "通话", Icons.Outlined.Call, Icons.Filled.Call, onPick)
+                IosAiDockItem(onClick = { onPick("ai") })
+                IosTabItem(current, "contacts", "联系人", Icons.Outlined.PeopleOutline, Icons.Filled.People, onPick)
+                IosTabItem(current, "settings", "我", Icons.Outlined.PersonOutline, Icons.Filled.Person, onPick)
+            }
         }
     }
 }
@@ -728,12 +737,14 @@ private fun RowScope.IosTabItem(
     onPick: (String) -> Unit,
     badge: Int = 0
 ) {
-    val selected = current == id
+    // Updates/status is reached from the chat home story ring; keep 聊天 as the
+    // active dock item while that sub-screen is open.
+    val selected = current == id || (id == "chats" && current == "updates")
     val motionScale = LocalIosMotionScale.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed && motionScale > 0f) 0.86f else 1f,
+        targetValue = if (pressed && motionScale > 0f) 0.90f else 1f,
         animationSpec = if (motionScale == 0f) snap() else spring(dampingRatio = 0.55f, stiffness = 720f),
         label = "iosTabScale"
     )
@@ -749,80 +760,83 @@ private fun RowScope.IosTabItem(
         }.semantics { this.selected = selected },
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            Modifier.width(50.dp).height(40.dp).clip(RoundedCornerShape(21.dp))
-                .background(if (selected) IosTabSelected else Color.Transparent)
-                .graphicsLayer { scaleX = scale; scaleY = scale },
-            contentAlignment = Alignment.Center
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }
         ) {
-            Icon(
-                if (selected) iconFilled else iconOutlined,
-                contentDescription = label,
-                tint = if (selected) IosInk else IosMuted,
-                modifier = Modifier.size(25.dp)
-            )
-            if (badge > 0) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).offset(x = (-5).dp, y = 3.dp)
-                        .heightIn(min = 17.dp).widthIn(min = 17.dp).clip(CircleShape)
-                        .background(IosGreen).padding(horizontal = 4.dp)
-                        .clearAndSetSemantics {
-                            contentDescription = if (badge > 99) "超过 99 条未读" else "$badge 条未读"
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        if (badge > 99) "99+" else badge.toString(),
-                        color = Color(0xFFFFFEFA), fontSize = 10.sp, lineHeight = 11.sp,
-                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                        maxLines = 1, softWrap = false
-                    )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    if (selected) iconFilled else iconOutlined,
+                    contentDescription = null,
+                    tint = if (selected) IosInk else IosMuted,
+                    modifier = Modifier.size(24.dp)
+                )
+                if (badge > 0) {
+                    Box(
+                        Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-5).dp)
+                            .heightIn(min = 17.dp).widthIn(min = 17.dp).clip(CircleShape)
+                            .background(IosGreen).padding(horizontal = 4.dp)
+                            .clearAndSetSemantics {
+                                contentDescription = if (badge > 99) "超过 99 条未读" else "$badge 条未读"
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            if (badge > 99) "99+" else badge.toString(),
+                            color = Color(0xFFFFFEFA), fontSize = 10.sp, lineHeight = 11.sp,
+                            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                            maxLines = 1, softWrap = false
+                        )
+                    }
                 }
             }
+            Spacer(Modifier.height(3.dp))
+            Text(
+                label, color = if (selected) IosInk else IosMuted,
+                fontSize = 10.5.sp, lineHeight = 12.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1, softWrap = false
+            )
         }
     }
 }
 
 @Composable
-private fun RowScope.IosYouTabItem(current: String, onPick: (String) -> Unit) {
-    val selected = current == "settings"
+private fun RowScope.IosAiDockItem(onClick: () -> Unit) {
     val motionScale = LocalIosMotionScale.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed && motionScale > 0f) 0.86f else 1f,
+        targetValue = if (pressed && motionScale > 0f) 0.92f else 1f,
         animationSpec = if (motionScale == 0f) snap() else spring(dampingRatio = 0.55f, stiffness = 720f),
-        label = "iosYouTabScale"
+        label = "iosAiDockScale"
     )
     val haptic = LocalHapticFeedback.current
-    Box(
-        Modifier.weight(1f).fillMaxHeight().clickable(
-            interactionSource = interaction,
-            indication = null,
-            role = Role.Tab
+    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+        Surface(
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            },
+            shape = CircleShape,
+            color = Color(0xFFF6A94B),
+            tonalElevation = 0.dp,
+            shadowElevation = 8.dp,
+            border = BorderStroke(1.dp, Color(0x66FFFFFF)),
+            modifier = Modifier.size(56.dp).offset(y = (-13).dp)
+                .graphicsLayer { scaleX = scale; scaleY = scale }
         ) {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onPick("settings")
-        }.semantics { this.selected = selected },
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            Modifier.width(50.dp).height(40.dp).clip(RoundedCornerShape(21.dp))
-                .background(if (selected) IosTabSelected else Color.Transparent)
-                .graphicsLayer { scaleX = scale; scaleY = scale },
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                Modifier.size(27.dp).clip(CircleShape).background(IosAvatarTeal)
-                    .border(1.5.dp, if (selected) IosGreen else Color.Transparent, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("我", color = Color(0xFFF7FBF9), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Filled.AutoAwesome,
+                    contentDescription = "AI 助手",
+                    tint = Color(0xFFFFFCF7),
+                    modifier = Modifier.size(27.dp)
+                )
             }
         }
     }
 }
-
 @Composable
 private fun IosCircleButton(
     icon: ImageVector,

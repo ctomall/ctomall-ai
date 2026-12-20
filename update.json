@@ -1,9 +1,9 @@
 {
-    "versionCode":  44,
-    "versionName":  "0.8.10-compose",
-    "size":  33703136,
-    "sha256":  "10a21db93546518f721ce52a3001feb9c6fa242f49aeff32876e64c0562a6025",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.10-compose/CtomallAI-v0.8.10-compose.apk",
-    "notes":  "# Ctomall AI v0.8.10-compose · 修复深色模式顶栏和输入栏变黑\n\n- 深色模式下聊天顶栏和输入栏原本使用接近纯黑的深色玻璃。现在线程顶栏（返回、联系人/时区胶囊、视频/语音按钮）和输入栏固定为浅色实底 frosted chrome：带浅色高光与描边、深色文字，不再随系统深色模式变黑；消息列表与键盘仍跟随系统深色。\n- 保留 v0.8.9 的 38dp 头像、联系人名称、IANA 时区/UTC 偏移、国家与当地时间；输入栏占位、空草稿麦克风、输入后的发送箭头、键盘弹出滚到最新消息保持不变。\n- 亮色 QA 35/35；系统深色模式重跑 QA 35/35；5554 真实会话深色实测顶栏/输入栏为浅色，未发送新消息。\n- 版本 0.8.10-compose · code 44；包名与签名不变；APK 33,703,136 bytes。原生 glassbridge 发送阻塞仍在，v1.0.0 继续暂缓。",
-    "publishedAt":  "2026-12-20T13:12:06.589Z"
+    "versionCode":  45,
+    "versionName":  "0.8.11-compose",
+    "size":  33703140,
+    "sha256":  "23e811d6d1e84bcb979cd60d4ae8c35e65407f766bce4bf912d4bf7ea549d4dd",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.11-compose/CtomallAI-v0.8.11-compose.apk",
+    "notes":  "# Ctomall AI v0.8.11-compose · 底部 Dock 参考图重设计\n\n- 新的浮动底部 Dock：白色大圆角胶囊、柔和阴影和细描边；5 个等距栏位，图标在上、文字在下。栏位为：聊天（保留未读角标）、通话、中央橙色圆形 AI 助手按钮（略微上浮、白色星芒图标）、联系人、我。\n- 选中的图标和文字为黑色加粗，其余为中灰。中央 AI 助手按钮点击打开现有的 AI 审阅页。\n- 原“更新/状态”从 Dock 移出以容纳中央 AI；仍可从首页“我的状态”进入，设置中的更新与诊断入口不变。\n- 沿用 v0.8.10 的浅色 chrome 顶栏/输入栏和 v0.8.9 的联系人名称、头像、时区/国家时间。Dock 在深浅色主题下都保持白色；消息区仍跟随主题。\n- 版本 0.8.11-compose · code 45；包名与签名不变；APK 33,703,140 bytes；QA 36/36（含中央 AI 按钮测试）。原生 glassbridge 发送阻塞仍在，v1.0.0 继续暂缓。",
+    "publishedAt":  "2026-12-20T13:44:46.503Z"
 }
