@@ -21,7 +21,7 @@
 - **发现的回退**：v0.8.15 全屏径向光晕/渐变背景 + 滚动时仍在的 Dock 10dp/AI 8dp 阴影，使 5558 长列表滚动暖机 Jank 84.21%、FPS 16.8、p95 101ms（v0.8.5 历史 34.63%/27.0/57ms）。见 `docs/perf/v0815-warm/` 与 `v0816-A/B/C/D/`。
 - **修复**：首页背景改回纯色 `IosBackground`（移除全屏渐变绘制）；搜索/筛选背景不透明；滚动中 Dock 用实色 `#FCFCFA`、去掉阴影，AI 按钮实色 `#F7A84A` + elevation 0，停止 400ms 恢复渐变/阴影；Dock 落槽 `graphicsLayer` 仅在动画进行时创建。
 - **结果**：最终 v0.8.16 暖机 **Jank 52.05%、FPS 22.4、p95 73ms**（比 v0.8.15 暖机 84.21%/16.8/101ms；仍低于 v0.8.5 27fps，不宣称达标）。启动 skip 69–119，无 ANR。
-- **验证**：5558 `qa-whatsapp-ios-v0816.ps1 -Fresh` → **36/36**，无 FATAL（截图 730–748）；未重跑三组矩阵/TalkBack；发布后 OTA 待补。5554 发布前保持 v0.8.15 linked/open。
+- **验证**：5558 `qa-whatsapp-ios-v0816.ps1 -Fresh` → **36/36**，无 FATAL（截图 730–748）；未重跑三组矩阵/TalkBack；**发布后 OTA 实测通过**：官方 v0.8.15 code49 → latest v0.8.16 code50 → 系统安装器 → 已是新版（750–753）。
 - **取舍**：首页失去 v0.8.13 的渐变光晕（换回性能）；AI 搜索胶囊/黑白筛选/圆角提示卡/渐变 Dock/线程页渐变视觉/Dock 落槽动效保留。
 详情：[docs/QA-WHATSAPP-IOS-V0816.md](docs/QA-WHATSAPP-IOS-V0816.md)
 

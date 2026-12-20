@@ -10,7 +10,7 @@
 
 ### Verification / Boundaries
 - 5558 `qa-whatsapp-ios-v0816.ps1 -Fresh` → **36/36**，无 FATAL（截图 730–748）；未重跑三组矩阵/TalkBack（仅背景/图层/阴影改动）。
-- 视觉取舍：首页从 v0.8.13 渐变光晕回到干净纯色底；AI 搜索胶囊/黑白筛选/圆角提示卡/渐变 Dock/线程页视觉/Dock 落槽动效保留。发布后 OTA 待补；5554 发布前 v0.8.15。
+- 视觉取舍：首页从 v0.8.13 渐变光晕回到干净纯色底；AI 搜索胶囊/黑白筛选/圆角提示卡/渐变 Dock/线程页视觉/Dock 落槽动效保留。**发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.15 code49 发现 `0.8.16-compose` code50 → 一键升级 → 系统安装器 → 安装为 code50 → 页面「已是最新版本 / latest: 0.8.16-compose · code 50」；截图 750–753，无 App ANR/FATAL。
 - 原生 `glassbridge 0.2.0` 发送阻塞未变；v1.0.0 暂缓。
 
 ## v0.8.15-compose · 2026-12-20 · 线程页视觉 + UI Motion · Dock 落槽回弹
