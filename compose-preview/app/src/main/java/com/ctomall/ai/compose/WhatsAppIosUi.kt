@@ -122,6 +122,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -197,7 +198,18 @@ private val IosLightPalette = IosPalette(
     sheet = Color(0xFFF8F8F7),
     dateChip = Color(0xE8FFFFFF),
     patternInk = Color(0x1D6D604D),
-    glass = GlassStyle.regular.then { tint(Color(0x3DFFFDF8)) },
+    glass = GlassStyle.regular.then {
+        tint(Color(0x52FFFDF8))
+        optics {
+            copy(
+                blurRadius = OpticalSizeValue.Fixed(24.dp),
+                depth = OpticalSizeValue.Fixed(0.9f),
+                refractionStrength = 0.5f,
+                refractionDisplacement = 16.dp,
+                refractionHeightFraction = 0.18f
+            )
+        }
+    },
     sheen = Brush.verticalGradient(listOf(Color(0x3DFFFFFF), Color(0x00FFFFFF), Color(0x16FFFFFF))),
     edge = Brush.verticalGradient(listOf(Color(0xCCFFFFFF), Color(0x55FFFFFF), Color(0x24FFFFFF)))
 )
@@ -229,7 +241,18 @@ private val IosDarkPalette = IosPalette(
     sheet = Color(0xFF222724),
     dateChip = Color(0xE62B302C),
     patternInk = Color(0x30E8DFCD),
-    glass = GlassStyle.regular.then { tint(Color(0x47161C18)) },
+    glass = GlassStyle.regular.then {
+        tint(Color(0x521A201C))
+        optics {
+            copy(
+                blurRadius = OpticalSizeValue.Fixed(24.dp),
+                depth = OpticalSizeValue.Fixed(0.9f),
+                refractionStrength = 0.5f,
+                refractionDisplacement = 16.dp,
+                refractionHeightFraction = 0.18f
+            )
+        }
+    },
     sheen = Brush.verticalGradient(listOf(Color(0x2EFFFFFF), Color(0x00FFFFFF), Color(0x12FFFFFF))),
     edge = Brush.verticalGradient(listOf(Color(0x72FFFFFF), Color(0x30FFFFFF), Color(0x16FFFFFF)))
 )

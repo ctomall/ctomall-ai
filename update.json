@@ -1,9 +1,9 @@
 {
-    "versionCode":  34,
-    "versionName":  "0.8.1-compose",
-    "size":  33670368,
-    "sha256":  "3aca2566c664c12010c48643cbe3bdc926b28a6b1ccd4bdb7337553ff936296c",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.1-compose/CtomallAI-v0.8.1-compose.apk",
-    "notes":  "# Ctomall AI v0.8.1-compose · 在线升级体验打磨\n\n## 本轮修复\n\n- 更新说明更清爽：在线升级页只显示要点摘要，不再出现 Markdown 符号、整段技术文本或重复的包名与 SHA 信息。\n- 首次授权更顺：从系统「安装未知应用」授权页返回后自动刷新状态；已下载并校验的更新包会保留，点「继续安装」直接打开系统安装器，不重复下载。\n- 一键升级照旧：自动检查 GitHub latest，下载后校验 SHA-256 与文件大小，再交给 Android 系统安装器确认。\n- 版本：v0.8.1-compose · code 34；包名、签名与 0.8.0 相同，不迁移数据。",
-    "publishedAt":  "2026-12-20T07:41:41.584Z"
+    "versionCode":  35,
+    "versionName":  "0.9.0-compose",
+    "size":  34214892,
+    "sha256":  "7b4d6eda71ba1afd9032b4416b88d6e41de041f249eb6f3ee122bd0f7f3adb8f",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.9.0-compose/CtomallAI-v0.9.0-compose.apk",
+    "notes":  "# Ctomall AI v0.9.0-compose · Haze 2.3 真玻璃折射\n\n## 本轮升级\n\n- 玻璃升级：从 Haze 1 的均匀模糊升级到 Haze 2.3 Glass，滚动内容从底部玻璃栏下穿过时会出现受控的边缘折射、深度与高光。\n- 调优后可读性优先：固定 24dp 模糊，折射位移降到 16dp，仍能看见真实边缘弯折，但不会把中文行文字拉得过长。\n- 保留：暗色模式、页面转场、GitHub 在线一键升级（更新摘要 / 首次授权返回自动刷新）、键盘修复、桥接与 AI/OTA 入口。\n- 版本：0.9.0-compose · code 35；包名与签名不变；APK 34,214,892 bytes。",
+    "publishedAt":  "2026-12-20T08:15:31.592Z"
 }
