@@ -16,6 +16,8 @@
 
 > **v0.9.0 Haze2 Glass 候选已撤回（2026-12-20）**：在 SwiftShader AVD 上每次冷启动 `Skipped 350–372 frames`（约 5.8s）并出现 ANR，未过性能门槛；latest 与 `update.json` 恢复为 v0.8.1，Haze2 原型保留在分支 `glass2-eval`。详见 [docs/V0.9.0-HAZE2-ROLLBACK.md](docs/V0.9.0-HAZE2-ROLLBACK.md)。
 
+**性能基线（v0.8.1，2026-12-20）**：5558 SwiftShader AVD 两轮实测，启动 `TotalTime` 1.6–1.8s 但仍有 108–136 skipped frames / 0 ANR；长列表 12 swipes ≈20.8–22.6 FPS、59–61% Janky、p95 73–77ms、PSS 74–76 MB。脚本、原始数据与 Haze2 重试门槛见 [docs/PERF-BASELINE-V081.md](docs/PERF-BASELINE-V081.md)。
+
 **v0.8.1-compose：OTA 说明可读化 + 从系统授权页返回后自动刷新**
 
 - **更新摘要**：新增 `iosOtaSummaryLines(notes)`：只取 notes 第一个 `##` 小节的列表项，去掉 Markdown 标记与 `.apk` / SHA / applicationId / GitHub Release 等重复元数据，每条最多 150 字、最多 5 条；在线升级页以圆点摘要显示，不再把原始 Markdown 整段塞进卡片。

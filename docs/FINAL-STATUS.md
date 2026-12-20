@@ -6,6 +6,12 @@
 
 > **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release，latest 回到 v0.8.1。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
 
+## 性能基线（2026-12-20，v0.8.1）
+
+两轮 `tools/perf-whatsapp-ios-v081.ps1` 实测（5558 SwiftShader AVD）：启动 TotalTime 1.6–1.8s、108–136 skipped frames、0 ANR；长列表 12 swipes 160–170 帧、20.8–22.6 FPS、59.4–60.6% Janky、p95 73–77ms、p99 150ms；滚动后 PSS 73,896–75,696 KB、RSS 175,664–177,612 KB。耗电无法用本 AVD 电池统计可靠测量（unplug 后仍 Discharge 0 mAh），留待真机。
+
+Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤180、最长 Davey ≤3000ms、warm median ≤2500ms；长列表 FPS ≥18、Janky ≤65%、p95 ≤100ms、p99 ≤200ms、滚动后 PSS ≤90,000KB。**这是防回归门槛，不是流畅目标**。详见 [PERF-BASELINE-V081.md](PERF-BASELINE-V081.md) 与 `docs/perf/` 原始 JSON/gfxinfo/meminfo。
+
 ## 当前最新发布
 
 - **v0.8.1-compose (code 34)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
