@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.8.13-compose · 2026-12-20 · 首页整体视觉改版（渐变光晕 / AI 搜索胶囊 / 黑白筛选 / 渐变 Dock）
+
+### Changed
+- 首页背景：柔和竖向渐变 + 右上冷绿/左侧暖色径向光晕（`iosHomeBackdrop`）；标题“聊天”23sp Bold；“更多”保持柔和灰圆底；“＋”绿色圆钮不变。
+- 搜索栏：白玻璃胶囊（22dp 圆角、细描边），右侧绿色 `✨ AI` 胶囊；文案 `weight + maxLines + Ellipsis` 防大字体挤压。
+- 筛选：选中项黑白胶囊（“全部”黑底白字），未选中半透明浅底+细描边；筛选计数胶囊同步浅底。
+- 提示卡：18dp 圆角 + 细描边 + 闪光图标 + 胶囊按钮（线程页同步）；`TextButton` 改为 `Surface(onClick)` 胶囊。
+- Dock：宽度 87%→84%，图标 24→25dp，白→浅雾渐变 + 10dp 软阴影；中央 AI 按钮改为暖橙渐变；保留五栏布局/AI 入口/未读角标。
+- `versionCode 47` / `versionName 0.8.13-compose`；APK **33,703,140 bytes** / SHA-256 `c5125f34de1795107471cf9a5162ea2bbe4bd202abd7addd4157110fdb43ba7e`；同签名/包名。
+
+### Verification
+- 5558 `qa-whatsapp-ios-v0813.ps1 -Fresh` → **36/36**，无 FATAL（截图 630–648，20 张）；覆盖筛选/搜索/线程/输入/queued/状态/通话/联系人/我/设置/桥接/AI 入口/Dock 中央 AI/升级/诊断/新聊天。
+- 设计预览冒烟通过（筛选、线程加载、AI 中央按钮）；font_scale 1.3 预览 `screenshots/623-apk-v0813-design-preview-font13.png` 搜索栏/Dock/提示卡无溢出。
+- 按用户要求只做一次集中常规 QA：**未重跑** font13/animator=0/深色三组完整矩阵、性能基准、真机 TalkBack（v0.8.12 矩阵与 v0.8.5 性能为上一版参考）。5554 保持 v0.8.12 linked/open（未装本轮候选、未发送）。发布后 OTA 待补。
+
+### Boundaries
+- 本轮只改视觉样式与提示卡按钮实现；功能/数据/原生桥未动。黑白筛选、光晕背景、渐变 Dock/AI 钮是有意设计取舍，可按反馈在下一版调整。
+- 原生 `glassbridge 0.2.0` 发送阻塞仍在；v1.0.0 继续暂缓。
+
 ## v0.8.12-compose · 2026-12-20 · 修复真实账号重连后多会话同名污染（恢复 ctomall-well）
 
 ### Fixed
