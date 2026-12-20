@@ -11,7 +11,7 @@
 ### Verification
 - 长列表 mock 专项：初始无按钮→下滚出现（desc 回到顶部 bounds `[949,1980][1015,2046]`）→点圆钮回顶且消失→等 Dock 恢复标签后再点“聊天”也回顶→`animator=0` 0.7s 内瞬时回顶。录屏 `docs/motion/696-scroll-to-top-demo.mp4`，截图 760–762。
 - 常规 QA：**隔离 emulator-5560** 上 `qa-whatsapp-ios-v0817.ps1 -Serial emulator-5560 -ForwardPort 18790 -Fresh` → **36/36**，无 FATAL（770–788）。5558 首轮失败因并行任务安装 `com.ctomall.waweb` 占前台、非候选崩溃（crash buffer 空）；后续改用 5560，不碰并行任务/5558。
-- 未重跑三组矩阵/性能/TalkBack（按用户精简节奏）；发布后 OTA 待补；5554 发布前 v0.8.16。
+- 未重跑三组矩阵/性能/TalkBack（按用户精简节奏）；**发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.16 code50 发现 `0.8.17-compose` code51 → 一键升级 → 系统安装器 → 安装为 code51 → 页面「已是最新版本 / latest: 0.8.17-compose · code 51」；截图 790–793，无 App ANR/FATAL。
 
 ### Boundaries
 - 回顶动画中被手动拖动/快速连点未做压力测试（`animateScrollToItem` 默认可被新滚动取消）。

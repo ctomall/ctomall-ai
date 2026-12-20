@@ -39,4 +39,12 @@
 
 ## 5. 发布后 OTA 实测
 
-待 v0.8.17 发布后补入：官方 v0.8.16 code50 → latest v0.8.17 code51 → 摘要 → 一键升级 → 系统安装器 → code51。截图编号待定。
+2026-12-21 v0.8.17 发布后在隔离的 **5560** 上用**官方 v0.8.16 APK (code50)** 实测：
+
+1. `adb install -r -d release/CtomallAI-v0.8.16-compose.apk`，`pm clear`，`appops set com.ctomall.ai REQUEST_INSTALL_PACKAGES allow`，进入「我 → 更新、缓存与诊断 → 在线升级」。
+2. 页面显示「发现新版本 0.8.17-compose / 当前 0.8.16-compose · code 50」、v0.8.17 再点回顶说明与「一键升级」；截图 [790](../screenshots/790-apk-v0817-ota-0816-available.png)。
+3. 点一键升级 → 下载/校验 → Android 系统安装器 [791](../screenshots/791-apk-v0817-ota-0816-installer.png) → 点 Update → 安装为 code51 [792](../screenshots/792-apk-v0817-ota-0816-installed.png)。
+4. 点 Open → 「我 → 更新、缓存与诊断 → 在线升级」显示 `已是最新版本`、`当前 0.8.17-compose · code 51`、`latest: 0.8.17-compose · code 51`；截图 [793](../screenshots/793-apk-v0817-ota-0816-after.png)。
+5. `dumpsys package`：`versionCode=51 minSdk=26 targetSdk=35`、`versionName=0.8.17-compose`；最近 3000 行 logcat 无 `ANR in com.ctomall.ai` / `FATAL EXCEPTION`。
+
+注：appops 已允许，未重走首次授权分支（代码未改，证据见 v0.8.1 QA）。
