@@ -20,7 +20,7 @@
 
 - **线程页视觉（v0.8.14）**：暖米色聊天底加柔和纵向渐变 + 右上冷绿/左下暖色径向光晕；涂鸦纹理降到约 72%；消息气泡加 0.7dp 细描边 + 极轻纵向高光/底部微暗渐变；待发送气泡同步细描边；不加阴影/模糊。
 - **Dock 动效（v0.8.15，`ui-motion` NAV-03 弹球落槽·库外推导）**：仅 Dock 新选中项的 25dp 图标，从 86% 大小、下移 5dp，用 `damping=0.48 / stiffness=560` spring 弹入落位并轻微过冲后停稳；标签/布局/点击区不动；只动 transform（scale/translationY）；参数集中在 `IosDockMotionSpec`；`animator_duration_scale=0` 时静止。保留原按压缩放。
-- **验证**：v0.8.14 静态视觉 QA 36/36（670–688，截图已存）；v0.8.15 `qa-whatsapp-ios-v0815.ps1 -Fresh` → **36/36**，无 FATAL（700–718）；动效录屏 `docs/motion/690-dock-settle-demo.mp4` / `695-…slow3x.mp4`，中途帧 48×49 下移 1px → 落定 50×50；`animator=0` 切 tab 正常。按用户要求只跑一次常规 QA，不重复三组矩阵；发布后 OTA 待补。5554 发布前保持 v0.8.13 linked/open。
+- **验证**：v0.8.14 静态视觉 QA 36/36（670–688，截图已存）；v0.8.15 `qa-whatsapp-ios-v0815.ps1 -Fresh` → **36/36**，无 FATAL（700–718）；动效录屏 `docs/motion/690-dock-settle-demo.mp4` / `695-…slow3x.mp4`，中途帧 48×49 下移 1px → 落定 50×50；`animator=0` 切 tab 正常。按用户要求只跑一次常规 QA，不重复三组矩阵；**发布后 OTA 实测通过**：官方 v0.8.13 code47 → latest v0.8.15 code49 → 系统安装器 → 已是新版（720–723）。
 详情：[docs/QA-WHATSAPP-IOS-V0815.md](docs/QA-WHATSAPP-IOS-V0815.md)
 
 ### v0.8.13-compose（上一版）· 首页整体视觉改版

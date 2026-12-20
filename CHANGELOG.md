@@ -10,8 +10,8 @@
 ### Verification
 - v0.8.14 线程视觉 QA 36/36（截图 670–688）；v0.8.15 `qa-whatsapp-ios-v0815.ps1 -Fresh` → **36/36**，无 FATAL（700–718）。
 - 动效证据：`docs/motion/690-dock-settle-demo.mp4`（默认速度）、`695-dock-settle-demo-slow3x.mp4`（仅录屏慢放 3×）；中途帧图标 48×49 下移 1px → 落定 50×50；`animator=0` 切“联系人”正常无动画。
-- 按用户要求只做一次常规 QA：未重跑三组矩阵/性能/TalkBack；v0.8.12 矩阵与 v0.8.5 性能仍为参考。
-- 原生 `glassbridge 0.2.0` 发送阻塞未变；v1.0.0 暂缓；发布后 OTA 待补。
+- 按用户要求只做一次常规 QA：未重跑三组矩阵/性能/TalkBack；v0.8.12 矩阵与 v0.8.5 性能仍为参考。**发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.13 code47 发现 `0.8.15-compose` code49 → 一键升级 → 系统安装器 → 安装为 code49 → 页面「已是最新版本 / latest: 0.8.15-compose · code 49」；截图 720–723，无 App ANR/FATAL。
+- 原生 `glassbridge 0.2.0` 发送阻塞未变；v1.0.0 暂缓。
 
 ### Boundaries
 - 动效基于公开摘要推导（非原视频提示词）；只播放于选中图标，未做高频连点压力测试；真机 GPU/耗电/TalkBack 未验；Haze2 仍撤回。
