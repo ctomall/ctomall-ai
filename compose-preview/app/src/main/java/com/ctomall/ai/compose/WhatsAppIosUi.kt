@@ -2252,8 +2252,36 @@ private fun Modifier.iosChatPattern(): Modifier {
     val palette = LocalIosPalette.current
     return Modifier.drawBehind {
     drawRect(palette.paper)
+    drawRect(palette.background.copy(alpha = 0.30f))
+    drawRect(
+        Brush.verticalGradient(
+            colors = listOf(palette.background.copy(alpha = 0.22f), Color.Transparent),
+            startY = 0f,
+            endY = size.height * 0.55f
+        )
+    )
+    val cool = palette.green.copy(alpha = 0.055f)
+    val coolCenter = Offset(size.width * 0.96f, size.height * 0.10f)
+    val coolRadius = size.width * 0.92f
+    drawCircle(
+        Brush.radialGradient(
+            colors = listOf(cool, cool.copy(alpha = 0f)),
+            center = coolCenter, radius = coolRadius
+        ),
+        radius = coolRadius, center = coolCenter
+    )
+    val warm = palette.amberInk.copy(alpha = 0.055f)
+    val warmCenter = Offset(size.width * 0.05f, size.height * 0.68f)
+    val warmRadius = size.width * 0.95f
+    drawCircle(
+        Brush.radialGradient(
+            colors = listOf(warm, warm.copy(alpha = 0f)),
+            center = warmCenter, radius = warmRadius
+        ),
+        radius = warmRadius, center = warmCenter
+    )
     val tile = 176.dp.toPx()
-    val ink = palette.patternInk
+    val ink = palette.patternInk.copy(alpha = palette.patternInk.alpha * 0.72f)
     val width = 1.3.dp.toPx()
     val stroke = Stroke(width = width, cap = StrokeCap.Round)
     val cols = (size.width / tile).toInt() + 1
@@ -2941,34 +2969,48 @@ private fun IosE2ENotice() {
 
 @Composable
 private fun IosMessageBubble(message: IosDisplayMessage) {
+    val bubbleShape = IosBubbleShape(message.fromMe)
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = if (message.fromMe) Arrangement.End else Arrangement.Start
     ) {
         Surface(
-            shape = IosBubbleShape(message.fromMe),
+            shape = bubbleShape,
             color = if (message.fromMe) IosOutgoing else IosIncoming,
+            border = BorderStroke(
+                0.7.dp,
+                if (message.fromMe) Color(0x33FFFFFF) else IosSeparator.copy(alpha = 0.55f)
+            ),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
             modifier = Modifier.widthIn(max = 304.dp)
         ) {
-            Column(Modifier.padding(start = 12.dp, end = 10.dp, top = 7.dp, bottom = 12.dp)) {
-                Text(
-                    message.text, color = if (message.fromMe) Color(0xFFF7FFFA) else IosInk,
-                    fontSize = 16.5.sp, lineHeight = 22.sp
+            Box(
+                Modifier.background(
+                    Brush.verticalGradient(
+                        listOf(Color(0x16FFFFFF), Color(0x00FFFFFF), Color(0x08000000))
+                    ),
+                    bubbleShape
                 )
-                Row(
-                    Modifier.align(Alignment.End).padding(top = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            ) {
+                Column(Modifier.padding(start = 12.dp, end = 10.dp, top = 7.dp, bottom = 12.dp)) {
                     Text(
-                        iosClock(message.ts),
-                        color = if (message.fromMe) Color(0xCCFFFFFF) else IosMuted,
-                        fontSize = 11.5.sp
+                        message.text, color = if (message.fromMe) Color(0xFFF7FFFA) else IosInk,
+                        fontSize = 16.5.sp, lineHeight = 22.sp
                     )
-                    if (message.fromMe) {
-                        Spacer(Modifier.width(3.dp))
-                        IosTicks(message.status, onGreen = true)
+                    Row(
+                        Modifier.align(Alignment.End).padding(top = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            iosClock(message.ts),
+                            color = if (message.fromMe) Color(0xCCFFFFFF) else IosMuted,
+                            fontSize = 11.5.sp
+                        )
+                        if (message.fromMe) {
+                            Spacer(Modifier.width(3.dp))
+                            IosTicks(message.status, onGreen = true)
+                        }
                     }
                 }
             }
