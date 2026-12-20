@@ -2,31 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 原生聊天客户端；v0.9.0 把 Glass 升级到 **Haze 2.3 真玻璃折射**（沿用 v0.8.1 的 OTA 摘要/授权返回、v0.8.0 的暗色/转场、以及 v0.7.x 的字体/键盘修复）。
+> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 原生聊天客户端；v0.8.1 打磨 GitHub 在线升级的更新摘要与首次授权返回流程（沿用 v0.8.0 的暗色模式、页面转场、一键升级，以及 v0.7.x 的 Haze / 字体 / 键盘修复）。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
-![Ctomall AI v0.9.0 Haze 2 Glass 聊天首页](screenshots/250-apk-v090-ios-inbox.png)
+![Ctomall AI v0.8.1 iOS Liquid Glass 聊天首页](screenshots/223-apk-v081-ios-inbox.png)
 
-## Android APK（v0.9.0-compose · Haze 2.3 真玻璃折射）
+## Android APK（v0.8.1-compose · OTA 摘要与授权返回流程打磨）
 
-**下载**：[CtomallAI-v0.9.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.9.0-compose/CtomallAI-v0.9.0-compose.apk)（本地副本在 `release/CtomallAI-v0.9.0-compose.apk`；已发布 GitHub Release `v0.9.0-compose`，latest）
-**上一版**：[v0.8.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.1-compose) · [CtomallAI-v0.8.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.1-compose/CtomallAI-v0.8.1-compose.apk)
+**下载**：[CtomallAI-v0.8.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.1-compose/CtomallAI-v0.8.1-compose.apk)（本地副本在 `release/CtomallAI-v0.8.1-compose.apk`；已发布 GitHub Release `v0.8.1-compose`，latest）
+**上一版**：[v0.8.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.0-compose) · [CtomallAI-v0.8.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.0-compose/CtomallAI-v0.8.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.9.0-compose (35)` · Android 8.0+ · 34,214,892 bytes · SHA-256 `7b4d6eda71ba1afd9032b4416b88d6e41de041f249eb6f3ee122bd0f7f3adb8f` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
+**版本**：`0.8.1-compose (34)` · Android 8.0+ · 33,670,368 bytes · SHA-256 `3aca2566c664c12010c48643cbe3bdc926b28a6b1ccd4bdb7337553ff936296c` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
 
-**v0.9.0-compose：Haze 2.3 真玻璃折射（边缘弯折 / 深度 / 高光）**
+**v0.8.1-compose：OTA 说明可读化 + 从系统授权页返回后自动刷新**
 
-- **Haze 2.3.0**：`haze` / `haze-blur` / `haze-glass` 2.3.0 + Kotlin compose plugin `2.4.21`；`IosPalette.glass: GlassStyle`，`iosGlass` 改为 `hazeGlass(input = HazeInput.Sources(hazeState), style = base.then { shape(shape) })`。`hazeSource` / `tabHaze` / `threadHaze` 绑定保持；`GlassStyle.regular` 负责折射、深度、高光与暗色外观。
-- **调优**：固定 24dp blur / depth 0.9 / refractionStrength 0.5 / displacement 16dp / heightFraction 0.18（tint light `0x52FFFDF8`、dark `0x521A201C`）。默认 `GlassStyle.regular` 的 48dp 位移在 60dp 底栏上会把中文拉得太长，现已收敛；保留真实边缘折射而不是均匀模糊。
-- **验证**：5558 上 `qa-whatsapp-ios-v090.ps1 -Fresh` → **35/35 通过**，无 FATAL（250–267）；暗色 268/269；长列表穿玻璃 270/271（Haze2 的受控弯折）。详见 [QA 文档](docs/QA-WHATSAPP-IOS-V090.md)。
-- **边界**：APK 增到 34,214,892 bytes（+544,524）；Haze2 只测 API36 AVD，旧 API 降级与性能/耗电未测；真实账号回归需用户授权；OTA/暗色/转场/键盘修复全沿用。
-详情：[docs/V0.9.0-HAZE2-GLASS.md](docs/V0.9.0-HAZE2-GLASS.md) · 评估记录：[docs/HAZE2-EVAL.md](docs/HAZE2-EVAL.md)
-
-### v0.8.1-compose（上一版）· OTA 说明可读化 + 从系统授权页返回后自动刷新
-
-- **更新摘要**：`iosOtaSummaryLines(notes)` 只取第一个 `##` 小节的列表项，去 Markdown/重复元数据，最多 5 条 ≤150 字。
-- **首次授权返回**：`LocalLifecycleOwner` 的 `ON_RESUME` 重新读 `PreviewUpdater.canInstall`；无权限时进入系统授权页，下载并校验的 APK 保留，回来后点「继续安装」不重复下载。
-- **验证**：5558 35/35（223–240）；OTA 实测：官方 v0.8.0 → v0.8.1（241–243）；QA code33 无权限→系统授权→返回自动刷新→继续安装→code34（244–249）。
+- **更新摘要**：新增 `iosOtaSummaryLines(notes)`：只取 notes 第一个 `##` 小节的列表项，去掉 Markdown 标记与 `.apk` / SHA / applicationId / GitHub Release 等重复元数据，每条最多 150 字、最多 5 条；在线升级页以圆点摘要显示，不再把原始 Markdown 整段塞进卡片。
+- **首次授权返回**：`IosUpdateScreen` 用 `LocalLifecycleOwner` 在 `ON_RESUME` 重新读取 `PreviewUpdater.canInstall(context)`；没权限时提示并引导到系统授权页，下载并校验的 APK 保留，回来后提示「安装权限已允许」，点「继续安装」直接拉起系统安装器、不重复下载。
+- **一键升级链保持**：自动检查 GitHub latest → 下载 → SHA-256/大小校验 → 系统安装器（最后确认仍由 Android 完成）；旧版诊断入口、Haze、暗色、转场、键盘修复全部保留。
+- **验证**：5558 上 `qa-whatsapp-ios-v081.ps1 -Fresh` → **35/35 通过**，无 FATAL（223–240）；aapt2 = code 34 / 0.8.1-compose。**OTA 实测通过**：官方 v0.8.0 → v0.8.1 一键升级（241–243）；QA code33 无权限→系统授权→返回自动刷新→继续安装→code34（244–249）。详见 [QA 文档](docs/QA-WHATSAPP-IOS-V081.md)。
+- **边界**：仍是 Android 原生 Compose 的 iOS 风格还原；无 SF Pro/苹方/灵动岛/系统手势；Haze 1.7.3 无完整 AGSL 折射；系统安装确认不可绕过；真实账号回归未在本版重做。
 详情：[docs/V0.8.1-OTA-POLISH.md](docs/V0.8.1-OTA-POLISH.md) · QA：[docs/QA-WHATSAPP-IOS-V081.md](docs/QA-WHATSAPP-IOS-V081.md)
 
 ### v0.8.0-compose（上一版）· 系统暗色模式、iOS 风格页面转场与 GitHub 在线一键升级
@@ -85,7 +79,7 @@
 
 ### Compose 预览 / 候选历史
 
-线上 latest 为 v0.9.0-compose（已发布）；此前线上主 OTA 到 v0.4.4-compose（v0.5.0 未发 Release）。早期独立预览与候选文档：
+线上 latest 为 v0.8.1-compose（已发布）；此前线上主 OTA 到 v0.4.4-compose（v0.5.0 未发 Release）。早期独立预览与候选文档：
 [v0.3.17 预览 QR](docs/V0.3.17-COMPOSE-QR.md) · [v0.4.0 candidate.2 迁移](docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md) · [候选 Release v0.4.0-compose-candidate.2](https://github.com/ctomall/ctomall-ai/releases/tag/v0.4.0-compose-candidate.2)
 
 **v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
@@ -122,7 +116,7 @@
 - **持久 outbox + 幂等 enqueue**：`/api/send` 失败后把消息写入本机 SQLite `outbox` 并保留草稿，不伪造已发送气泡；显示待发队列、尝试次数与最后错误。点「重试」会再次真实调用 `/api/send`，失败则 attempts+1 并保留；强杀重启后仍在；相同 jid+text 重复发送只保留一条 queued。截图：[38-apk-v031-list-outbox.png](screenshots/38-apk-v031-list-outbox.png) · [39-apk-v031-outbox.png](screenshots/39-apk-v031-outbox.png) · [40-apk-v031-outbox-retry.png](screenshots/40-apk-v031-outbox-retry.png) · [42-apk-v031-outbox-persisted.png](screenshots/42-apk-v031-outbox-persisted.png)。
 - **仍是未登录的真实边界**：`linked=false`，3 个会话是 `/api/demo/seed` 的桥内回放（阿哲 / 妈妈 / 设计组），不是真实 WhatsApp 消息；`/api/send` 只验证到 `not connected` 的失败与 outbox 留存，没有成功发送 / ACK / 历史同步 / 真实 AI。详见 [docs/V0.3.1-DOMAIN-STORE.md](docs/V0.3.1-DOMAIN-STORE.md) 与 [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md)。
 - **继承的真实桥能力**：APK 内 `libglassbridge.so`（arm64-v8a + x86_64）+ `BridgeService`；「连接真实 WhatsApp」页显示真实配对二维码 / 状态（v0.2 实测，截图 [31](screenshots/31-apk-v020-me-entry.png) · [32](screenshots/32-apk-v020-real-qr.png)）；主消息 tab 的 6 个演示会话与 AI 仍是演示数据。
-- **GitHub OTA**：v0.8.0 起为「我 → 更新、缓存与诊断 → 在线升级」自动检查 GitHub latest + 一键升级（下载 → SHA-256 校验 → 系统安装器；未知来源权限引导，v0.8.1 起返回后自动刷新授权状态）；旧版多步 OTA 入口保留在「旧版诊断」。v0.1.0 → 临时 v0.1.1、v0.7.1 → v0.8.0、v0.8.0 → v0.8.1 均已实测。当前 Latest 为 v0.9.0-compose。
+- **GitHub OTA**：v0.8.0 起为「我 → 更新、缓存与诊断 → 在线升级」自动检查 GitHub latest + 一键升级（下载 → SHA-256 校验 → 系统安装器；未知来源权限引导，v0.8.1 起返回后自动刷新授权状态）；旧版多步 OTA 入口保留在「旧版诊断」。v0.1.0 → 临时 v0.1.1、v0.7.1 → v0.8.0 均已实测。当前 Latest 为 v0.8.1-compose。
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
 
 模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png) · [v0.3 我的页入口](screenshots/33-apk-v030-me-entry.png) · [桥内会话](screenshots/35-apk-v030-real-chats.png) · [v0.3.1 待发 outbox](screenshots/39-apk-v031-outbox.png) · [本地缓存回退](screenshots/41-apk-v031-local-cache.png) · [v0.3.2 单层顶部](screenshots/43-apk-v032-single-top.png) · [v0.3.3 read 映射](screenshots/46-apk-v033-ack-read.png)
@@ -132,8 +126,7 @@
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | [Release v0.9.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.9.0-compose) · [docs/V0.9.0-HAZE2-GLASS.md](docs/V0.9.0-HAZE2-GLASS.md) |
-| 看 v0.9.0 Haze 2 真玻璃折射 | [docs/V0.9.0-HAZE2-GLASS.md](docs/V0.9.0-HAZE2-GLASS.md) · [docs/QA-WHATSAPP-IOS-V090.md](docs/QA-WHATSAPP-IOS-V090.md) |
+| 安装 Android APK | [Release v0.8.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.1-compose) · [docs/V0.8.1-OTA-POLISH.md](docs/V0.8.1-OTA-POLISH.md) |
 | 看 v0.8.1 OTA 摘要 / 授权返回流程 | [docs/V0.8.1-OTA-POLISH.md](docs/V0.8.1-OTA-POLISH.md) · [docs/QA-WHATSAPP-IOS-V081.md](docs/QA-WHATSAPP-IOS-V081.md) |
 | 看 v0.8.0 暗色 / 转场 / 一键升级 / 长列表 Haze | [docs/V0.8.0-DARK-TRANSITIONS-OTA.md](docs/V0.8.0-DARK-TRANSITIONS-OTA.md) · [docs/QA-WHATSAPP-IOS-V080.md](docs/QA-WHATSAPP-IOS-V080.md) |
 | 看 v0.7.1 键盘/输入栏修复 | [docs/V0.7.1-IME-FIX.md](docs/V0.7.1-IME-FIX.md) · [docs/QA-WHATSAPP-IOS-V071.md](docs/QA-WHATSAPP-IOS-V071.md) |

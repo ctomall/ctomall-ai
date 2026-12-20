@@ -1,28 +1,5 @@
 # Changelog
 
-## v0.9.0-compose · 2026-12-20 · Haze 2.3 真玻璃折射
-
-### Changed
-- Haze 依赖从 `1.7.3` 升级到 `2.3.0` 三件套（`haze` / `haze-blur` / `haze-glass`）；Kotlin compose plugin `2.3.21 → 2.4.21`；Compose BOM / AGP / Gradle / compileSdk 不变。
-- `IosPalette.haze: HazeStyle` → `glass: GlassStyle`；`iosGlass` 改为 `hazeGlass(input = HazeInput.Sources(hazeState), style = base.then { shape(shape) })`；`shape` 参数改为 `RoundedCornerShape`；保留 tabHaze/threadHaze 的 `hazeSource`、`IosGlassSheen`、`IosGlassEdge`。
-- 调优 `GlassStyle.regular`：固定 `blurRadius = 24.dp`、`depth = 0.9f`、`refractionStrength = 0.5f`、`refractionDisplacement = 16.dp`、`refractionHeightFraction = 0.18f`；tint light `0x52FFFDF8` / dark `0x521A201C`。默认 48dp 位移会把 60dp 底栏中文拉得太长，现已收敛为受控折射。
-- `versionCode 35` / `versionName 0.9.0-compose`；APK **34,214,892 bytes** / SHA-256 `7b4d6eda71ba1afd9032b4416b88d6e41de041f249eb6f3ee122bd0f7f3adb8f`；同签名/同包名。
-- 沿用 v0.8.1 的 OTA 摘要/授权返回、暗色、转场、Haze Glass、Inter、弹簧/触感、adjustResize 与发送即收起。
-
-### Verification
-- 独立只读 AVD 5558：`tools/qa-whatsapp-ios-v090.ps1 -Fresh` → 35/35 断言通过、无 FATAL；截图 250–267。
-- 暗色 268/269；`mock-bridge.mjs long` 长列表 270/271：Haze2 边缘折射可见（Haze1 仅均匀模糊）；默认光学参数原型与调优后的对比见 `docs/HAZE2-EVAL.md` 与 271。
-- aapt2 = code35 / 0.9.0-compose / 签名同前；5554 linked 实例未动。
-- 发布后 OTA 实测：见 `docs/QA-WHATSAPP-IOS-V090.md`（待发布后补入）。
-
-### Released
-- GitHub Release `v0.9.0-compose`（非 pre-release，latest）；资产 APK + `update.json`（versionCode 35）。
-- 文档：[docs/V0.9.0-HAZE2-GLASS.md](docs/V0.9.0-HAZE2-GLASS.md) · [docs/HAZE2-EVAL.md](docs/HAZE2-EVAL.md) · QA：[docs/QA-WHATSAPP-IOS-V090.md](docs/QA-WHATSAPP-IOS-V090.md)。
-
-### Boundaries
-- APK 较 v0.8.1 +544,524 bytes；Glass 的帧时间/内存/耗电还没建基线（后续 perf 任务）；Android 8–11 Glass fallback 未测。
-- 没有 SF Pro/苹方、灵动岛、iOS 系统手势；真实账号端到端回归需用户明确授权；QA 使用 QA seed/Mock。
-
 ## v0.8.1-compose · 2026-12-20 · OTA 更新摘要可读化与首次授权返回刷新
 
 ### Fixed
