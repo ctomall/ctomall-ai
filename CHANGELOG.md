@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.4.2-compose · 2026-12-20 · 按 H5 原稿恢复 Compose 主客户端视觉
+
+### Changed (user chose A — keep Compose, restore H5 look)
+- H5 design tokens 回填：Bg #F5F8F2 / Surface #FCFEFA / Ink #10241D / Ink2 #3F554C / Ink3 #63776D / Green #007D63 / Deep #005B47 / Mint #DFF2E8 / Soft #EBF1E9 / Needs #B54D19 / Amber #FBEBDE / ChatBg #EEF4EA / BubbleOut #D8F1DF。
+- Scaffold bottomBar 从 Material NavigationBar 改为 H5 悬浮圆角 dock：消息 / 通话 / AI / 客户 / 我的（5 项、选中墨绿 pill）；聊天线程隐藏 dock；通话/客户为诚实占位。
+- 消息首页：InboxTopBar 品牌/AI badge/搜索/M 头像；InboxHero 日期 + `N 条 AI 草稿，等你过目。`（pending 回执实数，橙色数字）+ CTA + 说明；InboxFilterRail；InboxBridgeLine；SectionHeading；ChatRow 46dp 渐变头像 / tag / 条数 pill / 分隔线。
+- 线程：ArrowBack/头像/刷新 icon 顶栏；ChatBg；5/16dp 圆角气泡 + 边框；24dp 圆角输入 + 圆形发送 icon。
+- ScreenTitle 改为 H5 的 eyebrow + 34sp ExtraBold 标题 + subtitle；AI `你点头，才算数。`；我的 `信任，要看得见。` + H5 账号卡；InfoCard/ProfileCard 圆角描边。
+- versionCode 26 / versionName `0.4.2-compose`；APK 32,872,052 bytes，SHA-256 `c5622f684408d290a115bb5585f12a7feb8af45d3c80e0ed34eb1d1139724771`。
+
+### Verification
+- v0.4.1 code25 → adb install -r v0.4.2 code26 Success；原 cache 3 会话 / AI 配置保留。
+- 消息 / 我的 / AI / 线程（截图 96–99）均按 H5 框架渲染；打开阿哲线程时 uiautomator 无 bottom dock labels（已隐藏）；通话、客户占位页可打开（uiautomator 文案）；logcat 无 FATAL；无 forward/reverse；总截图 99。
+
+### Boundaries
+- 非像素级：H5 的 woff2 字体未迁 Compose（系统字体），聊天背景涂鸦 pattern 未复刻；chips / 搜索 icon 为视觉；`查看 N 个会话` 静态文字；AI 配置/回执与我的诊断卡片内部仍 Compose 组件。
+- H5 的完整通话/客户/客户详情等页面未迁入（占位页明确标注）；未重跑 AI 生成审批 / OTA / QR relay 全量回归；真实账号验证 / 真实 AI key 仍 blocked；安全配置沿用 v0.4.1。
+
 ## v0.4.1-compose · 2026-12-20 · 收紧 cleartext（仅 loopback）与 allowBackup=false
 
 ### Changed

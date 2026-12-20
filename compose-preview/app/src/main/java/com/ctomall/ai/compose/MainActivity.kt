@@ -7,8 +7,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,16 +20,28 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.PeopleOutline
 import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,15 +59,36 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// H5 design tokens (assets/styles.css) restored for the Compose main client.
 private val CtomallGreen = Color(0xFF007D63)
-private val CtomallDeep = Color(0xFF0B4937)
-private val CtomallInk = Color(0xFF11261E)
-private val CtomallInk2 = Color(0xFF4A6358)
-private val CtomallInk3 = Color(0xFF6C8077)
-private val CtomallBg = Color(0xFFF3F7F0)
-private val CtomallMint = Color(0xFFD8F0E3)
+private val CtomallDeep = Color(0xFF005B47)
+private val CtomallInk = Color(0xFF10241D)
+private val CtomallInk2 = Color(0xFF3F554C)
+private val CtomallInk3 = Color(0xFF63776D)
+private val CtomallBg = Color(0xFFF5F8F2)
+private val CtomallMint = Color(0xFFDFF2E8)
 private val CtomallLine = Color(0xFFD8E3D7)
-private val CtomallAmber = Color(0xFFFFF0D8)
+private val CtomallAmber = Color(0xFFFBEBDE)
+private val CtomallSurface = Color(0xFFFCFEFA)
+private val CtomallSoft = Color(0xFFEBF1E9)
+private val CtomallNeeds = Color(0xFFB54D19)
+private val CtomallNeedsInk = Color(0xFF7A330E)
+private val CtomallChatBg = Color(0xFFEEF4EA)
+private val CtomallBubbleOut = Color(0xFFD8F1DF)
+
+private val ctomallAvatarPalette = listOf(
+    listOf(Color(0xFF2B6D58), Color(0xFF174A3B)),
+    listOf(Color(0xFFB58849), Color(0xFF8E6832)),
+    listOf(Color(0xFFA95D43), Color(0xFF864432)),
+    listOf(Color(0xFF497484), Color(0xFF315666)),
+    listOf(Color(0xFF788346), Color(0xFF596531)),
+    listOf(Color(0xFF765A71), Color(0xFF584252))
+)
+
+private fun ctomallAvatarBrush(jid: String): Brush {
+    val colors = ctomallAvatarPalette[kotlin.math.abs(jid.hashCode()) % ctomallAvatarPalette.size]
+    return Brush.linearGradient(colors)
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,9 +108,9 @@ class MainActivity : ComponentActivity() {
                     onSecondaryContainer = CtomallDeep,
                     background = CtomallBg,
                     onBackground = CtomallInk,
-                    surface = Color.White,
+                    surface = CtomallSurface,
                     onSurface = CtomallInk,
-                    surfaceVariant = Color(0xFFEAF2EC),
+                    surfaceVariant = CtomallSoft,
                     onSurfaceVariant = CtomallInk2,
                     outline = CtomallLine
                 )
@@ -294,25 +329,11 @@ private fun CtomallComposePreview() {
     Scaffold(
         containerColor = CtomallBg,
         bottomBar = {
-            NavigationBar(containerColor = Color.White) {
-                NavigationBarItem(
-                    selected = tab == "chats",
-                    onClick = { tab = "chats" },
-                    icon = { Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null) },
-                    label = { Text("消息") }
-                )
-                NavigationBarItem(
-                    selected = tab == "ai",
-                    onClick = { tab = "ai" },
-                    icon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
-                    label = { Text("AI 审阅") }
-                )
-                NavigationBarItem(
-                    selected = tab == "me",
-                    onClick = { tab = "me"; selectedChat = null },
-                    icon = { Icon(Icons.Outlined.PersonOutline, contentDescription = null) },
-                    label = { Text("我的") }
-                )
+            if (tab != "chats" || selectedChat == null) {
+                H5BottomDock(tab) { next ->
+                    tab = next
+                    if (next == "me") selectedChat = null
+                }
             }
         }
     ) { inner ->
@@ -325,7 +346,9 @@ private fun CtomallComposePreview() {
                             snapshot = snapshot,
                             loading = loading,
                             onRefresh = { refreshKey += 1 },
-                            onOpen = { selectedChat = it }
+                            onOpen = { selectedChat = it },
+                            onOpenAi = { tab = "ai" },
+                            onOpenProfile = { tab = "me"; selectedChat = null }
                         )
                     } else {
                         ChatThreadScreen(
@@ -340,7 +363,95 @@ private fun CtomallComposePreview() {
                     selectedChat = selectedChat,
                     onRefresh = { refreshKey += 1 }
                 )
+                "calls" -> H5PlaceholderScreen(
+                    "通话", "通话记录，\n还在迁入中。",
+                    "保留了原 H5 底部导航的位置；原生通话页尚未迁入，暂不伪造记录。"
+                )
+                "leads" -> H5PlaceholderScreen(
+                    "客户", "客户视图，\n还在迁入中。",
+                    "保留了原 H5 底部导航的位置；原生客户页尚未迁入，暂不伪造客户数据。"
+                )
                 else -> ProfileScreen(snapshot = snapshot, loading = loading, onRefresh = { refreshKey += 1 })
+            }
+        }
+    }
+}
+
+@Composable
+private fun H5BottomDock(current: String, onPick: (String) -> Unit) {
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = CtomallSurface.copy(alpha = 0.97f),
+            shadowElevation = 18.dp,
+            border = BorderStroke(1.dp, Color(0x1A10241D))
+        ) {
+            Row(
+                Modifier.fillMaxWidth().height(66.dp).padding(horizontal = 6.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DockTabItem(current, "chats", "消息", Icons.Outlined.ChatBubbleOutline, onPick)
+                DockTabItem(current, "calls", "通话", Icons.Outlined.Call, onPick)
+                DockTabItem(current, "ai", "AI", Icons.Outlined.AutoAwesome, onPick)
+                DockTabItem(current, "leads", "客户", Icons.Outlined.PeopleOutline, onPick)
+                DockTabItem(current, "me", "我的", Icons.Outlined.PersonOutline, onPick)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.DockTabItem(
+    current: String,
+    id: String,
+    label: String,
+    icon: ImageVector,
+    onPick: (String) -> Unit
+) {
+    val selected = current == id
+    Surface(
+        onClick = { onPick(id) },
+        shape = RoundedCornerShape(21.dp),
+        color = if (selected) CtomallInk else Color.Transparent,
+        modifier = Modifier.weight(1f).height(52.dp)
+    ) {
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                icon, contentDescription = null,
+                tint = if (selected) Color(0xFFF3FAF5) else CtomallInk3,
+                modifier = Modifier.size(21.dp)
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                label, color = if (selected) Color(0xFFF3FAF5) else CtomallInk3,
+                fontSize = 10.5.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            )
+        }
+    }
+}
+
+@Composable
+private fun H5PlaceholderScreen(eyebrow: String, title: String, subtitle: String) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        ScreenTitle(eyebrow, title, subtitle)
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = CtomallSurface,
+            border = BorderStroke(1.dp, CtomallLine),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            Column(Modifier.padding(18.dp)) {
+                Text("原生页面尚未迁入", color = CtomallInk, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "这里只保留 H5 的底部导航位置与视觉；不会用演示数据冒充这个页面。",
+                    color = CtomallInk3, fontSize = 12.sp, lineHeight = 18.sp,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
             }
         }
     }
@@ -364,7 +475,9 @@ private fun ChatListScreen(
     snapshot: BridgeSnapshot?,
     loading: Boolean,
     onRefresh: () -> Unit,
-    onOpen: (PreviewChat) -> Unit
+    onOpen: (PreviewChat) -> Unit,
+    onOpenAi: () -> Unit,
+    onOpenProfile: () -> Unit
 ) {
     val snap = snapshot
     val online = snap?.online == true
@@ -372,65 +485,237 @@ private fun ChatListScreen(
     val bridgeConnected = snap != null && (online || cached)
     val usingBridge = bridgeConnected && snap!!.chats.isNotEmpty()
     val chats = if (bridgeConnected) snap!!.chats else demoChats
-    Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.Bottom
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Ctomall AI", color = CtomallGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Text("消息", color = CtomallInk, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            }
-            Pill("Compose · 原生界面", CtomallMint, CtomallDeep)
+    val context = LocalContext.current
+    val pendingDrafts = PreviewAiReceiptStore.list(context).count { it.decision == "pending" }
+    val sectionMeta = if (cached) {
+        "本地缓存 · ${snap!!.chats.size} 个会话 · ${clock(snap.cacheAt)}"
+    } else if (bridgeConnected) {
+        "桥内数据 · ${snap!!.chats.size} 个会话"
+    } else {
+        "演示列表 · 未连接"
+    }
+    val rowTag = when {
+        !bridgeConnected -> "演示"
+        snap?.mock == true -> "QA Mock"
+        snap?.linked != true -> "seed"
+        cached -> "本地缓存"
+        else -> "桥内"
+    }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 18.dp)
+    ) {
+        item { InboxTopBar(onOpenProfile) }
+        item { Spacer(Modifier.height(18.dp)) }
+        item { InboxHero(pendingDrafts, chats.size, onOpenAi) }
+        item { Spacer(Modifier.height(14.dp)) }
+        item { InboxFilterRail() }
+        item { Spacer(Modifier.height(6.dp)) }
+        item { InboxBridgeLine(snapshot, loading, onRefresh) }
+        item { SectionHeading("会话", sectionMeta) }
+        items(chats, key = { it.jid }) { chat ->
+            ChatRow(chat = chat, tag = rowTag, onOpen = { onOpen(chat) })
         }
-        LazyColumn(
-            Modifier.weight(1f),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            item { BridgeCard(snapshot, loading, onRefresh) }
+        if (bridgeConnected && chats.isEmpty()) {
             item {
                 Text(
-                    if (usingBridge && cached)
-                        "本地缓存 · ${snap!!.chats.size} 个会话 · 同步于 ${clock(snap.cacheAt)}"
-                    else if (usingBridge)
-                        "桥内数据 · ${snap!!.chats.size} 个会话 · Compose"
-                    else if (bridgeConnected)
-                        "桥内数据 · 0 个会话 · Compose"
-                    else "演示列表 · 尚未连上本机桥",
-                    color = CtomallInk3,
-                    fontSize = 10.sp,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp)
+                    "本机桥已连接，但 /api/chats 没有返回会话。" +
+                        (if (snap!!.linked) "可能有历史同步限制，请以桥为准。" else " linked=false 时空 store 是正常的；扫码登录后才会有真实会话。") +
+                        " 这里不是演示列表。",
+                    color = CtomallInk3, fontSize = 11.sp, lineHeight = 17.sp,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp)
                 )
             }
-            items(chats, key = { it.jid }) { chat ->
-                ChatRow(chat = chat, onOpen = { onOpen(chat) })
-            }
-            if (bridgeConnected && chats.isEmpty()) {
-                item {
-                    Text(
-                        "本机桥已连接，但 /api/chats 没有返回会话。" +
-                            (if (snap!!.linked) "可能有历史同步限制，请以桥为准。" else " linked=false 时空 store 是正常的；扫码登录后才会有真实会话。") +
-                            " 这里不是演示列表。",
-                        color = CtomallInk3, fontSize = 11.sp, lineHeight = 17.sp,
-                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp)
-                    )
-                }
-            }
-            if (bridgeConnected && (!snap!!.linked || snap.mock)) {
-                item {
-                    Text(
-                        if (snap.mock)
-                            "QA Mock 桥返回 linked=true 的测试数据；不是真实 WhatsApp 账号，也不是真实消息。"
-                        else "当前 linked=false。桥内 seed / 回放不是真实 WhatsApp 同步消息；真实账号验证仍待完成。",
-                        color = CtomallInk3,
-                        fontSize = 11.sp,
-                        lineHeight = 17.sp,
-                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp)
-                    )
-                }
+        }
+        if (bridgeConnected && (!snap!!.linked || snap.mock)) {
+            item {
+                Text(
+                    if (snap.mock)
+                        "QA Mock 桥返回 linked=true 的测试数据；不是真实 WhatsApp 账号，也不是真实消息。"
+                    else "当前 linked=false。桥内 seed / 回放不是真实 WhatsApp 同步消息；真实账号验证仍待完成。",
+                    color = CtomallInk3,
+                    fontSize = 11.sp,
+                    lineHeight = 17.sp,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp)
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun InboxTopBar(onOpenProfile: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(shape = RoundedCornerShape(11.dp), color = CtomallInk, modifier = Modifier.size(32.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Outlined.ChatBubbleOutline, contentDescription = null,
+                    tint = Color(0xFFEFF8F1), modifier = Modifier.size(21.dp)
+                )
+            }
+        }
+        Spacer(Modifier.width(7.dp))
+        Text(
+            "Ctomall", color = CtomallInk, fontSize = 21.sp,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.8).sp
+        )
+        Spacer(Modifier.width(5.dp))
+        Surface(shape = RoundedCornerShape(6.dp), color = CtomallMint) {
+            Text(
+                "AI", color = CtomallDeep, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = 0.3.sp, modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Search, contentDescription = null, tint = CtomallInk2, modifier = Modifier.size(22.dp))
+        }
+        Surface(onClick = onOpenProfile, shape = CircleShape, color = CtomallDeep, modifier = Modifier.size(32.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Text("M", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun InboxHero(pendingDrafts: Int, chatsCount: Int, onOpenAi: () -> Unit) {
+    val date = SimpleDateFormat("M月d日 · EEEE", Locale.CHINA).format(Date())
+    val greeting = when (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) {
+        in 0..11 -> "上午好"
+        in 12..17 -> "下午好"
+        else -> "晚上好"
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            date, color = CtomallInk3, fontSize = 11.5.sp,
+            fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp
+        )
+        Spacer(Modifier.height(12.dp))
+        val headline = buildAnnotatedString {
+            if (pendingDrafts > 0) {
+                withStyle(SpanStyle(color = CtomallNeeds)) { append(pendingDrafts.toString()) }
+                append(" 条 AI 草稿，\n等你过目。")
+            } else {
+                append("今天的草稿已清空，\n接着跟进客户。")
+            }
+        }
+        Text(
+            headline, color = CtomallInk, fontSize = 34.sp, lineHeight = 39.sp,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.0).sp
+        )
+        val subtitle = "$greeting。这里是本机 $chatsCount 个会话" +
+            if (pendingDrafts > 0) "，还有 $pendingDrafts 条草稿等你过目。" else "，先看看客户消息。"
+        Text(
+            subtitle,
+            color = CtomallInk2, fontSize = 14.sp, lineHeight = 22.sp,
+            modifier = Modifier.padding(top = 12.dp)
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(top = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(
+                onClick = onOpenAi,
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = CtomallGreen, contentColor = Color.White),
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 13.dp)
+            ) { Text("打开审阅台  →", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.width(14.dp))
+            Text("查看 $chatsCount 个会话  →", color = CtomallDeep, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Text(
+            "AI 只起草，不替你发送。", color = CtomallInk3, fontSize = 11.sp,
+            modifier = Modifier.padding(top = 6.dp)
+        )
+    }
+}
+
+@Composable
+private fun InboxFilterRail() {
+    val labels = listOf("全部", "未读", "高意向", "待确认", "已归档")
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        labels.forEachIndexed { index, label ->
+            val active = index == 0
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = if (active) CtomallInk else CtomallSurface,
+                border = if (active) null else BorderStroke(1.dp, CtomallLine)
+            ) {
+                Text(
+                    label, color = if (active) CtomallSurface else CtomallInk2,
+                    fontSize = 12.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun InboxBridgeLine(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: () -> Unit) {
+    val online = snapshot?.online == true
+    val mock = snapshot?.mock == true
+    val cached = snapshot?.fromCache == true
+    val dotColor = when {
+        online && mock -> Color(0xFFB58A3A)
+        online -> CtomallGreen
+        cached -> Color(0xFFB58A3A)
+        else -> CtomallInk3
+    }
+    val label = when {
+        online && mock -> "QA Mock · 非真实账号 · linked=${snapshot?.linked == true}"
+        online -> "桥接器在线 · ${snapshot?.status ?: ""} · linked=${snapshot?.linked == true}"
+        cached && mock -> "QA Mock · 非真实账号 · 本地缓存"
+        cached -> "桥暂不可用 · 显示本地缓存"
+        loading -> "正在读取本机桥…"
+        else -> "本机桥未连接"
+    }
+    val detail = when {
+        online && mock -> "QA Mock 桥返回 linked=true 的测试数据；不是真实 WhatsApp 账号，也不是真实消息。"
+        cached -> "读取失败：${snapshot?.error ?: "—"}。显示上次成功缓存 · 同步于 ${clock(snapshot?.cacheAt ?: 0L)}。"
+        !online && !loading -> "在「我的」页点「启动本机桥」或连接 QA Mock，再点刷新。不会伪造登录。"
+        else -> ""
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 2.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(dotColor))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                label, color = if (online && !mock) CtomallDeep else CtomallInk2,
+                fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            TextButton(
+                onClick = onRefresh, enabled = !loading,
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                modifier = Modifier.height(30.dp)
+            ) { Text(if (loading) "读取中…" else "刷新", color = CtomallDeep, fontSize = 11.sp) }
+        }
+        if (detail.isNotBlank()) {
+            Text(
+                detail, color = CtomallInk3, fontSize = 10.5.sp, lineHeight = 15.sp,
+                modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 1.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionHeading(title: String, meta: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, color = CtomallInk, fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
+        Spacer(Modifier.weight(1f))
+        Text(meta, color = CtomallInk3, fontSize = 10.5.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -475,32 +760,59 @@ private fun BridgeCard(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: (
 }
 
 @Composable
-private fun ChatRow(chat: PreviewChat, onOpen: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
+private fun ChatRow(chat: PreviewChat, tag: String, onOpen: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.fillMaxWidth().padding(vertical = 11.dp, horizontal = 2.dp),
+            verticalAlignment = Alignment.Top
         ) {
-            Surface(shape = CircleShape, color = CtomallMint, modifier = Modifier.size(44.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(chat.name.take(1), color = CtomallDeep, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Box(
+                Modifier.size(46.dp).clip(CircleShape).background(ctomallAvatarBrush(chat.jid)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(chat.name.take(1), color = Color(0xFFF2FAF4), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        chat.name, color = CtomallInk, fontSize = 14.5.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+                    )
+                    Text(clock(chat.lastAt), color = CtomallInk3, fontSize = 10.5.sp)
+                }
+                Text(
+                    chat.lastText.ifBlank { "（没有文本消息）" }, color = CtomallInk2,
+                    fontSize = 12.sp, lineHeight = 17.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 3.dp)
+                )
+                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = if (tag == "seed" || tag == "演示") CtomallSoft else CtomallMint
+                    ) {
+                        Text(
+                            tag, color = if (tag == "seed" || tag == "演示") CtomallInk2 else CtomallDeep,
+                            fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (chat.count > 0) {
+                        Surface(shape = RoundedCornerShape(50), color = CtomallMint) {
+                            Text(
+                                "${chat.count} 条", color = CtomallDeep, fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                 }
             }
-            Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
-                Text(chat.name, color = CtomallInk, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(chat.lastText.ifBlank { "（没有文本消息）" }, color = CtomallInk2, fontSize = 11.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(clock(chat.lastAt), color = CtomallInk3, fontSize = 10.sp)
-                Text("${chat.count} 条", color = CtomallInk3, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
-            }
         }
+        Box(Modifier.fillMaxWidth().padding(start = 58.dp).height(1.dp).background(CtomallLine))
     }
 }
 
@@ -624,21 +936,32 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
 
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onBack) { Text("← 消息", color = CtomallGreen, fontWeight = FontWeight.SemiBold) }
-            Column(Modifier.weight(1f)) {
-                Text(chat.name, color = CtomallInk, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            IconButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
+                Icon(Icons.Outlined.ArrowBack, contentDescription = "返回消息列表", tint = CtomallInk)
+            }
+            Box(
+                Modifier.size(36.dp).clip(CircleShape).background(ctomallAvatarBrush(chat.jid)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(chat.name.take(1), color = Color(0xFFF2FAF4), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                Text(chat.name, color = CtomallInk, fontSize = 14.5.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (demo) "演示会话 · 未接本机桥"
-                    else "本机桥线程 · ${chat.jid.take(18)}",
+                    else "本机桥线程 · ${chat.jid.take(22)}",
                     color = CtomallInk3, fontSize = 10.sp
                 )
             }
-            TextButton(onClick = { reload += 1 }) { Text("刷新", color = CtomallGreen) }
+            IconButton(onClick = { reload += 1 }, modifier = Modifier.size(44.dp)) {
+                Icon(Icons.Outlined.Refresh, contentDescription = "刷新消息", tint = CtomallInk2)
+            }
         }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(CtomallLine))
         if (!demo && fromCache) {
             Surface(
                 color = CtomallAmber,
@@ -668,7 +991,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                 InfoCard("空线程", "本机桥 /api/messages 暂未返回消息。")
             }
             LazyColumn(
-                Modifier.weight(1f).fillMaxWidth(),
+                Modifier.weight(1f).fillMaxWidth().background(CtomallChatBg),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -708,15 +1031,18 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                     enabled = !sending,
                     placeholder = { Text("通过本机桥发送消息…", fontSize = 12.sp) },
                     maxLines = 4,
-                    shape = RoundedCornerShape(18.dp)
+                    shape = RoundedCornerShape(24.dp)
                 )
                 Spacer(Modifier.width(6.dp))
                 Button(
                     onClick = { sendDraft() },
                     enabled = !sending && draft.isNotBlank(),
-                    modifier = Modifier.padding(bottom = 4.dp)
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.padding(bottom = 4.dp).size(48.dp)
                 ) {
-                    Text(if (sending) "…" else "发送", fontSize = 12.sp)
+                    if (sending) Text("…", fontSize = 14.sp)
+                    else Icon(Icons.Outlined.Send, contentDescription = "发送", modifier = Modifier.size(20.dp))
                 }
             }
             if (notice.isNotBlank()) {
@@ -822,8 +1148,9 @@ private fun ReceiptPanel(items: List<PreviewOutboxItem>, onClear: () -> Unit) {
 private fun InfoCard(title: String, body: String) {
     Card(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = CtomallSurface),
+        border = BorderStroke(1.dp, CtomallLine)
     ) {
         Column(Modifier.padding(14.dp)) {
             Text(title, color = CtomallInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -840,13 +1167,18 @@ private fun MessageBubble(message: PreviewMessage) {
     ) {
         Column(Modifier.widthIn(max = 300.dp), horizontalAlignment = if (message.fromMe) Alignment.End else Alignment.Start) {
             Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = if (message.fromMe) CtomallMint else Color.White
+                shape = RoundedCornerShape(
+                    topStart = if (message.fromMe) 16.dp else 5.dp,
+                    topEnd = if (message.fromMe) 5.dp else 16.dp,
+                    bottomStart = 16.dp, bottomEnd = 16.dp
+                ),
+                color = if (message.fromMe) CtomallBubbleOut else CtomallSurface,
+                border = BorderStroke(1.dp, if (message.fromMe) Color(0x17006E50) else CtomallLine)
             ) {
                 Text(
                     message.text.ifBlank { "[非文本消息]" },
-                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    color = CtomallInk, fontSize = 13.sp, lineHeight = 19.sp
+                    Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                    color = CtomallInk, fontSize = 13.5.sp, lineHeight = 20.sp
                 )
             }
             val meta = listOf(clock(message.ts), if (message.fromMe) message.status else "")
@@ -859,10 +1191,23 @@ private fun MessageBubble(message: PreviewMessage) {
 }
 
 @Composable
-private fun ScreenTitle(eyebrow: String, title: String) {
-    Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 8.dp)) {
-        Text(eyebrow, color = CtomallGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        Text(title, color = CtomallInk, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+private fun ScreenTitle(eyebrow: String, title: String, subtitle: String? = null) {
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp)) {
+        Text(
+            eyebrow, color = CtomallInk3, fontSize = 11.5.sp,
+            fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp
+        )
+        Text(
+            title, color = CtomallInk, fontSize = 34.sp, lineHeight = 38.sp,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.9).sp,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+        if (subtitle != null) {
+            Text(
+                subtitle, color = CtomallInk3, fontSize = 13.sp, lineHeight = 20.sp,
+                modifier = Modifier.padding(top = 10.dp)
+            )
+        }
     }
 }
 
@@ -909,7 +1254,7 @@ private fun AiPreviewScreen(
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenTitle("AI 审阅", "Compose 草稿 · 人工批准")
+        ScreenTitle("AI 审阅", "你点头，才算数。", "每次外部发送都会先停在这里。AI 只起草，不替你发送。")
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = if (cfg.apiKey.isBlank()) CtomallAmber else Color(0xFFE7F3EC),
@@ -1223,7 +1568,7 @@ private fun EmbeddedBridgeCard(snapshot: BridgeSnapshot?, onRefresh: () -> Unit)
     }
     Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            Text("内嵌 whatsapp-rust 桥（Compose 内置）", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("whatsapp-rust 桥接器", color = CtomallDeep, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
             Text("native: $nativeVersion", color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
                 modifier = Modifier.padding(top = 4.dp))
             Text("lib loaded: $loaded · 端口 8788（与主 App / QA Mock 二选一）", color = CtomallInk3, fontSize = 9.sp,
@@ -1391,15 +1736,48 @@ private fun PreviewOtaCard() {
 }
 
 @Composable
+private fun H5AccountCard(context: Context, mainPackage: Boolean) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = CtomallSurface,
+        border = BorderStroke(1.dp, CtomallLine),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(15.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(58.dp).clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(Color(0xFF2B6D58), Color(0xFF174A3B)))),
+                contentAlignment = Alignment.Center
+            ) { Text("M", color = Color(0xFFEEF8F1), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text("Ctomall", color = CtomallInk, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp)
+                Text(
+                    "${context.packageName} · ${PreviewUpdater.currentVersionLabel(context)}",
+                    color = CtomallInk3, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            Surface(shape = RoundedCornerShape(50), color = CtomallMint) {
+                Text(
+                    if (mainPackage) "原生主端" else "本地预览", color = CtomallDeep,
+                    fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: () -> Unit) {
     val context = LocalContext.current
     val mainPackage = context.packageName == "com.ctomall.ai"
-    val versionNote = if (mainPackage) " · Compose 原生主客户端" else " · 独立预览包，与主 App 并存"
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenTitle("我的", if (mainPackage) "Ctomall AI · Compose" else "Ctomall Compose 预览")
+        ScreenTitle("我的", "信任，要看得见。", "桥接器还活着吗？数据去哪了？AI 花了多少？都在这里。")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ProfileCard("包名 / applicationId", context.packageName)
-            ProfileCard("版本", PreviewUpdater.currentVersionLabel(context) + versionNote)
+            H5AccountCard(context, mainPackage)
             ProfileCard("签名", "与主 App 相同：RSA 3072，证书 SHA-256 f6163de8…d6a78a3（Android 界面不可见全文）")
             ProfileCard("构建", "Gradle 9.6.0 · Kotlin 2.3.21 · Compose BOM 2026.11.01 · Material3 1.6.0-alpha01")
             ProfileCard(
@@ -1428,7 +1806,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             PreviewOtaCard()
             Text(
                 if (mainPackage)
-                    "边界：Compose 原生主客户端 v0.4.1-compose（同 com.ctomall.ai 包名与签名，code 25 > 0.3.6 code10；已接 GitHub OTA latest/update.json；旧 ai_gateway / ctomall_domain.db 一次性迁移；cleartext 仅 loopback、allowBackup=false）。未真实扫码登录 / 历史 / ACK；真实账号验证仍 blocked；QR 仅在 QA relay 下生成过（未扫码）；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
+                    "边界：Compose 原生主客户端 v0.4.2-compose（同 com.ctomall.ai 包名与签名，code 26 > 0.3.6 code10；H5 视觉还原：顶部品牌 / 大标题 / 浮动 5-tab 导航）；未真实扫码登录 / 历史 / ACK；真实账号验证仍 blocked；QR 仅在 QA relay 下生成过（未扫码）；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
                 else
                     "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
@@ -1440,7 +1818,11 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
 
 @Composable
 private fun ProfileCard(title: String, value: String) {
-    Surface(shape = RoundedCornerShape(18.dp), color = Color.White) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = CtomallSurface,
+        border = BorderStroke(1.dp, CtomallLine)
+    ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) {
             Text(title, color = CtomallInk3, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
             Text(value, color = CtomallInk, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
