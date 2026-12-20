@@ -117,12 +117,12 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -168,7 +168,7 @@ private data class IosPalette(
     val sheet: Color,
     val dateChip: Color,
     val patternInk: Color,
-    val haze: HazeStyle,
+    val glass: GlassStyle,
     val sheen: Brush,
     val edge: Brush
 )
@@ -197,13 +197,7 @@ private val IosLightPalette = IosPalette(
     sheet = Color(0xFFF8F8F7),
     dateChip = Color(0xE8FFFFFF),
     patternInk = Color(0x1D6D604D),
-    haze = HazeStyle(
-        backgroundColor = Color.Transparent,
-        tints = listOf(HazeTint(Color(0x52FFFDF8))),
-        blurRadius = 24.dp,
-        noiseFactor = 0.035f,
-        fallbackTint = HazeTint(Color(0xE6F7F5EF))
-    ),
+    glass = GlassStyle.regular.then { tint(Color(0x3DFFFDF8)) },
     sheen = Brush.verticalGradient(listOf(Color(0x3DFFFFFF), Color(0x00FFFFFF), Color(0x16FFFFFF))),
     edge = Brush.verticalGradient(listOf(Color(0xCCFFFFFF), Color(0x55FFFFFF), Color(0x24FFFFFF)))
 )
@@ -235,13 +229,7 @@ private val IosDarkPalette = IosPalette(
     sheet = Color(0xFF222724),
     dateChip = Color(0xE62B302C),
     patternInk = Color(0x30E8DFCD),
-    haze = HazeStyle(
-        backgroundColor = Color.Transparent,
-        tints = listOf(HazeTint(Color(0x521A201C))),
-        blurRadius = 24.dp,
-        noiseFactor = 0.035f,
-        fallbackTint = HazeTint(Color(0xE61B211D))
-    ),
+    glass = GlassStyle.regular.then { tint(Color(0x47161C18)) },
     sheen = Brush.verticalGradient(listOf(Color(0x2EFFFFFF), Color(0x00FFFFFF), Color(0x12FFFFFF))),
     edge = Brush.verticalGradient(listOf(Color(0x72FFFFFF), Color(0x30FFFFFF), Color(0x16FFFFFF)))
 )
@@ -305,21 +293,20 @@ private val IosAvatarOrange = Color(0xFFDC9464)
 private val IosAvatarGreen = Color(0xFF86A558)
 private val IosAvatarRose = Color(0xFFCB7D89)
 
-// Haze draws the fallbackTint scrim when real blur is unavailable.
-private val IosGlassHaze: HazeStyle
-    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.haze
 private val IosGlassSheen: Brush
     @Composable @ReadOnlyComposable get() = LocalIosPalette.current.sheen
 private val IosGlassEdge: Brush
     @Composable @ReadOnlyComposable get() = LocalIosPalette.current.edge
 
 @Composable
-private fun Modifier.iosGlass(hazeState: HazeState, shape: Shape): Modifier =
-    this.shadow(2.dp, shape, clip = false)
-        .clip(shape)
-        .hazeEffect(hazeState, style = IosGlassHaze)
+private fun Modifier.iosGlass(hazeState: HazeState, shape: RoundedCornerShape): Modifier {
+    val base = LocalIosPalette.current.glass
+    val style = remember(base, shape) { base.then { shape(shape) } }
+    return shadow(2.dp, shape, clip = false)
+        .hazeGlass(input = HazeInput.Sources(hazeState), style = style)
         .background(IosGlassSheen, shape)
         .border(0.8.dp, IosGlassEdge, shape)
+}
 
 private val iosAvatarPalette = listOf(
     IosAvatarBlue, IosAvatarPurple, IosAvatarTeal, IosAvatarOrange, IosAvatarGreen, IosAvatarRose
