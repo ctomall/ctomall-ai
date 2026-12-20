@@ -23,6 +23,8 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 **v1.0.0 暂缓发布。** 用户已明确授权并在 5554 linked 实例上完成真实账号回归：保留数据 v0.5.0 code29 → v0.8.5 → 候选 → v0.8.6 code40；每次 14–18 秒重新 linked/open；5 个会话（2 真实 @lid + 3 既有 QA seed 假会话）与真实测试会话 9 条历史完整；旧版 UI 显示字面量 “null” → v0.8.6 显示 `+61…` 回退。**阻塞项**：真实 UI 发送、直接 `/api/send`、自发送只得到 `{"ok":true}`，`/api/messages` 不回写、无 ACK，outbox 停在 `sent`；不把 ok 当已发送。原生发送问题修复前不发布 v1.0.0。完整证据：[REAL-ACCOUNT-REGRESSION-2026-12-20.md](REAL-ACCOUNT-REGRESSION-2026-12-20.md)；门槛见 [V1.0.0-READINESS.md](V1.0.0-READINESS.md)。
 
+**Round 11 原生桥取证**：`libglassbridge.so` 内嵌 UI 调用 `/api/session/send`，但当前 `.so` 对该路由返回 **404**；实际注册的 `/api/send` 与 `/api/quote` 都只返回 `{"ok":true}`、不回写消息。仅预编译库、无 `glassbridge` 原生源码，无法客户端修复；需原生源码/新 `.so`。证据见 [BRIDGE-SEND-INVESTIGATION-2026-12-20.md](BRIDGE-SEND-INVESTIGATION-2026-12-20.md)。v0.8.6 仍 latest；5554 保持 v0.8.6 linked/open，未清数据。
+
 ## v0.8.6（本轮）
 
 - **空名称回退修复**：`iosReadableChatName(rawName, jid)` 处理 `null`/空白/`"null"`；数字 JID → `+号码`，群 → `未命名群聊`，否则本地部分/`未命名会话`。`BridgeApi.parseChat` 与 `PreviewCache.loadChats` 共用；`lastText:null` → `""`。仅改命名解析/缓存+版本号。

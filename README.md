@@ -14,7 +14,7 @@
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`0.8.6-compose (40)` · Android 8.0+ · 33,686,752 bytes · SHA-256 `a78f255249d878fc3a61eade6164fc7ffd1a38159273775416b7ece44e0414f9` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
 
-> **v1.0.0 暂缓发布**：用户已明确授权并在 5554 linked 实例上完成真实账号回归（保留数据升级 v0.5.0→v0.8.6、历史/重连通过）。回归发现原生桥 `/api/send` 返回 `{"ok":true}` 后不回写 `/api/messages`、无 ACK，真实发送阻塞；同时发现并修复了空名称显示“null”的客户端 bug。详见 [REAL-ACCOUNT-REGRESSION-2026-12-20.md](docs/REAL-ACCOUNT-REGRESSION-2026-12-20.md) 与 [V1.0.0-READINESS.md](docs/V1.0.0-READINESS.md)。
+> **v1.0.0 暂缓发布**：用户已明确授权并在 5554 linked 实例上完成真实账号回归（保留数据升级 v0.5.0→v0.8.6、历史/重连通过）。回归发现原生桥 `/api/send` 返回 `{"ok":true}` 后不回写 `/api/messages`、无 ACK，真实发送阻塞；Round 11 进一步发现内嵌 UI 调用的 `/api/session/send` 在当前 `.so` 为 404、`/api/quote` 也只回 ok，需原生源码/新 `.so`。同时发现并修复了空名称显示“null”的客户端 bug。详见 [REAL-ACCOUNT-REGRESSION-2026-12-20.md](docs/REAL-ACCOUNT-REGRESSION-2026-12-20.md)、[BRIDGE-SEND-INVESTIGATION-2026-12-20.md](docs/BRIDGE-SEND-INVESTIGATION-2026-12-20.md) 与 [V1.0.0-READINESS.md](docs/V1.0.0-READINESS.md)。
 
 **v0.8.6-compose：真实账号回归修复**
 

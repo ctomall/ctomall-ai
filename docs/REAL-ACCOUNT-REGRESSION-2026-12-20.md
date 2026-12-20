@@ -65,3 +65,11 @@
 - **阻塞 v1.0.0**：真实 `/api/send` 只返回 ok，不回写 `/api/messages`、无 ACK，真实发送/送达/已读无法验证；需要原生桥修复/定位（`@lid` 收件人、send API 实现或对端映射）。
 - **仍未验证**：真实新入站消息、真实 AI provider、真机硬件 GPU/耗电、Android 8–11/arm64、字体 1.5/2.0、TalkBack 逐句验收。
 - **v0.8.6** 为当前 stable latest 候选（名称回退补丁）；v1.0.0 暂缓，待原生发送阻塞修复后再跑真实发送/ACK、完整 QA 与 v0.8.6→v1.0.0 OTA。
+
+## 6. Round 11 追加取证（2026-12-20，同一次授权范围内）
+
+- 只读分析 `libglassbridge.so`：内嵌 Web UI 的 `sendMessage()` 普通发送调用 `POST /api/session/send`（期望 `data.message`），引用发送用 `POST /api/quote`；但路由字符串表只有 `/api/send`，没有 `/api/session/send`。
+- 5554 上实测：`POST /api/session/send` → **404**；`POST /api/quote`（合法 `@lid` + 引用既有消息）→ `{"ok":true}` 但 `/api/messages` 仍 9 条、无回写；测试脚本 catch 分支误发的 `/api/send` `{"to":<@lid>,"text":"x"}` 也是 ok 无回写。
+- 新增测试文本：`v1.0.1-session-send-regression-test`（404，未发送）、`x`（ok 无回写）、`v1.0.1-quote-send-regression-test`（ok 无回写）；同样**无法确认真实送达、请勿重复发送**。
+- 本轮结束状态：5554 仍 v0.8.6 code40，linked=true/open，chats=5，真实测试会话 9 条，本地 outbox 仅 Round 10 UI 测试的 `sent` 项；未清数据。
+- 详细二进制证据与路由表：[BRIDGE-SEND-INVESTIGATION-2026-12-20.md](BRIDGE-SEND-INVESTIGATION-2026-12-20.md)。结论：包装层/路由不自洽且发送不生效，客户端无法修复；需原生源码或新 `.so`。
