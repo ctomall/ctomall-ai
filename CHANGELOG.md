@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.8.10-compose · 2026-12-20 · 修复深色模式顶栏与输入栏变黑
+
+### Fixed
+- 深色模式下线程顶栏（返回、主信息、通话胶囊）与输入栏使用深色 Haze 色板，接近纯黑。修复：这两块局部 `CompositionLocalProvider(LocalIosPalette provides IosLightPalette)`，且 `iosGlass(..., blurEnabled=false)` 使用浅色实底 fallback+sheen/edge 的 frosted chrome，不再受深色 Haze 影响；消息区/键盘仍跟随系统暗色。顶栏内容与编辑态占位/麦克风/发送箭头/键盘滚底保持 v0.8.9。
+- `versionCode 44` / `versionName 0.8.10-compose`；APK **33,703,136 bytes** / SHA-256 `10a21db93546518f721ce52a3001feb9c6fa242f49aeff32876e64c0562a6025`；同签名/包名。
+
+### Verification
+- 5558 亮色 `qa-whatsapp-ios-v0810.ps1 -Fresh` → **35/35**（截图 530–547）；系统深色 `-ScreenshotDir docs/a11y-eval/dark-v0810` → 预热重跑 **35/35**（同 530–547 深色版，19 图；首次冷启动在“线程原文”断言超时，屏幕实际有原文，重跑通过）。深色截图 534 顶栏/输入栏浅色、536 编辑态浅色无白块。
+- 5554 深色模式真实会话实测：顶栏/输入栏浅色 frosted chrome，消息区/键盘深色；编辑态占位、麦克风、最后一条消息可见。测试后恢复亮色，仍 linked/open、5 会话/9 历史、未发送新消息。
+- 原生 `glassbridge 0.2.0` 发送阻塞仍在；v1.0.0 暂缓。发布后 OTA 待补。
+
+### Boundaries
+- 这是刻意设计取舍：深色模式下顶栏/输入栏保持浅色 chrome；未做深色玻璃新皮肤。仅改配色/玻璃开关；未重跑性能/font13/anim0，真机/耗电/旧 Android/TalkBack 未验证；Haze2 仍撤回。
+
 ## v0.8.9-compose · 2026-12-20 · 线程顶栏重设计：头像 / 联系人 / 时区 / 国家当地时间
 
 ### Changed

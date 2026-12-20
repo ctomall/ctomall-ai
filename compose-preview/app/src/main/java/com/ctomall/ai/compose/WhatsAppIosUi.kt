@@ -2375,12 +2375,13 @@ private fun IosThreadScreen(
     Box(Modifier.fillMaxSize().background(IosPaper)) {
         Box(Modifier.fillMaxSize().hazeSource(threadHaze).iosChatPattern())
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+        CompositionLocalProvider(LocalIosPalette provides IosLightPalette) {
         Row(
             Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 6.dp).heightIn(min = 46.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(42.dp).iosGlass(threadHaze, CircleShape),
+                Modifier.size(42.dp).iosGlass(threadHaze, CircleShape, blurEnabled = false),
                 contentAlignment = Alignment.Center
             ) {
                 Box(Modifier.fillMaxSize().clip(CircleShape).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
@@ -2388,7 +2389,7 @@ private fun IosThreadScreen(
                 }
             }
             Spacer(Modifier.width(5.dp))
-            Box(Modifier.weight(1f).heightIn(min = if (showContactTime) 50.dp else 44.dp).iosGlass(threadHaze, CircleShape)) {
+            Box(Modifier.weight(1f).heightIn(min = if (showContactTime) 50.dp else 44.dp).iosGlass(threadHaze, CircleShape, blurEnabled = false)) {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 6.dp, end = if (showContactTime) 8.dp else 10.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -2439,7 +2440,7 @@ private fun IosThreadScreen(
                 }
             }
             Spacer(Modifier.width(5.dp))
-            Box(Modifier.height(42.dp).iosGlass(threadHaze, CircleShape)) {
+            Box(Modifier.height(42.dp).iosGlass(threadHaze, CircleShape, blurEnabled = false)) {
                 Row(Modifier.fillMaxHeight().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(38.dp).clip(CircleShape).clickable(role = Role.Button) { callNotice = true },
@@ -2455,6 +2456,7 @@ private fun IosThreadScreen(
                     }
                 }
             }
+        }
         }
         if (fromCache) {
             IosHintStrip(
@@ -2603,6 +2605,7 @@ private fun IosThreadScreen(
             Modifier.fillMaxWidth().navigationBarsPadding()
                 .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 6.dp)
         ) {
+            CompositionLocalProvider(LocalIosPalette provides IosLightPalette) {
             IosComposerGlass(
                 hazeState = threadHaze,
                 draft = draft,
@@ -2615,6 +2618,7 @@ private fun IosThreadScreen(
                 onMic = { notice = "语音消息尚未接入本机桥；可以先输入文字发送。" },
                 onEditingChange = { composerEditing = it }
             )
+            }
         }
     }
     }
@@ -2719,7 +2723,10 @@ private fun IosComposerGlass(
             .animateContentSize(
                 animationSpec = if (motionScale == 0f) snap() else spring(dampingRatio = 0.82f, stiffness = 560f)
             )
-            .iosGlass(hazeState, RoundedCornerShape(28.dp), blurEnabled = !showEditor)
+            // Keep the top-level chrome light and opaque enough to read in both
+            // themes. Haze here produced an opaque white band while editing and
+            // the dark palette turned both bars near-black in dark mode.
+            .iosGlass(hazeState, RoundedCornerShape(28.dp), blurEnabled = false)
     ) {
         if (!showEditor) {
             Row(

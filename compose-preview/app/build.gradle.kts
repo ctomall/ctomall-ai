@@ -28,8 +28,8 @@ android {
         applicationId = if (composeMain) "com.ctomall.ai" else "com.ctomall.ai.compose"
         minSdk = 26
         targetSdk = 35
-        versionCode = if (composeMain) 43 else 21
-        versionName = if (composeMain) "0.8.9-compose" else "0.3.17-compose-preview"
+        versionCode = if (composeMain) 44 else 21
+        versionName = if (composeMain) "0.8.10-compose" else "0.3.17-compose-preview"
         manifestPlaceholders["appLabel"] = if (composeMain) "Ctomall AI" else "Ctomall Compose 预览"
     }
 
