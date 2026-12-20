@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.7.1-compose · 2026-12-20 · 修复键盘弹起时整页被平移 / 发送后空输入栏残留
+
+### Fixed
+- `AndroidManifest.xml` 的 `MainActivity` 显式 `android:windowSoftInputMode="adjustResize"`。v0.7.0 未声明软键盘模式，部分机型/OEM 取默认 `adjustPan` 把整个窗口上移：Haze 顶栏被推出屏幕、消息贴状态栏、输入栏悬在键盘上方。修复后保留 `enableEdgeToEdge()` + `imePadding()`，由 Compose 随 IME inset 重排。
+- `IosThreadScreen.sendDraft()` 点击发送时**立即**取 `draft.trim()` 并清空 `draft`（不再等 `/api/send` 返回后才清）；失败照旧走 outbox「待发送」bubble，成功仍 `trackSent` + 重拉 `/api/messages`。空白草稿提交直接清空。
+- `IosComposerGlass.submitComposer()` 统一处理：触感 → `editing=false` → `focusManager.clearFocus(force=true)` → `keyboard?.hide()` → `onSend()`；发送按钮和 IME 共用。`KeyboardOptions(imeAction=ImeAction.Send)` + `KeyboardActions(onSend=…)`，Gboard 发送键可用。空 draft 时发送箭头 38% 透明。
+- `versionCode 32` / `versionName 0.7.1-compose`；APK 33,637,600 bytes / SHA-256 `27c9b844e98c72211ea26d275757fe8e2b0aa69c874fcb090f32ddb48e7f6a1b`；同签名/同包名。
+
+### Verification
+- 独立只读 AVD `emulator-5558`：`tools/qa-whatsapp-ios-v071.ps1 -Fresh` → 34/34 断言通过，无 FATAL（截图 166–182）。
+- QA Mock 成功发送专项：输入 `Phase 0 POC test reply` 点界面发送 → bubble delivered/read，输入栏立刻折叠+键盘关闭（183）；再次打开空输入栏，头栏仍在屏内、输入栏贴键盘（184、186）；`IME send test` 用 Gboard 发送 → 同样成功（185）。
+- `aapt2 dump xmltree`：`windowSoftInputMode=0x00000010`（adjustResize）；`aapt2 dump badging`：versionCode 32 / versionName 0.7.1-compose。
+- `emulator-5554` 的 v0.5.0 linked 实例未重装、未清数据；仍是 linked=true，4 个会话（3 seed + 真实 `ctomall-well` 2 条消息）。
+- 未在本地 AVD 重现用户实机的 adjustPan 画面（该环境默认已 resize）；修复是标准 `adjustResize` + 输入态加固，实机仍待用户验证。
+
+### Released
+- GitHub Release `v0.7.1-compose`（非 pre-release，latest）；资产 APK + 更新后的 `update.json`（versionCode 32）。
+- 文档：[docs/V0.7.1-IME-FIX.md](docs/V0.7.1-IME-FIX.md) · QA：[docs/QA-WHATSAPP-IOS-V071.md](docs/QA-WHATSAPP-IOS-V071.md)。
+
+### Boundaries
+- 成功发送专项用 QA Mock，不是真实 WhatsApp 账号；5554 的真实会话未在本版重验。
+- Haze 1.7.3 真实背景模糊沿用；没有完整 AGSL 折射/色散；无 SF Pro/苹方、灵动岛或系统手势。
+
 ## v0.7.0-compose · 2026-12-20 · Liquid Glass 质感增强（Haze 真实背景模糊 / Inter / 弹簧触感）
 
 ### Changed

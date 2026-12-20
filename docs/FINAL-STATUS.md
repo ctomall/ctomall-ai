@@ -1,46 +1,41 @@
-# Ctomall AI · 当前状态 / 已发布（v0.7.0-compose，2026-12-20）
+# Ctomall AI · 当前状态 / 已发布（v0.7.1-compose，2026-12-20）
 
-> **v0.7.0-compose (code 31)** 已在用户确认「推送发布」后发布为 GitHub Release 最新版；latest 清单 / `update.json` 已切到 v0.7.0。
-> 本轮实现 Haze 真实背景模糊、Inter 字体、弹簧/触感；34/34 断言通过。
-> v0.5.0 的 5554 真实扫码 `linked=true/open` 会话未动；本轮在独立只读 AVD 5558 上验证 34/34。
+> 当前 latest：**v0.7.1-compose (code 32)**；用户发来键盘弹起后「顶栏消失、空输入栏悬空」的实机截图后，已修复并发布。
+> 上一版 v0.7.0-compose（code 31）保留 GitHub Release：Haze 真实背景模糊、Inter 字体、弹簧/触感。
+> v0.5.0 的 5554 真实扫码 `linked=true/open` 会话全程未动；本轮在独立只读 AVD 5558 上验证。
 
 ## 当前最新发布
 
-- **v0.7.0-compose (code 31)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v0.7.0-compose.apk` · 33,637,576 bytes · SHA-256 `f98e76063483be363f83d5fb8816d3a129a0b8647c8b12ebf4e295da6cb9c5e7`
-- GitHub Release：`v0.7.0-compose`（非 pre-release，latest）；`update.json` 已为 v0.7.0（versionCode 31 / size 33637576 / SHA f98e…c5e7）。
-- 依赖新增：`dev.chrisbanes.haze:haze:1.7.3`（Apache-2.0）。
-- 字体新增：`compose-preview/app/src/main/res/font/inter_variable.ttf` + `docs/licenses/Inter-OFL.txt`（OFL）。
-- 代码：`WhatsAppIosUi.kt`（Haze 集成、Inter 字体、弹簧/触感）；`build.gradle.kts` 依赖；`MainActivity` 边界文案更新为 v0.7/code31。
-- 文档/QA：`docs/V0.7.0-LIQUID-GLASS.md`、`docs/QA-WHATSAPP-IOS-V070.md`、`tools/qa-whatsapp-ios-v070.ps1`；截图 `148…164-apk-v070-ios-*.png` + `165-apk-v070-ios-glass-detail.png`。
+- **v0.7.1-compose (code 32)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v0.7.1-compose.apk` · **33,637,600 bytes** · SHA-256 `27c9b844e98c72211ea26d275757fe8e2b0aa69c874fcb090f32ddb48e7f6a1b`
+- GitHub Release：`v0.7.1-compose`（非 pre-release，latest）；`update.json` = versionCode 32 / size 33637600 / SHA `27c9…a1b`。
+- 文档/QA：`docs/V0.7.1-IME-FIX.md`、`docs/QA-WHATSAPP-IOS-V071.md`、`tools/qa-whatsapp-ios-v071.ps1`；截图 `166…182-apk-v071-*`，成功发送专项 `183/184/185/186-apk-v071-*`。
 
-## 本轮实际完成
+## v0.7.1 修复（本轮）
 
-- **真实背景模糊**：`IosGlassHaze` 24dp blur、0.035 noise、半透明米白；`iosGlass` = shadow + clip + hazeEffect + 高光/描边。tabs 用 `tabHaze`，线程用 `threadHaze`；底部无文字浮动五图标底栏、线程浮动返回圆钮/姓名胶囊/视频电话胶囊、玻璃输入栏都采样背后内容。Android 12+ RenderEffect；旧系统 `fallbackTint` 降级。
-- **高光**：`IosGlassSheen` 垂直渐变上缘白高光/下缘反光 + `IosGlassEdge` 细渐变描边；不是完整折射/色散光学（没有 Haze 2 的 glass shader）。
-- **字体**：Inter 可变字体 400/500/600/700；CompositionLocalProvider 全壳生效；英文/数字更接近 SF Pro，中文 fallback 系统 Noto Sans SC。
-- **动效/触感**：底部 tab 图标 spring 按压缩放 0.86（damping 0.55 / stiffness 720）+ `TextHandleMove` 触感、无 Material ripple；顶部圆钮、动作表、发送/麦克风有触感；输入栏两态 `animateContentSize` spring 动画。
-- **保留**：所有 v0.6 iOS Liquid Glass 布局、seed 常驻标记、五 tab、搜索/新聊天/关联设备/设置、Rust 桥自动启动/QR/收发/outbox/重试/ACK/AI/OTA 入口。
-- **验收**：`emulator-5558`（只读 `whaleness-clean` AVD, 1080×2400, 无网）`qa-whatsapp-ios-v070.ps1 -Fresh` → 34/34 通过、无 FATAL。`status=qr` 真实 QR 可见（161）。`aapt2`: code31/0.7.0-compose；同签名。
-- **模拟器事件**：5556 在首次 QA 第 28 条被另一个会话切到 `dev.dsh.webnative.debug`；未再占用它。5558 只读无网。5554 的 `linked=true`、中继 job/rev/forward 保持原样，没有重装/清数据 5554。
+- **键盘/窗口**：`MainActivity` manifest 加 `android:windowSoftInputMode="adjustResize"`。v0.7.0 未声明 → 部分 OEM 默认 `adjustPan` 把整窗上移（顶栏被推出、消息贴状态栏、输入栏悬在键盘上方）。保留 `enableEdgeToEdge()` + `imePadding()`；aapt2 确认 manifest `windowSoftInputMode=0x00000010`。
+- **发送即清空**：`sendDraft()` 点击发送立刻取文本并 `draft=""`，不等 `/api/send` 返回；失败仍进 outbox，成功仍 trackSent + 重拉 `/api/messages`；空白色草稿提交直接清空。
+- **输入态**：`submitComposer()` 统一 触感→`editing=false`→`focusManager.clearFocus(force=true)`→`keyboard?.hide()`→`onSend()`；发送按钮与 IME 共用；`KeyboardOptions(imeAction=ImeAction.Send)` + `KeyboardActions(onSend=…)`；空 draft 发送箭头 38% 透明。
+- **验证**：5558 上 `qa-whatsapp-ios-v071.ps1 -Fresh` → 34/34、无 FATAL；172 显示键盘态顶栏仍在、输入栏贴键盘；mock-bridge 成功发送专项：点按钮发送 → 气泡 `Phase 0 POC test reply` + 输入栏折叠+键盘关闭（183），重开空输入栏时头栏仍在（184），Gboard 发送 `IME send test` 成功（185），空编辑态 186 顶栏在屏内、输入栏贴键盘、箭头半透明。
+- **诚实限制**：修复前 v0.7.0 在本地 5558 AVD 没有触发 adjustPan（该环境默认已 resize），所以没有本地重现用户实机那种画面；修复为显式 adjustResize + 输入态加固，需用户装 v0.7.1 在原机确认。成功发送专项为 QA mock，不是真实 WhatsApp。
 
-## 新观察：5554 开始出现真实会话（非本轮发送）
+## 上一版：v0.7.0-compose (code 31) — 仍保留 Release
 
-- 在 v0.7.0 收尾复查 `http://127.0.0.1:18788/api/chats` 时，5554（v0.5.0 linked 实例）从 3 条 QA seed 变成 4 条，新增非 seed 会话 `ctomall-well`（`61496147103902@lid`，count=2）：
-  - fromMe=true，`Phase 0 POC test reply`，status=`read`；
-  - fromMe=false，`收到`。
-- 这是桥 API 返回的真实账号同步数据，不是 `/api/demo/seed`，也不是本会话在 v0.7.0 上发送的。它提供了真实历史/收发方向已开始工作的证据，但发送成功/ACK/断线重连仍需专门回归确认。
-- 5554 仍运行 v0.5.0；本轮没有升级它。v0.6.0/v0.7.0 尚未在 5554 的 linked 数据上运行。
+- Haze 1.7.3 真实背景模糊（`iosGlass` = shadow/clip/hazeEffect + sheen/edge 高光）；tabs 用 `tabHaze`，线程用 `threadHaze`；Android 12+ RenderEffect + 旧系统 fallbackTint。
+- Inter 可变字体（OFL，400/500/600/700）全壳生效；英文/数字更接近 SF Pro，中文 fallback 系统 Noto Sans SC。
+- 底栏图标 spring 按压缩放 0.86 + TextHandleMove 触感、无 Material ripple；顶部圆钮/动作表/发送/麦克风触感；输入栏 `animateContentSize` spring。
+- v0.7.0 的 34/34 QA 在 5558 通过（截图 148–165）；`docs/V0.7.0-LIQUID-GLASS.md`、`docs/QA-WHATSAPP-IOS-V070.md`。
+- 边界：真实模糊已实现，但**没有完整 AGSL 折射/色散 shader**；高光/描边自绘；无 SF Pro/苹方、灵动岛或系统手势。
 
-## 下一步 / 待用户输入
+## 5554 真实会话（非本轮发送）与当前模拟器
 
-1. **v0.7.0 已发布**（GitHub Release v0.7.0-compose/latest；APK + update.json 资产；main 已推送）。可用 `releases/latest/download/update.json` 验证。
-2. 若要继续：Haze 2.x 真玻璃折射/AGSL 需要升 Kotlin 2.4.21 + Compose 1.13，本轮没有冒险改依赖栈；也可做长列表/录屏对比、FPS/功耗、Android 8-11 降级实测、暗色模式、push/pop 共享元素、rubber-band 滚动与触感分级。
-3. 真实账号回归仍待做：5554 的 v0.5.0 linked 会话没有升级到 v0.6/v0.7；真实历史/发送/ACK/重连、AI key、OTA 实际升级、arm64 真机均未在本轮重测。5554 已出现真实会话 ctomall-well 的 2 条消息，见上一节。
+- 5554 仍为 **v0.5.0-compose linked=true / status=open**，本轮没有重装/清数据；`/api/chats` 仍 4 条：3 条 QA seed + 真实 `ctomall-well`（`61496147103902@lid`，count=2；fromMe `Phase 0 POC test reply` read + incoming `收到`）。
+- 这条真实消息不是本会话 v0.7.x 发送的；真实历史/ACK/重连未在 v0.7.1 上重验。
+- 5556 首次 QA 时被另一个会话切走，之后没有占用。5558 只读 AVD（whaleness-clean，1080×2400）为 QA 环境，验证结束已 `emu kill`；仅 5554 的 forward `18788` 保留。
+- QA 用 `/api/demo/seed`，5558 的 QR 未被扫；5554 的 linked 来自之前真实扫码，不是 v0.7.1 运行验证。
 
-## 不要误读
+## 下一步 / 待用户
 
-- v0.7.0 已发布为 latest；v0.6.0 仍保留在历史 Release。`update.json` 与 latest 一致。
-- 真实背景模糊 ≠ 完整 iOS 光学玻璃；没有 SF Pro/苹方/灵动岛/系统手势；无官方素材；关于页非官方声明仍在。
-- QA 用 `/api/demo/seed`，5558 的 QR 没被扫；5554 的 `linked=true` 是 v0.5.0 时扫码留下，不是 v0.7.0 真实运行验证。
-- 5558 的 Emulator 为只读临时实例，本轮结束已停止（见当前 job 状态），不会持久化用户数据。
+1. 用户把 v0.7.1 装到原机复测：键盘弹起时顶栏应保持固定，输入栏贴键盘；发送后输入栏立刻折叠；Gboard 发送键触发发送。若 OEM 仍 pan，请回传手机型号/系统版本/键盘状态。
+2. 若继续：Haze 2.x 真折射需升 Kotlin 2.4.21 + Compose 1.13（未冒险改依赖栈）；可做长列表/录屏对比、FPS/功耗、Android 8–11 降级、暗色模式、push/pop 共享元素与滚动回弹。
+3. 真实账号在 v0.7.x 上的历史/发送/ACK/重连、AI key、OTA 实际下载安装、arm64 真机均未测。

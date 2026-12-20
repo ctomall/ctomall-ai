@@ -2,19 +2,28 @@
 
 > **每一条询盘，都接得住。**
 >
-> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 原生聊天客户端；v0.7.0 加入真实背景模糊、Inter 字体与弹簧/触感反馈。
+> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 原生聊天客户端；v0.7.1 修复键盘弹起后的窗口平移/空输入栏残留（并沿用 v0.7.0 的真实背景模糊、Inter 字体与弹簧/触感反馈）。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
-![Ctomall AI v0.7.0 iOS Liquid Glass 真实背景模糊版聊天首页](screenshots/148-apk-v070-ios-inbox.png)
+![Ctomall AI v0.7.1 iOS Liquid Glass 聊天首页](screenshots/166-apk-v071-ios-inbox.png)
 
-## Android APK（v0.7.0-compose · Haze 真实背景模糊 + Inter 字体 + 弹簧/触感）
+## Android APK（v0.7.1-compose · 键盘/输入栏修复 + Haze 真实背景模糊 + Inter 字体 + 弹簧/触感）
 
-**下载**：[CtomallAI-v0.7.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.7.0-compose/CtomallAI-v0.7.0-compose.apk)（本地副本在 `release/CtomallAI-v0.7.0-compose.apk`；已发布 GitHub Release `v0.7.0-compose`，latest）
-**上一版**：[v0.6.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.6.0-compose) · [CtomallAI-v0.6.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.6.0-compose/CtomallAI-v0.6.0-compose.apk)
+**下载**：[CtomallAI-v0.7.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.7.1-compose/CtomallAI-v0.7.1-compose.apk)（本地副本在 `release/CtomallAI-v0.7.1-compose.apk`；已发布 GitHub Release `v0.7.1-compose`，latest）
+**上一版**：[v0.7.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.7.0-compose) · [CtomallAI-v0.7.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.7.0-compose/CtomallAI-v0.7.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.7.0-compose (31)` · Android 8.0+ · 33,637,576 bytes · SHA-256 `f98e76063483be363f83d5fb8816d3a129a0b8647c8b12ebf4e295da6cb9c5e7` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
+**版本**：`0.7.1-compose (32)` · Android 8.0+ · 33,637,600 bytes · SHA-256 `27c9b844e98c72211ea26d275757fe8e2b0aa69c874fcb090f32ddb48e7f6a1b` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
 
-**v0.7.0-compose：把 Liquid Glass 从「半透明近似」推进到「真实背景模糊」**
+**v0.7.1-compose：修复键盘弹起时整页被系统平移、空输入栏残留**
+
+- **根因**：`MainActivity` 未声明 `windowSoftInputMode`，部分 OEM/机型默认 `adjustPan` 把整窗上移，最上面浮动的 Haze 顶栏被推出屏幕，输入栏悬在键盘上方。现在 manifest 显式 `android:windowSoftInputMode="adjustResize"`，保留 `enableEdgeToEdge()` + `imePadding()`；系统缩小窗口，顶栏固定、输入栏贴键盘上沿。
+- **发送即收起**：点击绿色发送或 Gboard Send 时立刻取走并清空 draft、清除焦点并隐藏键盘（不再等 `/api/send` 返回）；失败仍走 outbox 待发，成功仍等 `/api/messages` 回写。`imeAction=Send` + `KeyboardActions` 让 Gboard 显示发送键；空草稿时发送箭头降到 38% 透明度。
+- **验证**：独立只读 AVD 5558 上 `qa-whatsapp-ios-v071.ps1 -Fresh` → **34/34 通过**，无 FATAL（166–182）。QA Mock 成功发送专项：点发送后输入栏立即折叠、键盘消失（183）；重开输入栏顶栏仍在（184）；Gboard Send 发送成功（185）；空编辑态见 [186](screenshots/186-apk-v071-ios-empty-keyboard.png)。`aapt2` 已确认 APK 是 code 32 / windowSoftInputMode=adjustResize。
+- **限制**：修复前 v0.7.0 在本地 AVD 未重现 adjustPan（系统默认已 resize），实机 `adjustPan` 画面由用户截图确认；v0.7.1 仍需用户装到原机确认。成功发送专项使用 `tools/mock-bridge.mjs`，不是 WhatsApp 真号；5554 的 v0.5.0 linked 实例始终未动。
+截图：[166 首页](screenshots/166-apk-v071-ios-inbox.png) · [172 键盘输入态](screenshots/172-apk-v071-ios-composer-typing.png) · [183 发送成功后收起](screenshots/183-apk-v071-ios-send-success.png) · [186 空编辑态（顶栏在屏内、输入栏贴键盘）](screenshots/186-apk-v071-ios-empty-keyboard.png) · 其余见 `screenshots/167…185-apk-v071-*`
+详情：[docs/V0.7.1-IME-FIX.md](docs/V0.7.1-IME-FIX.md) · QA：[docs/QA-WHATSAPP-IOS-V071.md](docs/QA-WHATSAPP-IOS-V071.md)
+
+### v0.7.0-compose（上一版）· 把 Liquid Glass 从「半透明近似」推进到「真实背景模糊」
 
 - **真实背景模糊**：接入 `dev.chrisbanes.haze:haze:1.7.3`；线程壁纸/聊天列表作为 `hazeSource`，浮动玻璃顶栏、姓名/视频胶囊、玻璃输入栏、无文字底栏用 `hazeEffect` 采样背后内容（Android 12+ 用 RenderEffect，旧系统走 `fallbackTint` 半透明降级）。不再是纯半透明色块。
 - **玻璃高光**：在模糊层上叠 `IosGlassSheen` 上缘白色高光、下缘反光与 `IosGlassEdge` 细渐变描边；保留 iOS 26 的悬浮胶囊与浮层构图。
@@ -22,7 +31,7 @@
 - **动效/触感**：底栏图标按压用 `spring(dampingRatio=0.55, stiffness=720)` 缩到 0.86 + `HapticFeedbackType.TextHandleMove`；顶部圆钮、动作表、输入发送/麦克风同样带触感；输入栏空态↔输入态用 `spring(dampingRatio=0.82, stiffness=560)` 的 `animateContentSize` 展开收起。
 - **保留 v0.6.0 的 iOS Liquid Glass 布局与全部桥接**：五图标浮动底栏、seed 来源常驻标注、绿色白字 outgoing、搜索/新聊天/关联设备/「我」设置、异步 outbox/重试/ACK 与 AI/OTA 入口不变。
 - **验收**：在独立只读 AVD `emulator-5558`（Android 16 x86_64，1080×2400）上 `qa-whatsapp-ios-v070.ps1 -Fresh` → **34/34 断言通过**，无 FATAL；截图 148–165。因为 `emulator-5556` 被另一个会话切走，未再占用；5554 的 linked=true 会话全程未动。
-- **边界**：真实背景模糊已实现，但**没有完整 AGSL 光学折射 shader**（玻璃高光/描边为自绘近似）；没有 SF Pro / 苹方、灵动岛或 iOS 系统手势；头像是自绘平色首字母/群组图标。已发布 GitHub Release `v0.7.0-compose` 并更新 `update.json` 为 latest。
+- **边界**：真实背景模糊已实现，但**没有完整 AGSL 光学折射 shader**（玻璃高光/描边为自绘近似）；没有 SF Pro / 苹方、灵动岛或 iOS 系统手势；头像是自绘平色首字母/群组图标。（v0.7.0 已发布，现为上一版；最新为 v0.7.1。）
 截图：[148 首页](screenshots/148-apk-v070-ios-inbox.png) · [152 线程](screenshots/152-apk-v070-ios-thread.png) · [154 输入态](screenshots/154-apk-v070-ios-composer-typing.png) · [165 玻璃细节](screenshots/165-apk-v070-ios-glass-detail.png)
 详情：[docs/V0.7.0-LIQUID-GLASS.md](docs/V0.7.0-LIQUID-GLASS.md) · QA：[docs/QA-WHATSAPP-IOS-V070.md](docs/QA-WHATSAPP-IOS-V070.md)
 
@@ -51,7 +60,7 @@
 
 ### Compose 预览 / 候选历史
 
-线上 latest 为 v0.7.0-compose（已发布）；此前线上主 OTA 到 v0.4.4-compose（v0.5.0 未发 Release）。早期独立预览与候选文档：
+线上 latest 为 v0.7.1-compose（已发布）；此前线上主 OTA 到 v0.4.4-compose（v0.5.0 未发 Release）。早期独立预览与候选文档：
 [v0.3.17 预览 QR](docs/V0.3.17-COMPOSE-QR.md) · [v0.4.0 candidate.2 迁移](docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md) · [候选 Release v0.4.0-compose-candidate.2](https://github.com/ctomall/ctomall-ai/releases/tag/v0.4.0-compose-candidate.2)
 
 **v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
@@ -88,7 +97,7 @@
 - **持久 outbox + 幂等 enqueue**：`/api/send` 失败后把消息写入本机 SQLite `outbox` 并保留草稿，不伪造已发送气泡；显示待发队列、尝试次数与最后错误。点「重试」会再次真实调用 `/api/send`，失败则 attempts+1 并保留；强杀重启后仍在；相同 jid+text 重复发送只保留一条 queued。截图：[38-apk-v031-list-outbox.png](screenshots/38-apk-v031-list-outbox.png) · [39-apk-v031-outbox.png](screenshots/39-apk-v031-outbox.png) · [40-apk-v031-outbox-retry.png](screenshots/40-apk-v031-outbox-retry.png) · [42-apk-v031-outbox-persisted.png](screenshots/42-apk-v031-outbox-persisted.png)。
 - **仍是未登录的真实边界**：`linked=false`，3 个会话是 `/api/demo/seed` 的桥内回放（阿哲 / 妈妈 / 设计组），不是真实 WhatsApp 消息；`/api/send` 只验证到 `not connected` 的失败与 outbox 留存，没有成功发送 / ACK / 历史同步 / 真实 AI。详见 [docs/V0.3.1-DOMAIN-STORE.md](docs/V0.3.1-DOMAIN-STORE.md) 与 [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md)。
 - **继承的真实桥能力**：APK 内 `libglassbridge.so`（arm64-v8a + x86_64）+ `BridgeService`；「连接真实 WhatsApp」页显示真实配对二维码 / 状态（v0.2 实测，截图 [31](screenshots/31-apk-v020-me-entry.png) · [32](screenshots/32-apk-v020-real-qr.png)）；主消息 tab 的 6 个演示会话与 AI 仍是演示数据。
-- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。当前 Latest 为 v0.7.0-compose（v0.6.0 发布前为 v0.4.4-compose）。
+- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。当前 Latest 为 v0.7.1-compose（v0.7.0 发布前为 v0.4.4-compose）。
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
 
 模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png) · [v0.3 我的页入口](screenshots/33-apk-v030-me-entry.png) · [桥内会话](screenshots/35-apk-v030-real-chats.png) · [v0.3.1 待发 outbox](screenshots/39-apk-v031-outbox.png) · [本地缓存回退](screenshots/41-apk-v031-local-cache.png) · [v0.3.2 单层顶部](screenshots/43-apk-v032-single-top.png) · [v0.3.3 read 映射](screenshots/46-apk-v033-ack-read.png)
@@ -98,7 +107,8 @@
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | [Release v0.7.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.7.0-compose) · [docs/V0.7.0-LIQUID-GLASS.md](docs/V0.7.0-LIQUID-GLASS.md) |
+| 安装 Android APK | [Release v0.7.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.7.1-compose) · [docs/V0.7.1-IME-FIX.md](docs/V0.7.1-IME-FIX.md) |
+| 看 v0.7.1 键盘/输入栏修复 | [docs/V0.7.1-IME-FIX.md](docs/V0.7.1-IME-FIX.md) · [docs/QA-WHATSAPP-IOS-V071.md](docs/QA-WHATSAPP-IOS-V071.md) |
 | 看 v0.7.0 真实背景模糊 / 字体 / 动效边界 | [docs/V0.7.0-LIQUID-GLASS.md](docs/V0.7.0-LIQUID-GLASS.md) · [docs/QA-WHATSAPP-IOS-V070.md](docs/QA-WHATSAPP-IOS-V070.md) |
 | 看 v0.6.0 iOS Liquid Glass 还原 / 验证边界 | [docs/V0.6.0-IOS-WHATSAPP.md](docs/V0.6.0-IOS-WHATSAPP.md) · [docs/QA-WHATSAPP-IOS-ANDROID.md](docs/QA-WHATSAPP-IOS-ANDROID.md) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
