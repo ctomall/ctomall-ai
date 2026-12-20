@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.8.16-compose · 2026-12-20 · 滚动性能修复（纯色首页底、Dock 滚动快路径）
+
+### Fixed / Performance
+- 发现 v0.8.15 滚动回退：同 5558 暖机复测 Jank 84.21%、FPS 16.8、p95 101ms（v0.8.5 历史 34.63%/27.0/57ms）。全屏径向光晕+渐变底、滚动中常驻 Dock 10dp/AI 8dp 阴影是主因（见 `docs/perf/v0815-warm`、`v0816-A/B/C/D`）。
+- 首页改回纯色 `IosBackground`；搜索/筛选/计数背景改不透明；滚动中 Dock 实色 `#FCFCFA`+无阴影，AI 按钮实色 `#F7A84A`+elevation 0；停止 400ms 恢复渐变/阴影；落槽 `graphicsLayer` 仅动画进行时创建。
+- **结果**：v0.8.16 暖机 Jank 52.05%、FPS 22.4、p95 73ms（Jank -32pp、FPS +5.6、p95 -28ms vs v0.8.15 暖机）；启动 skip 69–119，无新 ANR；仍低于 v0.8.5 27fps，不宣称≥28fps。
+- `versionCode 50` / `versionName 0.8.16-compose`；APK **33,703,140 bytes** / SHA-256 `72d108ae593cc34ce6361efa340697284a96c0656b7e00f6703d549c27017e15`。
+
+### Verification / Boundaries
+- 5558 `qa-whatsapp-ios-v0816.ps1 -Fresh` → **36/36**，无 FATAL（截图 730–748）；未重跑三组矩阵/TalkBack（仅背景/图层/阴影改动）。
+- 视觉取舍：首页从 v0.8.13 渐变光晕回到干净纯色底；AI 搜索胶囊/黑白筛选/圆角提示卡/渐变 Dock/线程页视觉/Dock 落槽动效保留。发布后 OTA 待补；5554 发布前 v0.8.15。
+- 原生 `glassbridge 0.2.0` 发送阻塞未变；v1.0.0 暂缓。
+
 ## v0.8.15-compose · 2026-12-20 · 线程页视觉 + UI Motion · Dock 落槽回弹
 
 ### Changed

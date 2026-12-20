@@ -1,9 +1,9 @@
 {
-    "versionCode":  49,
-    "versionName":  "0.8.15-compose",
+    "versionCode":  50,
+    "versionName":  "0.8.16-compose",
     "size":  33703140,
-    "sha256":  "2b1291c5a1fcafb8f44cf658f7825f1a2df7ed90dd57c24221325a130b42f6cf",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.15-compose/CtomallAI-v0.8.15-compose.apk",
-    "notes":  "# Ctomall AI v0.8.15-compose · 线程页视觉 + UI Motion Dock 落槽回弹\n\n- 线程页：在暖米色聊天底上加入柔和渐变与冷绿/暖色光晕，涂鸦纹理减淡；消息气泡增加细描边与很轻的纵向高光，待发送气泡同步。\n- UI Motion：按 ui-motion 的 NAV-03「弹球落槽」思路（库外推导，非原视频提示词），Dock 新选中的图标会从略小、略低处 spring 弹入落位并轻微回弹后停稳；仅动图标 transform，标签/布局/点击区不动，支持系统 animator=0 时静止。\n- 保留 v0.8.13 首页视觉改版、v0.8.12 真实账号名称防污染、v0.8.10 浅色 chrome 顶栏/输入栏。\n- 版本 0.8.15-compose · code 49；包名与签名不变；APK 33,703,140 bytes。5558 常规 QA 36/36；动效有默认/3倍慢速录屏证据。原生 glassbridge 发送阻塞仍在，v1.0.0 继续暂缓。",
-    "publishedAt":  "2026-12-20T15:24:11.908Z"
+    "sha256":  "72d108ae593cc34ce6361efa340697284a96c0656b7e00f6703d549c27017e15",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.16-compose/CtomallAI-v0.8.16-compose.apk",
+    "notes":  "# Ctomall AI v0.8.16-compose · 滚动性能修复\n\n- 发现 v0.8.15 全屏渐变/光晕背景和滚动中常驻 Dock/AI 阴影导致滚动回退：真实暖机复测（5558 SwiftShader）Jank 84.21%、FPS 16.8、p95 101ms；v0.8.5 历史为 34.63%/27.0/57ms。\n- 修复：首页回到干净纯色背景（移除高开销全屏渐变/光晕）；搜索/筛选背景不透明；滚动中 Dock 用实色且无阴影、AI 按钮实色且 elevation=0，停止 400ms 后恢复；Dock 落槽 graphicsLayer 仅在动画进行时创建。\n- 结果：v0.8.16 暖机 Jank 52.05%、FPS 22.4、p95 73ms（比 v0.8.15 暖机 Jank -32pp、FPS +5.6、p95 -28ms）；仍低于历史 27fps，未宣称达标。\n- 保留 v0.8.15 线程页视觉与 Dock 落槽回弹动效、v0.8.13 的 AI 搜索胶囊/黑白筛选/圆角提示卡/渐变 Dock 非滚动态。\n- 版本 0.8.16-compose · code 50；包名与签名不变；5558 常规 QA 36/36。原生 glassbridge 发送阻塞仍在，v1.0.0 继续暂缓。",
+    "publishedAt":  "2026-12-20T15:47:52.570Z"
 }

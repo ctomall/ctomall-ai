@@ -638,6 +638,7 @@ internal fun WhatsAppIosShell() {
                 IosBottomTabBar(
                     current = tab,
                     unreadTotal = unreadTotal,
+                    scrolling = chatsScrolling,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onPick = { picked ->
                         if (picked == "ai") push(IosOverlay.AiReview) else tab = picked
@@ -695,6 +696,7 @@ internal fun WhatsAppIosShell() {
 private fun IosBottomTabBar(
     current: String,
     unreadTotal: Int,
+    scrolling: Boolean = false,
     modifier: Modifier = Modifier,
     onPick: (String) -> Unit
 ) {
@@ -709,11 +711,14 @@ private fun IosBottomTabBar(
         CompositionLocalProvider(LocalIosPalette provides IosLightPalette) {
             Box(
                 Modifier.fillMaxWidth().height(72.dp)
-                    .shadow(10.dp, shape, clip = false)
+                    .then(if (scrolling) Modifier else Modifier.shadow(10.dp, shape, clip = false))
                     .clip(shape)
-                    .background(
-                        Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF6F8F4))),
-                        shape
+                    .then(
+                        if (scrolling) Modifier.background(Color(0xFFFCFCFA), shape)
+                        else Modifier.background(
+                            Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF6F8F4))),
+                            shape
+                        )
                     )
                     .border(0.8.dp, Color(0xEEFFFFFF), shape)
             )
@@ -723,7 +728,7 @@ private fun IosBottomTabBar(
             ) {
                 IosTabItem(current, "chats", "聊天", Icons.Outlined.ChatBubbleOutline, Icons.Filled.Chat, onPick, badge = unreadTotal)
                 IosTabItem(current, "calls", "通话", Icons.Outlined.Call, Icons.Filled.Call, onPick)
-                IosAiDockItem(onClick = { onPick("ai") })
+                IosAiDockItem(scrolling = scrolling, onClick = { onPick("ai") })
                 IosTabItem(current, "contacts", "联系人", Icons.Outlined.PeopleOutline, Icons.Filled.People, onPick)
                 IosTabItem(current, "settings", "我", Icons.Outlined.PersonOutline, Icons.Filled.Person, onPick)
             }
@@ -799,10 +804,11 @@ private fun RowScope.IosTabItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }
         ) {
+            val settleActive = selected && motionScale > 0f && settle.value != 1f
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.graphicsLayer {
-                    if (selected && motionScale > 0f) {
+                modifier = if (settleActive) {
+                    Modifier.graphicsLayer {
                         val progress = settle.value
                         val settleScale =
                             IosDockMotionSpec.settleStartScale +
@@ -812,7 +818,7 @@ private fun RowScope.IosTabItem(
                         translationY =
                             IosDockMotionSpec.settleLiftDp.dp.toPx() * (1f - progress)
                     }
-                }
+                } else Modifier
             ) {
                 Icon(
                     if (selected) iconFilled else iconOutlined,
@@ -851,7 +857,7 @@ private fun RowScope.IosTabItem(
 }
 
 @Composable
-private fun RowScope.IosAiDockItem(onClick: () -> Unit) {
+private fun RowScope.IosAiDockItem(scrolling: Boolean = false, onClick: () -> Unit) {
     val motionScale = LocalIosMotionScale.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -870,15 +876,18 @@ private fun RowScope.IosAiDockItem(onClick: () -> Unit) {
             shape = CircleShape,
             color = Color.Transparent,
             tonalElevation = 0.dp,
-            shadowElevation = 8.dp,
+            shadowElevation = if (scrolling) 0.dp else 8.dp,
             border = BorderStroke(1.dp, Color(0x66FFFFFF)),
             modifier = Modifier.size(56.dp).offset(y = (-13).dp)
                 .graphicsLayer { scaleX = scale; scaleY = scale }
         ) {
             Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(listOf(Color(0xFFFFC26C), Color(0xFFF29A3C))),
-                    CircleShape
+                Modifier.fillMaxSize().then(
+                    if (scrolling) Modifier.background(Color(0xFFF7A84A), CircleShape)
+                    else Modifier.background(
+                        Brush.verticalGradient(listOf(Color(0xFFFFC26C), Color(0xFFF29A3C))),
+                        CircleShape
+                    )
                 ),
                 contentAlignment = Alignment.Center
             ) {
@@ -920,8 +929,6 @@ private fun IosCircleButton(
 private fun Modifier.iosHomeBackdrop(): Modifier {
     val top = IosBackground
     val bottom = IosGrouped
-    val greenGlow = IosGreen.copy(alpha = 0.095f)
-    val warmGlow = IosAmberInk.copy(alpha = 0.075f)
     return drawBehind {
         drawRect(
             brush = Brush.verticalGradient(
@@ -929,28 +936,6 @@ private fun Modifier.iosHomeBackdrop(): Modifier {
                 startY = 0f,
                 endY = size.height
             )
-        )
-        val greenCenter = Offset(size.width * 0.94f, size.height * 0.06f)
-        val greenRadius = size.width * 0.86f
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(greenGlow, greenGlow.copy(alpha = 0f)),
-                center = greenCenter,
-                radius = greenRadius
-            ),
-            radius = greenRadius,
-            center = greenCenter
-        )
-        val warmCenter = Offset(size.width * 0.08f, size.height * 0.56f)
-        val warmRadius = size.width * 0.92f
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(warmGlow, warmGlow.copy(alpha = 0f)),
-                center = warmCenter,
-                radius = warmRadius
-            ),
-            radius = warmRadius,
-            center = warmCenter
         )
     }
 }
@@ -1005,7 +990,7 @@ private fun IosChatsHome(
     val showCache = snap?.fromCache == true
     val showMock = snap?.mock == true
 
-    Box(Modifier.fillMaxSize().iosHomeBackdrop()) {
+    Box(Modifier.fillMaxSize().background(IosBackground)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).height(46.dp),
@@ -1035,7 +1020,7 @@ private fun IosChatsHome(
             }
             Surface(
                 onClick = onSearch, shape = RoundedCornerShape(22.dp),
-                color = IosBackground.copy(alpha = 0.92f),
+                color = IosBackground,
                 border = BorderStroke(0.8.dp, IosSeparator.copy(alpha = 0.55f)),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(44.dp)
                     .semantics { role = Role.Button }
@@ -1074,7 +1059,7 @@ private fun IosChatsHome(
                             role = Role.Button
                         },
                         shape = RoundedCornerShape(50),
-                        color = if (selected) IosInk else IosBackground.copy(alpha = 0.72f),
+                        color = if (selected) IosInk else IosBackground,
                         border = if (selected) null else BorderStroke(0.8.dp, IosSeparator.copy(alpha = 0.55f))
                     ) {
                         Text(
@@ -1088,7 +1073,7 @@ private fun IosChatsHome(
                 Spacer(Modifier.weight(1f))
                 Surface(
                     onClick = { filterSheetOpen = true },
-                    shape = RoundedCornerShape(50), color = IosBackground.copy(alpha = 0.72f),
+                    shape = RoundedCornerShape(50), color = IosBackground,
                     border = BorderStroke(0.8.dp, IosSeparator.copy(alpha = 0.55f)),
                     modifier = Modifier.semantics { role = Role.Button }
                 ) {
