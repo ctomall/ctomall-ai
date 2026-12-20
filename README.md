@@ -9,8 +9,8 @@
 
 ## Android APK（v0.6.0-compose · Android 原生 Compose × iOS 版 WhatsApp Liquid Glass 还原）
 
-**本地产物**：`release/CtomallAI-v0.6.0-compose.apk`（本轮**未发布 GitHub Release**；该目录在 gitignore 中）
-**仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
+**下载**：[CtomallAI-v0.6.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.6.0-compose/CtomallAI-v0.6.0-compose.apk)（本地副本在 `release/CtomallAI-v0.6.0-compose.apk`；已发布 GitHub Release `v0.6.0-compose`，latest）
+**仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`0.6.0-compose (30)` · Android 8.0+ · 33,102,976 bytes · SHA-256 `63988d4cbfed3708e1decb2484a97094facdbf2e179d4843ed3c228cbeeab3cb` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
 
 **v0.6.0-compose：修正参考图后，用 Android 原生 Compose 还原最新 iOS 版 WhatsApp**
@@ -44,7 +44,7 @@
 
 ### Compose 预览 / 候选历史
 
-此前线上主 OTA 到 v0.4.4-compose（v0.5.0 本轮未发布）。早期独立预览与候选文档：
+v0.6.0-compose 已发布为 latest；此前线上主 OTA 到 v0.4.4-compose（v0.5.0 未发 Release）。早期独立预览与候选文档：
 [v0.3.17 预览 QR](docs/V0.3.17-COMPOSE-QR.md) · [v0.4.0 candidate.2 迁移](docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md) · [候选 Release v0.4.0-compose-candidate.2](https://github.com/ctomall/ctomall-ai/releases/tag/v0.4.0-compose-candidate.2)
 
 **v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
@@ -81,7 +81,7 @@
 - **持久 outbox + 幂等 enqueue**：`/api/send` 失败后把消息写入本机 SQLite `outbox` 并保留草稿，不伪造已发送气泡；显示待发队列、尝试次数与最后错误。点「重试」会再次真实调用 `/api/send`，失败则 attempts+1 并保留；强杀重启后仍在；相同 jid+text 重复发送只保留一条 queued。截图：[38-apk-v031-list-outbox.png](screenshots/38-apk-v031-list-outbox.png) · [39-apk-v031-outbox.png](screenshots/39-apk-v031-outbox.png) · [40-apk-v031-outbox-retry.png](screenshots/40-apk-v031-outbox-retry.png) · [42-apk-v031-outbox-persisted.png](screenshots/42-apk-v031-outbox-persisted.png)。
 - **仍是未登录的真实边界**：`linked=false`，3 个会话是 `/api/demo/seed` 的桥内回放（阿哲 / 妈妈 / 设计组），不是真实 WhatsApp 消息；`/api/send` 只验证到 `not connected` 的失败与 outbox 留存，没有成功发送 / ACK / 历史同步 / 真实 AI。详见 [docs/V0.3.1-DOMAIN-STORE.md](docs/V0.3.1-DOMAIN-STORE.md) 与 [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md)。
 - **继承的真实桥能力**：APK 内 `libglassbridge.so`（arm64-v8a + x86_64）+ `BridgeService`；「连接真实 WhatsApp」页显示真实配对二维码 / 状态（v0.2 实测，截图 [31](screenshots/31-apk-v020-me-entry.png) · [32](screenshots/32-apk-v020-real-qr.png)）；主消息 tab 的 6 个演示会话与 AI 仍是演示数据。
-- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。v0.5.0 发布前 Latest 是 v0.4.4-compose（v0.5.0 本轮未上传 Release）。
+- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。v0.6.0 发布前 Latest 是 v0.4.4-compose；当前 Latest 已是 v0.6.0-compose。
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
 
 模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png) · [v0.3 我的页入口](screenshots/33-apk-v030-me-entry.png) · [桥内会话](screenshots/35-apk-v030-real-chats.png) · [v0.3.1 待发 outbox](screenshots/39-apk-v031-outbox.png) · [本地缓存回退](screenshots/41-apk-v031-local-cache.png) · [v0.3.2 单层顶部](screenshots/43-apk-v032-single-top.png) · [v0.3.3 read 映射](screenshots/46-apk-v033-ack-read.png)
@@ -91,7 +91,7 @@
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | 本地产物 `release/CtomallAI-v0.6.0-compose.apk`（未发布 GitHub Release） · [docs/V0.6.0-IOS-WHATSAPP.md](docs/V0.6.0-IOS-WHATSAPP.md) |
+| 安装 Android APK | [Release v0.6.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.6.0-compose) · [docs/V0.6.0-IOS-WHATSAPP.md](docs/V0.6.0-IOS-WHATSAPP.md) |
 | 看 v0.6.0 iOS Liquid Glass 还原 / 验证边界 | [docs/V0.6.0-IOS-WHATSAPP.md](docs/V0.6.0-IOS-WHATSAPP.md) · [docs/QA-WHATSAPP-IOS-ANDROID.md](docs/QA-WHATSAPP-IOS-ANDROID.md) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |

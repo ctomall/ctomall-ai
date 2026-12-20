@@ -18,10 +18,15 @@
 - **不碰 5554**：保留 v0.5.0 真实扫码后的 linked 会话（`linked=true`、`status=open`、`me=256766432426:35@s.whatsapp.net`、截图 129/130）与中继；QA 的 `-Fresh` 只在 5556 清数据。
 - 文档：[docs/V0.6.0-IOS-WHATSAPP.md](docs/V0.6.0-IOS-WHATSAPP.md)、[docs/QA-WHATSAPP-IOS-ANDROID.md](docs/QA-WHATSAPP-IOS-ANDROID.md)。
 
+### Released
+- GitHub Release `v0.6.0-compose`（非 pre-release，latest）— 2026-12-20；资产 `CtomallAI-v0.6.0-compose.apk` + `update.json`。
+- latest 清单：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json> → versionCode 30 / versionName `0.6.0-compose` / size 33,102,976 / SHA-256 `63988d4c…ab3cb`。
+- main 已推送；5554 上 v0.5.0 linked 会话仍未升级，不代表设备已自动安装 v0.6.0。
+
 ### Boundaries
 - 高阶 iOS Liquid Glass 用半透明米白 + 白描边 + 阴影近似，非系统级实时背景模糊；无 SF Pro 字体/灵动岛/官方图标/壁纸/头像素材；头像平色首字母/群组图标。不是逐像素复制。
 - 2026-12-18 新聊天栏当时在 TestFlight 逐步放量，iOS 侧未升级用户可能看到前一个聊天栏。
-- 本轮 QA 用 `/api/demo/seed`，未完成真实历史同步/发送成功/ACK/重连；v0.5.0 仅证实扫码 linked=true。AI key/OTA/arm64 真机未重跑；未发 GitHub Release。
+- 本轮 QA 用 `/api/demo/seed`，未完成真实历史同步/发送成功/ACK/重连；v0.5.0 仅证实扫码 linked=true。AI key、App 内 OTA 实际下载安装、arm64 真机未重跑。
 
 ## v0.5.0-compose · 2026-12-20 · WhatsApp 风格界面 + Rust 桥冷启动接入
 
