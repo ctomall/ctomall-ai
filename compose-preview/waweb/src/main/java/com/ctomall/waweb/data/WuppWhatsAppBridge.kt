@@ -1,8 +1,10 @@
 package com.ctomall.waweb.data
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import com.wa.bridge.whatsbridge.Whatsbridge
+import java.io.File
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +53,7 @@ class WuppWhatsAppBridge(
             started = true
         }
         emit(BridgeEvent.ConnectionChanged(ConnectionState.Starting))
+        ensureSessionMigration()
         loadSeedIfPresent()
         withContext(Dispatchers.IO) {
             try {
@@ -184,6 +187,46 @@ class WuppWhatsAppBridge(
 
     private fun emit(event: BridgeEvent) {
         eventChannel.trySend(event)
+    }
+
+    /**
+     * Same-package upgrade path from the previous Ctomall client: its linked
+     * whatsapp-rust store is `wa_mobile.db`, while the MIT bridge opens
+     * `wa_rust.db` and needs an Android-companion profile file on first load.
+     */
+    private fun ensureSessionMigration() {
+        val dir = context.filesDir
+        val target = File(dir, "wa_rust.db")
+        if (target.exists() && target.length() > 0L) return
+        val legacy = File(dir, "wa_mobile.db")
+        if (!legacy.exists() || legacy.length() == 0L) return
+        runCatching {
+            legacy.copyTo(target, overwrite = true)
+            File(dir, "wa_rust.db-wal").delete()
+            File(dir, "wa_rust.db-shm").delete()
+            val cfg = File(dir, "android_companion_mode.json")
+            if (!cfg.exists()) {
+                val phoneId = File(dir, "phone_id").takeIf { it.exists() }
+                    ?.readText()?.trim()?.takeIf { it.isNotBlank() }
+                    ?: UUID.randomUUID().toString().replace("-", "")
+                val locale = Locale.getDefault()
+                val json = JSONObject()
+                    .put("enabled", true)
+                    .put("appVersion", JSONArray().put(2).put(26).put(48).put(5))
+                    .put("osVersion", Build.VERSION.RELEASE ?: "16")
+                    .put("osBuildNumber", Build.ID ?: "UP1A.231005.007")
+                    .put("manufacturer", Build.MANUFACTURER ?: "Google")
+                    .put("device", Build.MODEL ?: "Android")
+                    .put("deviceBoard", Build.BOARD ?: "")
+                    .put("phoneId", phoneId)
+                    .put("localeLanguage", locale.language.takeIf { it.length == 2 } ?: "en")
+                    .put("localeCountry", locale.country.takeIf { it.length == 2 } ?: "US")
+                    .put("mcc", "310")
+                    .put("mnc", "260")
+                cfg.writeText(json.toString())
+            }
+            Log.d(TAG, "migrated legacy wa_mobile.db to wa_rust.db + companion config")
+        }.onFailure { Log.w(TAG, "session migration failed: ${it.message}") }
     }
 
     private fun statusName(status: MessageStatus): String = when (status) {

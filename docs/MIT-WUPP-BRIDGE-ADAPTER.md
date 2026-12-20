@@ -47,3 +47,10 @@
 - 实测（5564，隔离）：发送 `Persist test 08-02` 后 cache 从 43 → 46 条（含两条协议 stub）；发现旧桥会给无正文 `MESSAGE_UPSERT {fromMe:true, body:""}`，之前会生成空白气泡。修复为文本 MVP 跳过空正文（`onMessage` 与 cache/seed 加载均跳过）。
 - 重启验证：重 build/install 后 force-stop 再启动 → `WuppBridge: cache loaded from=ctomall_cache_v1.json chats=7 messages=44`；首页 `ctomall-well` 行摘要 `Persist test 08-02 · 07:54`（seed 中本无此条），截图 `screenshots/waweb-persisted-round33.png`。说明新发消息在**进程重启后仍保留**；实时入站/回执的落盘逻辑同样已接入（尚未有真实对端入站/已读实测）。
 - 仍未完成：真实对方实时入站与 DELIVERED/READ、arm64（构建中）、真实新用户 QR 全流程、最终 UI 清理/QA/OTA/版本号。latest 仍 v0.8.17。
+
+## Round34：同包升级自动迁移（旧 wa_mobile.db → 新 MIT 桥）
+
+- `WuppWhatsAppBridge.ensureSessionMigration()`：若 `filesDir/wa_rust.db` 不存在但存在旧 v0.8.17 的 `wa_mobile.db`，自动复制为 `wa_rust.db`（清理旧 -wal/-shm）并生成 `android_companion_mode.json`（appVersion `[2,26,48,5]`、设备 Build 信息、旧 `phone_id` 或随机 UUID、locale/mcc/mnc）。`WebViewModel` 在 `wa_rust.db` **或** `wa_mobile.db` 存在时都选真实桥。
+- 实测（隔离 5564，全新安装）：只注入 `wa_mobile.db` + `phone_id` + `ctomall_seed_v1.json`（不提供 wa_rust.db/config）→ 日志 `migrated legacy wa_mobile.db to wa_rust.db + companion config`、`cache loaded from=ctomall_seed_v1.json chats=7 messages=43`、`ENGINE_READY`；真实 UI 显示 `ctomall-well` 等会话。生成的 companion config 294 bytes。
+- 该路径为后续以同包 `com.ctomall.ai` 升级/OTA 打基础：旧客户端数据无需重新扫码即可被新桥读取（仍需最终处理包名/签名/版本与 UI 清理）。
+- 5554 全程未变（v0.8.17 linked/open、6 会话/43 条消息）；5564 已关。arm64 构建仍在进行；最新发布仍 v0.8.17。

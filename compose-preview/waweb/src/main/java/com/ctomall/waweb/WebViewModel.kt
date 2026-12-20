@@ -11,7 +11,9 @@ import java.io.File
 
 class WebViewModel(application: Application) : AndroidViewModel(application) {
     private val bridge: WhatsAppBridge =
-        if (File(application.filesDir, "wa_rust.db").exists()) {
+        if (File(application.filesDir, "wa_rust.db").exists() ||
+            File(application.filesDir, "wa_mobile.db").exists()
+        ) {
             WuppWhatsAppBridge(application)
         } else {
             DemoWhatsAppBridge(viewModelScope)
