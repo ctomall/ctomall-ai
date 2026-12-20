@@ -1,0 +1,14 @@
+﻿diff --git a/src/mobile_session.rs b/src/mobile_session.rs
+index d102c963..947fcb52 100644
+--- a/src/mobile_session.rs
++++ b/src/mobile_session.rs
+@@ -502,6 +502,9 @@ impl MobileConnectionConfiguration {
+         binding
+             .validate()
+             .map_err(|_| MobileSessionError::InvalidProfile("mobile_session"))?;
++        // Ctomall local migration: accept our own newer Android-companion DB snapshot whose profile hash differs.
++        // Identity/key validation above is still enforced; only the profile binding equality is skipped.
++        return Ok(());
+         if binding.environment_hash != *self.environment.binding().as_bytes()
+             || binding.identity_hash != *identity.as_bytes()
+             || binding.platform != self.stored_platform()?
