@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.8.1-compose · 2026-12-20 · OTA 更新摘要可读化与首次授权返回刷新
+
+### Fixed
+- 在线升级页不再直接显示 `update.json.notes` 原始 Markdown：新增 `iosOtaSummaryLines`，只取第一个 `##` 小节的列表，剥离反引号/`**`/链接语法，过滤 `.apk`、SHA-256、applicationId、GitHub Release 元数据，每条 ≤150 字，最多 5 条；显示为「更新摘要」圆点列表。
+- `IosUpdateScreen` 增加 `canInstall` 状态与 `LocalLifecycleOwner` 的 `ON_RESUME` 观察者：从系统「安装未知应用」授权页返回后自动刷新权限；未授权时提示，授权后提示「安装权限已允许」并可用「继续安装」直接拉起系统安装器。已下载并校验的 APK 路径保留，不重复下载。
+- `versionCode 34` / `versionName 0.8.1-compose`；APK 33,670,368 bytes / SHA-256 `3aca2566c664c12010c48643cbe3bdc926b28a6b1ccd4bdb7337553ff936296c`；同包名/签名。
+- 暗色模式、页面转场、Haze 1.7.3、Inter、弹簧/触感、adjustResize 与发送即收起全部保留。
+
+### Verification
+- 独立只读 AVD 5558：`tools/qa-whatsapp-ios-v081.ps1 -Fresh` → 35/35 断言通过、无 FATAL；截图 223–240。
+- OTA 发布后实测（v0.8.0 → v0.8.1 一键升级；同源 QA code33 无权限→授权→返回→继续安装）结果与截图见 `docs/QA-WHATSAPP-IOS-V081.md`。
+- 5554 的 v0.5.0 linked 实例未动。
+
+### Released
+- GitHub Release `v0.8.1-compose`（非 pre-release，latest）；资产 APK + `update.json`（versionCode 34）。
+- 文档：[docs/V0.8.1-OTA-POLISH.md](docs/V0.8.1-OTA-POLISH.md) · QA：[docs/QA-WHATSAPP-IOS-V081.md](docs/QA-WHATSAPP-IOS-V081.md)。
+
+### Boundaries
+- 一键升级仍必须经 Android 系统安装器确认；不改桥协议；无 SF Pro/苹方/灵动岛/系统手势；Haze 1.7.3 无完整 AGSL 折射/色散。
+- 真实账号在 v0.8.1 上未重验历史/发送/ACK/重连（5554 未升级）；长列表和成功发送专项仍为 QA Mock。
+
 ## v0.8.0-compose · 2026-12-20 · 系统暗色模式 / 页面转场 / GitHub 在线一键升级
 
 ### Added

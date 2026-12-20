@@ -1,40 +1,41 @@
-# Ctomall AI · 当前状态 / 已发布（v0.8.0-compose，2026-12-20）
+# Ctomall AI · 当前状态 / 已发布（v0.8.1-compose，2026-12-20）
 
-> 当前 latest：**v0.8.0-compose (code 33)**；一步一版本：每版在独立 5558 完成 QA 与对应截图后发布 latest，并要求从 GitHub latest 完成在线升级实测。
-> 上一版 v0.7.1-compose（code 32）修复键盘 adjustPan / 发送即收起；v0.7.0（code 31）有 Haze 真实背景模糊、Inter、弹簧触感。
-> v0.5.0 的 5554 linked 会话本轮仍未重装/未清数据。
+> 当前 latest：**v0.8.1-compose (code 34)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
+> 上一版 v0.8.0（code 33）：系统暗色 / 页面转场 / GitHub 在线一键升级；v0.7.1：键盘 adjustResize + 发送即收起；v0.7.0：Haze 真实背景模糊 / Inter / 弹簧触感。
+> `5554` 的 v0.5.0 linked=true 实例全程未重装/未清数据。
 
 ## 当前最新发布
 
-- **v0.8.0-compose (code 33)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v0.8.0-compose.apk` · **33,670,368 bytes** · SHA-256 `c3aacc9e28e2baef728c07792db1494d9f336cb7a77a857d8f92bbeeb5faadd9`
-- GitHub Release：`v0.8.0-compose`（非 pre-release，latest）；`update.json` = versionCode 33 / size 33670368 / SHA `c3aacc…add9`。
-- 文档/QA：`docs/V0.8.0-DARK-TRANSITIONS-OTA.md`、`docs/QA-WHATSAPP-IOS-V080.md`、`tools/qa-whatsapp-ios-v080.ps1`。
-- 截图：light 187–204（`202` 在线升级，`203` 旧版诊断）；dark 205–211；长列表 Haze 212/213；OTA 截图见 QA 文档。
+- **v0.8.1-compose (code 34)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v0.8.1-compose.apk` · **33,670,368 bytes** · SHA-256 `3aca2566c664c12010c48643cbe3bdc926b28a6b1ccd4bdb7337553ff936296c`
+- GitHub Release：`v0.8.1-compose`（非 pre-release，latest）；`update.json` = versionCode 34 / size 33670368 / SHA `3aca2566…296c`。
+- 文档/QA：`docs/V0.8.1-OTA-POLISH.md`、`docs/QA-WHATSAPP-IOS-V081.md`、`tools/qa-whatsapp-ios-v081.ps1`；截图 light 223–240。
 
-## v0.8.0 本轮
+## v0.8.1（本轮）
 
-- **暗色模式**：`isSystemInDarkTheme()` + `IosPalette`/`LocalIosPalette`（iOS shell 全部页面，含玻璃 dark Haze、气泡、动作表、输入栏、空态）；`CtomallPalette`/`LocalCtomallPalette` + `darkColorScheme`（旧版 AI 审阅与诊断也暗色，Mint/Needs 告警卡已修）；状态栏/导航栏图标随主题。系统 `cmd uimode night yes/no` 切换重建；无应用内独立开关。截图 205–211。
-- **页面转场**：`AnimatedContent` + `navForward`：push 右进+淡入，pop 向右退+反向淡入，300ms；tab 瞬切；BackHandler/IME 修复保持。QA 的 push/pop 全程经转场无回归。
-- **GitHub 在线一键升级**：设置「更新、缓存与诊断」→ 新 `IosUpdateScreen`。自动检查 GitHub latest `update.json`；发现新版后点「一键升级」→ 下载 APK → SHA-256/大小校验 → 系统安装器；无未知来源权限则引导授权、返回后「继续安装」不重复下载；旧诊断由右上角「旧版诊断」/底部卡片进入。
-- **长列表 Haze 验证**：`tools/mock-bridge.mjs 8788 long` 生成 16 个 QA 长列表会话（+阿哲）；滚动后行文本穿到底部玻璃栏下被模糊（212 light / 213 dark）。全部是 QA Mock，不冒充真实消息。
-- **验证**：5558 上 light QA 35/35 通过、无 FATAL（187–204）；暗色 205–211；长列表 212/213；`aapt2` = code33/0.8.0-compose/签名同前、`windowSoftInputMode=adjustResize` 保留；5554 linked 未动。**OTA 实测**：v0.7.1 旧入口经 GitHub latest 下载 v0.8.0、SHA 校验后由 Android 安装器安装 code33（214–217）；新页用同源 QA-only code32 包，「一键升级」一次点击完成下载/校验/拉起系统安装器，安装 code33 后显示 latest（218–222）。首次未知来源权限在测试前用 appops 授予，其引导分支未自动化。
-- **边界**：无 SF Pro/苹方、无灵动岛/系统手势；Haze 1.7.3 无完整 AGSL 折射/色散；一键升级最终仍由 Android 系统安装器确认；真实账号 v0.8.0 历史/发送/ACK/重连未回归（5554 仍 v0.5.0 linked）；动态截图未录屏/FPS，无 arm64 真机与 Android 8–11 实测。
+- **OTA 更新摘要**：`iosOtaSummaryLines` 只取 notes 第一个 `##` 小节的列表项，去 Markdown / 去重复元数据（.apk、SHA-256、applicationId、GitHub Release）；每条 ≤150 字、最多 5 条，界面显示「更新摘要」圆点列表。不再直接显示 `m.notes.take(420)` 原始 Markdown。
+- **首次授权返回**：`IosUpdateScreen` 新增 `canInstall` + `LocalLifecycleOwner` ON_RESUME 观察者；无权限时提示并跳到系统「安装未知应用」设置；下载并 SHA 校验的 APK 路径保留；返回后自动刷新，显示「安装权限已允许」，点「继续安装」直接拉起系统安装器、不重复下载。
+- **保持**：GitHub latest 自动检查、一键升级（下载 → SHA-256/大小校验 → 系统安装器）、旧版诊断入口、系统暗色、页面转场、Haze 1.7.3、Inter、弹簧/触感、adjustResize 与发送即收起。
+- **验证**：5558 上 light QA 35/35 无 FATAL（223–240）；aapt2 = code 34 / 0.8.1-compose / 签名同前。发布后的 OTA 实测（v0.8.0 → v0.8.1 一键升级；QA-only code33 无权限→系统授权页→返回自动刷新→继续安装 → code34）见 QA V081 文档。
+- **边界**：一键升级仍必须由 Android 系统安装器确认；无 SF Pro/苹方/灵动岛/系统手势；Haze 1.7.3 无完整 AGSL 折射/色散；真实账号 v0.8.1 未重验（5554 未升级）；真实账号回归需用户明示授权。
 
-## 上一版：v0.7.1-compose (code 32) / v0.7.0-compose (code 31)
+## 长期路线（当前 timeline：tree-81d1cceb1b8d3020）
 
-- **v0.7.1**：`windowSoftInputMode=adjustResize` + 发送立即清 draft/焦点/键盘 + `imeAction=Send` + 空输入栏收缩；34/34 QA（166–182）；成功发送专项 183–186（QA Mock）。
-- **v0.7.0**：Haze 1.7.3 `iosGlass`（24dp blur / sheen / edge），tabs 用 `tabHaze`、线程用 `threadHaze`，Android 12+ RenderEffect / fallbackTint；Inter 可变字体（OFL）；底栏 spring 按压 0.86 + TextHandleMove 触感；`animateContentSize` 输入栏。34/34（148–165）。
-- 旧发布保留；线上 latest 已为 v0.8.0。
+1. **进行中/本轮**：v0.8.1 OTA 摘要 + 首次授权返回（实现/QA/发布/OTA 实测）。
+2. **下一项**：Haze 2.x 真玻璃折射升级评估（隔离 worktree；Kotlin 2.4.21/Compose 1.13 风险；可行 → v0.9.0 视觉里程碑，否则 go/no-go 记录）。
+3. **可访问性 / 动效**：font_scale 1.3 布局检查、TalkBack 语义、跟随系统 animator scale 减弱/关闭弹簧。
+4. **性能与耗电**：冷启动、长列表 Haze 帧时间、内存/耗电基线，必要时低端机关闭/降模糊。
+5. **真实账号端到端回归**：只有用户明确授权才可碰 linked 5554 或新配对；验证真实历史/接收/发送/ACK/断线重连，不与 QA Mock 混写。
+6. **v1.0.0 就绪**：功能冻结、完整 QA/截图/边界、从上一版 GitHub latest 一键升级实测到 v1.0.0，发布 latest。
 
-## 5554 真实账号 / 模拟器状态
+## 5554 / 模拟器
 
-- 5554 仍为 **v0.5.0 linked=true / status=open**；`/api/chats` 4 条：3 QA seed + 真实 `ctomall-well`（count=2：fromMe `Phase 0 POC test reply` read + incoming `收到`）。本轮未重装/清数据。
-- 5558 只读 AVD 是 QA 环境（whaleness-clean，1080×2400）；5556 未占用（其他会话使用）。任务结束由 `emu kill` 停止。
-- QA/demo 数据（seed、成功发送、长列表）均为 QA Mock；5558 未真实扫码。真实账号回归仍是待办。
+- 5554 仍是 **v0.5.0 linked=true / status=open**；最近一次查询 `/api/chats` 有 5 条（3 QA seed + 真实 `ctomall-well`、`Ctomall` 等），消息由外部真实活动增加，不是本会话发送。本轮未重装/未清数据/未升级它。
+- 5558 只读 AVD 是 QA 环境（whaleness-clean，1080×2400）；5556 留给其他会话。QA 用 `/api/demo/seed` 和 QA Mock；5558 未扫码登录。
+- 每版 QA 和截图均需区分 QA seed / QA Mock / 真实账号；不把 mock 结果说成真实 WhatsApp。
 
-## 下一步 / 待用户
+## 不要误读
 
-1. 用户原机确认 v0.7.1 的键盘修复，以及 v0.8.0 暗色外观、转场与一键升级（若 OEM 仍有问题回传型号/系统/键盘）。
-2. 可继续：Haze 2.x 真折射需升 Kotlin 2.4.21 + Compose 1.13（未冒险）；暗色自动/定时切换、共享元素/滑动手势、动态色/对比度、长列表帧率与功耗。
-3. 真实账号在 v0.8.0 上的历史/发送/ACK/重连、真实 AI key、arm64 真机、Android 8–11、OTA 实际安装结果按 QA 文档执行。
+- v0.8.1 已发布 latest；v0.8.0 / v0.7.1 等历史 Release 保留。`update.json` 与 latest 一致。
+- 一键升级不能静默安装；首次未知来源授权的系统设置界面因 OEM 而异。
+- 真实账号 v0.8.x 回归、真实 AI key、arm64 真机、Android 8–11、FPS/功耗未测。
