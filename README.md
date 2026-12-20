@@ -14,6 +14,8 @@
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`0.8.5-compose (39)` · Android 8.0+ · 33,686,752 bytes · SHA-256 `0dae4a0eab35404832ff49cbe8052518725b550a1ba6d6699d602a5e45e0e3e9` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
 
+> **v1.0.0 尚未发布**：当前 v0.8.5 是就绪候选；v0.8.5 上正常/大字体/减弱动效/暗色四套 35/35 已复跑通过。**真实账号端到端回归仍需用户明确授权**，且真机 GPU/耗电/旧 Android 未验证。详见 [docs/V1.0.0-READINESS.md](docs/V1.0.0-READINESS.md)。
+
 **v0.8.5-compose：滚动快路径（无 HazeEffect 节点、无阴影）**
 
 - **快路径**：`iosGlass` 在 `blurEnabled=false`（首页滚动中）时不再创建 `hazeEffect` 节点，也不画 `shadow(2.dp)`；只画 `clip + background(fallbackTint) + sheen + edge`。非滚动/其它页面仍用原 Haze16 + shadow；v0.8.4 的 `collectLatest` 400ms 去抖与移除 `hazeSource(tabHaze)` 保持不变，停止滚动 400ms 后恢复完整 Haze。

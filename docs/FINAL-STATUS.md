@@ -19,6 +19,10 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - GitHub Release：`v0.8.5-compose`（非 pre-release，latest）；`update.json` = versionCode 39 / size 33686752 / SHA `0dae4a0e…e0e3e9`。
 - 文档/QA：`docs/V0.8.5-PERF-SCROLL-FASTPATH.md`、`docs/QA-WHATSAPP-IOS-V085.md`、`tools/qa-whatsapp-ios-v085.ps1`、`tools/perf-whatsapp-ios-v085.ps1`；截图 370–387，原始数据 `docs/perf/v085-*`。
 
+## v1.0.0 就绪状态（2026-12-20）
+
+**尚未发布 v1.0.0**；当前 v0.8.5 是就绪候选。v0.8.5 最终 APK 上正常 / font_scale1.3 / animator0 / 暗色四套均为 **35/35**（`docs/a11y-eval/font13-v085/`、`reduced-motion-v085/`、`dark-v085/`，各 19 图）；语义树“聊天 selected + 2 条未读 / 筛选 checked”仍通过。真实账号端到端回归等待**用户明确授权**，5554 未动；真机 GPU/耗电/旧 Android/字号 1.5–2.0/TalkBack 逐句听写未验证。门槛与步骤见 [V1.0.0-READINESS.md](V1.0.0-READINESS.md)。授权后按 code40 / `1.0.0-compose` 准备最终发布与 v0.8.5→v1.0.0 OTA。
+
 ## v0.8.5（本轮）
 
 - **滚动快路径**：`iosGlass` 在 `blurEnabled=false`（首页滚动中）时不创建 `hazeEffect` 节点、不画 `shadow(2.dp)`；只 `clip + background(fallbackTint) + sheen + edge`。非滚动/其它页仍完整 Haze16 + shadow；v0.8.4 的 `collectLatest` 400ms 去抖 + 移除 `hazeSource(tabHaze)` 保持，停止 400ms 后恢复。
