@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.8.4-compose · 2026-12-20 · 第二轮性能优化：滚动感知 Haze 暂停
+
+### Changed
+- `iosGlass(..., blurEnabled = true)` 支持按需关闭 Haze 模糊；`IosBottomTabBar` 接收 `blurEnabled`。
+- `WhatsAppIosShell` 新增 `chatsScrolling`；`IosChatsHome` 使用 `rememberLazyListState` + `snapshotFlow { isScrollInProgress }.collectLatest`：滚动开始立即暂停底栏 blur 并移除 `hazeSource(tabHaze)`，停止滚动延迟 400ms 恢复；离开首页重置。默认其它页面/线程仍实时 Haze。
+- 滚动中底栏为 Haze fallbackTint 浅灰实色 + 原 sheen/edge；停止后恢复玻璃模糊。**这是刻意的性能 UX 取舍**，可回退 v0.8.3 的始终实时 Haze。
+- `versionCode 38` / `versionName 0.8.4-compose`；APK **33,686,752 bytes** / SHA-256 `3373f7e82eae1a6fd67cf28b4b89d41c205c1bd6cb154e0e33b2ab6c18be4b9a`；同签名/包名；沿用 v0.8.3 的 Haze16/noise0/expand=false/native IO 与 v0.8.2 大字体/TalkBack/减弱动效。
+
+### Verification
+- 同一 5558 SwiftShader AVD 三轮（F3/F3b/final）：长列表 Janky **41.62–47.75%**（v0.8.3 52.05–57.23%；v0.8.1 基线 59.41–60.62%），FPS **23.4–25.5**（v0.8.3 21.8–23.0），p50 44–46ms、p90 61ms、p95 65ms、p99 125–150ms；接近 no-blur 下限（40.32%/24 FPS）。仍未达到 60fps。
+- 启动 fresh/warm skip 85–105/79–102；fresh/warm maxDavey 1495–1907/≤1853ms；warm TotalTime 1578–1952ms（有波动，未宣称本轮改善启动）。无新 App ANR；/data/anr 仅 1 个旧的 GMS 广播超时。
+- 最终 APK：`qa-whatsapp-ios-v084.ps1 -Fresh` → **35/35**，无 FATAL（340–357）。未重跑 font13/anim0/TalkBack（逻辑未改）。
+- 发布后 GitHub latest OTA：见 QA V084（待发布后补）。
+
+### Boundaries
+- 只对首页聊天列表做滚动暂停；线程列表仍实时 Haze；未重跑三轮无障碍专项；SwiftShader 单一 AVD，不代表真机 GPU；Haze2 仍撤回。
+
 ## v0.8.3-compose · 2026-12-20 · 第一轮性能优化（启动 + Haze 成本收敛）
 
 ### Changed

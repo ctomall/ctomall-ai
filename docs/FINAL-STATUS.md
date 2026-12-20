@@ -1,10 +1,10 @@
-# Ctomall AI · 当前状态 / 已发布（v0.8.3-compose，2026-12-20）
+# Ctomall AI · 当前状态 / 已发布（v0.8.4-compose，2026-12-20）
 
-> 当前 latest：**v0.8.3-compose (code 37)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
-> 上一版 v0.8.2（code 36）：大字体/TalkBack/减弱动效；v0.8.1：OTA 摘要/首次授权返回；v0.8.0：暗色/转场/GitHub 一键升级；v0.7.x：Haze/Inter/键盘修复。
+> 当前 latest：**v0.8.4-compose (code 38)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
+> 上一版 v0.8.3（code 37）：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效；v0.8.1：OTA 摘要/授权返回；v0.8.0：暗色/转场/一键升级；v0.7.x：Haze/Inter/键盘修复。
 > `5554` 的 v0.5.0 linked=true 实例全程未重装/未清数据。
 
-> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release；当前 latest 为 v0.8.3。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
+> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release；当前 latest 为 v0.8.4。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
 
 ## 性能基线（2026-12-20，v0.8.1）
 
@@ -14,12 +14,19 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v0.8.3-compose (code 37)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v0.8.3-compose.apk` · **33,686,748 bytes** · SHA-256 `1bc3cd44e21fb75abf64968be3796b58e22fbf335f9ade3a2626eef053ffc817`
-- GitHub Release：`v0.8.3-compose`（非 pre-release，latest）；`update.json` = versionCode 37 / size 33686748 / SHA `1bc3cd44…c817`。
-- 文档/QA：`docs/V0.8.3-PERF-OPTIMIZATION.md`、`docs/QA-WHATSAPP-IOS-V083.md`、`tools/qa-whatsapp-ios-v083.ps1`、`tools/perf-whatsapp-ios-v083.ps1`；截图 310–327 + 长列表 328，原始数据 `docs/perf/v083-*`。
+- **v0.8.4-compose (code 38)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v0.8.4-compose.apk` · **33,686,752 bytes** · SHA-256 `3373f7e82eae1a6fd67cf28b4b89d41c205c1bd6cb154e0e33b2ab6c18be4b9a`
+- GitHub Release：`v0.8.4-compose`（非 pre-release，latest）；`update.json` = versionCode 38 / size 33686752 / SHA `3373f7e8…eb4b9a`。
+- 文档/QA：`docs/V0.8.4-PERF-SCROLL.md`、`docs/QA-WHATSAPP-IOS-V084.md`、`tools/qa-whatsapp-ios-v084.ps1`、`tools/perf-whatsapp-ios-v084.ps1`；截图 340–357，原始数据 `docs/perf/v084-*`。
 
-## v0.8.3（本轮）
+## v0.8.4（本轮）
+
+- **滚动感知 Haze 暂停**：`iosGlass(..., blurEnabled)`；`IosBottomTabBar` 接收开关；首页 `LazyListState.isScrollInProgress` + `collectLatest` 去抖 400ms；滚动开始即关闭底栏 Haze 模糊并移除 `hazeSource(tabHaze)`，停止 400ms 后恢复；离开首页/切 tab 重置。线程列表与其它页面仍实时 Haze。
+- **实测（三轮）**：长列表 Janky **41.62–47.75%**（v0.8.3 52.05–57.23%，v0.8.1 59.41–60.62%），FPS **23.4–25.5**，p50 44–46ms、p90 61ms、p95 65ms、p99 125–150ms；接近 no-blur 下限（40.32%/24 FPS），仍未达 60fps。启动与 v0.8.3 同档（fresh/warm skip 85–105/79–102，maxDavey ≤1907/≤1853ms；warm TotalTime 有波动），未宣称本轮改善启动。无新 App ANR；/data/anr 单个旧 GMS ANR 与本 App 无关。
+- **验证**：最终 APK `qa-whatsapp-ios-v084.ps1 -Fresh` → **35/35**，无 FATAL（340–357）；滚动暂停/恢复截图 `docs/perf/v084-expF3-scroll-paused.png` / `v084-expF3-settled.png`。未重跑 font13/anim0/TalkBack 专项（逻辑未改）。
+- **取舍/边界**：滚动中底栏暂停实时模糊（约 90% 不透明浅灰 fallback），停止后恢复；这是性能优先的刻意 UX 取舍，可回退 v0.8.3。只在首页长列表实现；真机 GPU/耗电未测；Haze2 仍撤回。
+
+## v0.8.3（上一版）
 
 - **Haze 成本收敛**：两套色板 `blurRadius 24→16dp`、`noiseFactor 0.035→0`；`hazeEffect { expandLayerBounds=false }`。保留 Haze1.7.3 真实模糊/sheen/edge；拒绝 inputScale0.75（更慢）、blur12（无额外改善）、关模糊（仅下限实验）。
 - **native 加载去主线程**：两个 UI shell 自动启动用 `withContext(Dispatchers.IO)` 初始化 `WaNative`；BridgeService 的 StoreKey/native start 保持在后台线程；日志确认 `.so` 在工作线程加载。

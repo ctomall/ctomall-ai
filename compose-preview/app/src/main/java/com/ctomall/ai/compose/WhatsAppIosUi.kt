@@ -135,6 +135,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -355,14 +356,17 @@ private val IosGlassEdge: Brush
     @Composable @ReadOnlyComposable get() = LocalIosPalette.current.edge
 
 @Composable
-private fun Modifier.iosGlass(hazeState: HazeState, shape: Shape): Modifier =
-    this.shadow(2.dp, shape, clip = false)
+private fun Modifier.iosGlass(hazeState: HazeState, shape: Shape, blurEnabled: Boolean = true): Modifier {
+    val blurAllowed = blurEnabled
+    return this.shadow(2.dp, shape, clip = false)
         .clip(shape)
         .hazeEffect(hazeState, style = IosGlassHaze) {
+            this.blurEnabled = blurAllowed
             expandLayerBounds = false
         }
         .background(IosGlassSheen, shape)
         .border(0.8.dp, IosGlassEdge, shape)
+}
 
 private val iosAvatarPalette = listOf(
     IosAvatarBlue, IosAvatarPurple, IosAvatarTeal, IosAvatarOrange, IosAvatarGreen, IosAvatarRose
@@ -488,6 +492,11 @@ internal fun WhatsAppIosShell() {
     var navForward by remember { mutableStateOf(true) }
     val top = stack.lastOrNull()
     val tabHaze = rememberHazeState()
+    var chatsScrolling by remember { mutableStateOf(false) }
+
+    LaunchedEffect(tab) {
+        if (tab != "chats") chatsScrolling = false
+    }
 
     LaunchedEffect(refreshTick) {
         loading = true
@@ -584,7 +593,8 @@ internal fun WhatsAppIosShell() {
     when (route) {
         null -> {
             Box(Modifier.fillMaxSize().background(IosBackground)) {
-                Box(Modifier.fillMaxSize().hazeSource(tabHaze)) {
+                val tabHazeSource = if (tab == "chats" && chatsScrolling) Modifier else Modifier.hazeSource(tabHaze)
+                Box(Modifier.fillMaxSize().then(tabHazeSource)) {
                     when (tab) {
                         "chats" -> IosChatsHome(
                             snapshot = snapshot,
@@ -598,7 +608,8 @@ internal fun WhatsAppIosShell() {
                             onUpdates = { tab = "updates" },
                             onBridge = { push(IosOverlay.BridgeSetup) },
                             onAi = { push(IosOverlay.AiReview) },
-                            onRefresh = { refreshTick += 1 }
+                            onRefresh = { refreshTick += 1 },
+                            onScrollChange = { chatsScrolling = it }
                         )
                         "updates" -> IosUpdatesScreen(onRefresh = { refreshTick += 1 })
                         "contacts" -> IosContactsScreen(onOpenBridge = { push(IosOverlay.BridgeSetup) })
@@ -617,6 +628,7 @@ internal fun WhatsAppIosShell() {
                     current = tab,
                     unreadTotal = unreadTotal,
                     hazeState = tabHaze,
+                    blurEnabled = !chatsScrolling,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onPick = { tab = it }
                 )
@@ -673,6 +685,7 @@ private fun IosBottomTabBar(
     current: String,
     unreadTotal: Int,
     hazeState: HazeState,
+    blurEnabled: Boolean = true,
     modifier: Modifier = Modifier,
     onPick: (String) -> Unit
 ) {
@@ -680,7 +693,7 @@ private fun IosBottomTabBar(
     Box(
         modifier = modifier.fillMaxWidth().padding(horizontal = 15.dp)
             .navigationBarsPadding().padding(bottom = 7.dp)
-            .iosGlass(hazeState, shape)
+            .iosGlass(hazeState, shape, blurEnabled = blurEnabled)
     ) {
         Row(
             Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 5.dp),
@@ -840,9 +853,24 @@ private fun IosChatsHome(
     onUpdates: () -> Unit,
     onBridge: () -> Unit,
     onAi: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onScrollChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val listState = rememberLazyListState()
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }.collectLatest { scrolling ->
+            if (scrolling) {
+                onScrollChange(true)
+            } else {
+                delay(400)
+                onScrollChange(false)
+            }
+        }
+    }
+    DisposableEffect(listState) {
+        onDispose { onScrollChange(false) }
+    }
     var sheetOpen by remember { mutableStateOf(false) }
     var filterSheetOpen by remember { mutableStateOf(false) }
     val snap = snapshot
@@ -986,7 +1014,7 @@ private fun IosChatsHome(
                         action = if (allChats.isEmpty()) "关联设备" else "查看全部",
                         onAction = if (allChats.isEmpty()) onBridge else { { onFilter("全部") } }
                     )
-                    else -> LazyColumn(Modifier.fillMaxSize()) {
+                    else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                         items(filtered, key = { it.first.jid }) { pair ->
                             IosChatRow(
                                 chat = pair.first, unread = pair.second,
