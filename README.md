@@ -20,7 +20,7 @@
 
 - **视觉**：首页柔和竖向渐变 + 右上冷绿/左侧暖色光晕；“聊天”23sp Bold；白玻璃圆角搜索框 + 绿色 `✨ AI` 胶囊（大字体不挤压）；选中筛选黑白胶囊；圆角 18dp 琥珀提示卡（闪光图标+胶囊按钮）；Dock 收窄到 84%、图标 25dp、白→浅雾渐变与 10dp 软阴影；中央 AI 按钮橙色渐变；线程页提示条同步。
 - **保留**：Dock 五栏与 AI 入口、浅色 chrome 顶栏/输入栏、真实账号名称防污染（`ctomall-well`）、未读/seed 语义。
-- **验证**：5558 `qa-whatsapp-ios-v0813.ps1 -Fresh` → **36/36**，无 FATAL（截图 630–648）；设计预览冒烟通过；font_scale 1.3 预览 `screenshots/623-apk-v0813-design-preview-font13.png` 无溢出。按用户要求本次不跑三组矩阵/性能，只做一次集中常规 QA；发布后 OTA 待补。5554 未装本轮候选，仍 v0.8.12 linked/open。
+- **验证**：5558 `qa-whatsapp-ios-v0813.ps1 -Fresh` → **36/36**，无 FATAL（截图 630–648）；设计预览冒烟通过；font_scale 1.3 预览 `screenshots/623-apk-v0813-design-preview-font13.png` 无溢出。按用户要求本次不跑三组矩阵/性能，只做一次集中常规 QA；**发布后 OTA 实测通过**：官方 v0.8.12 code46 → latest v0.8.13 code47 → 系统安装器 → 已是新版（650–653）。
 详情：[docs/QA-WHATSAPP-IOS-V0813.md](docs/QA-WHATSAPP-IOS-V0813.md)
 
 ### v0.8.12-compose（上一版）· 真实账号重连后多会话同名污染修复

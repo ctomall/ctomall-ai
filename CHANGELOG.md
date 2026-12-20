@@ -13,7 +13,7 @@
 ### Verification
 - 5558 `qa-whatsapp-ios-v0813.ps1 -Fresh` → **36/36**，无 FATAL（截图 630–648，20 张）；覆盖筛选/搜索/线程/输入/queued/状态/通话/联系人/我/设置/桥接/AI 入口/Dock 中央 AI/升级/诊断/新聊天。
 - 设计预览冒烟通过（筛选、线程加载、AI 中央按钮）；font_scale 1.3 预览 `screenshots/623-apk-v0813-design-preview-font13.png` 搜索栏/Dock/提示卡无溢出。
-- 按用户要求只做一次集中常规 QA：**未重跑** font13/animator=0/深色三组完整矩阵、性能基准、真机 TalkBack（v0.8.12 矩阵与 v0.8.5 性能为上一版参考）。5554 保持 v0.8.12 linked/open（未装本轮候选、未发送）。发布后 OTA 待补。
+- 按用户要求只做一次集中常规 QA：**未重跑** font13/animator=0/深色三组完整矩阵、性能基准、真机 TalkBack（v0.8.12 矩阵与 v0.8.5 性能为上一版参考）。**发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.12 code46 发现 `0.8.13-compose` code47 → 一键升级 → 系统安装器 → 安装为 code47 → 页面「已是最新版本 / latest: 0.8.13-compose · code 47」；截图 650–653，无 App ANR/FATAL。
 
 ### Boundaries
 - 本轮只改视觉样式与提示卡按钮实现；功能/数据/原生桥未动。黑白筛选、光晕背景、渐变 Dock/AI 钮是有意设计取舍，可按反馈在下一版调整。
