@@ -11,7 +11,7 @@
 - 5558 `qa-whatsapp-ios-v088.ps1 -Fresh` → **35/35**，无 FATAL（截图 460–477）；466 输入态验证：无白块、发送箭头正常、最后一条消息在键盘上方完整可见；失败 queued/重试/移除路径仍通过。
 - 5554（用户已有授权，保留数据、未发送新消息）：安装 v0.8.8 Success，14–18 秒 relink；首页/线程顶栏恢复 **ctomall-well**；输入框聚焦占位+麦克风正常、无白块、键盘弹出后滚到最新；5 会话/真实测试会话 9 条历史仍在，旧 unconfirmed 测试项仍标未确认。
 - 原生 `glassbridge 0.2.0` 发送阻塞不变（`/api/session/send` 404、`/api/send` `/api/quote` ok 无回写）；v1.0.0 继续暂缓。
-- 发布后 GitHub latest OTA：待发布后补。
+- **发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.7 code41 发现 `0.8.8-compose` code42 → 一键升级 → 系统安装器 → 安装为 code42 → 页面「已是最新版本 / latest: 0.8.8-compose · code 42」；截图 480–483，无 App ANR/FATAL。
 
 ### Boundaries
 - 名称恢复依赖旧名仍在本机名称记忆或 WAL 历史页；若 WAL 已被完全 checkpoint 且旧缓存已覆盖，只能显示“未命名会话”，不能凭空恢复；原生桥仍可能返回 null。

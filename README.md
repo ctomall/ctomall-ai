@@ -20,7 +20,7 @@
 
 - **真实联系人名称**：新增 `ChatNameMemory` 持久记忆可信名称；桥返回空名时先查记忆，再只读扫描本应用 `glass.db-wal` 的 SQLite record 历史页，优先取最早有效名（本机恢复 `ctomall-well`，不采用后续被原生污染的其他会话名）。`@lid` 空名不再回退成 `+lid数字`（显示“未命名会话”）；只读私有文件，不写原生 DB、不发消息。5554 首页/线程顶栏实测恢复 `ctomall-well`；限制：WAL 被完全 checkpoint 且无旧记忆时无法凭空恢复。
 - **编辑态输入栏**：`iosGlass(..., blurEnabled = !showEditor)`，编辑态走实色 fallback+sheen/edge（不再有 Haze 白色矩形），非编辑态仍 Haze；编辑态空草稿显示占位“输入消息”+麦克风，输入后变发送箭头；线程滚动监听 `composerEditing` 与 `WindowInsets.ime.getBottom()`，键盘展开后自动滚到最新消息（截图 466、5554 实测）。
-- **验证**：5558 `qa-whatsapp-ios-v088.ps1 -Fresh` → **35/35**，无 FATAL（460–477）；5554 保留数据安装 v0.8.8（未发送新消息），首页/线程顶栏 `ctomall-well`，输入栏无白块、键盘弹出后最后一条消息完整可见。native `glassbridge 0.2.0` 发送阻塞仍在，v1.0.0 继续暂缓。
+- **验证**：5558 `qa-whatsapp-ios-v088.ps1 -Fresh` → **35/35**，无 FATAL（460–477）；**发布后 OTA 实测通过**：官方 v0.8.7 code41 → latest v0.8.8 code42 → 系统安装器 → 已是新版（480–483）。5554 保留数据安装 v0.8.8（未发送新消息），首页/线程顶栏 `ctomall-well`，输入栏无白块、键盘弹出后最后一条消息完整可见。native `glassbridge 0.2.0` 发送阻塞仍在，v1.0.0 继续暂缓。
 详情：[docs/QA-WHATSAPP-IOS-V088.md](docs/QA-WHATSAPP-IOS-V088.md)
 
 ### v0.8.7-compose（上一版）· 发送未确认状态（ok ≠ 已送达）
