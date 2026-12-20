@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.8.17-compose · 2026-12-21 · UI Motion NAV-03 · 再点回顶 / 回到顶部圆钮
+
+### Added
+- 首页滚动离开顶部后，Dock 右上方显示黑色 ↑“回到顶部”圆钮（`IosCircleButton` 40dp，`background=IosInk`、`tint=IosBackground`，`end=18dp/bottom=104dp` + navigationBarsPadding）。
+- 点圆钮或再次点击 Dock 当前“聊天”tab（Shell `homeScrollTopTick` 信号）→ `listState.animateScrollToItem(0)` 平滑回顶；回顶后按钮消失；`animator_duration_scale=0` 时改用 `scrollToItem(0)` 瞬时。
+- 按 `ui-motion` NAV-03“再点回顶”库外推导（公开资料只有摘要，非原视频提示词）；解决真实账号中 LazyColumn 保持滚动锚点导致顶部新会话藏在视口上方的问题。未改列表数据/排序/筛选/Dock 五栏。
+- `versionCode 51` / `versionName 0.8.17-compose`；APK **33,703,136 bytes** / SHA-256 `d93ca6be18c70f5133555fd057131b65ba57eeb191733de662f9825536f3e51b`。
+
+### Verification
+- 长列表 mock 专项：初始无按钮→下滚出现（desc 回到顶部 bounds `[949,1980][1015,2046]`）→点圆钮回顶且消失→等 Dock 恢复标签后再点“聊天”也回顶→`animator=0` 0.7s 内瞬时回顶。录屏 `docs/motion/696-scroll-to-top-demo.mp4`，截图 760–762。
+- 常规 QA：**隔离 emulator-5560** 上 `qa-whatsapp-ios-v0817.ps1 -Serial emulator-5560 -ForwardPort 18790 -Fresh` → **36/36**，无 FATAL（770–788）。5558 首轮失败因并行任务安装 `com.ctomall.waweb` 占前台、非候选崩溃（crash buffer 空）；后续改用 5560，不碰并行任务/5558。
+- 未重跑三组矩阵/性能/TalkBack（按用户精简节奏）；发布后 OTA 待补；5554 发布前 v0.8.16。
+
+### Boundaries
+- 回顶动画中被手动拖动/快速连点未做压力测试（`animateScrollToItem` 默认可被新滚动取消）。
+- 原生 `glassbridge 0.2.0` 发送阻塞未变；v1.0.0 暂缓。
+
 ## v0.8.16-compose · 2026-12-20 · 滚动性能修复（纯色首页底、Dock 滚动快路径）
 
 ### Fixed / Performance
