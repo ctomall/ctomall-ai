@@ -699,7 +699,7 @@ private fun IosBottomTabBar(
 ) {
     val shape = RoundedCornerShape(34.dp)
     Box(
-        modifier = modifier.fillMaxWidth(0.87f)
+        modifier = modifier.fillMaxWidth(0.84f)
             .navigationBarsPadding().padding(bottom = 9.dp)
     ) {
         // The reference dock is a bright white floating capsule. Keep it light in
@@ -772,7 +772,7 @@ private fun RowScope.IosTabItem(
                     if (selected) iconFilled else iconOutlined,
                     contentDescription = null,
                     tint = if (selected) IosInk else IosMuted,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(25.dp)
                 )
                 if (badge > 0) {
                     Box(
@@ -967,8 +967,8 @@ private fun IosChatsHome(
             ) {
                 IosCircleButton(Icons.Outlined.MoreHoriz, "更多选项", size = 40) { sheetOpen = true }
                 Text(
-                    "聊天", color = IosInk, fontSize = 21.sp, fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.3).sp,
+                    "聊天", color = IosInk, fontSize = 23.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.4).sp,
                     textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
                 )
                 IosCircleButton(
@@ -997,8 +997,12 @@ private fun IosChatsHome(
                 Row(Modifier.fillMaxSize().padding(start = 13.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Search, contentDescription = "搜索", tint = IosSecondary, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("搜索或向 AI 提问", color = IosMuted, fontSize = 15.5.sp)
-                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "搜索或向 AI 提问", color = IosMuted, fontSize = 15.5.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(8.dp))
                     Surface(shape = RoundedCornerShape(50), color = IosGreenTint) {
                         Row(
                             Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
