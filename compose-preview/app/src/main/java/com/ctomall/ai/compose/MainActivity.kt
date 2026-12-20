@@ -229,7 +229,7 @@ private val demoChats = listOf(
     PreviewChat("demo:design", "设计组", "收到，我把稿子再顺一遍", 0L, 1)
 )
 
-private object BridgeApi {
+internal object BridgeApi {
     private fun getJson(path: String): JSONObject {
         val connection = URL("http://127.0.0.1:8788$path").openConnection() as HttpURLConnection
         connection.requestMethod = "GET"
@@ -374,79 +374,7 @@ private fun clock(ts: Long): String {
 
 @Composable
 private fun CtomallComposePreview() {
-    val context = LocalContext.current
-    val pendingDrafts = PreviewAiReceiptStore.list(context).count { it.decision == "pending" }
-    var tab by remember { mutableStateOf("chats") }
-    var selectedChat by remember { mutableStateOf<PreviewChat?>(null) }
-    var snapshot by remember { mutableStateOf<BridgeSnapshot?>(null) }
-    var loading by remember { mutableStateOf(true) }
-    var refreshKey by remember { mutableStateOf(0) }
-
-    LaunchedEffect(refreshKey) {
-        loading = true
-        snapshot = BridgeApi.loadSnapshot(context)
-        loading = false
-    }
-
-    LaunchedEffect(tab, snapshot?.online == true) {
-        if (tab != "me" || snapshot?.online != true) return@LaunchedEffect
-        while (true) {
-            delay(1600)
-            val latest = BridgeApi.loadSnapshot(context)
-            snapshot = latest
-            if (!latest.online) break
-        }
-    }
-
-    Scaffold(
-        containerColor = CtomallBg,
-        bottomBar = {
-            if (tab != "chats" || selectedChat == null) {
-                H5BottomDock(tab, pendingDrafts) { next ->
-                    tab = next
-                    if (next == "me") selectedChat = null
-                }
-            }
-        }
-    ) { inner ->
-        Box(Modifier.fillMaxSize().padding(inner)) {
-            when (tab) {
-                "chats" -> {
-                    val chat = selectedChat
-                    if (chat == null) {
-                        ChatListScreen(
-                            snapshot = snapshot,
-                            loading = loading,
-                            onRefresh = { refreshKey += 1 },
-                            onOpen = { selectedChat = it },
-                            onOpenAi = { tab = "ai" },
-                            onOpenProfile = { tab = "me"; selectedChat = null }
-                        )
-                    } else {
-                        ChatThreadScreen(
-                            chat = chat,
-                            onBack = { selectedChat = null },
-                            autoFlush = snapshot?.online == true && snapshot?.linked == true
-                        )
-                    }
-                }
-                "ai" -> AiPreviewScreen(
-                    snapshot = snapshot,
-                    selectedChat = selectedChat,
-                    onRefresh = { refreshKey += 1 }
-                )
-                "calls" -> H5PlaceholderScreen(
-                    "通话", "通话记录，\n还在迁入中。",
-                    "保留了原 H5 底部导航的位置；原生通话页尚未迁入，暂不伪造记录。"
-                )
-                "leads" -> H5PlaceholderScreen(
-                    "客户", "客户视图，\n还在迁入中。",
-                    "保留了原 H5 底部导航的位置；原生客户页尚未迁入，暂不伪造客户数据。"
-                )
-                else -> ProfileScreen(snapshot = snapshot, loading = loading, onRefresh = { refreshKey += 1 })
-            }
-        }
-    }
+    WhatsAppBridgeShell()
 }
 
 @Composable
@@ -1995,7 +1923,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             PreviewOtaCard()
             Text(
                 if (mainPackage)
-                    "边界：Compose 原生主客户端 v0.4.4-compose（同 com.ctomall.ai 包名与签名，code 28 > 0.3.6 code10；H5 搜索页 + 系统返回键 + 视觉还原）；未真实扫码登录 / 历史 / ACK；真实账号验证仍 blocked；QR 仅在 QA relay 下生成过（未扫码）；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
+                    "边界：Compose 原生主客户端 v0.5.0-compose（同 com.ctomall.ai 包名与签名，code 29；WhatsApp 风格聊天外壳 + 桥接配对流程 + 真实 QR / 消息 / 发送 / 回执）；未真实扫码登录 / 历史 / ACK；真实账号验证仍 blocked；QR 仅在 QA relay 下生成过（未扫码）；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
                 else
                     "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
@@ -2017,4 +1945,25 @@ private fun ProfileCard(title: String, value: String) {
             Text(value, color = CtomallInk, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
+}
+
+// The WhatsApp-style shell owns navigation. These bridges keep the existing
+// review desk and technical profile reachable without coupling them to the
+// old H5 navigation chrome.
+@Composable
+internal fun LegacyAiPreviewScreen(
+    snapshot: BridgeSnapshot?,
+    selectedChat: PreviewChat?,
+    onRefresh: () -> Unit
+) {
+    AiPreviewScreen(snapshot = snapshot, selectedChat = selectedChat, onRefresh = onRefresh)
+}
+
+@Composable
+internal fun LegacyProfileScreen(
+    snapshot: BridgeSnapshot?,
+    loading: Boolean,
+    onRefresh: () -> Unit
+) {
+    ProfileScreen(snapshot = snapshot, loading = loading, onRefresh = onRefresh)
 }

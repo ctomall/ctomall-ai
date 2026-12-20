@@ -1,9 +1,9 @@
 {
-  "versionCode": 28,
-  "versionName": "0.4.4-compose",
-  "size": 32872052,
-  "sha256": "db2f9fded44b29e06fd64d9077ee3d339f5f6b0942c1208a58efc9237af239b3",
-  "apkUrl": "https://github.com/ctomall/ctomall-ai/releases/download/v0.4.4-compose/CtomallAI-v0.4.4-compose.apk",
-  "notes": "# Ctomall AI v0.4.4-compose · H5 搜索页与系统返回键\n\n- `CtomallAI-v0.4.4-compose.apk` · 32,872,052 bytes\n- SHA-256 `db2f9fded44b29e06fd64d9077ee3d339f5f6b0942c1208a58efc9237af239b3`\n- applicationId `com.ctomall.ai` · versionCode 28 / versionName `0.4.4-compose` · label Ctomall AI\n- 同主 App RSA 3072 签名证书 `f6163de8…d6a78a3`；主 OTA latest。\n- 上一版 v0.4.3-compose code27；本轮把此前仅视觉的搜索 icon 接成 H5 风格搜索页 + 系统返回键。\n\n## 本轮改动\n\n- 消息首页搜索 icon 可点 → H5 风格搜索页：返回 icon + 圆角描边搜索框（placeholder「搜索会话和消息」）+ 分隔线 + 会话结果列表。\n- 本地内存过滤：name / lastText / jid 子串匹配（ignoreCase）；输入为空提示，输入无结果显示「没有匹配的会话或消息。」。\n- 系统返回键：搜索页 BackHandler → 回消息首页（键盘显示时第一次返回先收起键盘）；线程页 BackHandler → 回消息列表，不再退出 Activity。\n- 0.4.4-compose / code 28；Profile 边界文案同步。\n\n## 实测\n\n- v0.4.3 code27 → adb install -r code28 Success；cache 3 会话 / AI 配置保留。\n- 截图 105：点搜索 icon 后（空 query；placeholder / 返回 icon / 会话标题）；截图 106：输入 `8613912` 后 `1 个结果` 阿哲（输入 `861` 时是 2 个结果，两个 jid 都含 861）。\n- 系统返回：键盘先收，再返回退出搜索回首页；线程内系统返回回首页；无 crash。\n- aapt2: com.ctomall.ai / code28 / 0.4.4-compose；apksigner 同证书；logcat 无 FATAL；无 forward/reverse；force-stop；总截图 106。\n\n## 边界\n\n- 搜索仅当前已加载 chats 的 name / lastText / jid，不是全部历史全文；无 H5 的「消息 · N」独立结果区；搜索页仍显示底部 dock（H5 搜索页没有）。\n- 未重跑 AI 生成审批 / OTA / QR relay 全量回归（v0.4.3 已补 AI 草稿生成 + OTA 检查）；本轮测了搜索与系统返回。\n- 真实账号验证 / 真实 AI key 仍 blocked；linked=false；3 会话是旧 bridge seed；AI 仅 QA Mock。\n",
-  "publishedAt": "2026-12-20T02:43:07.488Z"
+    "versionCode":  29,
+    "versionName":  "0.5.0-compose",
+    "size":  32971904,
+    "sha256":  "71fc7f950435bba41df8bf62e1c3df90e78ccb5c57de834753cade43a6a10f57",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.5.0-compose/CtomallAI-v0.5.0-compose.apk",
+    "notes":  "# Ctomall AI v0.5.0-compose · WhatsApp 风格界面 + Rust 桥冷启动接入\n\n- `CtomallAI-v0.5.0-compose.apk` · 32,971,904 bytes\n- SHA-256 `71fc7f950435bba41df8bf62e1c3df90e78ccb5c57de834753cade43a6a10f57`（以本清单 sha256 字段为准）\n- applicationId `com.ctomall.ai` · versionCode 29 / versionName `0.5.0-compose` · label Ctomall AI；同主 App RSA 3072 签名。\n- **未发布草稿**：本轮未上传 GitHub Release。\n\n## 本轮改动\n\n- 主界面换成 WhatsApp 浅色风格：白色顶栏 + 搜索/更多、全部/未读/群组真实筛选、圆形头像/时间/未读 badge、FAB 新聊天、底部 聊天/更新/社群/通话 四 tab（浅绿胶囊选中）。\n- 线程：手绘浅米色涂鸦、白/浅绿气泡、日期条、单勾/灰双勾/蓝双勾；圆角输入栏；新消息自动滚底；发送失败显示琥珀待发气泡，可立即重试/移除，attempts+1 与自动退避时间；清空输入框，不伪造已发送。\n- whatsapp-rust 0.9.0（glassbridge 0.2.0）桥：冷启动自动启动；设置 → 关联设备显示真实 native 版本、在线/linked/status 与 `/api/qr.png` 轮询；沿用 session/chats/messages/send、缓存、outbox、ACK、AI 审阅、OTA/诊断入口。\n- 更新/社群/通话为诚实空态（桥无对应接口，不填演示数据）；自绘绿色自适应启动图标；非官方、与 Meta 无关联声明。\n- 验收：Android 16 x86_64 模拟器 `qa-whatsapp-android.ps1 -Fresh` → 41/41 断言通过，无 FATAL；截图 107–128。\n\n## 边界\n\n- linked=false；3 个会话来自 `/api/demo/seed`，不是真实 WhatsApp；未扫码，未验证真实历史/发送成功/ACK/重连/QR 生成；真实 AI key/OTA/arm64 真机未重跑。\n- 高保真界面还原，不是像素级/官方素材复制；不同 WhatsApp 版本样式可能不同。媒体/语音/通话/联系人/建聊未接入。",
+    "publishedAt":  "2026-12-20T04:29:40.712Z"
 }

@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.5.0-compose · 2026-12-20 · WhatsApp 风格界面 + Rust 桥冷启动接入
+
+### Changed
+- 新增 `WhatsAppBridgeUi.kt` 主壳；`CtomallComposePreview()` 改为 `WhatsAppBridgeShell()`。旧 AI 审阅、更新/诊断、OTA、Keystore、缓存、outbox 代码保留并从新菜单可达（`LegacyAiPreviewScreen` / `LegacyProfileScreen` wrapper）。
+- 聊天首页按 Android WhatsApp 浅色语言重做：纸白底、`WhatsApp` 顶栏 + 搜索/更多菜单；`全部 / 未读 / 群组` chips 真实生效；圆形渐变头像、时间、绿色未读 badge、FAB `新聊天`；底部四 tab `聊天 / 更新 / 社群 / 通话`，选中态浅绿胶囊。未读是本地 `WaSeenStore` 的 unseen 差值（不是官方未读数）；群组按 `@g.us`。
+- 线程：手绘浅米色涂鸦背景、白 incoming / 浅绿 outgoing 气泡、日期 chip、5/16dp 圆角；`/api/messages` 的 read → 蓝双勾、delivered → 灰双勾、其他 fromMe → 单勾；圆角输入栏（表情/附件/相机/语音/发送）；新内容自动滚底。
+- 失败/待发：`/api/send` 失败仍写 outbox，但输入框清空并显示琥珀色 `等待发送 · 点击重试或移除` 气泡；点击打开「立即重试 / 移除 / 关闭」对话框；重试 attempts+1、显示下次自动重试时间；成功回写才用 bridge 的 ACK 映射。保留 `linked=true` 时 15/30/60/120/300s 自动退避与 2s 线程轮询。
+- 桥接：冷启动若 8788 不可达且 `WaNative` 已加载，自动 `BridgeService.start()` 并延迟刷新；若 8788 已被其他服务（例如 QA Mock）占用则不抢占。更多 → 设置：显示 native 版本、在线/linked/status/会话数；关联设备页轮询 `/api/qr.png` 显示真实 QR；提供启动/刷新状态按钮。
+- 更新/社群/通话 tab 采用 WhatsApp 风格空状态并明确说明桥当前没有状态/社群/通话接口，不伪造数据。
+- 自绘绿色自适应启动图标（`mipmap-anydpi-v26/ic_launcher*.xml` & `ic_wa_launcher_foreground.xml`），替代默认 Android 图标。
+- `versionCode 29` / `versionName 0.5.0-compose`；APK 32,971,904 bytes，SHA-256 `71fc7f950435bba41df8bf62e1c3df90e78ccb5c57de834753cade43a6a10f57`；同 `com.ctomall.ai` 包名与 RSA 3072 签名。
+
+### Verification
+- `:app:assembleRelease -PcomposeMain=true` 成功；`adb install -r` 到 Android 16 x86_64 `emulator-5554` → Success。
+- 新增 `tools/qa-whatsapp-android.ps1`（UTF-8 BOM）。`-Fresh` 自动清模拟器数据、启动 App、等桥 `/api/session` settle 后注入 QA seed；**41/41 断言通过**，当前 App pid 无 `FATAL EXCEPTION`。覆盖筛选、未读清除、群组、线程、搜索、新聊天、设置、关联设备、AI/诊断、更新/社群/通话空态、`not connected` 失败 → 待发 → 重试 attempts=1 → 移除。
+- aapt2：`com.ctomall.ai` / code 29 / `0.5.0-compose` / label `Ctomall AI`；apksigner 证书 SHA-256 `f6163de8add6e07da70f95dd6f187d0ad96a2a81285f1825fb6cc1c91d6a78a3`。截图 107–128；无 `tools/_wa-*`/旧 `_current-*` 临时文件。
+- 记录见 [docs/V0.5.0-WHATSAPP-BRIDGE.md](docs/V0.5.0-WHATSAPP-BRIDGE.md) 与 [docs/QA-WHATSAPP-ANDROID.md](docs/QA-WHATSAPP-ANDROID.md)。
+
+### Boundaries
+- 高保真界面/交互还原，**不是像素级复制**；未使用官方字体/图标/壁纸，设置/关于页标注非官方、与 Meta 无关联。不同 WhatsApp 版本布局可能不同。
+- 未真实扫码：`linked=false`，3 会话来自 `/api/demo/seed`，不是真实 WhatsApp；本轮未重跑 QR relay 到 `hasQr`、真实历史同步、发送成功、ACK、重连；真实 AI key / GitHub OTA / arm64 真机未重测。
+- 更新/社群/通话、媒体、语音、联系人/建聊接口未接入；仅显示诚实空态/提示。`update.json` 是待发布草稿，**未推送 / 未发布 GitHub Release**。
+
 ## v0.4.4-compose · 2026-12-20 · H5 搜索页与系统返回键
 
 ### Changed

@@ -2,23 +2,31 @@
 
 > **每一条询盘，都接得住。**
 >
-> 基于 `whatsapp-rust` 协议桥、带 AI 辅助的 WhatsApp 业务手机 App 设计。
-> 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 截图与自动验收。
+> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 本机聊天客户端；v0.5.0 起主界面按 WhatsApp 的视觉与交互语言重做。
+> 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
-![Ctomall AI 首屏](screenshots/01-inbox.png)
+![Ctomall AI v0.5.0 WhatsApp 风格聊天首页](screenshots/107-apk-v050-wa-inbox.png)
 
-## Android APK（v0.4.4-compose · Compose 原生主客户端 · H5 搜索页 + 视觉还原）
+## Android APK（v0.5.0-compose · WhatsApp 风格界面 + 本机 whatsapp-rust 桥）
 
-**下载**：[CtomallAI-v0.4.4-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.4.4-compose/CtomallAI-v0.4.4-compose.apk)（本地构建产物在 `release/CtomallAI-v0.4.4-compose.apk`；该目录 gitignore，GitHub 下载请用 Release 资产）
+**本地产物**：`release/CtomallAI-v0.5.0-compose.apk`（本轮**未发布 GitHub Release**；该目录在 gitignore 中）
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.4.4-compose (28)` · Android 8.0+ · 32,872,052 bytes · SHA-256 `db2f9fded44b29e06fd64d9077ee3d339f5f6b0942c1208a58efc9237af239b3`
+**版本**：`0.5.0-compose (29)` · Android 8.0+ · 32,971,904 bytes · SHA-256 `71fc7f950435bba41df8bf62e1c3df90e78ccb5c57de834753cade43a6a10f57` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
 
-**v0.4.4-compose：H5 搜索页与系统返回键（搜索 icon 不再只是视觉）**
+**v0.5.0-compose：把 Ctomall 主壳换成 WhatsApp 风格，并让内嵌桥冷启动自动就绪**
 
-- 承接 H5 视觉还原：tokens / 悬浮 5-tab dock / hero 大标题 / chips / 渐变头像行 / 34sp 标题 / 账号卡 / 气泡 / 线程涂鸦 / AI pending badge / `查看 N 个会话` 滚动。
-- v0.4.4：消息首页搜索 icon 可点 → H5 风格搜索页（返回 icon + 圆角描边搜索框 + `会话` 结果计数 + 空/无结果提示）；按 name / lastText / jid 本地子串匹配（ignoreCase）。系统返回键现在在搜索页回消息首页（键盘显示时先收键盘）、线程页回消息列表，不再退出 Activity。截图 105–106。
-- 边界：搜索仅已加载 chats 的 name / lastText / jid，不是全部历史全文；无 H5「消息 · N」结果分区；搜索页仍显示 dock。未重跑 AI 生成审批 / OTA / QR 全量回归；真实账号验证 / 真实 AI key 仍 blocked（linked=false，3 会话为 seed，AI 仅 QA Mock）。
-截图：[105 搜索页空状态](screenshots/105-apk-v044-h5-search-empty.png) · [106 搜索结果](screenshots/106-apk-v044-h5-search-results.png) · 详情 [docs/V0.4.4-COMPOSE-H5-SEARCH.md](docs/V0.4.4-COMPOSE-H5-SEARCH.md)
+- **聊天首页**：纸白底 + `WhatsApp` 顶栏 + 搜索/更多菜单；`全部 / 未读 / 群组` chips 真正生效（未读按本客户端 unseen 计数，群组按 `@g.us`）；圆形渐变头像、时间、绿色未读数、FAB「新聊天」；底部四个 tab `聊天 / 更新 / 社群 / 通话`，选中态为浅绿胶囊。
+- **线程**：手绘浅米色涂鸦背景、白 incoming / 浅绿 outgoing 气泡、日期条、圆角输入栏、表情/附件/相机/语音入口；单勾 / 灰双勾 / 蓝双勾只映射桥返回的 status；发送失败不伪造已发送，而是琥珀待发气泡 → 点开可重试/移除、attempts 递增、退避时间显示；新消息/待发气泡自动滚底。
+- **Rust 桥接入**：冷启动若 8788 空闲且 `WaNative` 已加载，自动 `BridgeService.start()`；更多 → 设置 → 关联设备 显示真实 `glassbridge 0.2.0 (android x86_64)`、桥在线/linked/status 与二维码轮询；保留 `/api/session`、`/api/chats`、`/api/messages`、`/api/send`、缓存、outbox、ACK、AI 审阅、诊断/OTA 入口；`network_security_config` 仍只允许回环明文。
+- **诚实未接**：更新/社群/通话为空状态并写明桥未提供对应接口；新建陌生对话、媒体、语音、通话均不伪造数据。设置与关于页注明非官方、与 Meta 无关联，未复制官方字体/图标/壁纸。
+- **验收**：Android 16 x86_64 模拟器 `emulator-5554` 上 `qa-whatsapp-android.ps1 -Fresh` → **41/41 断言通过**，当前 App 进程无 FATAL；截图 107–128。详情 [docs/V0.5.0-WHATSAPP-BRIDGE.md](docs/V0.5.0-WHATSAPP-BRIDGE.md) · [docs/QA-WHATSAPP-ANDROID.md](docs/QA-WHATSAPP-ANDROID.md)。
+- **边界**：`linked=false`，3 个会话是 `/api/demo/seed`（不是真实 WhatsApp 消息）；本轮没扫码，真实历史/发送成功/ACK/重连仍待测试号。**高保真界面还原，不是像素级复制**；不同 WhatsApp 版本样式可能不同。
+截图：[107 聊天首页](screenshots/107-apk-v050-wa-inbox.png) · [115 线程](screenshots/115-apk-v050-wa-thread-online.png) · [120 发送失败待发](screenshots/120-apk-v050-wa-failed-clear.png) · [121 设置](screenshots/121-apk-v050-wa-settings.png) · [112 关联设备](screenshots/112-apk-v050-wa-bridge-setup.png)
+
+### 上一版：v0.4.4-compose · H5 搜索页与系统返回键
+
+- 在 H5 视觉还原基础上，把消息首页搜索 icon 接成可用的 H5 风格搜索页；返回键处理键盘、搜索、线程；截图 105–106。
+- 详情 [docs/V0.4.4-COMPOSE-H5-SEARCH.md](docs/V0.4.4-COMPOSE-H5-SEARCH.md)
 
 ### 上一版（WebView）：v0.3.6 · whatsapp-rust 0.9.0 升级
 
@@ -30,7 +38,7 @@
 
 ### Compose 预览 / 候选历史
 
-主 OTA 已是 v0.4.0-compose。早期独立预览与候选文档：
+此前线上主 OTA 到 v0.4.4-compose（v0.5.0 本轮未发布）。早期独立预览与候选文档：
 [v0.3.17 预览 QR](docs/V0.3.17-COMPOSE-QR.md) · [v0.4.0 candidate.2 迁移](docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md) · [候选 Release v0.4.0-compose-candidate.2](https://github.com/ctomall/ctomall-ai/releases/tag/v0.4.0-compose-candidate.2)
 
 **v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
@@ -67,7 +75,7 @@
 - **持久 outbox + 幂等 enqueue**：`/api/send` 失败后把消息写入本机 SQLite `outbox` 并保留草稿，不伪造已发送气泡；显示待发队列、尝试次数与最后错误。点「重试」会再次真实调用 `/api/send`，失败则 attempts+1 并保留；强杀重启后仍在；相同 jid+text 重复发送只保留一条 queued。截图：[38-apk-v031-list-outbox.png](screenshots/38-apk-v031-list-outbox.png) · [39-apk-v031-outbox.png](screenshots/39-apk-v031-outbox.png) · [40-apk-v031-outbox-retry.png](screenshots/40-apk-v031-outbox-retry.png) · [42-apk-v031-outbox-persisted.png](screenshots/42-apk-v031-outbox-persisted.png)。
 - **仍是未登录的真实边界**：`linked=false`，3 个会话是 `/api/demo/seed` 的桥内回放（阿哲 / 妈妈 / 设计组），不是真实 WhatsApp 消息；`/api/send` 只验证到 `not connected` 的失败与 outbox 留存，没有成功发送 / ACK / 历史同步 / 真实 AI。详见 [docs/V0.3.1-DOMAIN-STORE.md](docs/V0.3.1-DOMAIN-STORE.md) 与 [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md)。
 - **继承的真实桥能力**：APK 内 `libglassbridge.so`（arm64-v8a + x86_64）+ `BridgeService`；「连接真实 WhatsApp」页显示真实配对二维码 / 状态（v0.2 实测，截图 [31](screenshots/31-apk-v020-me-entry.png) · [32](screenshots/32-apk-v020-real-qr.png)）；主消息 tab 的 6 个演示会话与 AI 仍是演示数据。
-- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。现在 Latest 是 v0.4.4-compose。
+- **GitHub OTA**：启动自动检查 +「我的 → 检查更新」→ 立即更新 → 下载 → SHA-256 校验 → 系统安装器；v0.1.0 → 临时 v0.1.1 已完整实测。v0.5.0 发布前 Latest 是 v0.4.4-compose（v0.5.0 本轮未上传 Release）。
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
 
 模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png) · [v0.3 我的页入口](screenshots/33-apk-v030-me-entry.png) · [桥内会话](screenshots/35-apk-v030-real-chats.png) · [v0.3.1 待发 outbox](screenshots/39-apk-v031-outbox.png) · [本地缓存回退](screenshots/41-apk-v031-local-cache.png) · [v0.3.2 单层顶部](screenshots/43-apk-v032-single-top.png) · [v0.3.3 read 映射](screenshots/46-apk-v033-ack-read.png)
@@ -77,8 +85,8 @@
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | [docs/ANDROID.md](docs/ANDROID.md) · [Release v0.4.4-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.4.4-compose) |
-| 看 Compose 主客户端发布说明 / 验证边界 | [docs/V0.4.0-COMPOSE-RELEASE.md](docs/V0.4.0-COMPOSE-RELEASE.md) |
+| 安装 Android APK | 本地产物 `release/CtomallAI-v0.5.0-compose.apk`（未发布 GitHub Release） · [docs/V0.5.0-WHATSAPP-BRIDGE.md](docs/V0.5.0-WHATSAPP-BRIDGE.md) |
+| 看 v0.5.0 WhatsApp 外壳 / 桥接 / 验证边界 | [docs/V0.5.0-WHATSAPP-BRIDGE.md](docs/V0.5.0-WHATSAPP-BRIDGE.md) · [docs/QA-WHATSAPP-ANDROID.md](docs/QA-WHATSAPP-ANDROID.md) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
