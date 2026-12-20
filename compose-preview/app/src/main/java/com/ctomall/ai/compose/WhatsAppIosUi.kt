@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -84,6 +86,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
@@ -91,6 +94,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -1693,19 +1697,25 @@ private fun IosThreadScreen(
 
     fun sendDraft() {
         val text = draft.trim()
-        if (text.isEmpty() || sending) return
+        if (sending) return
+        if (text.isEmpty()) {
+            draft = ""
+            return
+        }
+        // Clear the composer at tap time, not after /api/send returns. This
+        // keeps the IME's final commit or a slow bridge from leaving an empty
+        // two-row editor stuck open after a real send.
+        draft = ""
         sending = true
         notice = ""
         scope.launch {
             val result = BridgeApi.sendMessage(chat.jid, text)
             if (result.ok) {
-                if (draft.trim() == text) draft = ""
                 OutboxStore.trackSent(context, chat.jid, text)
                 refreshOutbox()
                 notice = "已交给本机桥发送。等待 /api/messages 回写；回执以桥为准。"
                 reload += 1
             } else {
-                if (draft.trim() == text) draft = ""
                 OutboxStore.add(context, chat.jid, text, result.error)
                 refreshOutbox()
                 notice = "发送失败，已加入待发队列（尚未发送）：${result.error}"
@@ -2046,12 +2056,20 @@ private fun IosComposerGlass(
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val haptic = LocalHapticFeedback.current
+    val focusManager = LocalFocusManager.current
     val showEditor = editing || draft.isNotEmpty()
     LaunchedEffect(editing) {
         if (editing) {
             delay(60)
             runCatching { focusRequester.requestFocus() }
         }
+    }
+    fun submitComposer() {
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        editing = false
+        focusManager.clearFocus(force = true)
+        keyboard?.hide()
+        onSend()
     }
     Box(
         Modifier.fillMaxWidth()
@@ -2095,6 +2113,8 @@ private fun IosComposerGlass(
                 BasicTextField(
                     value = draft, onValueChange = onDraftChange, maxLines = 5,
                     textStyle = TextStyle(color = IosInk, fontSize = 16.5.sp, lineHeight = 21.sp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { submitComposer() }),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, end = 10.dp, bottom = 3.dp)
                         .focusRequester(focusRequester)
                 )
@@ -2107,13 +2127,9 @@ private fun IosComposerGlass(
                     }
                     Spacer(Modifier.weight(1f))
                     Surface(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            editing = false
-                            keyboard?.hide()
-                            onSend()
-                        },
-                        shape = CircleShape, color = IosGreen,
+                        onClick = { submitComposer() },
+                        shape = CircleShape,
+                        color = if (draft.isNotBlank()) IosGreen else IosGreen.copy(alpha = 0.38f),
                         modifier = Modifier.size(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
