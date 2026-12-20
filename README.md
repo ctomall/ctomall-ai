@@ -19,7 +19,7 @@
 - **Haze 成本**：两套色板 `blurRadius 24dp→16dp`、`noiseFactor 0.035→0`；`hazeEffect { expandLayerBounds = false }`。保留 Haze 1.7.3 真实模糊与 sheen/edge；拒绝 `inputScale=0.75`（更慢）、blur12（无额外改善）、关闭模糊（只作下限分析）。
 - **native 加载去主线程**：两个 UI shell 自动启动前用 `withContext(Dispatchers.IO)` 初始化 `WaNative`；`BridgeService` 的 `StoreKey.hex` 与 `WaNative.start` 保持在 `ctomall-bridge-start` 后台线程（setKey→start）；日志确认 `.so` 在工作线程加载。
 - **实测（5558 SwiftShader，多轮）**：启动 fresh skip **82–89** / warm **78–102**（基线 108–114 / 109–136），fresh/warm max Davey **≤1611/≤1785ms**（基线 1990/≤2322ms），warm TotalTime 1.45–1.55s（基线 1.59–1.81s）；长列表 Janky **52–57%**（基线 59–61%）、FPS 21.8–23.0、p50 48–53ms、p99 133–200ms（波动）。**启动改善明确，长列表仅温和改善，仍不流畅**。
-- **验证**：最终 APK 上 `qa-whatsapp-ios-v083.ps1 -Fresh` → **35/35**，无 FATAL（截图 310–327）；无新 ANR。逐项实验（A–E、no-blur 下限、被拒绝方案）与原始数据见 [V0.8.3-PERF-OPTIMIZATION.md](docs/V0.8.3-PERF-OPTIMIZATION.md) / `docs/perf/v083-*`。
+- **验证**：最终 APK 上 `qa-whatsapp-ios-v083.ps1 -Fresh` → **35/35**，无 FATAL（截图 310–327）；无新 ANR。**OTA 实测通过**：官方 v0.8.2 → v0.8.3 → 系统安装器 → code37（330–333）。逐项实验（A–E、no-blur 下限、被拒绝方案）与原始数据见 [V0.8.3-PERF-OPTIMIZATION.md](docs/V0.8.3-PERF-OPTIMIZATION.md) / `docs/perf/v083-*`。
 - **边界**：SwiftShader AVD 数据不能外推真机；本版未含 Haze2；未重跑 font13/减弱动效/TalkBack 三组专项（逻辑未改，证据在 v0.8.2）；长列表优化继续。
 详情：[docs/V0.8.3-PERF-OPTIMIZATION.md](docs/V0.8.3-PERF-OPTIMIZATION.md) · QA：[docs/QA-WHATSAPP-IOS-V083.md](docs/QA-WHATSAPP-IOS-V083.md)
 

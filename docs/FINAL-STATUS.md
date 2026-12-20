@@ -24,7 +24,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **Haze 成本收敛**：两套色板 `blurRadius 24→16dp`、`noiseFactor 0.035→0`；`hazeEffect { expandLayerBounds=false }`。保留 Haze1.7.3 真实模糊/sheen/edge；拒绝 inputScale0.75（更慢）、blur12（无额外改善）、关模糊（仅下限实验）。
 - **native 加载去主线程**：两个 UI shell 自动启动用 `withContext(Dispatchers.IO)` 初始化 `WaNative`；BridgeService 的 StoreKey/native start 保持在后台线程；日志确认 `.so` 在工作线程加载。
 - **性能结果（多轮 5558 SwiftShader）**：v0.8.1 基线 fresh/warm skip 108–114/109–136、maxDavey 1990/≤2322ms、长列表 59.41–60.62% Janky、20.8–22.6FPS；v0.8.3 fresh/warm skip **82–89/78–102**、maxDavey **1414–1611/≤1785ms**、长列表 **52.05–57.23% Janky、21.8–23.0FPS、p50 48–53ms、p99 133–200ms（波动）**。启动明确改善；长列表温和改善、仍远未流畅。
-- **验证**：最终 APK `qa-whatsapp-ios-v083.ps1 -Fresh` → **35/35**，无 FATAL（310–327）；0 新 ANR。实验矩阵/被拒绝方案/原始数据见 `docs/V0.8.3-PERF-OPTIMIZATION.md` 与 `docs/perf/v083-*`。未重跑 v0.8.2 的 font13/anim0/TalkBack 三组专项（逻辑未改）。
+- **验证**：最终 APK `qa-whatsapp-ios-v083.ps1 -Fresh` → **35/35**，无 FATAL（310–327）；0 新 ANR。**发布后 OTA 实测通过**：官方 v0.8.2 code36 → latest v0.8.3 → 系统安装器 → code37（330–333），无 ANR/FATAL。实验矩阵/被拒绝方案/原始数据见 `docs/V0.8.3-PERF-OPTIMIZATION.md` 与 `docs/perf/v083-*`。未重跑 v0.8.2 的 font13/anim0/TalkBack 三组专项（逻辑未改）。
 - **边界**：SwiftShader/单一 AVD 不代表真机 GPU；长列表优化继续，不能宣称已流畅；耗电仍待真机；Haze2 仍撤回。
 
 ## v0.8.2（上一版）
