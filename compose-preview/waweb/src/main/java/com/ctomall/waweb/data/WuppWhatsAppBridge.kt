@@ -123,6 +123,31 @@ class WuppWhatsAppBridge(
         synchronized(lock) {
             pendingServerToLocal[returned] = clientId
             pendingChatForServer[returned] = chatId
+            val list = messagesByChat.getOrPut(chatId) { mutableListOf() }
+            if (list.none { it.id == clientId }) {
+                list.add(
+                    WebMessage(
+                        id = clientId,
+                        chatId = chatId,
+                        fromMe = true,
+                        text = text,
+                        timestamp = System.currentTimeMillis(),
+                        senderName = null,
+                        status = MessageStatus.Sent,
+                        replyTo = quote?.let { parent ->
+                            MessageReply(
+                                messageId = parent.id,
+                                senderName = if (parent.fromMe) null else parent.senderName,
+                                preview = parent.text.replace('\n', ' ').take(140),
+                            )
+                        },
+                    ),
+                )
+                list.sortBy { it.timestamp }
+                seenIds.add(clientId)
+                refreshChatSummaryLocked(chatId)
+            }
+            persistLocked()
         }
         emit(BridgeEvent.MessageChanged(chatId, clientId, status = MessageStatus.Sent))
         return BridgeSendAck(accepted = true, remoteId = returned)
@@ -161,6 +186,76 @@ class WuppWhatsAppBridge(
         eventChannel.trySend(event)
     }
 
+    private fun statusName(status: MessageStatus): String = when (status) {
+        MessageStatus.Read -> "read"
+        MessageStatus.Delivered -> "delivered"
+        MessageStatus.Failed -> "failed"
+        MessageStatus.Sent -> "sent"
+        MessageStatus.Sending -> "sending"
+    }
+
+    private fun nextStatus(old: MessageStatus, incoming: MessageStatus): MessageStatus {
+        if (incoming == MessageStatus.Failed) return MessageStatus.Failed
+        if (old == MessageStatus.Failed) return incoming
+        return if (incoming.rank > old.rank) incoming else old
+    }
+
+    private fun refreshChatSummaryLocked(chatId: String) {
+        val chat = chats[chatId] ?: return
+        val last = messagesByChat[chatId]?.lastOrNull() ?: return
+        val preview = if (chat.isGroup && !last.fromMe) {
+            val first = last.senderName?.trim()?.split(' ')?.firstOrNull().orEmpty()
+            if (first.isEmpty()) last.text else "$first: ${last.text}"
+        } else {
+            last.text
+        }
+        chats[chatId] = chat.copy(
+            lastText = preview,
+            lastTimestamp = last.timestamp,
+            lastFromMe = last.fromMe,
+            lastStatus = if (last.fromMe) last.status else null,
+        )
+    }
+
+    /** Persist the live UI cache in app-private filesDir after mutations. Caller holds [lock]. */
+    private fun persistLocked() {
+        val cache = java.io.File(context.filesDir, "ctomall_cache_v1.json")
+        val root = JSONObject().put("version", 1)
+        val chatArray = JSONArray()
+        chats.values.forEach { c ->
+            chatArray.put(
+                JSONObject()
+                    .put("id", c.id)
+                    .put("name", c.name)
+                    .put("lastText", c.lastText)
+                    .put("lastTimestamp", c.lastTimestamp)
+                    .put("isGroup", c.isGroup),
+            )
+        }
+        val messageArray = JSONArray()
+        messagesByChat.forEach { (chatId, list) ->
+            list.forEach { m ->
+                messageArray.put(
+                    JSONObject()
+                        .put("id", m.id)
+                        .put("chatId", chatId)
+                        .put("fromMe", m.fromMe)
+                        .put("text", m.text)
+                        .put("timestamp", m.timestamp)
+                        .put("status", statusName(m.status))
+                        .put("senderName", m.senderName ?: JSONObject.NULL),
+                )
+            }
+        }
+        root.put("chats", chatArray).put("messages", messageArray)
+        runCatching {
+            val tmp = java.io.File(context.filesDir, "ctomall_cache_v1.json.tmp")
+            tmp.writeText(root.toString())
+            if (cache.exists()) cache.delete()
+            if (!tmp.renameTo(cache)) tmp.copyTo(cache, overwrite = true)
+        }.onFailure { Log.w(TAG, "persist cache failed: ${it.message}") }
+    }
+
     /**
      * One-time migration cache exported from the previous Ctomall client
      * (`ctomall_seed_v1.json` in filesDir). It only seeds the UI; all new
@@ -168,7 +263,9 @@ class WuppWhatsAppBridge(
      * A fresh install without the seed simply starts with QR pairing.
      */
     private fun loadSeedIfPresent() {
-        val file = java.io.File(context.filesDir, "ctomall_seed_v1.json")
+        val cache = java.io.File(context.filesDir, "ctomall_cache_v1.json")
+        val seed = java.io.File(context.filesDir, "ctomall_seed_v1.json")
+        val file = if (cache.exists()) cache else seed
         if (!file.exists()) return
         val root = runCatching { JSONObject(file.readText()) }.getOrNull() ?: return
         val chatArray = root.optJSONArray("chats") ?: JSONArray()
@@ -207,13 +304,15 @@ class WuppWhatsAppBridge(
                 } else {
                     MessageStatus.Sent
                 }
+                val text = o.optString("text")
+                if (text.isBlank()) continue
                 val senderName = o.optString("senderName").takeIf { it.isNotBlank() && it != "null" }
                 messagesByChat.getOrPut(chatId) { mutableListOf() }.add(
                     WebMessage(
                         id = id,
                         chatId = chatId,
                         fromMe = fromMe,
-                        text = o.optString("text"),
+                        text = text,
                         timestamp = o.optLong("timestamp", 0L),
                         senderName = if (fromMe) null else senderName,
                         status = status,
@@ -223,10 +322,11 @@ class WuppWhatsAppBridge(
             messagesByChat.values.forEach { it.sortBy { message -> message.timestamp } }
             seededChats = chats.values.toList()
             seededMessages = messagesByChat.mapValues { it.value.toList() }
+            if (file == seed) persistLocked()
         }
         emit(BridgeEvent.ChatsReplaced(seededChats))
         seededMessages.forEach { (chatId, list) -> emit(BridgeEvent.MessagesReplaced(chatId, list)) }
-        Log.d(TAG, "seed loaded chats=${seededChats.size} messages=${seededMessages.values.sumOf { it.size }}")
+        Log.d(TAG, "cache loaded from=${file.name} chats=${seededChats.size} messages=${seededMessages.values.sumOf { it.size }}")
     }
 
     private fun onNativeEvent(type: String, payload: String) {
@@ -347,7 +447,10 @@ class WuppWhatsAppBridge(
                     }
                 }
             }
-            if (changed) emit(BridgeEvent.ChatsReplaced(chats.values.toList()))
+            if (changed) {
+                persistLocked()
+                emit(BridgeEvent.ChatsReplaced(chats.values.toList()))
+            }
         }
     }
 
@@ -371,7 +474,8 @@ class WuppWhatsAppBridge(
         val fromMe = json.optBoolean("isFromMe")
         val ts = json.optLong("timestamp", System.currentTimeMillis())
         val body = json.optString("body").ifBlank { json.optString("caption") }
-        if (body.isBlank() && json.optString("msgType").contains("image", true)) return
+        // Text-only MVP: ignore empty-body protocol stubs / non-text messages for now.
+        if (body.isBlank()) return
         val senderJid = json.optString("senderJid")
         val senderAlt = json.optString("altSenderJid")
         val rawSenderName = json.optString("senderName").trim()
@@ -442,6 +546,8 @@ class WuppWhatsAppBridge(
                 return
             }
             senderByMessage[id] = senderJid
+            refreshChatSummaryLocked(chatId)
+            persistLocked()
         }
         if (chatAdded) emit(BridgeEvent.ChatsReplaced(chatsSnapshot()))
         if (inserted) emit(BridgeEvent.MessageAdded(message))
@@ -458,19 +564,39 @@ class WuppWhatsAppBridge(
         } ?: return
         val receiptChat = json.optString("chatJid")
         val ids = json.optJSONArray("messageIds") ?: return
-        for (i in 0 until ids.length()) {
-            val serverOrRemoteId = ids.optString(i)
-            if (serverOrRemoteId.isBlank()) continue
-            val mapped = synchronized(lock) { pendingServerToLocal[serverOrRemoteId] }
-            val localId = mapped ?: serverOrRemoteId
-            val chatId = receiptChat.ifBlank {
-                synchronized(lock) { pendingChatForServer[serverOrRemoteId] }
-                    ?: synchronized(lock) { chats.values.firstOrNull { c -> messagesByChat[c.id]?.any { it.id == serverOrRemoteId } == true }?.id }
-                    ?: ""
+        val updates = mutableListOf<Pair<String, String>>()
+        var changed = false
+        synchronized(lock) {
+            for (i in 0 until ids.length()) {
+                val serverOrRemoteId = ids.optString(i)
+                if (serverOrRemoteId.isBlank()) continue
+                val mapped = pendingServerToLocal[serverOrRemoteId]
+                val localId = mapped ?: serverOrRemoteId
+                val chatId = receiptChat.ifBlank {
+                    pendingChatForServer[serverOrRemoteId]
+                        ?: chats.values.firstOrNull { c ->
+                            messagesByChat[c.id]?.any { it.id == serverOrRemoteId } == true
+                        }?.id
+                        ?: ""
+                }
+                if (chatId.isBlank()) continue
+                val list = messagesByChat[chatId]
+                val index = list?.indexOfFirst { it.id == localId } ?: -1
+                if (list != null && index >= 0) {
+                    val previous = list[index]
+                    val next = nextStatus(previous.status, status)
+                    if (next != previous.status) {
+                        list[index] = previous.copy(status = next)
+                        refreshChatSummaryLocked(chatId)
+                        changed = true
+                    }
+                }
+                updates.add(chatId to localId)
             }
-            if (chatId.isNotBlank()) {
-                emit(BridgeEvent.MessageChanged(chatId, localId, status = status))
-            }
+            if (changed) persistLocked()
+        }
+        updates.forEach { (chatId, localId) ->
+            emit(BridgeEvent.MessageChanged(chatId, localId, status = status))
         }
     }
 

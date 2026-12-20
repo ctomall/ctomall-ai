@@ -40,3 +40,10 @@
 - **arm64**：仅构建 x86_64；需 arm64 `.so` 与最终签名 release 构建。
 - **UI 原型清理**：Demo banner 已按 transport 隐藏，但 `DemoControlsSheet`/“Explore demo chats”/演示文案等仍需按真实模式整理；当前 `WebViewModel` 按 `wa_rust.db` 存在的分支选择桥。
 - **真实回归/QA/OTA**：正式版本号、README/CHANGELOG/FINAL、全量 QA（大字体/dark/anim0）、真实发送/送达/已读与断线重连、GitHub OTA 尚未做。latest 仍 v0.8.17-compose (code51)。
+
+## Round33 追加：本地持久化、空白 stub 修复
+
+- 新增 app-private `filesDir/ctomall_cache_v1.json` 写入：`sendText` 成功插入本地 `clientId` 气泡后、`MESSAGE_UPSERT`/metadata 变化后、以及 `RECEIPT` 状态推进后，在 `synchronized(lock)` 内原子写盘（`ctomall_cache_v1.json.tmp` → rename）；启动时**优先**读取该 cache，缺失才读取 `ctomall_seed_v1.json`。
+- 实测（5564，隔离）：发送 `Persist test 08-02` 后 cache 从 43 → 46 条（含两条协议 stub）；发现旧桥会给无正文 `MESSAGE_UPSERT {fromMe:true, body:""}`，之前会生成空白气泡。修复为文本 MVP 跳过空正文（`onMessage` 与 cache/seed 加载均跳过）。
+- 重启验证：重 build/install 后 force-stop 再启动 → `WuppBridge: cache loaded from=ctomall_cache_v1.json chats=7 messages=44`；首页 `ctomall-well` 行摘要 `Persist test 08-02 · 07:54`（seed 中本无此条），截图 `screenshots/waweb-persisted-round33.png`。说明新发消息在**进程重启后仍保留**；实时入站/回执的落盘逻辑同样已接入（尚未有真实对端入站/已读实测）。
+- 仍未完成：真实对方实时入站与 DELIVERED/READ、arm64（构建中）、真实新用户 QR 全流程、最终 UI 清理/QA/OTA/版本号。latest 仍 v0.8.17。
