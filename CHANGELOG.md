@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.8.0-compose · 2026-12-20 · 系统暗色模式 / 页面转场 / GitHub 在线一键升级
+
+### Added
+- **系统跟随暗色模式**：`IosPalette`（light/dark）+ `LocalIosPalette`，23 个原有色值变成 `@Composable @ReadOnlyComposable` getter；暖黑纸面、深色气泡、深色 Haze tint/sheen/edge；`CtomallPalette` + Material `darkColorScheme` 同时覆盖旧版 AI 审阅与诊断页；`WindowCompat` 同步状态栏/导航栏图标。覆盖全部 iOS shell 页面、动作表、输入栏/空态与旧诊断。截图 205–211。
+- **页面推入/返回转场**：overlay stack 用 `AnimatedContent`，`navForward` 区分 push/pop；300ms 水平滑动 + fade；tab 切换保持瞬切；保留 BackHandler 与 IME 修复。
+- **iOS「在线升级」页**：`IosOverlay.Update` / `IosUpdateScreen`（我 → 更新、缓存与诊断）。进入自动检查 GitHub latest；发现新版后一个「一键升级」完成下载 → SHA-256/大小校验 → 拉起系统安装器；无未知来源权限时引导系统设置，返回「继续安装」不重复下载；旧版诊断保留在右上角和底部入口。
+- QA-only `tools/mock-bridge.mjs 8788 long`：16 个 QA 长列表会话，滚动内容穿到底部 Haze 玻璃下被实时模糊；截图 212/213。
+- `versionCode 33` / `versionName 0.8.0-compose`；APK 33,670,368 bytes / SHA-256 `c3aacc9e28e2baef728c07792db1494d9f336cb7a77a857d8f92bbeeb5faadd9`；同包名/签名。
+
+### Verification
+- 独立只读 AVD 5558：`tools/qa-whatsapp-ios-v080.ps1 -Fresh` → 35/35 断言通过、无 FATAL；截图 187–204（202 为新在线升级页，203 为旧版诊断入口）。
+- 暗色 205–211；长列表 Haze 212/213；转场路径在 QA push/pop 流程中全程通过。
+- `aapt2`: versionCode 33 / 0.8.0-compose / label Ctomall AI；保留 `windowSoftInputMode=adjustResize`；签名同主 App。
+- 5554 的 v0.5.0 linked 实例未动；OTA 实测结果见 `docs/QA-WHATSAPP-IOS-V080.md`（发布后补充）。
+
+### Released
+- GitHub Release `v0.8.0-compose`（非 pre-release，latest）；资产 APK + `update.json`（versionCode 33）。
+- 文档：[docs/V0.8.0-DARK-TRANSITIONS-OTA.md](docs/V0.8.0-DARK-TRANSITIONS-OTA.md) · [docs/QA-WHATSAPP-IOS-V080.md](docs/QA-WHATSAPP-IOS-V080.md)。
+
+### Boundaries
+- 没有 SF Pro/苹方、灵动岛或 iOS 系统手势；Haze 1.7.3 没有完整 AGSL 折射/色散；转场未做共享元素/滑动返回。
+- 一键升级不能绕过 Android 系统安装确认；首次需未知来源权限。
+- 真实账号历史/发送/ACK/重连未在 v0.8.0 上回归；长列表和成功发送专项是 QA Mock。
+
 ## v0.7.1-compose · 2026-12-20 · 修复键盘弹起时整页被平移 / 发送后空输入栏残留
 
 ### Fixed
