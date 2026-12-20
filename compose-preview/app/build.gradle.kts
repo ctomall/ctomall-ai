@@ -86,7 +86,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
-    implementation("dev.chrisbanes.haze:haze:2.3.0")
-    implementation("dev.chrisbanes.haze:haze-blur:2.3.0")
-    implementation("dev.chrisbanes.haze:haze-glass:2.3.0")
+    implementation("dev.chrisbanes.haze:haze:1.7.3")
 }
