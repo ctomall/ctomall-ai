@@ -1,0 +1,116 @@
+﻿{
+    "schema":  "ctomall-perf-baseline/v1",
+    "baseline":  "v0.8.3-compose (Haze 1.7.3)",
+    "environment":  {
+                        "serial":  "emulator-5558",
+                        "sdk":  "36",
+                        "abi":  "x86_64",
+                        "wmSize":  "Physical size: 1080x2400",
+                        "wmDensity":  "Physical density: 420",
+                        "gpu":  "swiftshader_indirect (AVD launch flag)",
+                        "memoryMb":  1536,
+                        "nightMode":  "no",
+                        "windowAnimationScale":  "1.0",
+                        "transitionAnimationScale":  "1.0",
+                        "animatorDurationScale":  "1.0",
+                        "measuredAt":  "2026-12-20T17:27:30.3606935+08:00"
+                    },
+    "app":  {
+                "package":  "com.ctomall.ai",
+                "versionName":  "0.8.3-compose",
+                "versionCode":  37,
+                "apkBytes":  33686748
+            },
+    "startup":  {
+                    "freshData":  {
+                                      "phase":  "freshData",
+                                      "totalTimeMs":  1553,
+                                      "waitTimeMs":  1555,
+                                      "skippedFrames":  86,
+                                      "maxDaveyMs":  1619,
+                                      "logcatAnrCount":  0,
+                                      "pidAtMeasure":  "10283"
+                                  },
+                    "warmCold":  [
+                                     {
+                                         "phase":  "warmCold-1",
+                                         "totalTimeMs":  1498,
+                                         "waitTimeMs":  1499,
+                                         "skippedFrames":  84,
+                                         "maxDaveyMs":  1515,
+                                         "logcatAnrCount":  0,
+                                         "pidAtMeasure":  "10355"
+                                     },
+                                     {
+                                         "phase":  "warmCold-2",
+                                         "totalTimeMs":  1461,
+                                         "waitTimeMs":  1464,
+                                         "skippedFrames":  85,
+                                         "maxDaveyMs":  1502,
+                                         "logcatAnrCount":  0,
+                                         "pidAtMeasure":  "10427"
+                                     },
+                                     {
+                                         "phase":  "warmCold-3",
+                                         "totalTimeMs":  1514,
+                                         "waitTimeMs":  1518,
+                                         "skippedFrames":  86,
+                                         "maxDaveyMs":  1686,
+                                         "logcatAnrCount":  0,
+                                         "pidAtMeasure":  "10499"
+                                     }
+                                 ],
+                    "warmMedianTotalTimeMs":  1461,
+                    "warmMaxSkippedFrames":  86,
+                    "warmMaxDaveyMs":  1686
+                },
+    "longList":  {
+                     "fixture":  "tools/mock-bridge.mjs 8788 long (16 QA long-list chats + 1 seed chat)",
+                     "gfxinfo":  {
+                                     "elapsedMs":  7620,
+                                     "swipes":  12,
+                                     "totalFrames":  175,
+                                     "jankyFrames":  100,
+                                     "jankyPct":  57.14,
+                                     "p50Ms":  53,
+                                     "p90Ms":  69,
+                                     "p95Ms":  73,
+                                     "p99Ms":  133,
+                                     "missedVsync":  57,
+                                     "slowUiThread":  57,
+                                     "slowIssueDrawCommands":  100,
+                                     "frameDeadlineMissed":  100,
+                                     "fps":  23
+                                 },
+                     "memoryBeforeScroll":  {
+                                                "totalPssKb":  60680,
+                                                "totalRssKb":  161068,
+                                                "totalSwapPssKb":  360,
+                                                "javaHeapPssKb":  5944,
+                                                "nativeHeapPssKb":  14644,
+                                                "graphicsPssKb":  0
+                                            },
+                     "memoryAfterScroll":  {
+                                               "totalPssKb":  72677,
+                                               "totalRssKb":  175876,
+                                               "totalSwapPssKb":  192,
+                                               "javaHeapPssKb":  10456,
+                                               "nativeHeapPssKb":  15788,
+                                               "graphicsPssKb":  0
+                                           }
+                 },
+    "anr":  {
+                "before":  0,
+                "after":  0,
+                "newDuringRun":  0,
+                "newFiles":  [
+
+                             ]
+            },
+    "caveats":  [
+                    "Emulator: swiftshader_indirect software GPU; results are relative gate evidence, not real-device GPU performance.",
+                    "freshData means pm clear followed by first launch (APK already installed); not a cold boot or a new APK install.",
+                    "Battery/energy not measured: AVD was on AC and reported 0mAh discharge in this setup.",
+                    "gfxinfo percentiles cover the 12-swipe long-list scroll only and include software-rendered frames."
+                ]
+}

@@ -136,6 +136,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -210,8 +211,8 @@ private val IosLightPalette = IosPalette(
     haze = HazeStyle(
         backgroundColor = Color.Transparent,
         tints = listOf(HazeTint(Color(0x52FFFDF8))),
-        blurRadius = 24.dp,
-        noiseFactor = 0.035f,
+        blurRadius = 16.dp,
+        noiseFactor = 0f,
         fallbackTint = HazeTint(Color(0xE6F7F5EF))
     ),
     sheen = Brush.verticalGradient(listOf(Color(0x3DFFFFFF), Color(0x00FFFFFF), Color(0x16FFFFFF))),
@@ -248,8 +249,8 @@ private val IosDarkPalette = IosPalette(
     haze = HazeStyle(
         backgroundColor = Color.Transparent,
         tints = listOf(HazeTint(Color(0x521A201C))),
-        blurRadius = 24.dp,
-        noiseFactor = 0.035f,
+        blurRadius = 16.dp,
+        noiseFactor = 0f,
         fallbackTint = HazeTint(Color(0xE61B211D))
     ),
     sheen = Brush.verticalGradient(listOf(Color(0x2EFFFFFF), Color(0x00FFFFFF), Color(0x12FFFFFF))),
@@ -357,7 +358,9 @@ private val IosGlassEdge: Brush
 private fun Modifier.iosGlass(hazeState: HazeState, shape: Shape): Modifier =
     this.shadow(2.dp, shape, clip = false)
         .clip(shape)
-        .hazeEffect(hazeState, style = IosGlassHaze)
+        .hazeEffect(hazeState, style = IosGlassHaze) {
+            expandLayerBounds = false
+        }
         .background(IosGlassSheen, shape)
         .border(0.8.dp, IosGlassEdge, shape)
 
@@ -502,7 +505,11 @@ internal fun WhatsAppIosShell() {
         if (autoStartAttempted || loading || snapshot == null) return@LaunchedEffect
         autoStartAttempted = true
         if (snapshot?.online == true) return@LaunchedEffect
-        val nativeLoaded = runCatching { com.glass.chat.WaNative.isLoaded() }.getOrDefault(false)
+        // WaNative's static initializer loads the 10MB glassbridge .so. Do that
+        // on IO so cold start never blocks the main thread in System.loadLibrary.
+        val nativeLoaded = withContext(Dispatchers.IO) {
+            runCatching { com.glass.chat.WaNative.isLoaded() }.getOrDefault(false)
+        }
         if (!nativeLoaded) return@LaunchedEffect
         runCatching {
             com.ctomall.ai.BridgeService.start(context)

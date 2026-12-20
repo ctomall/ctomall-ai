@@ -65,9 +65,9 @@ public class BridgeService extends Service {
         }
 
         if (WaNative.isLoaded()) {
-            WaNative.setStoreKey(StoreKey.hex(getApplicationContext()));
             final String dir = getFilesDir().getAbsolutePath();
             new Thread(() -> {
+                WaNative.setStoreKey(StoreKey.hex(getApplicationContext()));
                 android.util.Log.i("CtomallAI", "embedded bridge version: " + WaNative.version());
                 android.util.Log.i("CtomallAI", "embedded bridge start: " + WaNative.start(dir, 8788));
             }, "ctomall-bridge-start").start();

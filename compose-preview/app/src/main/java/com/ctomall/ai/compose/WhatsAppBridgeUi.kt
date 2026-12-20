@@ -219,7 +219,9 @@ internal fun WhatsAppBridgeShell() {
         if (autoStartAttempted || loading || snapshot == null) return@LaunchedEffect
         autoStartAttempted = true
         if (snapshot?.online == true) return@LaunchedEffect
-        val nativeLoaded = runCatching { com.glass.chat.WaNative.isLoaded() }.getOrDefault(false)
+        val nativeLoaded = withContext(Dispatchers.IO) {
+            runCatching { com.glass.chat.WaNative.isLoaded() }.getOrDefault(false)
+        }
         if (!nativeLoaded) return@LaunchedEffect
         runCatching {
             com.ctomall.ai.BridgeService.start(context)

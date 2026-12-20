@@ -1,9 +1,9 @@
 {
-    "versionCode":  36,
-    "versionName":  "0.8.2-compose",
-    "size":  33686752,
-    "sha256":  "8b2f7be87b63c8c4ca59dd439cbb4f7a3ad261693d3c3bde5640842e8839be88",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.2-compose/CtomallAI-v0.8.2-compose.apk",
-    "notes":  "# Ctomall AI v0.8.2-compose · 大字体与无障碍\n\n## 本轮升级\n\n- 大字体适配：系统字体调到 1.3 倍时，线程顶栏标题与副标题完整显示，未读角标数字不再被裁切。\n- TalkBack 语义：底部标签页读出当前选中状态，未读角标读出「N 条未读」；聊天列表、筛选、返回/通话/输入等图标按钮与操作表补齐按钮角色与描述。\n- 跟随系统减弱动效：当系统设置中移除动画（animator duration scale 为 0）时，页面切换、底栏按压缩放和输入栏展开不再播放动画；非零但较低时按比例缩短。\n- 版本 0.8.2-compose · code 36；包名与签名不变；APK 33,686,752 bytes；更新摘要、授权返回、暗色、转场、键盘修复与全部桥接入口保留。",
-    "publishedAt":  "2026-12-20T09:09:41.848Z"
+    "versionCode":  37,
+    "versionName":  "0.8.3-compose",
+    "size":  33686748,
+    "sha256":  "1bc3cd44e21fb75abf64968be3796b58e22fbf335f9ade3a2626eef053ffc817",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.3-compose/CtomallAI-v0.8.3-compose.apk",
+    "notes":  "# Ctomall AI v0.8.3-compose · 性能优化\n\n## 本轮升级\n\n- 启动与流畅度优化：玻璃模糊半径从 24dp 收敛到 16dp、移除噪点层并收紧模糊层边界，减少启动跳帧与滑动时的绘制成本；仍保留玻璃模糊、高光与描边。\n- 把桥接原生库加载与密钥初始化移出主线程，避免首次启动被 native 加载阻塞。\n- 保留：1.3 倍大字体布局、TalkBack 选中/未读语义、跟随系统的减弱动效、更新摘要/授权返回、暗色与页面转场。\n- 版本 0.8.3-compose · code 37；包名与签名不变；APK 33,686,748 bytes。启动改善明确，长列表仍会继续优化。",
+    "publishedAt":  "2026-12-20T09:37:25.728Z"
 }

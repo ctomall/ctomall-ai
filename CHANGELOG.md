@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.8.3-compose · 2026-12-20 · 第一轮性能优化（启动 + Haze 成本收敛）
+
+### Changed
+- Haze 1.7.3 色板：`blurRadius 24.dp→16.dp`、`noiseFactor 0.035f→0f`（light/dark 两套）；`hazeEffect { expandLayerBounds=false }`。保留真实模糊/高光，视觉稍清晰。
+- `WhatsAppIosUi` / `WhatsAppBridgeUi` 的自动桥启动把 `WaNative.isLoaded()` 放到 `Dispatchers.IO`；`BridgeService.onCreate` 的 `WaNative.setStoreKey(StoreKey.hex(...))` + `WaNative.start(...)` 移到 `ctomall-bridge-start` 后台线程（setKey→start）；日志确认 `.so` 在工作线程加载。
+- 拒绝：`HazeInputScale(0.75)`（Jank 73.6%/18.1FPS，更慢）、blur 12dp（无进一步改善）、关闭 blur（40.3% Jank 下限实验，不作为成品）。
+- `versionCode 37` / `versionName 0.8.3-compose`；APK **33,686,748 bytes** / SHA-256 `1bc3cd44e21fb75abf64968be3796b58e22fbf335f9ade3a2626eef053ffc817`；同包名/签名；沿用 v0.8.2 的大字体/TalkBack/减弱动效、v0.8.1 OTA 等。
+
+### Verification
+- 同一 5558 SwiftShader AVD 多轮：v0.8.1 基线 fresh/warm skip 108–114/109–136、maxDavey 1990/≤2322ms、长列表 Janky 59.41–60.62%、20.8–22.6FPS；v0.8.3 最终配置 fresh/warm skip **82–89/78–102**、maxDavey **1414–1611/≤1785ms**、长列表 Janky **52.05–57.23%**、FPS 21.8–23.0、p50 48–53ms、p99 133–200ms（波动）。
+- 结论：**启动明确改善；长列表仅温和且不稳定，仍未达流畅目标**，继续 perf-optimize。原始数据 `docs/perf/v083-*`；实验矩阵 [V0.8.3-PERF-OPTIMIZATION.md](docs/V0.8.3-PERF-OPTIMIZATION.md)。
+- 最终 APK：`tools/qa-whatsapp-ios-v083.ps1 -Fresh` → **35/35**，无 FATAL（310–327）；0 新 ANR。未重跑 v0.8.2 的 font13/anim0/TalkBack 三组专项（逻辑未改）。
+- 发布后真实 GitHub latest OTA：见 [QA-WHATSAPP-IOS-V083.md](docs/QA-WHATSAPP-IOS-V083.md)（待发布后补）。
+
+### Boundaries
+- SwiftShader/单一 AVD，不代表真机硬件 GPU；耗电仍不可用 AVD 统计；未重测旧 Android 8–11；Haze2 仍撤回。
+
 ## v0.8.2-compose · 2026-12-20 · 大字体 / TalkBack / 减弱动效
 
 ### Added
