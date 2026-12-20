@@ -1,9 +1,9 @@
 {
-    "versionCode":  45,
-    "versionName":  "0.8.11-compose",
+    "versionCode":  46,
+    "versionName":  "0.8.12-compose",
     "size":  33703140,
-    "sha256":  "23e811d6d1e84bcb979cd60d4ae8c35e65407f766bce4bf912d4bf7ea549d4dd",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.11-compose/CtomallAI-v0.8.11-compose.apk",
-    "notes":  "# Ctomall AI v0.8.11-compose · 底部 Dock 参考图重设计\n\n- 新的浮动底部 Dock：白色大圆角胶囊、柔和阴影和细描边；5 个等距栏位，图标在上、文字在下。栏位为：聊天（保留未读角标）、通话、中央橙色圆形 AI 助手按钮（略微上浮、白色星芒图标）、联系人、我。\n- 选中的图标和文字为黑色加粗，其余为中灰。中央 AI 助手按钮点击打开现有的 AI 审阅页。\n- 原“更新/状态”从 Dock 移出以容纳中央 AI；仍可从首页“我的状态”进入，设置中的更新与诊断入口不变。\n- 沿用 v0.8.10 的浅色 chrome 顶栏/输入栏和 v0.8.9 的联系人名称、头像、时区/国家时间。Dock 在深浅色主题下都保持白色；消息区仍跟随主题。\n- 版本 0.8.11-compose · code 45；包名与签名不变；APK 33,703,140 bytes；QA 36/36（含中央 AI 按钮测试）。原生 glassbridge 发送阻塞仍在，v1.0.0 继续暂缓。",
-    "publishedAt":  "2026-12-20T13:44:46.503Z"
+    "sha256":  "9ecf9ea23cfc5b789a0b7debb2d42e73fe8fccb27cf8f40f4a713cb72a59c3df",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.12-compose/CtomallAI-v0.8.12-compose.apk",
+    "notes":  "# Ctomall AI v0.8.12-compose · 修复真实账号重连后会话名称污染\n\n- 真实账号在模拟器冷重启重连后，桥把多个非电话会话（两个 @lid 和新 @g.us）都返回为 Ctomall，导致之前恢复的 ctomall-well 被覆盖。\n- 修复：当多个非电话号码会话同时返回同一个 wire name 时，视为桥接歧义，不再覆盖本地名称记忆；没有可用旧名时从只读 WAL 的最早存活记录恢复，本次恢复了 ctomall-well。唯一直名仍会正常更新，电话簿联系人不受影响。\n- 保留 v0.8.11 的白色胶囊底部 Dock（聊天/通话/中央橙色 AI 助手/联系人/我）、v0.8.10 的浅色 chrome 顶栏/输入栏、v0.8.9 的名称/头像/时区/国家时间。\n- 5554 真实账号保留数据安装验证：linked/open、net=tcp ok，首页正确区分 ctomall-well 与 Ctomall；6 会话/19 条保留，未发送新消息。5558 QA 36/36。\n- 版本 0.8.12-compose · code 46；包名与签名不变；APK 33,703,140 bytes。原生 glassbridge 发送阻塞仍在，v1.0.0 继续暂缓。",
+    "publishedAt":  "2026-12-20T14:08:21.749Z"
 }

@@ -26,15 +26,40 @@ internal object ChatNameMemory {
             JSONObject(prefs.getString(KEY, "{}") ?: "{}")
         }.getOrElse { JSONObject() }
         var dirty = false
+        // glassbridge 0.2.0 can copy the newest display name onto several @lid
+        // and @g.us rows after a reconnect. A wire name shared by multiple
+        // non-phone JIDs is therefore ambiguous: keep a previously remembered
+        // distinct name, or recover the earliest surviving one from our WAL.
+        val wireByJid = chats.associate { chat -> chat.jid to plausibleName(chat.name, chat.jid) }
+        val nonPhoneWireCounts = HashMap<String, Int>()
+        for (chat in chats) {
+            if (chat.jid.endsWith("@s.whatsapp.net")) continue
+            val wire = wireByJid[chat.jid] ?: continue
+            nonPhoneWireCounts[wire] = (nonPhoneWireCounts[wire] ?: 0) + 1
+        }
+        val ambiguousWireNames = nonPhoneWireCounts.filterValues { it > 1 }.keys
         val result = chats.map { chat ->
             val fallback = iosReadableChatName(null, chat.jid)
-            val wire = plausibleName(chat.name, chat.jid)
+            val wire = wireByJid[chat.jid]
             if (wire != null) {
-                if (stored.optString(chat.jid) != wire) {
-                    stored.put(chat.jid, wire)
+                val storedRaw = if (stored.has(chat.jid)) stored.optString(chat.jid, "") else null
+                val remembered = plausibleName(storedRaw, chat.jid)
+                val ambiguous = !chat.jid.endsWith("@s.whatsapp.net") && wire in ambiguousWireNames
+                var chosen = wire
+                if (ambiguous) {
+                    if (remembered != null && remembered != wire) {
+                        chosen = remembered
+                    } else {
+                        val recovered = recoverFromWal(context, chat.jid)
+                            ?.let { plausibleName(it, chat.jid) }
+                        if (recovered != null && recovered != wire) chosen = recovered
+                    }
+                }
+                if (stored.optString(chat.jid) != chosen) {
+                    stored.put(chat.jid, chosen)
                     dirty = true
                 }
-                chat
+                if (chosen != wire) chat.copy(name = chosen) else chat
             } else {
                 val storedRaw = if (stored.has(chat.jid)) stored.optString(chat.jid, "") else null
                 val remembered = plausibleName(storedRaw, chat.jid)

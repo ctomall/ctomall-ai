@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.8.12-compose · 2026-12-20 · 修复真实账号重连后多会话同名污染（恢复 ctomall-well）
+
+### Fixed
+- 5554 的 `pocket2` 模拟器进程保留 AVD 数据冷重启后恢复网络/桥（linked/open、net=tcp ok），但 `/api/chats` 把 3 个非电话会话（2 个 `@lid` + 新 `@g.us`）都返回 `Ctomall`，导致首页三个真实会话同名，之前恢复的 `ctomall-well` 被覆盖；只读 WAL 中 `ctomall-well` 仍 5 次。
+- `ChatNameMemory.apply` 先统计非 `@s.whatsapp.net` JID 的 wire name 重复次数：>1 视为桥接歧义，不覆盖已记住的不同有效名称；没有旧名可用时，复用只读 WAL 的“最早存活记录”恢复（本次 `ctomall-well` 恢复），否则保留 wire name。唯一直名仍照常更新；电话簿联系人不使用该启发式。不改原生桥/原生 DB、不发消息。
+- `versionCode 46` / `versionName 0.8.12-compose`；APK **33,703,140 bytes** / SHA-256 `9ecf9ea23cfc5b789a0b7debb2d42e73fe8fccb27cf8f40f4a713cb72a59c3df`；同签名/包名；保留 v0.8.11 Dock、v0.8.10 浅色 chrome、v0.8.9 顶栏。
+
+### Verification
+- **5554 真实账号**：保留数据安装 v0.8.12（未清数据、未发新消息）；15 秒内 linked/open、net=tcp ok；首页区分 `ctomall-well`、`Ctomall`×2、`阿哲`、`妈妈`、`设计组`；偏好 `compose_chat_names.xml` 已把 61496…@lid 写回 `ctomall-well`；6 会话/19 条保留（恢复期间实收新增真实群/消息，未由本轮发送），新 Dock/AI 助手 desc 仍在；versionCode=46。实拍未入库。
+- **5558 QA**：`qa-whatsapp-ios-v0812.ps1 -Fresh` → **36/36**，无 FATAL（截图 590–608）。
+- 未重跑 font13/anim0/dark/性能（仅改名称记忆逻辑）。
+- 原生 `glassbridge 0.2.0` 发送阻塞仍在（/api/session/send 404；/api/send、/api/quote 只回 ok 无回写/ACK）；v1.0.0 继续暂缓；发布后 OTA 待补。
+
+### Boundaries
+- 合法同名的不同非电话会话可能保守保留旧名；唯一新名仍可更新；新群真实名是否为 `Ctomall` 未独立核实，本轮保留 wire name。
+- 5554 冷重启使用同一 AVD、无 wipe、无 snapshot load/save；真实会话/历史与新增真实群未清；未发送消息；真机 GPU/耗电/旧 Android/TalkBack 未验；Haze2 仍撤回。
+
 ## v0.8.11-compose · 2026-12-20 · 底部 Dock 参考图重设计（白胶囊五栏 + 中央 AI 助手）
 
 ### Changed
