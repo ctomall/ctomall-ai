@@ -9,7 +9,8 @@
 ### Verification
 - 5558 亮色 `qa-whatsapp-ios-v0810.ps1 -Fresh` → **35/35**（截图 530–547）；系统深色 `-ScreenshotDir docs/a11y-eval/dark-v0810` → 预热重跑 **35/35**（同 530–547 深色版，19 图；首次冷启动在“线程原文”断言超时，屏幕实际有原文，重跑通过）。深色截图 534 顶栏/输入栏浅色、536 编辑态浅色无白块。
 - 5554 深色模式真实会话实测：顶栏/输入栏浅色 frosted chrome，消息区/键盘深色；编辑态占位、麦克风、最后一条消息可见。测试后恢复亮色，仍 linked/open、5 会话/9 历史、未发送新消息。
-- 原生 `glassbridge 0.2.0` 发送阻塞仍在；v1.0.0 暂缓。发布后 OTA 待补。
+- **发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.9 code43 发现 `0.8.10-compose` code44 → 一键升级 → 系统安装器 → 安装为 code44 → 页面「已是最新版本 / latest: 0.8.10-compose · code 44」；截图 550–553，无 App ANR/FATAL。
+- 原生 `glassbridge 0.2.0` 发送阻塞仍在；v1.0.0 暂缓。
 
 ### Boundaries
 - 这是刻意设计取舍：深色模式下顶栏/输入栏保持浅色 chrome；未做深色玻璃新皮肤。仅改配色/玻璃开关；未重跑性能/font13/anim0，真机/耗电/旧 Android/TalkBack 未验证；Haze2 仍撤回。
