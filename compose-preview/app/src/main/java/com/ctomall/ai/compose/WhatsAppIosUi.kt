@@ -9,6 +9,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
@@ -730,6 +731,19 @@ private fun IosBottomTabBar(
     }
 }
 
+// UI Motion · NAV-03 (弹球落槽) — 库外推导。The public library index only lists
+// this motion; these are our tuned parameters, not the original video prompt.
+// Animate transform only (scale/translation) on the newly selected Dock icon.
+private object IosDockMotionSpec {
+    const val settleStartScale = 0.86f
+    const val settleLiftDp = 5f
+    const val settleDamping = 0.48f
+    const val settleStiffness = 560f
+    const val pressScale = 0.90f
+    const val pressDamping = 0.55f
+    const val pressStiffness = 720f
+}
+
 @Composable
 private fun RowScope.IosTabItem(
     current: String,
@@ -744,11 +758,29 @@ private fun RowScope.IosTabItem(
     // active dock item while that sub-screen is open.
     val selected = current == id || (id == "chats" && current == "updates")
     val motionScale = LocalIosMotionScale.current
+    val settle = remember { Animatable(0f) }
+    LaunchedEffect(selected, motionScale) {
+        if (selected && motionScale > 0f) {
+            settle.snapTo(0f)
+            settle.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = IosDockMotionSpec.settleDamping,
+                    stiffness = IosDockMotionSpec.settleStiffness
+                )
+            )
+        } else {
+            settle.snapTo(0f)
+        }
+    }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed && motionScale > 0f) 0.90f else 1f,
-        animationSpec = if (motionScale == 0f) snap() else spring(dampingRatio = 0.55f, stiffness = 720f),
+        targetValue = if (pressed && motionScale > 0f) IosDockMotionSpec.pressScale else 1f,
+        animationSpec = if (motionScale == 0f) snap() else spring(
+            dampingRatio = IosDockMotionSpec.pressDamping,
+            stiffness = IosDockMotionSpec.pressStiffness
+        ),
         label = "iosTabScale"
     )
     val haptic = LocalHapticFeedback.current
@@ -767,7 +799,21 @@ private fun RowScope.IosTabItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.graphicsLayer {
+                    if (selected && motionScale > 0f) {
+                        val progress = settle.value
+                        val settleScale =
+                            IosDockMotionSpec.settleStartScale +
+                                (1f - IosDockMotionSpec.settleStartScale) * progress
+                        scaleX = settleScale
+                        scaleY = settleScale
+                        translationY =
+                            IosDockMotionSpec.settleLiftDp.dp.toPx() * (1f - progress)
+                    }
+                }
+            ) {
                 Icon(
                     if (selected) iconFilled else iconOutlined,
                     contentDescription = null,
