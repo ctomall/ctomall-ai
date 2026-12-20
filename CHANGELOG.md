@@ -11,7 +11,7 @@
 - 5558 `qa-whatsapp-ios-v089.ps1 -Fresh` → **35/35**，无 FATAL（截图 490–507）；seed 线程仍显示 `QA seed · 非真实消息`，发送/失败队列路径通过。
 - 5554（已授权，保留数据、无新发送）：安装 v0.8.9 Success；真实线程顶栏 `CT` 头像、`ctomall-well`、`Asia/Shanghai · UTC+8`、`中国 20:40`；裁切证据 `screenshots/508-apk-v089-thread-header.png`；5 会话/9 历史保留，linked/open。
 - 原生 `glassbridge 0.2.0` 发送阻塞仍在（/api/session/send 404；/api/send、/api/quote ok 无回写）；v1.0.0 暂缓。
-- 发布后 GitHub latest OTA：待发布后补。
+- **发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.8 code42 发现 `0.8.9-compose` code43 → 一键升级 → 系统安装器 → 安装为 code43 → 页面「已是最新版本 / latest: 0.8.9-compose · code 43」；截图 510–513，无 App ANR/FATAL。
 
 ### Boundaries
 - 时区基于号码呼叫码的默认时区（美国/加拿大/澳大利亚等多时区大国不精确到区号/城市）；未收录或 `lid_pn_mapping` 缺失时回退原副标题。头像为本地 initials 彩色头像，非 WhatsApp 真实照片。未重跑 font13/anim0/dark/性能；真机/耗电/旧 Android/TalkBack 未验证；Haze2 仍撤回。

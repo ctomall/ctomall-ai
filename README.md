@@ -20,7 +20,7 @@
 
 - **顶栏布局**：返回胶囊 + 主玻璃胶囊（38dp 头像、16sp 联系人名称、第二行 `IANA 时区 · UTC 偏移`、右侧国家中文名 + `HH:mm`）+ 视频/语音胶囊。当前真实测试会话显示 `CT` 头像、`ctomall-well`、`Asia/Shanghai · UTC+8`、`中国 / 20:40`（每 30 秒刷新）。
 - **时区解析**：`ContactLocales` 解析号码：`@s.whatsapp.net` 直接取本地数字；`@lid` 只读查询本应用 `wa_mobile.db.lid_pn_mapping`。按最长国家呼叫码匹配内置 70+ 国家/默认时区（+86→中国/Asia/Shanghai；另有港/台/澳/日韩/东南亚/欧美/中东/非洲/拉美等）。多时区大国仅默认时区；未收录/群组/seed/mock 不显示时间，保留原状态副标题（QA seed 仍标 QA seed）。只读本机文件、不联网、不改原生 DB。
-- **验证**：5558 `qa-whatsapp-ios-v089.ps1 -Fresh` → **35/35**，无 FATAL（490–507）；5554 保留数据安装 v0.8.9（未发新消息），真实会话顶栏显示头像+名称+`Asia/Shanghai · UTC+8`+`中国 20:40`；裁切证据 [screenshots/508-apk-v089-thread-header.png](screenshots/508-apk-v089-thread-header.png)。原生发送阻塞仍在，v1.0.0 继续暂缓。
+- **验证**：5558 `qa-whatsapp-ios-v089.ps1 -Fresh` → **35/35**，无 FATAL（490–507）；**发布后 OTA 实测通过**：官方 v0.8.8 code42 → latest v0.8.9 code43 → 系统安装器 → 已是新版（510–513）。5554 保留数据安装 v0.8.9（未发新消息），真实会话顶栏显示头像+名称+`Asia/Shanghai · UTC+8`+`中国 20:40`；裁切证据 [screenshots/508-apk-v089-thread-header.png](screenshots/508-apk-v089-thread-header.png)。原生发送阻塞仍在，v1.0.0 继续暂缓。
 详情：[docs/QA-WHATSAPP-IOS-V089.md](docs/QA-WHATSAPP-IOS-V089.md)
 
 ### v0.8.8-compose（上一版）· 修复用户截图标记的问题
