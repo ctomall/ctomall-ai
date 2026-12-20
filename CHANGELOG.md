@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.4.3-compose · 2026-12-20 · H5 视觉还原收尾（线程涂鸦 / AI 徽标 / 查看会话）
+
+### Changed
+- 线程消息区 `drawBehind` 重画 H5 `.chat-scroll` 160dp 涂鸦 tile（#007A60 约 8%、1.4dp 圆头描边；+ / 圆圈 / 波浪 / × / 气泡 / chevron / 拱形）底色 #EEF4EA。
+- H5BottomDock AI 位置增加橙色 pending badge：读 `PreviewAiReceiptStore` 的 `decision=="pending"` 数量（本轮设备=1）；无 pending 隐藏，>99 显示 99+。
+- 消息首页 `查看 N 个会话 →` 变为可点：`rememberLazyListState` + `animateScrollToItem` 滚到会话区（内容不够长时为最大滚动位）；截图 102。
+- 我的账号卡副标题压缩为 `com.ctomall.ai · 0.4.3 · code 27` 单行。
+- versionCode 27 / versionName `0.4.3-compose`；APK 32,872,052 bytes，SHA-256 `935abee0015800645a5b65b263252b5d2dded179e0fc9adde0b81b150f9121d5`。
+
+### Verification
+- v0.4.2 code26 → adb install -r v0.4.3 code27 Success；cache 3 会话 / AI 配置保留；截图 100（主屏 AI badge=1）、101（线程涂鸦 pattern、dock 隐藏）、102（点查看会话后的滚动位置）；aapt2 package/code27/name 0.4.3-compose；apksigner 同证书；logcat 无 FATAL；总截图 102。
+
+### Boundaries
+- 视觉 polish，未重跑 AI 生成审批 / OTA / QR relay 全量回归；AI badge 非 Flow（切 tab 后刷新）；涂鸦为近似重画；woff2 字体未迁；chips / 搜索仍视觉；通话 / 客户仍占位；真实账号 / 真实 AI 仍 blocked。
+
 ## v0.4.2-compose · 2026-12-20 · 按 H5 原稿恢复 Compose 主客户端视觉
 
 ### Changed (user chose A — keep Compose, restore H5 look)

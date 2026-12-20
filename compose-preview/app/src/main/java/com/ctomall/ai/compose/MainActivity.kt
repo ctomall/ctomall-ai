@@ -14,6 +14,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,10 +34,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.SpanStyle
@@ -88,6 +94,70 @@ private val ctomallAvatarPalette = listOf(
 private fun ctomallAvatarBrush(jid: String): Brush {
     val colors = ctomallAvatarPalette[kotlin.math.abs(jid.hashCode()) % ctomallAvatarPalette.size]
     return Brush.linearGradient(colors)
+}
+
+/** H5 `.chat-scroll` 160dp tile doodle pattern, redrawn with Compose vector strokes. */
+private fun Modifier.ctomallChatPattern(): Modifier = drawBehind {
+    drawRect(CtomallChatBg)
+    val tile = 160.dp.toPx()
+    val width = 1.4.dp.toPx()
+    val ink = Color(0x14007A60)
+    val stroke = Stroke(width = width, cap = StrokeCap.Round)
+    val cols = (size.width / tile).toInt() + 1
+    val rows = (size.height / tile).toInt() + 1
+    for (row in 0 until rows) {
+        for (col in 0 until cols) {
+            val ox = col * tile
+            val oy = row * tile
+            fun pt(x: Float, y: Float) = Offset(ox + x.dp.toPx(), oy + y.dp.toPx())
+            drawLine(ink, pt(18f, 28f), pt(28f, 28f), width, StrokeCap.Round)
+            drawLine(ink, pt(23f, 23f), pt(23f, 33f), width, StrokeCap.Round)
+            drawCircle(ink, 5.dp.toPx(), pt(66f, 22f), style = stroke)
+            val wave = Path().apply {
+                val s = pt(104f, 24f)
+                moveTo(s.x, s.y)
+                val c1 = pt(109f, 24f); val c2 = pt(109f, 32f); val e = pt(114f, 32f)
+                cubicTo(c1.x, c1.y, c2.x, c2.y, e.x, e.y)
+                val d1 = pt(119f, 32f); val d2 = pt(119f, 24f); val f = pt(124f, 24f)
+                cubicTo(d1.x, d1.y, d2.x, d2.y, f.x, f.y)
+            }
+            drawPath(wave, ink, style = stroke)
+            drawLine(ink, pt(132f, 52f), pt(140f, 60f), width, StrokeCap.Round)
+            drawLine(ink, pt(140f, 52f), pt(132f, 60f), width, StrokeCap.Round)
+            val wave2 = Path().apply {
+                val s = pt(28f, 82f); moveTo(s.x, s.y)
+                val c1 = pt(36f, 70f); val c2 = pt(46f, 90f); val e = pt(54f, 80f)
+                cubicTo(c1.x, c1.y, c2.x, c2.y, e.x, e.y)
+            }
+            drawPath(wave2, ink, style = stroke)
+            drawCircle(ink, 3.dp.toPx(), pt(92f, 82f), style = stroke)
+            val bubble = Path().apply {
+                val a = pt(116f, 74f); moveTo(a.x, a.y)
+                val b = pt(130f, 74f); lineTo(b.x, b.y)
+                val c = pt(130f, 84f); lineTo(c.x, c.y)
+                val d = pt(122f, 84f); lineTo(d.x, d.y)
+                val e = pt(118f, 88f); lineTo(e.x, e.y)
+                val f = pt(118f, 84f); lineTo(f.x, f.y)
+                val g = pt(116f, 84f); lineTo(g.x, g.y); close()
+            }
+            drawPath(bubble, ink, style = stroke)
+            val chevron = Path().apply {
+                val a = pt(18f, 128f); moveTo(a.x, a.y)
+                val b = pt(26f, 132f); lineTo(b.x, b.y)
+                val c = pt(18f, 136f); lineTo(c.x, c.y)
+            }
+            drawPath(chevron, ink, style = stroke)
+            drawCircle(ink, 5.dp.toPx(), pt(62f, 128f), style = stroke)
+            val arch = Path().apply {
+                val a = pt(122f, 126f); moveTo(a.x, a.y)
+                val c1 = pt(122f, 121f); val c2 = pt(126f, 118f); val e = pt(130f, 118f)
+                cubicTo(c1.x, c1.y, c2.x, c2.y, e.x, e.y)
+                val d1 = pt(134f, 118f); val d2 = pt(138f, 121f); val f = pt(138f, 126f)
+                cubicTo(d1.x, d1.y, d2.x, d2.y, f.x, f.y)
+            }
+            drawPath(arch, ink, style = stroke)
+        }
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -304,6 +374,7 @@ private fun clock(ts: Long): String {
 @Composable
 private fun CtomallComposePreview() {
     val context = LocalContext.current
+    val pendingDrafts = PreviewAiReceiptStore.list(context).count { it.decision == "pending" }
     var tab by remember { mutableStateOf("chats") }
     var selectedChat by remember { mutableStateOf<PreviewChat?>(null) }
     var snapshot by remember { mutableStateOf<BridgeSnapshot?>(null) }
@@ -330,7 +401,7 @@ private fun CtomallComposePreview() {
         containerColor = CtomallBg,
         bottomBar = {
             if (tab != "chats" || selectedChat == null) {
-                H5BottomDock(tab) { next ->
+                H5BottomDock(tab, pendingDrafts) { next ->
                     tab = next
                     if (next == "me") selectedChat = null
                 }
@@ -378,7 +449,7 @@ private fun CtomallComposePreview() {
 }
 
 @Composable
-private fun H5BottomDock(current: String, onPick: (String) -> Unit) {
+private fun H5BottomDock(current: String, pendingAi: Int, onPick: (String) -> Unit) {
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
         Surface(
             shape = RoundedCornerShape(28.dp),
@@ -392,7 +463,7 @@ private fun H5BottomDock(current: String, onPick: (String) -> Unit) {
             ) {
                 DockTabItem(current, "chats", "消息", Icons.Outlined.ChatBubbleOutline, onPick)
                 DockTabItem(current, "calls", "通话", Icons.Outlined.Call, onPick)
-                DockTabItem(current, "ai", "AI", Icons.Outlined.AutoAwesome, onPick)
+                DockTabItem(current, "ai", "AI", Icons.Outlined.AutoAwesome, onPick, badge = pendingAi)
                 DockTabItem(current, "leads", "客户", Icons.Outlined.PeopleOutline, onPick)
                 DockTabItem(current, "me", "我的", Icons.Outlined.PersonOutline, onPick)
             }
@@ -406,7 +477,8 @@ private fun RowScope.DockTabItem(
     id: String,
     label: String,
     icon: ImageVector,
-    onPick: (String) -> Unit
+    onPick: (String) -> Unit,
+    badge: Int = 0
 ) {
     val selected = current == id
     Surface(
@@ -420,11 +492,28 @@ private fun RowScope.DockTabItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                icon, contentDescription = null,
-                tint = if (selected) Color(0xFFF3FAF5) else CtomallInk3,
-                modifier = Modifier.size(21.dp)
-            )
+            Box(Modifier.width(28.dp).height(24.dp), contentAlignment = Alignment.Center) {
+                Icon(
+                    icon, contentDescription = null,
+                    tint = if (selected) Color(0xFFF3FAF5) else CtomallInk3,
+                    modifier = Modifier.size(21.dp)
+                )
+                if (badge > 0) {
+                    Box(
+                        Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-3).dp)
+                            .height(16.dp).defaultMinSize(minWidth = 16.dp).clip(CircleShape)
+                            .background(CtomallNeeds),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            if (badge > 99) "99+" else "$badge",
+                            color = Color(0xFFFEF7EF), fontSize = 8.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
+                }
+            }
             Spacer(Modifier.height(3.dp))
             Text(
                 label, color = if (selected) Color(0xFFF3FAF5) else CtomallInk3,
@@ -487,6 +576,8 @@ private fun ChatListScreen(
     val chats = if (bridgeConnected) snap!!.chats else demoChats
     val context = LocalContext.current
     val pendingDrafts = PreviewAiReceiptStore.list(context).count { it.decision == "pending" }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     val sectionMeta = if (cached) {
         "本地缓存 · ${snap!!.chats.size} 个会话 · ${clock(snap.cacheAt)}"
     } else if (bridgeConnected) {
@@ -503,11 +594,19 @@ private fun ChatListScreen(
     }
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 18.dp)
     ) {
         item { InboxTopBar(onOpenProfile) }
         item { Spacer(Modifier.height(18.dp)) }
-        item { InboxHero(pendingDrafts, chats.size, onOpenAi) }
+        item {
+            InboxHero(pendingDrafts, chats.size, onOpenAi) {
+                scope.launch {
+                    val last = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
+                    listState.animateScrollToItem(8.coerceAtMost(last))
+                }
+            }
+        }
         item { Spacer(Modifier.height(14.dp)) }
         item { InboxFilterRail() }
         item { Spacer(Modifier.height(6.dp)) }
@@ -582,7 +681,7 @@ private fun InboxTopBar(onOpenProfile: () -> Unit) {
 }
 
 @Composable
-private fun InboxHero(pendingDrafts: Int, chatsCount: Int, onOpenAi: () -> Unit) {
+private fun InboxHero(pendingDrafts: Int, chatsCount: Int, onOpenAi: () -> Unit, onShowChats: () -> Unit) {
     val date = SimpleDateFormat("M月d日 · EEEE", Locale.CHINA).format(Date())
     val greeting = when (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) {
         in 0..11 -> "上午好"
@@ -625,7 +724,12 @@ private fun InboxHero(pendingDrafts: Int, chatsCount: Int, onOpenAi: () -> Unit)
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 13.dp)
             ) { Text("打开审阅台  →", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
             Spacer(Modifier.width(14.dp))
-            Text("查看 $chatsCount 个会话  →", color = CtomallDeep, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                "查看 $chatsCount 个会话  →", color = CtomallDeep, fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onShowChats)
+                    .padding(horizontal = 4.dp, vertical = 10.dp)
+            )
         }
         Text(
             "AI 只起草，不替你发送。", color = CtomallInk3, fontSize = 11.sp,
@@ -991,7 +1095,7 @@ private fun ChatThreadScreen(chat: PreviewChat, onBack: () -> Unit, autoFlush: B
                 InfoCard("空线程", "本机桥 /api/messages 暂未返回消息。")
             }
             LazyColumn(
-                Modifier.weight(1f).fillMaxWidth().background(CtomallChatBg),
+                Modifier.weight(1f).fillMaxWidth().ctomallChatPattern(),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -1737,6 +1841,7 @@ private fun PreviewOtaCard() {
 
 @Composable
 private fun H5AccountCard(context: Context, mainPackage: Boolean) {
+    val compactVersion = PreviewUpdater.currentVersionLabel(context).replace("-compose", "")
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = CtomallSurface,
@@ -1755,8 +1860,9 @@ private fun H5AccountCard(context: Context, mainPackage: Boolean) {
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text("Ctomall", color = CtomallInk, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp)
                 Text(
-                    "${context.packageName} · ${PreviewUpdater.currentVersionLabel(context)}",
-                    color = CtomallInk3, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp)
+                    "${context.packageName} · $compactVersion",
+                    color = CtomallInk3, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
             Surface(shape = RoundedCornerShape(50), color = CtomallMint) {
@@ -1806,7 +1912,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             PreviewOtaCard()
             Text(
                 if (mainPackage)
-                    "边界：Compose 原生主客户端 v0.4.2-compose（同 com.ctomall.ai 包名与签名，code 26 > 0.3.6 code10；H5 视觉还原：顶部品牌 / 大标题 / 浮动 5-tab 导航）；未真实扫码登录 / 历史 / ACK；真实账号验证仍 blocked；QR 仅在 QA relay 下生成过（未扫码）；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
+                    "边界：Compose 原生主客户端 v0.4.3-compose（同 com.ctomall.ai 包名与签名，code 27 > 0.3.6 code10；H5 视觉还原 + 线程涂鸦背景 / AI 徽标 / 查看会话滚动）；未真实扫码登录 / 历史 / ACK；真实账号验证仍 blocked；QR 仅在 QA relay 下生成过（未扫码）；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
                 else
                     "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
