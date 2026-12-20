@@ -14,6 +14,8 @@
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`0.8.1-compose (34)` · Android 8.0+ · 33,670,368 bytes · SHA-256 `3aca2566c664c12010c48643cbe3bdc926b28a6b1ccd4bdb7337553ff936296c` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
 
+> **v0.9.0 Haze2 Glass 候选已撤回（2026-12-20）**：在 SwiftShader AVD 上每次冷启动 `Skipped 350–372 frames`（约 5.8s）并出现 ANR，未过性能门槛；latest 与 `update.json` 恢复为 v0.8.1，Haze2 原型保留在分支 `glass2-eval`。详见 [docs/V0.9.0-HAZE2-ROLLBACK.md](docs/V0.9.0-HAZE2-ROLLBACK.md)。
+
 **v0.8.1-compose：OTA 说明可读化 + 从系统授权页返回后自动刷新**
 
 - **更新摘要**：新增 `iosOtaSummaryLines(notes)`：只取 notes 第一个 `##` 小节的列表项，去掉 Markdown 标记与 `.apk` / SHA / applicationId / GitHub Release 等重复元数据，每条最多 150 字、最多 5 条；在线升级页以圆点摘要显示，不再把原始 Markdown 整段塞进卡片。

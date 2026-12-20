@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.0-compose（撤回候选，2026-12-20）· Haze 2.3 Glass
+
+本候选曾短暂发布 latest 并通过 35/35 QA/OTA，但性能隔离显示在 SwiftShader AVD 上每次冷启动 `Skipped 350–372 frames`（~5.8s）并出现 ANR；v0.8.1 基线为 109 frames，去掉 `hazeGlass` 后 65 frames。`HazePerformanceMode.Performance`、`expandLayerBounds=false`、`depth=0` 均未改善。
+
+已撤回：main 通过 `3c449e4`/`4116ab7` revert 回 v0.8.1；GitHub release `v0.9.0-compose` 标为 pre-release；latest/`update.json` 恢复 v0.8.1。Haze2 源码与证据保存在分支 `glass2-eval`（`113af20`、`ad5e7fd`）。详情与重新进入 v0.9.0 的性能门槛见 `docs/V0.9.0-HAZE2-ROLLBACK.md`。
+
 ## v0.8.1-compose · 2026-12-20 · OTA 更新摘要可读化与首次授权返回刷新
 
 ### Fixed

@@ -4,6 +4,8 @@
 > 上一版 v0.8.0（code 33）：系统暗色 / 页面转场 / GitHub 在线一键升级；v0.7.1：键盘 adjustResize + 发送即收起；v0.7.0：Haze 真实背景模糊 / Inter / 弹簧触感。
 > `5554` 的 v0.5.0 linked=true 实例全程未重装/未清数据。
 
+> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release，latest 回到 v0.8.1。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
+
 ## 当前最新发布
 
 - **v0.8.1-compose (code 34)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
