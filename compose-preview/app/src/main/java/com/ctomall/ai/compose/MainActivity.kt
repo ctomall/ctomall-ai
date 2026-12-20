@@ -1923,7 +1923,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             PreviewOtaCard()
             Text(
                 if (mainPackage)
-                    "边界：Compose 原生主客户端 v0.6.0-compose（同 com.ctomall.ai 包名与签名，code 30；Android 原生 + iOS Liquid Glass 风格聊天外壳 + 桥接配对流程 + 真实 QR / 消息 / 发送 / 回执）；真实历史 / 真实发送 / ACK / 断线重连仍待回归；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
+                    "边界：Compose 原生主客户端 v0.7.0-compose（同 com.ctomall.ai 包名与签名，code 31；Android 原生 + iOS Liquid Glass 风格聊天外壳 + Haze 真实背景模糊 + Inter 字体 + 弹簧/触感 + 桥接配对流程）；真实历史 / 真实发送 / ACK / 断线重连仍待回归；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
                 else
                     "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,

@@ -3,6 +3,9 @@ package com.ctomall.ai.compose
 import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -10,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -58,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
@@ -73,10 +78,18 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,6 +99,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -93,6 +112,13 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+
+private val IosFontFamily = FontFamily(
+    Font(R.font.inter_variable, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
+    Font(R.font.inter_variable, weight = FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
+    Font(R.font.inter_variable, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
+    Font(R.font.inter_variable, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700)))
+)
 
 // iOS WhatsApp design reference: App Store screenshots for WhatsApp (iPhone,
 // zh-CN, version 26.49.75, fetched 2026-12-20). These are hand-built Compose
@@ -126,6 +152,30 @@ private val IosAvatarTeal = Color(0xFF52AAA0)
 private val IosAvatarOrange = Color(0xFFDC9464)
 private val IosAvatarGreen = Color(0xFF86A558)
 private val IosAvatarRose = Color(0xFFCB7D89)
+
+// Real backdrop blur via Haze 1.7.3 (RenderEffect on Android 12+; on older
+// devices Haze draws the fallbackTint scrim). The sheen/edge brushes add the
+// bright upper rim and subtle lower glow from iOS Liquid Glass.
+private val IosGlassHaze = HazeStyle(
+    backgroundColor = Color.Transparent,
+    tints = listOf(HazeTint(Color(0x52FFFDF8))),
+    blurRadius = 24.dp,
+    noiseFactor = 0.035f,
+    fallbackTint = HazeTint(Color(0xE6F7F5EF))
+)
+private val IosGlassSheen = Brush.verticalGradient(
+    listOf(Color(0x3DFFFFFF), Color(0x00FFFFFF), Color(0x16FFFFFF))
+)
+private val IosGlassEdge = Brush.verticalGradient(
+    listOf(Color(0xCCFFFFFF), Color(0x55FFFFFF), Color(0x24FFFFFF))
+)
+
+private fun Modifier.iosGlass(hazeState: HazeState, shape: Shape): Modifier =
+    this.shadow(2.dp, shape, clip = false)
+        .clip(shape)
+        .hazeEffect(hazeState, style = IosGlassHaze)
+        .background(IosGlassSheen, shape)
+        .border(0.8.dp, IosGlassEdge, shape)
 
 private val iosAvatarPalette = listOf(
     IosAvatarBlue, IosAvatarPurple, IosAvatarTeal, IosAvatarOrange, IosAvatarGreen, IosAvatarRose
@@ -248,6 +298,7 @@ internal fun WhatsAppIosShell() {
     var chatFilter by rememberSaveable { mutableStateOf("全部") }
     var stack by remember { mutableStateOf<List<IosOverlay>>(emptyList()) }
     val top = stack.lastOrNull()
+    val tabHaze = rememberHazeState()
 
     LaunchedEffect(refreshTick) {
         loading = true
@@ -293,39 +344,43 @@ internal fun WhatsAppIosShell() {
         if (stack.isNotEmpty()) pop() else tab = "chats"
     }
 
+    CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = IosFontFamily)) {
     when (val route = top) {
         null -> {
             Box(Modifier.fillMaxSize().background(IosBackground)) {
-                when (tab) {
-                    "chats" -> IosChatsHome(
-                        snapshot = snapshot,
-                        loading = loading,
-                        filter = chatFilter,
-                        onFilter = { chatFilter = it },
-                        seenTick = seenTick,
-                        onOpenChat = { openChat(it) },
-                        onSearch = { push(IosOverlay.Search) },
-                        onNewChat = { push(IosOverlay.NewChat) },
-                        onUpdates = { tab = "updates" },
-                        onBridge = { push(IosOverlay.BridgeSetup) },
-                        onAi = { push(IosOverlay.AiReview) },
-                        onRefresh = { refreshTick += 1 }
-                    )
-                    "updates" -> IosUpdatesScreen(onRefresh = { refreshTick += 1 })
-                    "contacts" -> IosContactsScreen(onOpenBridge = { push(IosOverlay.BridgeSetup) })
-                    "calls" -> IosCallsScreen(onOpenBridge = { push(IosOverlay.BridgeSetup) })
-                    "settings" -> IosSettingsTabScreen(
-                        snapshot = snapshot,
-                        loading = loading,
-                        onBridge = { push(IosOverlay.BridgeSetup) },
-                        onAi = { push(IosOverlay.AiReview) },
-                        onAbout = { push(IosOverlay.About) },
-                        onRefresh = { refreshTick += 1 }
-                    )
+                Box(Modifier.fillMaxSize().hazeSource(tabHaze)) {
+                    when (tab) {
+                        "chats" -> IosChatsHome(
+                            snapshot = snapshot,
+                            loading = loading,
+                            filter = chatFilter,
+                            onFilter = { chatFilter = it },
+                            seenTick = seenTick,
+                            onOpenChat = { openChat(it) },
+                            onSearch = { push(IosOverlay.Search) },
+                            onNewChat = { push(IosOverlay.NewChat) },
+                            onUpdates = { tab = "updates" },
+                            onBridge = { push(IosOverlay.BridgeSetup) },
+                            onAi = { push(IosOverlay.AiReview) },
+                            onRefresh = { refreshTick += 1 }
+                        )
+                        "updates" -> IosUpdatesScreen(onRefresh = { refreshTick += 1 })
+                        "contacts" -> IosContactsScreen(onOpenBridge = { push(IosOverlay.BridgeSetup) })
+                        "calls" -> IosCallsScreen(onOpenBridge = { push(IosOverlay.BridgeSetup) })
+                        "settings" -> IosSettingsTabScreen(
+                            snapshot = snapshot,
+                            loading = loading,
+                            onBridge = { push(IosOverlay.BridgeSetup) },
+                            onAi = { push(IosOverlay.AiReview) },
+                            onAbout = { push(IosOverlay.About) },
+                            onRefresh = { refreshTick += 1 }
+                        )
+                    }
                 }
                 IosBottomTabBar(
                     current = tab,
                     unreadTotal = unreadTotal,
+                    hazeState = tabHaze,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onPick = { tab = it }
                 )
@@ -369,22 +424,22 @@ internal fun WhatsAppIosShell() {
             }
         }
     }
+    }
 }
 
 @Composable
 private fun IosBottomTabBar(
     current: String,
     unreadTotal: Int,
+    hazeState: HazeState,
     modifier: Modifier = Modifier,
     onPick: (String) -> Unit
 ) {
-    Surface(
+    val shape = RoundedCornerShape(31.dp)
+    Box(
         modifier = modifier.fillMaxWidth().padding(horizontal = 15.dp)
-            .navigationBarsPadding().padding(bottom = 7.dp),
-        color = Color(0xE6F7F5EF),
-        shape = RoundedCornerShape(31.dp),
-        border = BorderStroke(0.8.dp, Color(0x66FFFFFF)),
-        shadowElevation = 10.dp
+            .navigationBarsPadding().padding(bottom = 7.dp)
+            .iosGlass(hazeState, shape)
     ) {
         Row(
             Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 5.dp),
@@ -413,13 +468,28 @@ private fun RowScope.IosTabItem(
     badge: Int = 0
 ) {
     val selected = current == id
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.86f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 720f),
+        label = "iosTabScale"
+    )
+    val haptic = LocalHapticFeedback.current
     Box(
-        Modifier.weight(1f).fillMaxHeight().clickable { onPick(id) },
+        Modifier.weight(1f).fillMaxHeight().clickable(
+            interactionSource = interaction,
+            indication = null
+        ) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onPick(id)
+        },
         contentAlignment = Alignment.Center
     ) {
         Box(
             Modifier.width(50.dp).height(40.dp).clip(RoundedCornerShape(21.dp))
-                .background(if (selected) Color(0xCCE5E5E2) else Color.Transparent),
+                .background(if (selected) Color(0xCCE5E5E2) else Color.Transparent)
+                .graphicsLayer { scaleX = scale; scaleY = scale },
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -449,13 +519,28 @@ private fun RowScope.IosTabItem(
 @Composable
 private fun RowScope.IosYouTabItem(current: String, onPick: (String) -> Unit) {
     val selected = current == "settings"
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.86f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 720f),
+        label = "iosYouTabScale"
+    )
+    val haptic = LocalHapticFeedback.current
     Box(
-        Modifier.weight(1f).fillMaxHeight().clickable { onPick("settings") },
+        Modifier.weight(1f).fillMaxHeight().clickable(
+            interactionSource = interaction,
+            indication = null
+        ) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onPick("settings")
+        },
         contentAlignment = Alignment.Center
     ) {
         Box(
             Modifier.width(50.dp).height(40.dp).clip(RoundedCornerShape(21.dp))
-                .background(if (selected) Color(0xCCE5E5E2) else Color.Transparent),
+                .background(if (selected) Color(0xCCE5E5E2) else Color.Transparent)
+                .graphicsLayer { scaleX = scale; scaleY = scale },
             contentAlignment = Alignment.Center
         ) {
             Box(
@@ -478,7 +563,14 @@ private fun IosCircleButton(
     size: Int = 38,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, shape = CircleShape, color = background, modifier = Modifier.size(size.dp)) {
+    val haptic = LocalHapticFeedback.current
+    Surface(
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
+        shape = CircleShape, color = background, modifier = Modifier.size(size.dp)
+    ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size((size - 15).dp))
         }
@@ -859,6 +951,7 @@ private fun IosEmptyState(title: String, body: String, action: String, onAction:
 
 @Composable
 private fun IosActionSheet(actions: List<Pair<String, () -> Unit>>, onDismiss: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
@@ -882,7 +975,11 @@ private fun IosActionSheet(actions: List<Pair<String, () -> Unit>>, onDismiss: (
                             Box(Modifier.fillMaxWidth().padding(start = 16.dp).height(0.6.dp).background(IosSeparator))
                         }
                         Box(
-                            Modifier.fillMaxWidth().height(56.dp).clickable { onDismiss(); action() },
+                            Modifier.fillMaxWidth().height(56.dp).clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onDismiss()
+                                action()
+                            },
                             contentAlignment = Alignment.Center
                         ) {
                             Text(label, color = IosActionBlue, fontSize = 19.sp)
@@ -892,7 +989,10 @@ private fun IosActionSheet(actions: List<Pair<String, () -> Unit>>, onDismiss: (
                 Spacer(Modifier.height(8.dp))
                 Box(
                     Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(15.dp))
-                        .background(Color(0xFFF8F8F7)).clickable(onClick = onDismiss),
+                        .background(Color(0xFFF8F8F7)).clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onDismiss()
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Text("取消", color = IosActionBlue, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
@@ -1553,6 +1653,7 @@ private fun IosThreadScreen(
     var pendingDialog by remember(chat.jid) { mutableStateOf<PreviewOutboxItem?>(null) }
     var callNotice by remember { mutableStateOf(false) }
     val threadListState = rememberLazyListState()
+    val threadHaze = rememberHazeState()
     val online = snapshot?.online == true
     val linked = snapshot?.linked == true
     val mock = snapshot?.mock == true
@@ -1665,25 +1766,22 @@ private fun IosThreadScreen(
     }
 
     Box(Modifier.fillMaxSize().background(IosPaper)) {
-        Box(Modifier.fillMaxSize().iosChatPattern())
+        Box(Modifier.fillMaxSize().hazeSource(threadHaze).iosChatPattern())
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 6.dp).height(46.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                shape = CircleShape, color = IosGlass, border = BorderStroke(0.8.dp, IosGlassBorder),
-                shadowElevation = 2.dp, modifier = Modifier.size(42.dp)
+            Box(
+                Modifier.size(42.dp).iosGlass(threadHaze, CircleShape),
+                contentAlignment = Alignment.Center
             ) {
                 Box(Modifier.fillMaxSize().clip(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.ChevronLeft, contentDescription = "返回聊天列表", tint = IosInk, modifier = Modifier.size(29.dp))
                 }
             }
             Spacer(Modifier.width(5.dp))
-            Surface(
-                shape = CircleShape, color = IosGlass, border = BorderStroke(0.8.dp, IosGlassBorder),
-                shadowElevation = 2.dp, modifier = Modifier.weight(1f).height(44.dp)
-            ) {
+            Box(Modifier.weight(1f).height(44.dp).iosGlass(threadHaze, CircleShape)) {
                 Row(
                     Modifier.fillMaxSize().padding(start = 6.dp, end = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -1709,10 +1807,7 @@ private fun IosThreadScreen(
                 }
             }
             Spacer(Modifier.width(5.dp))
-            Surface(
-                shape = CircleShape, color = IosGlass, border = BorderStroke(0.8.dp, IosGlassBorder),
-                shadowElevation = 2.dp, modifier = Modifier.height(42.dp)
-            ) {
+            Box(Modifier.height(42.dp).iosGlass(threadHaze, CircleShape)) {
                 Row(Modifier.fillMaxHeight().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(38.dp).clip(CircleShape).clickable { callNotice = true },
@@ -1869,6 +1964,7 @@ private fun IosThreadScreen(
                 .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 6.dp)
         ) {
             IosComposerGlass(
+                hazeState = threadHaze,
                 draft = draft,
                 onDraftChange = { draft = it },
                 sending = sending,
@@ -1936,6 +2032,7 @@ private fun IosThreadScreen(
 
 @Composable
 private fun IosComposerGlass(
+    hazeState: HazeState,
     draft: String,
     onDraftChange: (String) -> Unit,
     sending: Boolean,
@@ -1948,6 +2045,7 @@ private fun IosComposerGlass(
     var editing by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    val haptic = LocalHapticFeedback.current
     val showEditor = editing || draft.isNotEmpty()
     LaunchedEffect(editing) {
         if (editing) {
@@ -1955,12 +2053,10 @@ private fun IosComposerGlass(
             runCatching { focusRequester.requestFocus() }
         }
     }
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = IosGlassStrong,
-        border = BorderStroke(0.8.dp, IosGlassBorder),
-        shadowElevation = 6.dp,
-        modifier = Modifier.fillMaxWidth()
+    Box(
+        Modifier.fillMaxWidth()
+            .animateContentSize(animationSpec = spring(dampingRatio = 0.82f, stiffness = 560f))
+            .iosGlass(hazeState, RoundedCornerShape(28.dp))
     ) {
         if (!showEditor) {
             Row(
@@ -1982,7 +2078,11 @@ private fun IosComposerGlass(
                     Icon(Icons.Outlined.PhotoCamera, contentDescription = "相机", tint = IosSecondary, modifier = Modifier.size(23.dp))
                 }
                 Surface(
-                    onClick = onMic, shape = CircleShape, color = IosGreen,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onMic()
+                    },
+                    shape = CircleShape, color = IosGreen,
                     modifier = Modifier.size(36.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -2008,6 +2108,7 @@ private fun IosComposerGlass(
                     Spacer(Modifier.weight(1f))
                     Surface(
                         onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             editing = false
                             keyboard?.hide()
                             onSend()

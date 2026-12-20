@@ -28,8 +28,8 @@ android {
         applicationId = if (composeMain) "com.ctomall.ai" else "com.ctomall.ai.compose"
         minSdk = 26
         targetSdk = 35
-        versionCode = if (composeMain) 30 else 21
-        versionName = if (composeMain) "0.6.0-compose" else "0.3.17-compose-preview"
+        versionCode = if (composeMain) 31 else 21
+        versionName = if (composeMain) "0.7.0-compose" else "0.3.17-compose-preview"
         manifestPlaceholders["appLabel"] = if (composeMain) "Ctomall AI" else "Ctomall Compose 预览"
     }
 
@@ -86,4 +86,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+    implementation("dev.chrisbanes.haze:haze:1.7.3")
 }

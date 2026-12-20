@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.7.0-compose · 2026-12-20 · Liquid Glass 质感增强（Haze 真实背景模糊 / Inter / 弹簧触感）
+
+### Changed
+- 新增 `dev.chrisbanes.haze:haze:1.7.3`（Apache-2.0）依赖；`iosGlass` modifier = `shadow + clip + hazeEffect(source) + IosGlassSheen 高光 + IosGlassEdge 描边`。`HazeStyle`：24dp 模糊、0.035 noise、半透明米白 tint；`fallbackTint` 给旧系统降级。
+- 首页/所有 top-level tab：`WhatsAppIosShell` 的 `tabHaze` 捕获 tab 内容，`IosBottomTabBar`（无文字浮动五图标）在 Haze 上采样并叠加。列表/设置滚动内容穿过底栏时被真实模糊。
+- 线程：`threadHaze` 采样全屏涂鸦背景；返回圆钮、头像/姓名胶囊、视频/电话胶囊与 `IosComposerGlass` 输入栏均用 Haze 玻璃 + 高光。Haze 1.7.3 在 Android 12+ 默认真实模糊（RenderEffect），旧系统自动走 fallback。
+- 引入开源 **Inter** 可变字体（`res/font/inter_variable.ttf` + `docs/licenses/Inter-OFL.txt`），注册 400/500/600/700，经 `CompositionLocalProvider(LocalTextStyle…)` 全壳生效；中文 fallback 系统 Noto Sans SC；不打包 SF Pro/苹方。
+- 动效/触感：底部 tab 图标按压 `spring(dampingRatio=0.55, stiffness=720)` 缩至 0.86f + `HapticFeedbackType.TextHandleMove`（无 Material 水波纹）；顶部圆钮/动作表/发送/麦克风也触发触感；输入栏空态↔输入态 `animateContentSize(spring(0.82, 560))`。
+- `versionCode 31` / `versionName 0.7.0-compose`；APK 33,637,576 bytes，SHA-256 `f98e76063483be363f83d5fb8816d3a129a0b8647c8b12ebf4e295da6cb9c5e7`；同包名/同 RSA 3072 签名。
+
+### Verification
+- 在独立只读 AVD `emulator-5558`（`whaleness-clean`, 1080×2400, Android 16）上 34/34 断言通过、App pid 无 FATAL；`tools/qa-whatsapp-ios-v070.ps1 -Fresh`；截图 148–164 + 165 玻璃局部裁切。
+- 5558 无互联网（network=dns failed）仍可返回 `status=qr` 并显示 QR；QA 放宽为不需要 `tcp ok`。`emulator-5556` 被别的会话切到 `dev.dsh.webnative.debug`，未再占用；5554 的 `linked=true` 会话与中继保持未动。
+- 文档：[docs/V0.7.0-LIQUID-GLASS.md](docs/V0.7.0-LIQUID-GLASS.md)、[docs/QA-WHATSAPP-IOS-V070.md](docs/QA-WHATSAPP-IOS-V070.md)；licenses：`docs/licenses/Inter-OFL.txt`、`docs/licenses/Haze-1.7.3-LICENSE.txt`。
+
+### Boundaries / release state
+- **本地候选，未发布 GitHub Release**；线上 latest / `update.json` 仍为 v0.6.0-compose (code 30)。待用户确认截图后再发布 v0.7.0。
+- 真实背景模糊已接入，但**没有完整 AGSL 折射/色散 shader**；高光/描边为自绘近似；未打包 SF Pro/苹方、无灵动岛/系统手势；仍是 Compose 原生实现。
+- 无 arm64 真机/帧率功耗/Android 8-11 降级实测；真实 `linked=true` 运行态、真实历史/发送/ACK/重连、AI key、OTA 实际升级本轮未回归；QA 仍用 `/api/demo/seed`。
+
 ## v0.6.0-compose · 2026-12-20 · Android 原生 Compose 还原最新 iOS 版 WhatsApp（Liquid Glass）
 
 ### Changed
