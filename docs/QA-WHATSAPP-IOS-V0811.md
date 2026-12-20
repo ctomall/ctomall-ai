@@ -40,7 +40,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
 - **入口变化**：Dock 不再有“更新”图标；“更新”仍可从首页“我的状态”进入，设置里的“更新、缓存与诊断”仍在。
 - Dock 固定浅色 chrome（深色模式也白胶囊）；参考图的“Meditate/Sleep/Progress”等占位文案按本应用功能替换为通话/联系人/我；中央橙色按钮为 AI 助手。
-- 5554 真机回归状态（如实记录）：v0.8.11 安装后 5554 的 Android system_server 多次重启，重启后网络为 `Active default network: none`、bridge `linked=true/status=idle`；5554 未用于本轮 Dock 的最终视觉验收（视觉证据来自 5558 QA 截图 560/577）。未发送新消息、未清数据。此环境问题与本轮 UI 改动无关，后续继续恢复 5554 linked/open。
+- 5554 真机回归状态（如实记录）：v0.8.11 安装后 5554 的 Android system_server 多次重启并短暂出现 “System UI isn't responding”；随后执行**不清数据的 `adb reboot`**，重启成功（boot=1、亮色、包仍是 v0.8.11 code45、forward 18788 已恢复），启动 App 后 bridge 仍是 `linked=true/status=idle`、`net=dns: failed...`（系统默认网络未恢复），所以 **5554 真实账号最终未通过本轮验收**，Dock 最终视觉/功能证据来自 5558 QA 截图 560/577。未发送新消息、未清数据；此环境问题与本轮 UI 改动无关，需另行恢复 5554 网络后再复核。
 - 原生 `glassbridge 0.2.0` 发送阻塞仍在；v1.0.0 暂缓。
 - 发布后 OTA 待补。
 
