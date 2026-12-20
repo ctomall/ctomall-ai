@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.8.5-compose · 2026-12-20 · 第三轮性能优化：滚动无 HazeEffect 节点/无阴影快路径
+
+### Changed
+- `iosGlass` 的滚动快路径（`blurEnabled=false`）不再创建 `hazeEffect` 节点，也不画 `shadow(2.dp)`；只画 `clip + background(fallbackTint) + sheen + edge`。非滚动/其它页面仍用原 Haze16 + shadow；v0.8.4 的 `collectLatest` 400ms 去抖与移除 `hazeSource(tabHaze)` 保持。
+- `versionCode 39` / `versionName 0.8.5-compose`；APK **33,686,752 bytes** / SHA-256 `0dae4a0eab35404832ff49cbe8052518725b550a1ba6d6699d602a5e45e0e3e9`；同签名/包名；沿用 v0.8.4 滚动感知、v0.8.3 Haze16/native IO、v0.8.2 大字体/TalkBack/减弱动效。
+
+### Verification
+- 同一 5558 SwiftShader AVD 三轮（expG/G2/final）：长列表 Janky **34.63–36.62%**（v0.8.4 41.62–47.75%，v0.8.1 基线 59.41–60.62%），FPS **27.0–27.2**（v0.8.4 23.4–25.5），p50 38–40ms、p90 53ms、p95 53–61ms、p99 65–69ms。Jank≤40% 达成；FPS≥28 差约 1 FPS；仍未达 60fps。
+- 启动（排除冷机首测 expG）：fresh skip 82–84、warm 79–88；fresh/warm maxDavey 1439–1650/≤1671ms；warm TotalTime 1459–1543ms；仍未达 skip≤60。
+- 最终 APK：`qa-whatsapp-ios-v085.ps1 -Fresh` → **35/35**，无 FATAL（370–387）；0 新 App ANR。
+- 发布后 GitHub latest OTA：见 [QA-WHATSAPP-IOS-V085.md](docs/QA-WHATSAPP-IOS-V085.md)（待发布后补）。
+
+### Boundaries
+- 仅首页聊天列表滚动快路径；线程列表仍实时 Haze；滚动中底栏不实时模糊是性能取舍；未重跑 font13/anim0/TalkBack；SwiftShader 单 AVD/真机 GPU/耗电未测；Haze2 仍撤回。
+
 ## v0.8.4-compose · 2026-12-20 · 第二轮性能优化：滚动感知 Haze 暂停
 
 ### Changed

@@ -358,12 +358,19 @@ private val IosGlassEdge: Brush
 @Composable
 private fun Modifier.iosGlass(hazeState: HazeState, shape: Shape, blurEnabled: Boolean = true): Modifier {
     val blurAllowed = blurEnabled
-    return this.shadow(2.dp, shape, clip = false)
-        .clip(shape)
-        .hazeEffect(hazeState, style = IosGlassHaze) {
-            this.blurEnabled = blurAllowed
-            expandLayerBounds = false
-        }
+    val fallbackColor = IosGlassHaze.fallbackTint.color
+    val base = if (blurAllowed) {
+        this.shadow(2.dp, shape, clip = false)
+            .clip(shape)
+            .hazeEffect(hazeState, style = IosGlassHaze) {
+                expandLayerBounds = false
+            }
+    } else {
+        // Scrolling fast path: no HazeEffect node, no layered shadow; a flat
+        // fallback tint keeps the bar legible until scrolling settles.
+        this.clip(shape).background(fallbackColor, shape)
+    }
+    return base
         .background(IosGlassSheen, shape)
         .border(0.8.dp, IosGlassEdge, shape)
 }

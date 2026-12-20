@@ -1,10 +1,10 @@
-# Ctomall AI · 当前状态 / 已发布（v0.8.4-compose，2026-12-20）
+# Ctomall AI · 当前状态 / 已发布（v0.8.5-compose，2026-12-20）
 
-> 当前 latest：**v0.8.4-compose (code 38)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
-> 上一版 v0.8.3（code 37）：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效；v0.8.1：OTA 摘要/授权返回；v0.8.0：暗色/转场/一键升级；v0.7.x：Haze/Inter/键盘修复。
+> 当前 latest：**v0.8.5-compose (code 39)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
+> 上一版 v0.8.4（code 38）：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效；v0.8.1：OTA 摘要/授权返回；v0.8.0：暗色/转场/一键升级；v0.7.x：Haze/Inter/键盘修复。
 > `5554` 的 v0.5.0 linked=true 实例全程未重装/未清数据。
 
-> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release；当前 latest 为 v0.8.4。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
+> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release；当前 latest 为 v0.8.5。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
 
 ## 性能基线（2026-12-20，v0.8.1）
 
@@ -14,12 +14,20 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v0.8.4-compose (code 38)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v0.8.4-compose.apk` · **33,686,752 bytes** · SHA-256 `3373f7e82eae1a6fd67cf28b4b89d41c205c1bd6cb154e0e33b2ab6c18be4b9a`
-- GitHub Release：`v0.8.4-compose`（非 pre-release，latest）；`update.json` = versionCode 38 / size 33686752 / SHA `3373f7e8…eb4b9a`。
-- 文档/QA：`docs/V0.8.4-PERF-SCROLL.md`、`docs/QA-WHATSAPP-IOS-V084.md`、`tools/qa-whatsapp-ios-v084.ps1`、`tools/perf-whatsapp-ios-v084.ps1`；截图 340–357，原始数据 `docs/perf/v084-*`。
+- **v0.8.5-compose (code 39)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v0.8.5-compose.apk` · **33,686,752 bytes** · SHA-256 `0dae4a0eab35404832ff49cbe8052518725b550a1ba6d6699d602a5e45e0e3e9`
+- GitHub Release：`v0.8.5-compose`（非 pre-release，latest）；`update.json` = versionCode 39 / size 33686752 / SHA `0dae4a0e…e0e3e9`。
+- 文档/QA：`docs/V0.8.5-PERF-SCROLL-FASTPATH.md`、`docs/QA-WHATSAPP-IOS-V085.md`、`tools/qa-whatsapp-ios-v085.ps1`、`tools/perf-whatsapp-ios-v085.ps1`；截图 370–387，原始数据 `docs/perf/v085-*`。
 
-## v0.8.4（本轮）
+## v0.8.5（本轮）
+
+- **滚动快路径**：`iosGlass` 在 `blurEnabled=false`（首页滚动中）时不创建 `hazeEffect` 节点、不画 `shadow(2.dp)`；只 `clip + background(fallbackTint) + sheen + edge`。非滚动/其它页仍完整 Haze16 + shadow；v0.8.4 的 `collectLatest` 400ms 去抖 + 移除 `hazeSource(tabHaze)` 保持，停止 400ms 后恢复。
+- **实测（三轮 expG/G2/final）**：长列表 Janky **34.63–36.62%**（v0.8.4 41.62–47.75%，v0.8.1 基线 59.41–60.62%），FPS **27.0–27.2**（v0.8.4 23.4–25.5），p50 38–40ms、p90 53ms、p95 53–61ms、p99 65–69ms。Jank≤40% 达成；FPS≥28 差约 1 FPS；仍未达 60fps。
+- **启动（排除冷机 expG 首测）**：fresh skip 82–84、warm 79–88；fresh/warm maxDavey 1439–1650/≤1671ms；warm TotalTime 1459–1543ms；仍未达 skip≤60。
+- **验证**：最终 APK `qa-whatsapp-ios-v085.ps1 -Fresh` → **35/35**，无 FATAL（370–387）；0 新 App ANR。截图 `docs/perf/v085-final-scroll-paused.png` / `v085-final-scroll-settled.png`；未重跑 font13/anim0/TalkBack 专项（本轮只改滚动绘制分支）。
+- **边界**：仅首页聊天列表；线程列表仍实时 Haze；滚动中底栏不实时模糊是性能取舍；SwiftShader 单 AVD/真机 GPU/耗电未测；Haze2 仍撤回。
+
+## v0.8.4（上一版）
 
 - **滚动感知 Haze 暂停**：`iosGlass(..., blurEnabled)`；`IosBottomTabBar` 接收开关；首页 `LazyListState.isScrollInProgress` + `collectLatest` 去抖 400ms；滚动开始即关闭底栏 Haze 模糊并移除 `hazeSource(tabHaze)`，停止 400ms 后恢复；离开首页/切 tab 重置。线程列表与其它页面仍实时 Haze。
 - **实测（三轮）**：长列表 Janky **41.62–47.75%**（v0.8.3 52.05–57.23%，v0.8.1 59.41–60.62%），FPS **23.4–25.5**，p50 44–46ms、p90 61ms、p95 65ms、p99 125–150ms；接近 no-blur 下限（40.32%/24 FPS），仍未达 60fps。启动与 v0.8.3 同档（fresh/warm skip 85–105/79–102，maxDavey ≤1907/≤1853ms；warm TotalTime 有波动），未宣称本轮改善启动。无新 App ANR；/data/anr 单个旧 GMS ANR 与本 App 无关。

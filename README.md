@@ -2,19 +2,28 @@
 
 > **每一条询盘，都接得住。**
 >
-> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 原生聊天客户端；v0.8.4 做第二轮性能优化：**首页滚动时暂停 Haze 模糊、停止 400ms 后恢复**，沿用 v0.8.3 的 Haze 成本收敛与 native 加载去主线程。
+> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 原生聊天客户端；v0.8.5 做第三轮性能优化：**首页滚动时走无 HazeEffect 节点、无阴影的绘制快路径，停止 400ms 后恢复完整 Haze 玻璃**。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
-![Ctomall AI v0.8.4 iOS Liquid Glass 聊天首页](screenshots/340-apk-v084-ios-inbox.png)
+![Ctomall AI v0.8.5 iOS Liquid Glass 聊天首页](screenshots/370-apk-v085-ios-inbox.png)
 
-## Android APK（v0.8.4-compose · 第二轮性能优化：滚动感知 Haze 暂停）
+## Android APK（v0.8.5-compose · 第三轮性能优化：滚动无 HazeEffect 快路径）
 
-**下载**：[CtomallAI-v0.8.4-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.4-compose/CtomallAI-v0.8.4-compose.apk)（本地副本在 `release/CtomallAI-v0.8.4-compose.apk`；已发布 GitHub Release `v0.8.4-compose`，latest）
-**上一版**：[v0.8.3-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.3-compose) · [CtomallAI-v0.8.3-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.3-compose/CtomallAI-v0.8.3-compose.apk)
+**下载**：[CtomallAI-v0.8.5-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.5-compose/CtomallAI-v0.8.5-compose.apk)（本地副本在 `release/CtomallAI-v0.8.5-compose.apk`；已发布 GitHub Release `v0.8.5-compose`，latest）
+**上一版**：[v0.8.4-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.4-compose) · [CtomallAI-v0.8.4-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.4-compose/CtomallAI-v0.8.4-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.8.4-compose (38)` · Android 8.0+ · 33,686,752 bytes · SHA-256 `3373f7e82eae1a6fd67cf28b4b89d41c205c1bd6cb154e0e33b2ab6c18be4b9a` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
+**版本**：`0.8.5-compose (39)` · Android 8.0+ · 33,686,752 bytes · SHA-256 `0dae4a0eab35404832ff49cbe8052518725b550a1ba6d6699d602a5e45e0e3e9` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
 
-**v0.8.4-compose：滚动感知 Haze 暂停**
+**v0.8.5-compose：滚动快路径（无 HazeEffect 节点、无阴影）**
+
+- **快路径**：`iosGlass` 在 `blurEnabled=false`（首页滚动中）时不再创建 `hazeEffect` 节点，也不画 `shadow(2.dp)`；只画 `clip + background(fallbackTint) + sheen + edge`。非滚动/其它页面仍用原 Haze16 + shadow；v0.8.4 的 `collectLatest` 400ms 去抖与移除 `hazeSource(tabHaze)` 保持不变，停止滚动 400ms 后恢复完整 Haze。
+- **实测（5558 SwiftShader 三轮 expG/G2/final）**：长列表 Janky **34.63–36.62%**（v0.8.4 41.62–47.75%，v0.8.1 基线 59.41–60.62%）；FPS **27.0–27.2**（v0.8.4 23.4–25.5）；p50 38–40ms、p90 53ms、p95 53–61ms、p99 65–69ms。Jank≤40% 达成；FPS≥28 差约 1 FPS；仍未达 60fps。
+- **启动（预热后两轮）**：fresh skip **82–84**、warm **79–88**；fresh/warm maxDavey **1439–1650 / ≤1671ms**；warm TotalTime 1459–1543ms。仍未达 skip≤60（冷机 expG 的首轮启动不计入）。
+- **验证**：`qa-whatsapp-ios-v085.ps1 -Fresh` → **35/35**，无 FATAL（截图 370–387）；0 新 App ANR。滚动暂停/恢复截图 `docs/perf/v085-final-scroll-paused.png` / `v085-final-scroll-settled.png`。详见 [V0.8.5-PERF-SCROLL-FASTPATH.md](docs/V0.8.5-PERF-SCROLL-FASTPATH.md)。
+- **边界**：只对首页长列表；滚动中底栏不实时模糊是性能取舍；线程列表/font13/anim0/TalkBack 专项未重跑；真机 GPU/耗电待测；Haze2 仍撤回。
+详情：[docs/V0.8.5-PERF-SCROLL-FASTPATH.md](docs/V0.8.5-PERF-SCROLL-FASTPATH.md) · QA：[docs/QA-WHATSAPP-IOS-V085.md](docs/QA-WHATSAPP-IOS-V085.md)
+
+### v0.8.4-compose（上一版）· 第二轮性能优化：滚动感知 Haze 暂停
 
 - **性能策略**：首页聊天列表 `isScrollInProgress` → 立即暂停底栏 Haze 模糊、移除 `hazeSource(tabHaze)`；底栏显示 Haze fallbackTint（约 90% 不透明的浅灰）+ 原 sheen/edge；停止滚动 **400ms** 后恢复实时模糊与高光。`collectLatest` 去抖避免滑动手势间隙反复重建；离开首页/切换 tab 重置状态。默认 `iosGlass(..., blurEnabled = true)`，线程/其它页面不受影响。
 - **实测（5558 SwiftShader 三轮）**：长列表 Janky **41.62–47.75%**（v0.8.3 为 52.05–57.23%，v0.8.1 基线 59.41–60.62%）；FPS **23.4–25.5**（v0.8.3 21.8–23.0）；p50 44–46ms、p90 61ms、p95 65ms、p99 125–150ms。已接近 no-blur 下限（40.32%/24 FPS）；仍未达到 60fps。启动与 v0.8.3 大致同档，未宣称本轮改善启动。
@@ -40,7 +49,7 @@
 - **边界**：只验了 1080×2400 / 420dpi / font_scale 1.3，不是 1.5/2.0 或平板；TalkBack 未做逐句语音听写；减弱动效通过代码路径+全量 UI QA 验证，未做逐帧录屏；Haze2 仍因启动性能撤回，不在本版。
 详情：[docs/V0.8.2-A11Y-MOTION.md](docs/V0.8.2-A11Y-MOTION.md) · QA：[docs/QA-WHATSAPP-IOS-V082.md](docs/QA-WHATSAPP-IOS-V082.md)
 
-> **v0.9.0 Haze2 Glass 候选已撤回（2026-12-20）**：在 SwiftShader AVD 上每次冷启动 `Skipped 350–372 frames`（约 5.8s）并出现 ANR，未过性能门槛；当时恢复 v0.8.1，当前 latest 为 v0.8.4，Haze2 原型仍在分支 `glass2-eval`。详见 [docs/V0.9.0-HAZE2-ROLLBACK.md](docs/V0.9.0-HAZE2-ROLLBACK.md)。
+> **v0.9.0 Haze2 Glass 候选已撤回（2026-12-20）**：在 SwiftShader AVD 上每次冷启动 `Skipped 350–372 frames`（约 5.8s）并出现 ANR，未过性能门槛；当时恢复 v0.8.1，当前 latest 为 v0.8.5，Haze2 原型仍在分支 `glass2-eval`。详见 [docs/V0.9.0-HAZE2-ROLLBACK.md](docs/V0.9.0-HAZE2-ROLLBACK.md)。
 
 **性能基线（v0.8.1，2026-12-20）**：5558 SwiftShader AVD 两轮实测，启动 `TotalTime` 1.6–1.8s 但仍有 108–136 skipped frames / 0 ANR；长列表 12 swipes ≈20.8–22.6 FPS、59–61% Janky、p95 73–77ms、PSS 74–76 MB。脚本、原始数据与 Haze2 重试门槛见 [docs/PERF-BASELINE-V081.md](docs/PERF-BASELINE-V081.md)。
 
@@ -109,7 +118,7 @@
 
 ### Compose 预览 / 候选历史
 
-线上 latest 为 v0.8.4-compose（已发布）；此前线上主 OTA 到 v0.4.4-compose（v0.5.0 未发 Release）。早期独立预览与候选文档：
+线上 latest 为 v0.8.5-compose（已发布）；此前线上主 OTA 到 v0.4.4-compose（v0.5.0 未发 Release）。早期独立预览与候选文档：
 [v0.3.17 预览 QR](docs/V0.3.17-COMPOSE-QR.md) · [v0.4.0 candidate.2 迁移](docs/V0.4.0-COMPOSE-MAIN-MIGRATION.md) · [候选 Release v0.4.0-compose-candidate.2](https://github.com/ctomall/ctomall-ai/releases/tag/v0.4.0-compose-candidate.2)
 
 **v0.3.5：把 v0.3.4 的 AI key 与审计补齐**
@@ -146,7 +155,7 @@
 - **持久 outbox + 幂等 enqueue**：`/api/send` 失败后把消息写入本机 SQLite `outbox` 并保留草稿，不伪造已发送气泡；显示待发队列、尝试次数与最后错误。点「重试」会再次真实调用 `/api/send`，失败则 attempts+1 并保留；强杀重启后仍在；相同 jid+text 重复发送只保留一条 queued。截图：[38-apk-v031-list-outbox.png](screenshots/38-apk-v031-list-outbox.png) · [39-apk-v031-outbox.png](screenshots/39-apk-v031-outbox.png) · [40-apk-v031-outbox-retry.png](screenshots/40-apk-v031-outbox-retry.png) · [42-apk-v031-outbox-persisted.png](screenshots/42-apk-v031-outbox-persisted.png)。
 - **仍是未登录的真实边界**：`linked=false`，3 个会话是 `/api/demo/seed` 的桥内回放（阿哲 / 妈妈 / 设计组），不是真实 WhatsApp 消息；`/api/send` 只验证到 `not connected` 的失败与 outbox 留存，没有成功发送 / ACK / 历史同步 / 真实 AI。详见 [docs/V0.3.1-DOMAIN-STORE.md](docs/V0.3.1-DOMAIN-STORE.md) 与 [docs/V0.3-BRIDGE-INBOX.md](docs/V0.3-BRIDGE-INBOX.md)。
 - **继承的真实桥能力**：APK 内 `libglassbridge.so`（arm64-v8a + x86_64）+ `BridgeService`；「连接真实 WhatsApp」页显示真实配对二维码 / 状态（v0.2 实测，截图 [31](screenshots/31-apk-v020-me-entry.png) · [32](screenshots/32-apk-v020-real-qr.png)）；主消息 tab 的 6 个演示会话与 AI 仍是演示数据。
-- **GitHub OTA**：v0.8.0 起为「我 → 更新、缓存与诊断 → 在线升级」自动检查 GitHub latest + 一键升级（下载 → SHA-256 校验 → 系统安装器；未知来源权限引导，v0.8.1 起返回后自动刷新授权状态）；旧版多步 OTA 入口保留在「旧版诊断」。v0.1.0 → 临时 v0.1.1、v0.7.1 → v0.8.0 均已实测。当前 Latest 为 v0.8.4-compose。
+- **GitHub OTA**：v0.8.0 起为「我 → 更新、缓存与诊断 → 在线升级」自动检查 GitHub latest + 一键升级（下载 → SHA-256 校验 → 系统安装器；未知来源权限引导，v0.8.1 起返回后自动刷新授权状态）；旧版多步 OTA 入口保留在「旧版诊断」。v0.1.0 → 临时 v0.1.1、v0.7.1 → v0.8.0 均已实测。当前 Latest 为 v0.8.5-compose。
 - 支持原生返回键：先关 sheet → 退 screen → 回消息 tab → 退出 App。
 
 模拟器实机截图：[APK 首次启动](screenshots/25-apk-inbox.png) · [APK 内打开 AI 审阅](screenshots/26-apk-ai-review.png) · [真实桥接入口](screenshots/31-apk-v020-me-entry.png) · [真实二维码](screenshots/32-apk-v020-real-qr.png) · [v0.3 我的页入口](screenshots/33-apk-v030-me-entry.png) · [桥内会话](screenshots/35-apk-v030-real-chats.png) · [v0.3.1 待发 outbox](screenshots/39-apk-v031-outbox.png) · [本地缓存回退](screenshots/41-apk-v031-local-cache.png) · [v0.3.2 单层顶部](screenshots/43-apk-v032-single-top.png) · [v0.3.3 read 映射](screenshots/46-apk-v033-ack-read.png)
@@ -156,7 +165,7 @@
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | [Release v0.8.4-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.4-compose) · [docs/V0.8.4-PERF-SCROLL.md](docs/V0.8.4-PERF-SCROLL.md) |
+| 安装 Android APK | [Release v0.8.5-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.5-compose) · [docs/V0.8.5-PERF-SCROLL-FASTPATH.md](docs/V0.8.5-PERF-SCROLL-FASTPATH.md) |
 | 看 v0.8.1 OTA 摘要 / 授权返回流程 | [docs/V0.8.1-OTA-POLISH.md](docs/V0.8.1-OTA-POLISH.md) · [docs/QA-WHATSAPP-IOS-V081.md](docs/QA-WHATSAPP-IOS-V081.md) |
 | 看 v0.8.0 暗色 / 转场 / 一键升级 / 长列表 Haze | [docs/V0.8.0-DARK-TRANSITIONS-OTA.md](docs/V0.8.0-DARK-TRANSITIONS-OTA.md) · [docs/QA-WHATSAPP-IOS-V080.md](docs/QA-WHATSAPP-IOS-V080.md) |
 | 看 v0.7.1 键盘/输入栏修复 | [docs/V0.7.1-IME-FIX.md](docs/V0.7.1-IME-FIX.md) · [docs/QA-WHATSAPP-IOS-V071.md](docs/QA-WHATSAPP-IOS-V071.md) |
