@@ -111,7 +111,10 @@ object OutboxStore {
         val items = read(context)
         val index = items.indexOfFirst { it.id == id }
         if (index < 0) return null
-        val next = items[index].copy(state = "sent", lastError = "", nextRetryAt = 0L)
+        val next = items[index].copy(
+            state = "sent", lastError = "", nextRetryAt = 0L,
+            createdAt = System.currentTimeMillis()
+        )
         items[index] = next
         write(context, items)
         return next
@@ -123,7 +126,10 @@ object OutboxStore {
         val items = read(context)
         val index = items.indexOfFirst { it.jid == jid && it.body == body && it.state == "queued" }
         if (index >= 0) {
-            val next = items[index].copy(state = "sent", lastError = "", nextRetryAt = 0L)
+            val next = items[index].copy(
+                state = "sent", lastError = "", nextRetryAt = 0L,
+                createdAt = System.currentTimeMillis()
+            )
             items[index] = next
             write(context, items)
             return next
@@ -152,7 +158,7 @@ object OutboxStore {
         val items = read(context)
         var changed = false
         items.forEachIndexed { index, item ->
-            if (item.jid != jid || (item.state != "sent" && item.state != "delivered")) return@forEachIndexed
+            if (item.jid != jid || (item.state != "sent" && item.state != "unconfirmed" && item.state != "delivered")) return@forEachIndexed
             val match = messages.firstOrNull {
                 it.fromMe && it.text == item.body && it.ts >= item.createdAt - 2000L
             } ?: return@forEachIndexed
@@ -162,6 +168,34 @@ object OutboxStore {
                 items[index] = next
                 changed = true
             }
+        }
+        if (changed) write(context, items)
+        return changed
+    }
+
+    /**
+     * /api/send returning ok is not delivery proof: if no matching fromMe message
+     * appears in /api/messages within [timeoutMs], downgrade the local bubble to
+     * "unconfirmed" so the UI does not imply delivery. A later echo still
+     * reconciles unconfirmed -> delivered/read.
+     */
+    @Synchronized
+    fun expireUnconfirmed(
+        context: Context,
+        jid: String,
+        now: Long = System.currentTimeMillis(),
+        timeoutMs: Long = 20_000L
+    ): Boolean {
+        val items = read(context)
+        var changed = false
+        items.forEachIndexed { index, item ->
+            if (item.jid != jid || item.state != "sent" || now - item.createdAt < timeoutMs) return@forEachIndexed
+            items[index] = item.copy(
+                state = "unconfirmed",
+                lastError = "桥接已接受 /api/send，但 ${timeoutMs / 1000} 秒内没有 /api/messages 回写或 ACK",
+                nextRetryAt = 0L
+            )
+            changed = true
         }
         if (changed) write(context, items)
         return changed

@@ -1,9 +1,9 @@
 {
-    "versionCode":  40,
-    "versionName":  "0.8.6-compose",
+    "versionCode":  41,
+    "versionName":  "0.8.7-compose",
     "size":  33686752,
-    "sha256":  "a78f255249d878fc3a61eade6164fc7ffd1a38159273775416b7ece44e0414f9",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.6-compose/CtomallAI-v0.8.6-compose.apk",
-    "notes":  "# Ctomall AI v0.8.6-compose · 真实账号回归修复\n\n## 本轮修复\n\n- 修复真实账号升级后，某个会话在桥接返回空名称时，列表直接显示字面量“null”的问题；现在会回退为可读号码/未命名会话，并修正本地缓存里的同类空值。\n- 真实账号回归发现：在用户授权的 5554 设备上，v0.5.0 → v0.8.6 保留数据升级成功，5 个会话与历史消息完整，重连正常；但原生桥 `/api/send` 返回 ok 后未回写消息、无 ACK，真实发送仍阻塞，因此 v1.0.0 暂缓发布。\n- 版本 0.8.6-compose · code 40；包名与签名不变；APK 33,686,752 bytes。仅修复名称解析与缓存回退，性能/滚动/OTA/语义/布局未改；性能数据沿用 v0.8.5。",
-    "publishedAt":  "2026-12-20T11:48:13.494Z"
+    "sha256":  "da83147984125bce201504ee245a7041f7d2d791fc3663a6ca9e3f73fe1afb62",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.7-compose/CtomallAI-v0.8.7-compose.apk",
+    "notes":  "# Ctomall AI v0.8.7-compose · 发送未确认状态\n\n## 本轮改进\n\n- 发送状态更诚实：桥接接受发送请求后，如果 20 秒内没有在 /api/messages 看到回写、也没有 ACK，本地气泡会从“已交给桥”变为琥珀色的“未确认送达”。点开可以查看说明、再试一次或移除本地气泡；之后若回写到达，仍会自动升级为已送达/已读。\n- 不再把 /api/send 返回 ok 当作已送达。重试会重置计时，失败待发队列/自动退避/移除逻辑保持。\n- 原生 glassbridge 0.2.0 的发送阻塞仍在（/api/session/send 为 404；/api/send、/api/quote 只回 ok 无回写），因此 v1.0.0 继续暂缓。本版只改善客户端状态诚实性与可操作性。\n- 版本 0.8.7-compose · code 41；包名与签名不变；APK 33,686,752 bytes。仅发送状态/提示改动，性能/滚动/OTA/语义/布局未改。",
+    "publishedAt":  "2026-12-20T12:06:04.029Z"
 }

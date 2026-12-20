@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.8.7-compose · 2026-12-20 · 发送未确认状态：ok ≠ 已送达
+
+### Changed
+- `OutboxStore.expireUnconfirmed`：`/api/send` 返回 ok 后 20 秒内 `/api/messages` 无匹配回写/ACK，本地 `sent` 气泡降为 `unconfirmed`（每次 2 秒轮询检查）；`reconcile` 加入 `unconfirmed`，后续回写仍能升级 delivered/read；`markSent/trackSent` 重试时重置 `createdAt`，避免旧 queued 项重试立即超时。
+- UI：unconfirmed 显示琥珀气泡 **“未确认送达 · 点击查看或移除”**；点开标题 **“发送未确认”**，说明 ok 不代表送达，提供 **再试一次 / 移除 / 关闭**。queued 失败路径、退避、移除、已读/送达映射不变；不伪造 ACK。
+- `versionCode 41` / `versionName 0.8.7-compose`；APK **33,686,752 bytes**；同签名/包名；仅 outbox 状态/UI 提示改动，性能/语义/布局/OTA 未改。
+
+### Verification
+- 5558 `qa-whatsapp-ios-v087.ps1 -Fresh` → **35/35**，无 FATAL（截图 430–447）；v0.8.5 上 font13/anim0/dark 各 35/35 与三轮性能证据仍适用。
+- 5554（已授权）：保留数据安装 v0.8.7，17 秒 relink；未发送新消息；旧 `sent` 无回写项自动变 `unconfirmed`，UI 出现“未确认送达 · 点击查看或移除”及“发送未确认”对话框；5 会话/9 历史保留。
+- 原生 `glassbridge 0.2.0` 发送阻塞仍在：`/api/session/send` 404；`/api/send`、`/api/quote` 只回 ok 无回写（Round 11 取证）；v1.0.0 暂缓。
+- 发布后 GitHub latest OTA 待发布后补。
+
+### Boundaries
+- 本版只改善客户端诚实性/可移除/再试，不修复原生发送；真实送达仍未证实，勿对真实联系人重复发送。真实新入站、长时断网重连、真实 AI key、真机 GPU/耗电、Android 8–11、字号 1.5–2.0、完整 TalkBack 听写未验证；Haze2 仍撤回。
+
 ## v0.8.6-compose · 2026-12-20 · 真实账号回归修复：空聊天名可读回退
 
 ### Fixed

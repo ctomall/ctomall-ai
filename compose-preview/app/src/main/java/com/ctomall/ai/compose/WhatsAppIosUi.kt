@@ -2258,7 +2258,9 @@ private fun IosThreadScreen(
                 fromCache = loaded.fromCache
                 cacheAt = loaded.cacheAt
                 error = null
-                if (OutboxStore.reconcile(context, chat.jid, loaded.messages)) {
+                val reconciled = OutboxStore.reconcile(context, chat.jid, loaded.messages)
+                val expired = OutboxStore.expireUnconfirmed(context, chat.jid)
+                if (reconciled || expired) {
                     outbox = OutboxStore.forChat(context, chat.jid)
                 }
             } catch (t: Throwable) {
@@ -2290,7 +2292,7 @@ private fun IosThreadScreen(
             if (result.ok) {
                 OutboxStore.trackSent(context, chat.jid, text)
                 refreshOutbox()
-                notice = "已交给本机桥发送。等待 /api/messages 回写；回执以桥为准。"
+                notice = "已交给本机桥发送。等待 /api/messages 回写；20 秒无回执将标为未确认，不代表已送达。"
                 reload += 1
             } else {
                 OutboxStore.add(context, chat.jid, text, result.error)
@@ -2310,7 +2312,10 @@ private fun IosThreadScreen(
             val result = BridgeApi.sendMessage(item.jid, item.body)
             if (result.ok) {
                 OutboxStore.markSent(context, item.id)
-                notice = "待发已重试并交给本机桥。等待 /api/messages 回写。"
+                notice = if (item.state == "unconfirmed")
+                    "已再次交给本机桥；20 秒内无 /api/messages 回写仍标为未确认。"
+                else
+                    "待发已重试并交给本机桥。等待 /api/messages 回写。"
                 reload += 1
             } else {
                 OutboxStore.markFailure(context, item.id, result.error)
@@ -2452,8 +2457,9 @@ private fun IosThreadScreen(
                 }
                 else -> {
                     val list = messages.orEmpty()
-                    val receipts = outbox.filter { it.state != "queued" }
+                    val receipts = outbox.filter { it.state != "queued" && it.state != "unconfirmed" }
                     val queued = outbox.filter { it.state == "queued" }
+                    val unconfirmed = outbox.filter { it.state == "unconfirmed" }
                     val orphanReceipts = receipts.filter { item ->
                         list.none { m -> m.fromMe && m.text == item.body && m.ts >= item.createdAt - 2000L }
                     }
@@ -2464,6 +2470,9 @@ private fun IosThreadScreen(
                         }
                         queued.forEach { item ->
                             add(IosDisplayMessage("queued-${item.id}", true, item.body, item.createdAt, "queued", item))
+                        }
+                        unconfirmed.forEach { item ->
+                            add(IosDisplayMessage("unconfirmed-${item.id}", true, item.body, item.createdAt, "unconfirmed", item))
                         }
                     }.sortedBy { it.ts }
                     val separatorCount = display.indices.count { i ->
@@ -2519,8 +2528,12 @@ private fun IosThreadScreen(
                                     }
                                 }
                                 item(key = message.id) {
-                                    if (message.status == "queued" && message.outboxItem != null) {
-                                        IosQueuedBubble(message, onClick = { pendingDialog = message.outboxItem })
+                                    if ((message.status == "queued" || message.status == "unconfirmed") && message.outboxItem != null) {
+                                        IosQueuedBubble(
+                                            message,
+                                            unconfirmed = message.status == "unconfirmed",
+                                            onClick = { pendingDialog = message.outboxItem }
+                                        )
                                     } else {
                                         IosMessageBubble(message)
                                     }
@@ -2566,24 +2579,33 @@ private fun IosThreadScreen(
     }
 
     pendingDialog?.let { item ->
+        val unconfirmed = item.state == "unconfirmed"
         AlertDialog(
             onDismissRequest = { pendingDialog = null },
             shape = RoundedCornerShape(22.dp),
             containerColor = IosBackground,
-            title = { Text("待发送消息", color = IosInk, fontSize = 19.sp, fontWeight = FontWeight.SemiBold) },
+            title = { Text(if (unconfirmed) "发送未确认" else "待发送消息", color = IosInk, fontSize = 19.sp, fontWeight = FontWeight.SemiBold) },
             text = {
                 Column {
                     Text(item.body, color = IosInk, fontSize = 15.sp, lineHeight = 21.sp)
-                    Text(
-                        "尚未发送。尝试 ${item.attempts} 次 · ${item.lastError}" +
-                            if (item.nextRetryAt > System.currentTimeMillis()) " · 下次自动重试 ${iosClock(item.nextRetryAt)}" else "",
-                        color = IosAmberInk, fontSize = 12.5.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp)
-                    )
+                    if (unconfirmed) {
+                        Text(
+                            "本机桥已接受发送请求，但 20 秒内没有在 /api/messages 看到回写，也没有 ACK。" +
+                                "这不代表已送达，消息可能未发送。可以移除本地气泡，或再试一次（仍以桥回写为准）。",
+                            color = IosAmberInk, fontSize = 12.5.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp)
+                        )
+                    } else {
+                        Text(
+                            "尚未发送。尝试 ${item.attempts} 次 · ${item.lastError}" +
+                                if (item.nextRetryAt > System.currentTimeMillis()) " · 下次自动重试 ${iosClock(item.nextRetryAt)}" else "",
+                            color = IosAmberInk, fontSize = 12.5.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp)
+                        )
+                    }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { retryOutbox(item) }, enabled = !sending) {
-                    Text("立即重试", color = IosGreenDark, fontWeight = FontWeight.SemiBold)
+                    Text(if (unconfirmed) "再试一次" else "立即重试", color = IosGreenDark, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -2592,7 +2614,7 @@ private fun IosThreadScreen(
                         OutboxStore.remove(context, item.id)
                         pendingDialog = null
                         refreshOutbox()
-                        notice = "已从待发队列移除（未发送）。"
+                        notice = if (unconfirmed) "已移除本地未确认气泡；不改变桥接或服务器状态。" else "已从待发队列移除（未发送）。"
                     }) { Text("移除", color = IosDanger) }
                     TextButton(onClick = { pendingDialog = null }) { Text("关闭", color = IosMuted) }
                 }
@@ -2805,7 +2827,8 @@ private fun IosTicks(status: String, onGreen: Boolean = false) {
 }
 
 @Composable
-private fun IosQueuedBubble(message: IosDisplayMessage, onClick: () -> Unit) {
+private fun IosQueuedBubble(message: IosDisplayMessage, unconfirmed: Boolean = false, onClick: () -> Unit) {
+    val label = if (unconfirmed) "未确认送达 · 点击查看或移除" else "等待发送 · 点击重试或移除"
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Surface(
             onClick = onClick,
@@ -2823,7 +2846,7 @@ private fun IosQueuedBubble(message: IosDisplayMessage, onClick: () -> Unit) {
                 ) {
                     Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = IosAmberInk, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("等待发送 · 点击重试或移除", color = IosAmberInk, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    Text(label, color = IosAmberInk, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.width(4.dp))
                     Text(iosClock(message.ts), color = IosAmberInk, fontSize = 11.sp)
                 }
