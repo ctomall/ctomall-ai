@@ -20,7 +20,7 @@
 
 - **新 Dock**：固定浅色（不透明暖白 `#FCFCFA`）大圆角浮动胶囊，8dp 软阴影+细白描边；5 个等距栏位，图标在上、文字在下：`聊天`（保留未读角标）、`通话`、**中央橙色圆形 `AI 助手`**（56dp、上浮 13dp、白色星芒、点击打开既有 AI 审阅页）、`联系人`、`我`。选中项黑色/加粗，其余中灰；保留 Role.Tab/selected、触感与按压缩放，减弱动效 snap。
 - **入口变化**：Dock 不再有“更新”；`更新/状态` 仍从首页“我的状态”进入（在该页 Dock 仍高亮“聊天”），设置中“更新、缓存与诊断”不变。
-- **验证**：5558 `qa-whatsapp-ios-v0811.ps1 -Fresh` → **36/36**，无 FATAL（截图 560–578；新增“Dock 中央 AI 助手打开 AI 审阅”）；首页新 Dock 截图 [screenshots/560-apk-v0811-ios-inbox.png](screenshots/560-apk-v0811-ios-inbox.png)。测试为稳定等待线程异步加载，在原文断言前 `Wait-Text`，不是功能变更。
+- **验证**：5558 `qa-whatsapp-ios-v0811.ps1 -Fresh` → **36/36**，无 FATAL（截图 560–578；新增“Dock 中央 AI 助手打开 AI 审阅”）；**发布后 OTA 实测通过**：官方 v0.8.10 code44 → latest v0.8.11 code45 → 系统安装器 → 已是新版（580–583）。首页新 Dock 截图 [screenshots/560-apk-v0811-ios-inbox.png](screenshots/560-apk-v0811-ios-inbox.png)。测试为稳定等待线程异步加载，在原文断言前 `Wait-Text`，不是功能变更。
 - **5554 说明**：v0.8.11 安装后 Android system_server 多次重启、重启后网络 `Active default network: none`，bridge 仍 `linked=true/status=idle`；未清数据、未发新消息。Dock 最终视觉验收以 5558 QA 截图 560/577 为准；5554 网络恢复另行继续。
 详情：[docs/QA-WHATSAPP-IOS-V0811.md](docs/QA-WHATSAPP-IOS-V0811.md)
 

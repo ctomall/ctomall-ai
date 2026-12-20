@@ -10,7 +10,8 @@
 ### Verification
 - 5558 `qa-whatsapp-ios-v0811.ps1 -Fresh` → **36/36**，无 FATAL（截图 560–578）；新增“Dock 中央 AI 助手打开 AI 审阅”（577）；“更新/状态”从首页“我的状态”验证（569）。测试在“线程原文”断言前加了最多 10s 的 `Wait-Text` 以避免冷启动异步加载抖动，功能未变。
 - 5554：v0.8.11 已保留数据安装，但安装/重启期间 Android system_server 多次重启，之后 `Active default network: none`、bridge `linked=true/status=idle`；未清数据、未发新消息，Dock 最终视觉验收以 5558 截图 560/577 为准，5554 网络恢复后另行复核。
-- 原生 `glassbridge 0.2.0` 发送阻塞仍在；v1.0.0 暂缓；发布后 OTA 待补。
+- **发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.10 code44 发现 `0.8.11-compose` code45 → 一键升级 → 系统安装器 → 安装为 code45 → 页面「已是最新版本 / latest: 0.8.11-compose · code 45」；截图 580–583，无 App ANR/FATAL。
+- 原生 `glassbridge 0.2.0` 发送阻塞仍在；v1.0.0 暂缓。
 
 ### Boundaries
 - Dock 固定浅色（深色模式同样白胶囊）；参考图中的 Meditate/Sleep/Progress 等占位文案按本 App 功能替换为通话/联系人/我；AI 中心按钮进入既有 AI 审阅页，不代表真实 AI provider。
