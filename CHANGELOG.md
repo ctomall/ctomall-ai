@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.8.8-compose · 2026-12-20 · 修复用户截图标记：真实联系人名称 + 编辑态输入栏
+
+### Fixed
+- **真实联系人名称**：新增 `ChatNameMemory`（SharedPreferences `compose_chat_names`）持久记住可信名称；桥 `name:null` 时先查记忆，再只读扫描本应用 `glass.db-wal` 的 SQLite record 历史页恢复同 JID 的有效名，优先最早存活名（5554 恢复 `ctomall-well`，不采用后续被原生误写的 `Ctomall`）。`@lid` 空名回退“未命名会话”，不再伪造 `+lid数字` 电话。`iosValidChatName` 拒绝 null/空白/通用回退；只读原生 DB，不写、不联网、不发消息。
+- **编辑态输入栏**：`iosGlass(..., blurEnabled = !showEditor)`，编辑时走实色 fallback+sheen/edge，避免 Haze 在 `BasicTextField` 下产生的白色矩形；非编辑仍 Haze。编辑态空草稿显示占位“输入消息”+绿色麦克风，输入后变发送箭头；线程滚动增加 `composerEditing`/`WindowInsets.ime.getBottom()` 触发，键盘展开稳定后滚到最新消息，最后一条完整可见。
+- `versionCode 42` / `versionName 0.8.8-compose`；APK **33,686,748 bytes** / SHA-256 `b395c316567c166038f63f7ff0e54768475a214bf6c0181cfec0e640f8057f16`；同签名/包名。
+
+### Verification
+- 5558 `qa-whatsapp-ios-v088.ps1 -Fresh` → **35/35**，无 FATAL（截图 460–477）；466 输入态验证：无白块、发送箭头正常、最后一条消息在键盘上方完整可见；失败 queued/重试/移除路径仍通过。
+- 5554（用户已有授权，保留数据、未发送新消息）：安装 v0.8.8 Success，14–18 秒 relink；首页/线程顶栏恢复 **ctomall-well**；输入框聚焦占位+麦克风正常、无白块、键盘弹出后滚到最新；5 会话/真实测试会话 9 条历史仍在，旧 unconfirmed 测试项仍标未确认。
+- 原生 `glassbridge 0.2.0` 发送阻塞不变（`/api/session/send` 404、`/api/send` `/api/quote` ok 无回写）；v1.0.0 继续暂缓。
+- 发布后 GitHub latest OTA：待发布后补。
+
+### Boundaries
+- 名称恢复依赖旧名仍在本机名称记忆或 WAL 历史页；若 WAL 已被完全 checkpoint 且旧缓存已覆盖，只能显示“未命名会话”，不能凭空恢复；原生桥仍可能返回 null。
+- font13/anim0/dark 未在本版重跑（v0.8.5 证据仍有效），未重测性能（滚动主路径未改；编辑态少一层 Haze，不宣称性能提升）；真机 GPU/耗电、Android 8–11、字号1.5–2.0、TalkBack 逐句未验证；Haze2 仍撤回。
+
 ## v0.8.7-compose · 2026-12-20 · 发送未确认状态：ok ≠ 已送达
 
 ### Changed

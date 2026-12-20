@@ -2233,8 +2233,10 @@ private fun IosThreadScreen(
     var outbox by remember(chat.jid) { mutableStateOf(OutboxStore.forChat(context, chat.jid)) }
     var pendingDialog by remember(chat.jid) { mutableStateOf<PreviewOutboxItem?>(null) }
     var callNotice by remember { mutableStateOf(false) }
+    var composerEditing by remember(chat.jid) { mutableStateOf(false) }
     val threadListState = rememberLazyListState()
     val threadHaze = rememberHazeState()
+    val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
     val online = snapshot?.online == true
     val linked = snapshot?.linked == true
     val mock = snapshot?.mock == true
@@ -2478,9 +2480,9 @@ private fun IosThreadScreen(
                     val separatorCount = display.indices.count { i ->
                         i == 0 || iosDayKey(display[i - 1].ts) != iosDayKey(display[i].ts)
                     }
-                    LaunchedEffect(chat.jid, display.size) {
+                    LaunchedEffect(chat.jid, display.size, composerEditing, imeBottom) {
                         if (display.isNotEmpty()) {
-                            delay(90)
+                            delay(if (composerEditing || imeBottom > 0) 220 else 90)
                             val e2eCount = if (seedChat) 0 else 1
                             threadListState.scrollToItem((e2eCount + display.size + separatorCount - 1).coerceAtLeast(0))
                         }
@@ -2572,7 +2574,8 @@ private fun IosThreadScreen(
                 onPlus = { notice = "附件 / 相机尚未接入桥的媒体发送接口" },
                 onSticker = { notice = "贴纸 / 表情尚未接入本机桥" },
                 onCamera = { notice = "相机 / 照片发送尚未接入桥的媒体接口" },
-                onMic = { notice = "语音消息尚未接入本机桥；可以先输入文字发送。" }
+                onMic = { notice = "语音消息尚未接入本机桥；可以先输入文字发送。" },
+                onEditingChange = { composerEditing = it }
             )
         }
     }
@@ -2649,7 +2652,8 @@ private fun IosComposerGlass(
     onPlus: () -> Unit,
     onSticker: () -> Unit,
     onCamera: () -> Unit,
-    onMic: () -> Unit
+    onMic: () -> Unit,
+    onEditingChange: (Boolean) -> Unit = {}
 ) {
     var editing by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
@@ -2659,6 +2663,7 @@ private fun IosComposerGlass(
     val motionScale = LocalIosMotionScale.current
     val showEditor = editing || draft.isNotEmpty()
     LaunchedEffect(editing) {
+        onEditingChange(editing)
         if (editing) {
             delay(60)
             runCatching { focusRequester.requestFocus() }
@@ -2676,7 +2681,7 @@ private fun IosComposerGlass(
             .animateContentSize(
                 animationSpec = if (motionScale == 0f) snap() else spring(dampingRatio = 0.82f, stiffness = 560f)
             )
-            .iosGlass(hazeState, RoundedCornerShape(28.dp))
+            .iosGlass(hazeState, RoundedCornerShape(28.dp), blurEnabled = !showEditor)
     ) {
         if (!showEditor) {
             Row(
@@ -2718,7 +2723,15 @@ private fun IosComposerGlass(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { submitComposer() }),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, end = 10.dp, bottom = 3.dp)
-                        .focusRequester(focusRequester)
+                        .focusRequester(focusRequester),
+                    decorationBox = { innerTextField ->
+                        Box {
+                            if (draft.isEmpty()) {
+                                Text("输入消息", color = IosMuted, fontSize = 16.5.sp, lineHeight = 21.sp)
+                            }
+                            innerTextField()
+                        }
+                    }
                 )
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onPlus, modifier = Modifier.size(38.dp)) {
@@ -2728,17 +2741,30 @@ private fun IosComposerGlass(
                         Icon(Icons.Outlined.EmojiEmotions, contentDescription = "贴纸", tint = IosSecondary, modifier = Modifier.size(23.dp))
                     }
                     Spacer(Modifier.weight(1f))
-                    Surface(
-                        onClick = { submitComposer() },
-                        shape = CircleShape,
-                        color = if (draft.isNotBlank()) IosGreen else IosGreen.copy(alpha = 0.38f),
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (sending) {
-                                CircularProgressIndicator(color = Color(0xFFF9FFFA), strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-                            } else {
-                                Icon(Icons.Filled.ArrowUpward, contentDescription = "发送消息", tint = Color(0xFFF9FFFA), modifier = Modifier.size(22.dp))
+                    if (draft.isBlank() && !sending) {
+                        Surface(
+                            onClick = onMic,
+                            shape = CircleShape,
+                            color = IosGreen,
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.Mic, contentDescription = "语音消息", tint = Color(0xFFF9FFFA), modifier = Modifier.size(21.dp))
+                            }
+                        }
+                    } else {
+                        Surface(
+                            onClick = { submitComposer() },
+                            shape = CircleShape,
+                            color = if (draft.isNotBlank()) IosGreen else IosGreen.copy(alpha = 0.38f),
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                if (sending) {
+                                    CircularProgressIndicator(color = Color(0xFFF9FFFA), strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                                } else {
+                                    Icon(Icons.Filled.ArrowUpward, contentDescription = "发送消息", tint = Color(0xFFF9FFFA), modifier = Modifier.size(22.dp))
+                                }
                             }
                         }
                     }

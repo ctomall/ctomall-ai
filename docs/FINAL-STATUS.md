@@ -1,10 +1,10 @@
-# Ctomall AI · 当前状态 / 已发布（v0.8.7-compose，2026-12-20）
+# Ctomall AI · 当前状态 / 已发布（v0.8.8-compose，2026-12-20）
 
-> 当前 latest：**v0.8.7-compose (code 41)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
-> 上一版 v0.8.6（code 40）：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
-> `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.7；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”。
+> 当前 latest：**v0.8.8-compose (code 42)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
+> 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
+> `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
-> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release；当前 latest 为 v0.8.7。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
+> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release；当前 latest 为 v0.8.8。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
 
 ## 性能基线（2026-12-20，v0.8.1）
 
@@ -14,10 +14,10 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v0.8.7-compose (code 41)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v0.8.7-compose.apk` · **33,686,752 bytes** · SHA-256 `da83147984125bce201504ee245a7041f7d2d791fc3663a6ca9e3f73fe1afb62`
-- GitHub Release：`v0.8.7-compose`（非 pre-release，latest）；`update.json` = versionCode 41 / size 33686752 / SHA `da831479…afb62`。
-- 文档/QA：`docs/QA-WHATSAPP-IOS-V087.md`、`docs/REAL-ACCOUNT-REGRESSION-2026-12-20.md`、`docs/BRIDGE-SEND-INVESTIGATION-2026-12-20.md`、`docs/V1.0.0-READINESS.md`、`tools/qa-whatsapp-ios-v087.ps1`；截图 430–447；性能仍引用 v0.8.5 数据。
+- **v0.8.8-compose (code 42)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v0.8.8-compose.apk` · **33,686,748 bytes** · SHA-256 `b395c316567c166038f63f7ff0e54768475a214bf6c0181cfec0e640f8057f16`
+- GitHub Release：`v0.8.8-compose`（非 pre-release，latest）；`update.json` = versionCode 42 / size 33686748 / SHA `b395c316…057f16`。
+- 文档/QA：`docs/QA-WHATSAPP-IOS-V088.md`、`docs/REAL-ACCOUNT-REGRESSION-2026-12-20.md`、`docs/BRIDGE-SEND-INVESTIGATION-2026-12-20.md`、`docs/V1.0.0-READINESS.md`、`tools/qa-whatsapp-ios-v088.ps1`；截图 460–477；性能仍引用 v0.8.5 数据。
 
 ## v1.0.0 就绪状态（2026-12-20）
 
@@ -25,7 +25,13 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 **Round 11 原生桥取证**：`libglassbridge.so` 内嵌 UI 调用 `/api/session/send`，但当前 `.so` 对该路由返回 **404**；实际注册的 `/api/send` 与 `/api/quote` 都只返回 `{"ok":true}`、不回写消息。仅预编译库、无 `glassbridge` 原生源码，无法客户端修复；需原生源码/新 `.so`。证据见 [BRIDGE-SEND-INVESTIGATION-2026-12-20.md](BRIDGE-SEND-INVESTIGATION-2026-12-20.md)。v0.8.6 仍 latest；5554 保持 v0.8.6 linked/open，未清数据。
 
-## v0.8.7（本轮）
+## v0.8.8（本轮）
+
+- **修复用户截图标记**：① 顶栏真实联系人由 `+61496147103902` 恢复为 **ctomall-well**：`ChatNameMemory` 持久记忆可信名称，桥返回空名时只读扫描私有 `glass.db-wal` 历史页（SQLite serial type 精确匹配 JID/name，取最早有效名）；`@lid` 不再回退伪电话号码。② 编辑态输入栏 `blurEnabled=!showEditor` 走实色 fallback，消除 Haze 白块；空草稿显示占位“输入消息”+麦克风，输入后变发送箭头；线程滚动增加编辑/IME key，键盘展开后滚到最新消息。
+- **验证**：5558 `qa-whatsapp-ios-v088.ps1 -Fresh` → **35/35**，无 FATAL（460–477）；5554 保留数据安装 v0.8.8（未发新消息），首页/线程顶栏 `ctomall-well`、编辑栏无白块、键盘弹出后最后一条消息完整可见；5 会话/9 历史仍保留。
+- **边界**：名称恢复依赖旧名仍在名称记忆/WAL；WAL 全 checkpoint 且无旧缓存时只能显示“未命名会话”；原生发送阻塞不变（v1.0.0 暂缓）；未重跑 font13/anim0/dark、性能、真机等。
+
+## v0.8.7（上一版）
 
 - **发送未确认状态**：`OutboxStore.expireUnconfirmed`（20 秒无回写→`unconfirmed`），线程轮询每 2 秒检查；重试 `markSent/trackSent` 重置 `createdAt`；`reconcile` 仍能把后续回写从 unconfirmed 升级 delivered/read。
 - **UI**：琥珀气泡“未确认送达 · 点击查看或移除”；对话框“发送未确认”说明 ok 不代表送达，提供再试一次/移除/关闭；queued 失败路径、退避、移除和 ACK 映射不变。

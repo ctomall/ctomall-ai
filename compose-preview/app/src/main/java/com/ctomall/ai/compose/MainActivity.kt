@@ -297,16 +297,22 @@ private val demoChats = listOf(
     PreviewChat("demo:design", "设计组", "收到，我把稿子再顺一遍", 0L, 1)
 )
 
-/** The bridge may return JSON null for a chat name; never show the word "null"
- * or a raw `@s.whatsapp.net` address. Prefer the wire name, then a phone-shaped
- * fallback derived from the JID. */
-internal fun iosReadableChatName(rawName: String?, jid: String): String {
+internal fun iosValidChatName(rawName: String?): String? {
     val cleaned = rawName?.trim().orEmpty()
-    if (cleaned.isNotEmpty() && !cleaned.equals("null", ignoreCase = true)) return cleaned
+    if (cleaned.isEmpty() || cleaned.equals("null", ignoreCase = true)) return null
+    if (cleaned == "未命名会话" || cleaned == "未命名群聊") return null
+    return cleaned
+}
+
+/** The bridge may return JSON null/blank for a chat name; never show "null"
+ * or treat an opaque `@lid` id as a phone number. Use a readable fallback. */
+internal fun iosReadableChatName(rawName: String?, jid: String): String {
+    iosValidChatName(rawName)?.let { return it }
     val local = jid.substringBefore('@').substringBefore(':').trim()
     return when {
         local.isEmpty() -> "未命名会话"
         jid.endsWith("@g.us") -> "未命名群聊"
+        jid.endsWith("@lid") -> "未命名会话"
         local.all { it.isDigit() } -> "+$local"
         else -> local
     }
@@ -349,7 +355,7 @@ internal object BridgeApi {
             val array = getJson("/api/chats").optJSONArray("chats") ?: JSONArray()
             val chats = (0 until array.length()).mapNotNull { i ->
                 array.optJSONObject(i)?.let { parseChat(it) }
-            }
+            }.let { ChatNameMemory.apply(context, it) }
             val linked = se?.optBoolean("linked", false) ?: false
             val mock = se?.optBoolean("mock", false) ?: false
             val nativeHasQr = runCatching {
@@ -369,12 +375,13 @@ internal object BridgeApi {
         } catch (error: Throwable) {
             val cached = PreviewCache.loadChats(context)
             if (cached != null) {
+                val chats = ChatNameMemory.apply(context, cached.chats)
                 BridgeSnapshot(
                     online = false,
                     status = "",
                     linked = cached.linked,
                     mock = cached.mock,
-                    chats = cached.chats,
+                    chats = chats,
                     error = error.message ?: error.javaClass.simpleName,
                     fromCache = true,
                     cacheAt = cached.at
@@ -2009,7 +2016,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             PreviewOtaCard()
             Text(
                 if (mainPackage)
-                    "边界：Compose 原生主客户端 v0.8.7-compose（同 com.ctomall.ai 包名与签名，code 41；Android 原生 + iOS Liquid Glass 风格聊天外壳 + 暗色模式 + 页面转场 + 一键 GitHub OTA：可读更新摘要 / 返回自动刷新授权 / Haze 真实背景模糊（首页滚动时走无 HazeEffect/无阴影快路径，停止 400ms 恢复） + Inter 字体 + font_scale 1.3 大字体布局 + TalkBack 语义（Tab 选中/未读标签）+ 跟随系统 animator scale 的减弱动效 + 弹簧触感 + adjustResize + 桥接配对流程 + 空聊天名可读回退 + 发送 20 秒无回写标为未确认）；真实账号回归（用户已授权）：保留数据升级后真实历史与重连通过，但 glassbridge 0.2.0 原生发送路由不自洽（/api/session/send 为 404；/api/send、/api/quote 只回 ok 无 /api/messages 回写或 ACK），发送/ACK 仍阻塞，v1.0.0 暂缓；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
+                    "边界：Compose 原生主客户端 v0.8.8-compose（同 com.ctomall.ai 包名与签名，code 42；Android 原生 + iOS Liquid Glass 风格聊天外壳 + 暗色模式 + 页面转场 + 一键 GitHub OTA：可读更新摘要 / 返回自动刷新授权 / Haze 真实背景模糊（首页滚动时走无 HazeEffect/无阴影快路径，停止 400ms 恢复） + Inter 字体 + font_scale 1.3 大字体布局 + TalkBack 语义（Tab 选中/未读标签）+ 跟随系统 animator scale 的减弱动效 + 弹簧触感 + adjustResize + 桥接配对流程 + 空聊天名回退/本地名称记忆/WAL 只读恢复 + 发送 20 秒无回写标为未确认）；真实账号回归（用户已授权）：保留数据升级后真实历史与重连通过，但 glassbridge 0.2.0 原生发送路由不自洽（/api/session/send 为 404；/api/send、/api/quote 只回 ok 无 /api/messages 回写或 ACK），发送/ACK 仍阻塞，v1.0.0 暂缓；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
                 else
                     "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,
