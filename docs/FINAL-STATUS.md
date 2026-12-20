@@ -1,40 +1,44 @@
-# Ctomall AI · 当前状态 / 待用户输入（v0.5.0-compose，2026-12-20）
+# Ctomall AI · 当前状态 / 待用户输入（v0.6.0-compose，2026-12-20）
 
-> 当前本地版本为 v0.5.0-compose（code 29），**未发布 GitHub Release**；线上 latest 仍是 v0.4.4-compose。
-> 本轮回答「WhatsApp 1:1 还原 + 接入 whatsapp-rust 桥」：主界面换成 WhatsApp 风格外壳，内嵌桥保留并增加冷启动自动启动/关联设备流程。
-> 真实账号 / 真实 AI 仍 blocked；本轮只验证了未登录的 QA seed、发送失败入队、重试/移除与导航。
+> 当前本地版本为 v0.6.0-compose（code 30），**未发布 GitHub Release**；线上 latest 仍是 v0.4.4-compose。
+> 用户要求「使用安卓原生的方式 1:1 还原 iOS 版本的 WhatsApp」，途中指出 App Store 截图不是最新；已改按 WABetaInfo 2026-07 至 12 的 iOS Liquid Glass 截图重做 Compose 主壳。
+> v0.5.0 时已真实扫码一次（5554：linked=true/open），但真实历史/收发/ACK 仍未回归；本轮 QA 在独立 5556 上用 seed。
 
 ## 当前本地交付
 
-- **v0.5.0-compose (code 29)** · applicationId `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v0.5.0-compose.apk` · 32,971,904 bytes · SHA-256 `71fc7f950435bba41df8bf62e1c3df90e78ccb5c57de834753cade43a6a10f57`（release 目录 gitignore；未上传）
-- `update.json`：已写 v0.5.0 待发布草稿（versionCode 29 / size / sha / v0.5.0-compose URL），**不是已发布清单**。
-- 主代码：`compose-preview/app/src/main/java/com/ctomall/ai/compose/WhatsAppBridgeUi.kt`；`MainActivity.kt` 的 `CtomallComposePreview()` 调 `WhatsAppBridgeShell()`，`BridgeApi` 改 internal，追加 `LegacyAiPreviewScreen` / `LegacyProfileScreen` wrapper。
-- 版本：`compose-preview/app/build.gradle.kts` composeMain 29 / `0.5.0-compose`。
-- 新资源：`res/mipmap-anydpi-v26/ic_launcher*.xml`、`res/drawable/ic_wa_launcher_foreground.xml`、`res/values/colors.xml`；manifest 加 `android:icon` / `roundIcon`。
-- 证据：`docs/V0.5.0-WHATSAPP-BRIDGE.md`、`docs/QA-WHATSAPP-ANDROID.md`、`tools/qa-whatsapp-android.ps1`、截图 `screenshots/107…128-apk-v050-wa-*.png`。
+- **v0.6.0-compose (code 30)** · applicationId `com.ctomall.ai` · label `Ctomall AI` · 与主 App 同 RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v0.6.0-compose.apk` · 33,102,976 bytes · SHA-256 `63988d4cbfed3708e1decb2484a97094facdbf2e179d4843ed3c228cbeeab3cb`（release 目录 gitignore；未上传）
+- `update.json`：v0.6.0 待发布草稿（versionCode 30 / size / sha / v0.6.0-compose URL），**不是已发布清单**。
+- 主 UI：`compose-preview/app/src/main/java/com/ctomall/ai/compose/WhatsAppIosUi.kt`（新独立 iOS Liquid Glass Compose shell，约 2200 行）；`MainActivity.kt` 的 `CtomallComposePreview()` 调 `WhatsAppIosShell()`；旧 `WhatsAppBridgeUi.kt` 保留为回退，未删除；`WaSeenStore` 改 internal。
+- 版本：`compose-preview/app/build.gradle.kts` composeMain 30 / `0.6.0-compose`。
+- 证据：`docs/V0.6.0-IOS-WHATSAPP.md`、`docs/QA-WHATSAPP-IOS-ANDROID.md`、`tools/qa-whatsapp-ios-android.ps1`、截图 `screenshots/131…147-apk-v060-ios-*.png`。
 
 ## 本轮实际完成
 
-- 聊天首页 WhatsApp 浅色风格：白底顶栏 `WhatsApp`、搜索、更多菜单；`全部/未读/群组`（真实筛选）；渐变头像、时间、绿色未读 badge、FAB 新聊天；底部 `聊天/更新/社群/通话` 四 tab 与浅绿选中胶囊。
-- 未读为本地 `WaSeenStore` 的 unseen 差值（`seen:<jid>`，打开会话写回 count），**不是 WhatsApp 官方未读数**；群组按 `@g.us` JID。
-- 线程：手绘浅米色涂鸦背景、白 incoming / 浅绿 outgoing 气泡、日期 chip、圆角、桥 status 映射单勾/灰双/蓝双；输入栏表情/附件/相机/语音-发送；新消息自动滚底。
-- 失败/待发：`/api/send` 失败（linked=false 时 HTTP 400 `not connected`）→ outbox、输入框清空、琥珀待发气泡，不显示已发送勾；点气泡可立即重试/移除/关闭；重试 attempts+1、显示下次自动重试；linked=true 时保留自动退避与 ACK reconcile。
-- 桥：冷启动若 8788 不可达且 `WaNative` 已加载则自动 `BridgeService.start()`，4.5s 后刷新；若 8788 已有服务（如 QA Mock）不抢占。设置 → 关联设备显示真实 native `glassbridge 0.2.0 (android x86_64)`、在线/linked/status、QR 轮询 `/api/qr.png`。保留桥版本/端点/网络配置不变。
-- 更新/社群/通话 tab：WhatsApp 风格诚实空状态（桥无对应接口，不伪造）；旧 AI 审阅、更新诊断、OTA、Keystore、缓存/outbox 保留可达。
-- 验收：模拟器 `emulator-5554`（Android 16 x86_64，1170×2532）`qa-whatsapp-android.ps1 -Fresh` → **41/41 断言通过**，当前 App 进程无 FATAL；aapt2 code29 / 0.5.0-compose，apksigner 同签名。
+- 参考修正：没用旧 App Store 展示图；按 WABetaInfo 最新 iOS 截图：居中标题、圆 `…` / 绿色 `+`、状态圆、搜索胶囊、`全部/未读` chip + 筛选按钮、**无文字五图标浮动机玻璃底栏**（更新/通话/联系人/聊天/我）、聊天栏两行输入态、22dp 圆角绿/白气泡。
+- 首页：`我的状态` / `本机桥` 状态圆、Gboard 无关搜索胶囊、E2E footer；聊天行动态 seed 标签；点击筛选弹动作表（全部/未读/群组）。
+- 线程：全屏手绘米色涂鸦背景 + 悬浮玻璃 header（返回圆钮/头像姓名胶囊/视频电话胶囊）；绿底白字 outgoing、白底黑字 incoming；日期白药丸；顶部提示条；自动滚底。
+- 统一玻璃输入栏：空态单行（+/输入消息/贴纸/相机/麦克风）；输入态两行（上方 BasicTextField / 下方 +、贴纸、发送）；`FocusRequester` 点击聚焦；发送清空草稿/收起键盘；失败仍入 outbox、待发气泡、重试 attempts+1、下次时间、移除。
+- 「我」tab → iOS grouped 设置；更新/通话/联系人/搜索/新聊天/关联设备/AI/诊断全部居中导航风格。真实桥的冷启动自动启动、`/api/qr.png` 轮询、`/api/session|chats|messages|send`、缓存、outbox、退避、AI/OTA 入口保留。
+- **seed 来源修复**：`iosQaSeedJids` 固定集合 → 即使 `linked=true`，已知 QA seed 会话仍显示 `seed` 标签 + 页面横幅「含 N 个 QA seed 回放会话 · 不是真实 WhatsApp 消息」。不会在扫码后冒充真实消息。
+- 验收：`tools/qa-whatsapp-ios-android.ps1 -Serial emulator-5556 -ForwardPort 18789 -Fresh` → **34/34 断言通过**，当前 App pid 无 FATAL；截图 131–147。5556 自动桥进入 `status=qr` 并显示真实 QR（截图 144）。
+
+## 与 5554 真实扫码的关系
+
+- v0.5.0 时用户扫码成功：`/api/session` `linked=true`、`status=open`、`me=256766432426:35@s.whatsapp.net`；截图 129/130。`/api/chats` 仍是 3 个 seed，真实历史/新会话未出现。
+- 本轮没有清 5554 数据、没有重装 5554 App；5554 的 bridge（v0.5.0）和 relay/job/iptables/adb reverse 保持原状，**不要 force-stop 5554**，否则要重新扫码。
+- 5556 的 QA 结束后已 force-stop、移除 18789 forward；其 `/api/qr.png` 仍用于本轮截图，现已停止。中继 `pwsh-3aabb40f49c74b36`（whatsapp-relay 9443→7897）继续运行，仅供 5554 使用。
 
 ## 仍未完成 / 需要用户输入
 
-1. **真实账号验证（blocked）**：需要专用测试 WhatsApp 号在「关联设备」页启动桥并扫描真实二维码（`linked=true`）。本轮 `linked=false`，3 个会话是 `/api/demo/seed`（QA 回放），不是真实聊天；未验证本轮 QR 生成（只保留已有 `hasQr` / `loadQrPng` 路径）、真实历史同步、真实发送成功、真实 ACK、断线重连。
-2. **真实 AI 闭环（blocked）**：需真实 provider key/endpoint/model；本轮没有重跑 AI 生成/审批（旧入口在，仍是 QA Mock 证据）。
-3. **未重跑 GitHub OTA 实际升级**；未发布 v0.5.0 Release、未推送远程。若发布，需按 `tools/publish-android.ps1` 流程上传 APK / update.json 并验证 latest。
-4. **arm64 真机未跑**：本轮只有 x86_64 模拟器；APK 仍带 arm64-v8a `libglassbridge.so`（及 armeabi-v7a/x86 native-code 条目）。
-5. **功能边界**：更新/社群/通话/媒体/语音/联系人/建聊未接桥；对应 UI 为诚实空态或提示；「1:1」为高保真视觉还原，不是像素级/官方素材复制。
+1. **真实收发回归**：v0.5.0 扫码只证明 `linked=true`；真实历史同步、真实文本发送成功、ACK 送达/已读、断线重连仍需在 5554 或重新配对的真机上验证。当前 `linked=true` 的 5554 仍是 v0.5.0；是否升 v0.6.0 需用户确认（升级会重启进程，但同签名 `-r` 数据保留，凭据持久性未重新验证）。
+2. **真实 AI key**、**GitHub OTA 实际升级**、**arm64 真机**本轮未重跑。
+3. **未发 GitHub Release**，未推送远端；仅本地提交。
+4. **还原边界**：不是像素级；无 SF Pro 字体/灵动岛/官方素材；Liquid Glass 用半透明+描边+阴影近似（没有实时背景模糊）；联系人/状态/社群/媒体/语音/通话/贴纸等只做诚实入口；2026-12-18 新聊天栏仍在 iOS beta 放量。
 
 ## 不要误读
 
-- v0.5.0 外观像 WhatsApp 不代表它是官方客户端，也不代表登录/真实收发已验证；设置/关于页已标注非官方、与 Meta 无关联。
-- 未读 badge、蓝双勾、seed 会话来自本地派生或 QA seed；它们不是官方服务器未读数/真实已读/真实联系人消息。
-- `update.json` 已改但远程未更新；线上 latest 仍是 v0.4.4-compose，不要对外宣称 v0.5.0 已发布。
-- 旧 v0.4.4 H5 搜索功能代码仍在（旧函数未删除），但主入口已由 `WhatsAppBridgeShell()` 接管。
+- 迁移到 iOS 视觉 ≠ 官方 WhatsApp，≠ 真实账号已验证；关于页声明非官方、与 Meta 无关联。
+- 5556 的 `status=qr` 是真实 QR 截图，但没扫码；所有 QA 会话仍是 `/api/demo/seed`。
+- 5554 的 `linked=true` 不是真实历史同步证明；seed 标签在 v0.6.0 已改为持久显示，v0.5.0 已按新代码不重装。
+- `update.json` 已改但远程未更新；线上 latest 仍是 v0.4.4-compose，不要对外宣称 v0.6.0 已发布。

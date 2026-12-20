@@ -118,7 +118,7 @@ private fun waInitials(name: String): String {
 }
 
 /** Local "unseen since this client last opened it" ledger. No fake server unread state. */
-private object WaSeenStore {
+internal object WaSeenStore {
     private const val PREFS = "wa_bridge_seen_counts"
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

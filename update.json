@@ -1,9 +1,9 @@
 {
-    "versionCode":  29,
-    "versionName":  "0.5.0-compose",
-    "size":  32971904,
-    "sha256":  "71fc7f950435bba41df8bf62e1c3df90e78ccb5c57de834753cade43a6a10f57",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.5.0-compose/CtomallAI-v0.5.0-compose.apk",
-    "notes":  "# Ctomall AI v0.5.0-compose · WhatsApp 风格界面 + Rust 桥冷启动接入\n\n- `CtomallAI-v0.5.0-compose.apk` · 32,971,904 bytes\n- SHA-256 `71fc7f950435bba41df8bf62e1c3df90e78ccb5c57de834753cade43a6a10f57`（以本清单 sha256 字段为准）\n- applicationId `com.ctomall.ai` · versionCode 29 / versionName `0.5.0-compose` · label Ctomall AI；同主 App RSA 3072 签名。\n- **未发布草稿**：本轮未上传 GitHub Release。\n\n## 本轮改动\n\n- 主界面换成 WhatsApp 浅色风格：白色顶栏 + 搜索/更多、全部/未读/群组真实筛选、圆形头像/时间/未读 badge、FAB 新聊天、底部 聊天/更新/社群/通话 四 tab（浅绿胶囊选中）。\n- 线程：手绘浅米色涂鸦、白/浅绿气泡、日期条、单勾/灰双勾/蓝双勾；圆角输入栏；新消息自动滚底；发送失败显示琥珀待发气泡，可立即重试/移除，attempts+1 与自动退避时间；清空输入框，不伪造已发送。\n- whatsapp-rust 0.9.0（glassbridge 0.2.0）桥：冷启动自动启动；设置 → 关联设备显示真实 native 版本、在线/linked/status 与 `/api/qr.png` 轮询；沿用 session/chats/messages/send、缓存、outbox、ACK、AI 审阅、OTA/诊断入口。\n- 更新/社群/通话为诚实空态（桥无对应接口，不填演示数据）；自绘绿色自适应启动图标；非官方、与 Meta 无关联声明。\n- 验收：Android 16 x86_64 模拟器 `qa-whatsapp-android.ps1 -Fresh` → 41/41 断言通过，无 FATAL；截图 107–128。\n\n## 边界\n\n- linked=false；3 个会话来自 `/api/demo/seed`，不是真实 WhatsApp；未扫码，未验证真实历史/发送成功/ACK/重连/QR 生成；真实 AI key/OTA/arm64 真机未重跑。\n- 高保真界面还原，不是像素级/官方素材复制；不同 WhatsApp 版本样式可能不同。媒体/语音/通话/联系人/建聊未接入。",
-    "publishedAt":  "2026-12-20T04:29:40.712Z"
+    "versionCode":  30,
+    "versionName":  "0.6.0-compose",
+    "size":  33102976,
+    "sha256":  "63988d4cbfed3708e1decb2484a97094facdbf2e179d4843ed3c228cbeeab3cb",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.6.0-compose/CtomallAI-v0.6.0-compose.apk",
+    "notes":  "# Ctomall AI v0.6.0-compose · Android 原生 Compose 还原最新 iOS 版 WhatsApp（Liquid Glass）\n\n- `CtomallAI-v0.6.0-compose.apk` · 33,102,976 bytes\n- SHA-256 `63988d4cbfed3708e1decb2484a97094facdbf2e179d4843ed3c228cbeeab3cb`\n- applicationId `com.ctomall.ai` · versionCode 30 / versionName `0.6.0-compose` · label Ctomall AI；同主 App RSA 3072 签名。\n- **未发布草稿**：本轮未上传 GitHub Release。\n\n## 本轮改动\n\n- 参考修正：App Store 展示图是旧 UI，用户指出不是最新；改以 WABetaInfo 2026-11-27 无文字 tab bar、2026-12-18 新聊天栏、2026-07 更圆气泡、2026-09 Liquid Glass 截图为准。\n- 新 `WhatsAppIosUi.kt`：Android 原生 Compose 的 iOS Liquid Glass 风格壳。居中「聊天」、圆 `…`/绿色 `+`、「我的状态 / 本机桥」、搜索胶囊、`全部/未读` chip + 筛选动作表、无文字浮动五图标底栏（更新/通话/联系人/聊天/我）。\n- 线程：全屏涂鸦背景 + 浮动半透明 header；22dp 圆角+尾巴；outgoing 绿底白字 / incoming 白底黑字；白色日期药丸；统一玻璃输入栏空态单行、输入态两行（上方文本、下方 +/贴纸/绿色发送）；自动聚焦。\n- 修复 seed 来源：即使 `linked=true`，3 个 QA seed JID 也持续标 `seed` + 来源横幅。\n- 保留 Rust 桥自动启动、QR 轮询、/api/session|chats|messages|send、缓存、outbox、重试/退避/ACK、AI/诊断/OTA 入口。\n- 验收：独立 `emulator-5556` 上 `qa-whatsapp-ios-android.ps1 -Fresh` → 34/34 断言通过、无 FATAL；截图 131–147。5554 的 v0.5.0 linked 会话保留未动。\n\n## 边界\n\n- 不是像素级/官方实现；无 SF Pro/灵动岛/官方素材；Liquid Glass 用半透明+描边+阴影近似；头像为自绘平色首字母/群组图标。\n- 2026-12-18 新聊天栏仍在 iOS TestFlight 放量，具体设备可能略不同；无联系人/状态/通话/贴纸/媒体接口处为诚实空态。\n- 本轮 QA 仍用 `/api/demo/seed`；v0.5.0 仅证实扫码 linked=true；真实历史/发送成功/ACK/重连、真实 AI key、OTA、arm64 真机未重跑。",
+    "publishedAt":  "2026-12-20T05:40:18.383Z"
 }

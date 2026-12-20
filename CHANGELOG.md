@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.6.0-compose · 2026-12-20 · Android 原生 Compose 还原最新 iOS 版 WhatsApp（Liquid Glass）
+
+### Changed
+- **参考修正**：App Store 展示图为旧版大标题 + 文字 tab；用户指出不是最新后，改以 WABetaInfo 2026-11-27 无文字 tab bar、2026-12-18 重做聊天栏、2026-07 更圆气泡、2026-09 全量 Liquid Glass 的 iOS 截图/说明为准。参考图仅分析用，未入库。
+- 新文件 `WhatsAppIosUi.kt`（全 Compose，Android 原生，无 WebView）；`MainActivity.CtomallComposePreview()` → `WhatsAppIosShell()`，旧 `WhatsAppBridgeUi.kt` 保留回退；`WaSeenStore` 改 internal；`MainActivity` 旧边界文案同步为 v0.6.0 / code 30。
+- 首页：居中「聊天」、`…` 和绿色 `+` 圆按钮；「我的状态 / 本机桥」48dp 状态圆；搜索胶囊；`全部 / 未读` chip + 筛选按钮（动作表含群组、全部、未读）；平色圆头像 46dp、未读 badge；seed 标签；E2E footer；**浮动半透明无文字五图标底栏**（更新/通话/联系人/聊天/我，后者圆形头像进入设置）。
+- 线程：壁纸全屏延伸到顶底；玻璃质感浮动返回圆钮 / 姓名头像胶囊 / 视频电话胶囊；`IosBubbleShape` 22dp 圆角+尾巴；outgoing `#2FAE67` 绿底白字、incoming 白底黑字；白色半透明日期药丸；保留 2s 轮询/自动滚底。
+- 统一玻璃输入栏：空态单行（+/输入消息/贴纸/相机/麦克风），输入后两行（上方扩展 BasicTextField，下方 +/贴纸/绿色发送）；空态点击占位区经 `FocusRequester` 获得焦点；发送后 `keyboard.hide()` 再清输入；保留 `sendMessage`/outbox/重试/移除/退避/ACK。
+- 更新/通话/联系人 tab 与「我」设置 tab（iOS grouped 列表）：桥 / 关联设备 / 桥状态 / AI 审阅 / 更新诊断 / 版本；搜索、新聊天、关联设备、AI/关于外层统一居中导航与 iOS 圆角/分组视觉。
+- `iosQaSeedJids`：即使 `linked=true` 也给 `/api/demo/seed` 的 3 个会话固定打 `seed` 并显示来源提示，修复 v0.5.0 扫码后 seed 标记消失。
+- `versionCode 30` / `versionName 0.6.0-compose`；APK 33,102,976 bytes，SHA-256 `63988d4cbfed3708e1decb2484a97094facdbf2e179d4843ed3c228cbeeab3cb`；同 `com.ctomall.ai` 包名与 RSA 3072 签名。
+
+### Verification
+- `:app:assembleRelease -PcomposeMain=true` 成功；`adb -s emulator-5556 install -r` → Success；aapt2：code 30 / 0.6.0-compose；apksigner 同证书；native-code 4 ABI 未变。
+- 新 `tools/qa-whatsapp-ios-android.ps1 -Serial emulator-5556 -ForwardPort 18789 -Fresh` → **34/34 断言通过**，App pid 无 FATAL；截图 `131…147-apk-v060-ios-*.png`；证明自动桥启动、真实 QR（5556 进入 status=qr）、seed 标注持久、筛选/搜索/输入态/失败待发→重试 attempts 1→移除、设置/关联设备/AI/诊断/新聊天入口。
+- **不碰 5554**：保留 v0.5.0 真实扫码后的 linked 会话（`linked=true`、`status=open`、`me=256766432426:35@s.whatsapp.net`、截图 129/130）与中继；QA 的 `-Fresh` 只在 5556 清数据。
+- 文档：[docs/V0.6.0-IOS-WHATSAPP.md](docs/V0.6.0-IOS-WHATSAPP.md)、[docs/QA-WHATSAPP-IOS-ANDROID.md](docs/QA-WHATSAPP-IOS-ANDROID.md)。
+
+### Boundaries
+- 高阶 iOS Liquid Glass 用半透明米白 + 白描边 + 阴影近似，非系统级实时背景模糊；无 SF Pro 字体/灵动岛/官方图标/壁纸/头像素材；头像平色首字母/群组图标。不是逐像素复制。
+- 2026-12-18 新聊天栏当时在 TestFlight 逐步放量，iOS 侧未升级用户可能看到前一个聊天栏。
+- 本轮 QA 用 `/api/demo/seed`，未完成真实历史同步/发送成功/ACK/重连；v0.5.0 仅证实扫码 linked=true。AI key/OTA/arm64 真机未重跑；未发 GitHub Release。
+
 ## v0.5.0-compose · 2026-12-20 · WhatsApp 风格界面 + Rust 桥冷启动接入
 
 ### Changed

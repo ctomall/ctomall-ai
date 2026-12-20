@@ -2,28 +2,34 @@
 
 > **每一条询盘，都接得住。**
 >
-> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 本机聊天客户端；v0.5.0 起主界面按 WhatsApp 的视觉与交互语言重做。
+> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 原生聊天客户端；v0.6.0 起主界面按最新 iOS 版 WhatsApp 的 Liquid Glass 视觉重做。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
-![Ctomall AI v0.5.0 WhatsApp 风格聊天首页](screenshots/107-apk-v050-wa-inbox.png)
+![Ctomall AI v0.6.0 iOS Liquid Glass 风格聊天首页](screenshots/131-apk-v060-ios-inbox.png)
 
-## Android APK（v0.5.0-compose · WhatsApp 风格界面 + 本机 whatsapp-rust 桥）
+## Android APK（v0.6.0-compose · Android 原生 Compose × iOS 版 WhatsApp Liquid Glass 还原）
 
-**本地产物**：`release/CtomallAI-v0.5.0-compose.apk`（本轮**未发布 GitHub Release**；该目录在 gitignore 中）
+**本地产物**：`release/CtomallAI-v0.6.0-compose.apk`（本轮**未发布 GitHub Release**；该目录在 gitignore 中）
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.5.0-compose (29)` · Android 8.0+ · 32,971,904 bytes · SHA-256 `71fc7f950435bba41df8bf62e1c3df90e78ccb5c57de834753cade43a6a10f57` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
+**版本**：`0.6.0-compose (30)` · Android 8.0+ · 33,102,976 bytes · SHA-256 `63988d4cbfed3708e1decb2484a97094facdbf2e179d4843ed3c228cbeeab3cb` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
 
-**v0.5.0-compose：把 Ctomall 主壳换成 WhatsApp 风格，并让内嵌桥冷启动自动就绪**
+**v0.6.0-compose：修正参考图后，用 Android 原生 Compose 还原最新 iOS 版 WhatsApp**
 
-- **聊天首页**：纸白底 + `WhatsApp` 顶栏 + 搜索/更多菜单；`全部 / 未读 / 群组` chips 真正生效（未读按本客户端 unseen 计数，群组按 `@g.us`）；圆形渐变头像、时间、绿色未读数、FAB「新聊天」；底部四个 tab `聊天 / 更新 / 社群 / 通话`，选中态为浅绿胶囊。
-- **线程**：手绘浅米色涂鸦背景、白 incoming / 浅绿 outgoing 气泡、日期条、圆角输入栏、表情/附件/相机/语音入口；单勾 / 灰双勾 / 蓝双勾只映射桥返回的 status；发送失败不伪造已发送，而是琥珀待发气泡 → 点开可重试/移除、attempts 递增、退避时间显示；新消息/待发气泡自动滚底。
-- **Rust 桥接入**：冷启动若 8788 空闲且 `WaNative` 已加载，自动 `BridgeService.start()`；更多 → 设置 → 关联设备 显示真实 `glassbridge 0.2.0 (android x86_64)`、桥在线/linked/status 与二维码轮询；保留 `/api/session`、`/api/chats`、`/api/messages`、`/api/send`、缓存、outbox、ACK、AI 审阅、诊断/OTA 入口；`network_security_config` 仍只允许回环明文。
-- **诚实未接**：更新/社群/通话为空状态并写明桥未提供对应接口；新建陌生对话、媒体、语音、通话均不伪造数据。设置与关于页注明非官方、与 Meta 无关联，未复制官方字体/图标/壁纸。
-- **验收**：Android 16 x86_64 模拟器 `emulator-5554` 上 `qa-whatsapp-android.ps1 -Fresh` → **41/41 断言通过**，当前 App 进程无 FATAL；截图 107–128。详情 [docs/V0.5.0-WHATSAPP-BRIDGE.md](docs/V0.5.0-WHATSAPP-BRIDGE.md) · [docs/QA-WHATSAPP-ANDROID.md](docs/QA-WHATSAPP-ANDROID.md)。
-- **边界**：`linked=false`，3 个会话是 `/api/demo/seed`（不是真实 WhatsApp 消息）；本轮没扫码，真实历史/发送成功/ACK/重连仍待测试号。**高保真界面还原，不是像素级复制**；不同 WhatsApp 版本样式可能不同。
-截图：[107 聊天首页](screenshots/107-apk-v050-wa-inbox.png) · [115 线程](screenshots/115-apk-v050-wa-thread-online.png) · [120 发送失败待发](screenshots/120-apk-v050-wa-failed-clear.png) · [121 设置](screenshots/121-apk-v050-wa-settings.png) · [112 关联设备](screenshots/112-apk-v050-wa-bridge-setup.png)
+- **参考基准**：用户指出 App Store 展示图不是最新后，改以 WABetaInfo 2026-11-27 无文字 tab bar、2026-12-18 新聊天栏、2026-07 更圆气泡、2026-09 全量 Liquid Glass 的截图/说明为准；不再使用旧版大标题 5-tab 截图。
+- **首页**：居中「聊天」、`…` 与绿色 `+` 圆按钮；「我的状态 / 本机桥」状态行；搜索胶囊；`全部 / 未读` chip + 筛选按钮（动作表含群组）；圆形平色头像、未读 badge、`seed` 来源标记、底部端到端加密提示；浮动玻璃质感 **无文字五图标底栏**（更新 / 通话 / 联系人 / 聊天 / 我）。
+- **线程**：涂鸦背景延伸到顶部与底部；浮动玻璃返回圆钮、头像+姓名胶囊、视频/电话胶囊；更圆的 22dp 气泡 + 小尾巴（outgoing 绿色白字 / incoming 白色黑字）；日期药丸；单行/双行统一的玻璃输入栏（空态 +/贴纸/相机/麦克风；输入后上方文本区、下方 +/贴纸/绿色发送，贴合 12-18 新聊天栏）。
+- **其他页面**：更新 / 通话 / 联系人 tab、分组式 iOS 设置（「我」tab 进入）、搜索、新聊天、关联设备、AI 审阅、更新诊断全部统一为居中导航 + 分组列表；**即使 `linked=true`，已知 QA seed 会话仍持续标 `seed` 并显示来源提示**，修复 v0.5.0 扫码后 seed 提示消失的问题。
+- **Rust 桥**：冷启动自动启动、`/api/session`/`chats`/`messages`/`send`、QR 轮询、缓存、outbox、重试/ACK、AI/OTA 入口全部保留。在 `emulator-5556` 实测 34/34 断言通过、无 FATAL；在 `emulator-5554` 保留此前真实扫码后的 `linked=true` 会话未动。
+- **边界**：高阶 iOS 玻璃模糊以半透明+描边+阴影近似（非系统级实时背景模糊）；SF Pro 字体、灵动岛与 iOS 系统手势不复刻；头像是自绘平色首字母/群组图标，不是官方头像素材。QA 仍用 `/api/demo/seed`；`linked=true` 已确认但真实历史/发送/ACK/重连仍未回归。非官方、与 Meta 无关联。
+截图：[131 首页](screenshots/131-apk-v060-ios-inbox.png) · [135 线程](screenshots/135-apk-v060-ios-thread.png) · [137 新聊天栏输入态](screenshots/137-apk-v060-ios-composer-typing.png) · [133 动作表](screenshots/133-apk-v060-ios-actionsheet.png) · [143 设置](screenshots/143-apk-v060-ios-settings.png) · [144 关联设备](screenshots/144-apk-v060-ios-bridge-setup.png)
+详情：[docs/V0.6.0-IOS-WHATSAPP.md](docs/V0.6.0-IOS-WHATSAPP.md) · QA：[docs/QA-WHATSAPP-IOS-ANDROID.md](docs/QA-WHATSAPP-IOS-ANDROID.md)
 
-### 上一版：v0.4.4-compose · H5 搜索页与系统返回键
+### 上一版：v0.5.0-compose · Android 风格 WhatsApp 外壳 + 冷启动桥
+
+- 白底 + 绿色品牌、`全部/未读/群组` chips、四 tab 文字底栏、FAB；41/41 QA 通过；扫码后曾观测 `linked=true`、`status=open` 与账号 `256766432426:35@s.whatsapp.net`（截图 129/130），但仍是 3 条 QA seed，真实历史未同步。
+- 详情 [docs/V0.5.0-WHATSAPP-BRIDGE.md](docs/V0.5.0-WHATSAPP-BRIDGE.md) · [docs/QA-WHATSAPP-ANDROID.md](docs/QA-WHATSAPP-ANDROID.md)
+
+### 更早：v0.4.4-compose · H5 搜索页与系统返回键
 
 - 在 H5 视觉还原基础上，把消息首页搜索 icon 接成可用的 H5 风格搜索页；返回键处理键盘、搜索、线程；截图 105–106。
 - 详情 [docs/V0.4.4-COMPOSE-H5-SEARCH.md](docs/V0.4.4-COMPOSE-H5-SEARCH.md)
@@ -85,8 +91,8 @@
 | 想看 | 打开 |
 |---|---|
 | 动手点一点 | **`node tools/serve.mjs`** → 浏览器打开 <http://127.0.0.1:5173/>（也可直接双击 [index.html](index.html)，Chrome 最佳） |
-| 安装 Android APK | 本地产物 `release/CtomallAI-v0.5.0-compose.apk`（未发布 GitHub Release） · [docs/V0.5.0-WHATSAPP-BRIDGE.md](docs/V0.5.0-WHATSAPP-BRIDGE.md) |
-| 看 v0.5.0 WhatsApp 外壳 / 桥接 / 验证边界 | [docs/V0.5.0-WHATSAPP-BRIDGE.md](docs/V0.5.0-WHATSAPP-BRIDGE.md) · [docs/QA-WHATSAPP-ANDROID.md](docs/QA-WHATSAPP-ANDROID.md) |
+| 安装 Android APK | 本地产物 `release/CtomallAI-v0.6.0-compose.apk`（未发布 GitHub Release） · [docs/V0.6.0-IOS-WHATSAPP.md](docs/V0.6.0-IOS-WHATSAPP.md) |
+| 看 v0.6.0 iOS Liquid Glass 还原 / 验证边界 | [docs/V0.6.0-IOS-WHATSAPP.md](docs/V0.6.0-IOS-WHATSAPP.md) · [docs/QA-WHATSAPP-IOS-ANDROID.md](docs/QA-WHATSAPP-IOS-ANDROID.md) |
 | 30 秒了解产品 | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | 看视觉与交互规则 | [docs/DESIGN.md](docs/DESIGN.md) |
 | 看 Rust 桥接与 AI 怎么落 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
