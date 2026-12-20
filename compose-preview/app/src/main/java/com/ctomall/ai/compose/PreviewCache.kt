@@ -51,10 +51,14 @@ object PreviewCache {
         val array = runCatching { JSONArray(raw) }.getOrNull() ?: return null
         val chats = (0 until array.length()).mapNotNull { i ->
             val o = array.optJSONObject(i) ?: return@mapNotNull null
+            val jid = o.optString("jid", "")
             PreviewChat(
-                jid = o.optString("jid", ""),
-                name = o.optString("name", ""),
-                lastText = o.optString("lastText", ""),
+                jid = jid,
+                name = iosReadableChatName(
+                    if (o.isNull("name")) null else o.optString("name", ""),
+                    jid
+                ),
+                lastText = if (o.isNull("lastText")) "" else o.optString("lastText", ""),
                 lastAt = o.optLong("lastAt", 0L),
                 count = o.optInt("count", 0)
             )

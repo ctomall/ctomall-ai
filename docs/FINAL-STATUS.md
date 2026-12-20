@@ -1,10 +1,10 @@
-# Ctomall AI · 当前状态 / 已发布（v0.8.5-compose，2026-12-20）
+# Ctomall AI · 当前状态 / 已发布（v0.8.6-compose，2026-12-20）
 
-> 当前 latest：**v0.8.5-compose (code 39)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
-> 上一版 v0.8.4（code 38）：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效；v0.8.1：OTA 摘要/授权返回；v0.8.0：暗色/转场/一键升级；v0.7.x：Haze/Inter/键盘修复。
-> `5554` 的 v0.5.0 linked=true 实例全程未重装/未清数据。
+> 当前 latest：**v0.8.6-compose (code 40)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
+> 上一版 v0.8.5（code 39）：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效；v0.8.1：OTA 摘要/授权返回。
+> `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.6；未清数据/未删除会话，真实发送阻塞（见下）。
 
-> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release；当前 latest 为 v0.8.5。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
+> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release；当前 latest 为 v0.8.6。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
 
 ## 性能基线（2026-12-20，v0.8.1）
 
@@ -14,16 +14,23 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v0.8.5-compose (code 39)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v0.8.5-compose.apk` · **33,686,752 bytes** · SHA-256 `0dae4a0eab35404832ff49cbe8052518725b550a1ba6d6699d602a5e45e0e3e9`
-- GitHub Release：`v0.8.5-compose`（非 pre-release，latest）；`update.json` = versionCode 39 / size 33686752 / SHA `0dae4a0e…e0e3e9`。
-- 文档/QA：`docs/V0.8.5-PERF-SCROLL-FASTPATH.md`、`docs/QA-WHATSAPP-IOS-V085.md`、`tools/qa-whatsapp-ios-v085.ps1`、`tools/perf-whatsapp-ios-v085.ps1`；截图 370–387，原始数据 `docs/perf/v085-*`。
+- **v0.8.6-compose (code 40)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v0.8.6-compose.apk` · **33,686,752 bytes** · SHA-256 `a78f255249d878fc3a61eade6164fc7ffd1a38159273775416b7ece44e0414f9`
+- GitHub Release：`v0.8.6-compose`（非 pre-release，latest）；`update.json` = versionCode 40 / size 33686752 / SHA `a78f2552…414f9`。
+- 文档/QA：`docs/QA-WHATSAPP-IOS-V086.md`、`docs/REAL-ACCOUNT-REGRESSION-2026-12-20.md`、`docs/V1.0.0-READINESS.md`、`tools/qa-whatsapp-ios-v086.ps1`；截图 400–417；性能仍引用 v0.8.5 数据。
 
 ## v1.0.0 就绪状态（2026-12-20）
 
-**尚未发布 v1.0.0**；当前 v0.8.5 是就绪候选。v0.8.5 最终 APK 上正常 / font_scale1.3 / animator0 / 暗色四套均为 **35/35**（`docs/a11y-eval/font13-v085/`、`reduced-motion-v085/`、`dark-v085/`，各 19 图）；语义树“聊天 selected + 2 条未读 / 筛选 checked”仍通过。真实账号端到端回归等待**用户明确授权**，5554 未动；真机 GPU/耗电/旧 Android/字号 1.5–2.0/TalkBack 逐句听写未验证。门槛与步骤见 [V1.0.0-READINESS.md](V1.0.0-READINESS.md)。授权后按 code40 / `1.0.0-compose` 准备最终发布与 v0.8.5→v1.0.0 OTA。
+**v1.0.0 暂缓发布。** 用户已明确授权并在 5554 linked 实例上完成真实账号回归：保留数据 v0.5.0 code29 → v0.8.5 → 候选 → v0.8.6 code40；每次 14–18 秒重新 linked/open；5 个会话（2 真实 @lid + 3 既有 QA seed 假会话）与真实测试会话 9 条历史完整；旧版 UI 显示字面量 “null” → v0.8.6 显示 `+61…` 回退。**阻塞项**：真实 UI 发送、直接 `/api/send`、自发送只得到 `{"ok":true}`，`/api/messages` 不回写、无 ACK，outbox 停在 `sent`；不把 ok 当已发送。原生发送问题修复前不发布 v1.0.0。完整证据：[REAL-ACCOUNT-REGRESSION-2026-12-20.md](REAL-ACCOUNT-REGRESSION-2026-12-20.md)；门槛见 [V1.0.0-READINESS.md](V1.0.0-READINESS.md)。
 
-## v0.8.5（本轮）
+## v0.8.6（本轮）
+
+- **空名称回退修复**：`iosReadableChatName(rawName, jid)` 处理 `null`/空白/`"null"`；数字 JID → `+号码`，群 → `未命名群聊`，否则本地部分/`未命名会话`。`BridgeApi.parseChat` 与 `PreviewCache.loadChats` 共用；`lastText:null` → `""`。仅改命名解析/缓存+版本号。
+- **验证**：5558 `qa-whatsapp-ios-v086.ps1 -Fresh` → **35/35**，无 FATAL（400–417）。未重跑性能/大字体/减弱动效/暗色专项（v0.8.5 证据仍有效）。
+- **真实账号（授权）**：5554 上 `name:null` 时 UI 不再显示 “null”，回退 `+61…` 可读号码；保留 5 会话/9 历史；relink 14–18 秒。**发送/ACK 阻塞**（原生 /api/send 无回写）→ v1.0.0 暂缓，v0.8.6 只作为客户端小补丁。
+- **边界**：真实新入站消息/长时断网重连、真实 AI key、真机 GPU/耗电/旧 Android/字号 1.5–2.0/TalkBack 逐句听写未验证；Haze2 仍撤回。
+
+## v0.8.5（上一版）
 
 - **滚动快路径**：`iosGlass` 在 `blurEnabled=false`（首页滚动中）时不创建 `hazeEffect` 节点、不画 `shadow(2.dp)`；只 `clip + background(fallbackTint) + sheen + edge`。非滚动/其它页仍完整 Haze16 + shadow；v0.8.4 的 `collectLatest` 400ms 去抖 + 移除 `hazeSource(tabHaze)` 保持，停止 400ms 后恢复。
 - **实测（三轮 expG/G2/final）**：长列表 Janky **34.63–36.62%**（v0.8.4 41.62–47.75%，v0.8.1 基线 59.41–60.62%），FPS **27.0–27.2**（v0.8.4 23.4–25.5），p50 38–40ms、p90 53ms、p95 53–61ms、p99 65–69ms。Jank≤40% 达成；FPS≥28 差约 1 FPS；仍未达 60fps。

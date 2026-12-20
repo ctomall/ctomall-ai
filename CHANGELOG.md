@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.8.6-compose · 2026-12-20 · 真实账号回归修复：空聊天名可读回退
+
+### Fixed
+- 真实账号升级后桥接 `/api/chats` 可返回 `name:null`；原 `optString("name","").ifBlank{jid}` 显示字面量 **“null”**。新增 `iosReadableChatName(rawName, jid)`：`null`/空白/`"null"` → 纯数字 JID 显示 `+号码`、群 `未命名群聊`、否则本地部分或 `未命名会话`；`BridgeApi.parseChat` 与 `PreviewCache.loadChats` 共用；`lastText:null` 按空串处理。
+- `versionCode 40` / `versionName 0.8.6-compose`；APK **33,686,752 bytes** / SHA-256 `a78f255249d878fc3a61eade6164fc7ffd1a38159273775416b7ece44e0414f9`；同签名/包名；仅名称解析/缓存回退+版本号改动，性能/滚动/OTA/语义/布局未改。
+
+### Verification
+- 5558 `qa-whatsapp-ios-v086.ps1 -Fresh` → **35/35**，无 FATAL（截图 400–417）；未重跑性能/大字体/减弱动效/暗色专项（v0.8.5 证据仍有效）。
+- 用户明确授权后，在 5554 linked 实例上保留数据升级：v0.5.0 code29 → v0.8.5 code39 → 候选 → v0.8.6 code40；每次 14–18 秒重新 linked/open，5 个会话（2 真实 @lid + 3 既有 QA seed 假会话）与真实测试会话 9 条历史完整；旧版 UI 显示 “null” → v0.8.6 UI 显示 `+61…`，literal null 计数 0。
+- **真实发送/ACK 阻塞**：真实 UI 发送与直接 `/api/send`、自发送均只返回 `ok`，`/api/messages` 数分钟不回写、无 ACK；outbox 状态停在 `sent`。**v1.0.0 暂缓，不把 ok 当已发送**；详见 [REAL-ACCOUNT-REGRESSION-2026-12-20.md](docs/REAL-ACCOUNT-REGRESSION-2026-12-20.md)。
+- 发布后 GitHub latest OTA（待发布后补）。
+
+### Boundaries
+- 5554 现有真实历史含 2 个 `@lid` 会话与 3 个旧 seed；本次测试发送文本可能已交给真实联系人但未证实，勿重复发送。真实新入站消息/长时断网重连、真实 AI key、真机 GPU/耗电、Android 8–11、字号 1.5–2.0、完整 TalkBack 听写未验证；Haze2 仍撤回。
+
 ## v0.8.5-compose · 2026-12-20 · 第三轮性能优化：滚动无 HazeEffect 节点/无阴影快路径
 
 ### Changed

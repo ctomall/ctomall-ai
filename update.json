@@ -1,9 +1,9 @@
 {
-    "versionCode":  39,
-    "versionName":  "0.8.5-compose",
+    "versionCode":  40,
+    "versionName":  "0.8.6-compose",
     "size":  33686752,
-    "sha256":  "0dae4a0eab35404832ff49cbe8052518725b550a1ba6d6699d602a5e45e0e3e9",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.5-compose/CtomallAI-v0.8.5-compose.apk",
-    "notes":  "# Ctomall AI v0.8.5-compose · 第三轮性能优化\n\n## 本轮升级\n\n- 滑动更顺：首页列表滚动时不再创建 Haze 模糊节点、也不绘制底栏阴影，只保留浅色底、玻璃高光与描边；停止滚动约 400ms 后恢复完整 Haze 玻璃。\n- 长列表 Jank 比上一版再降低；Jank≤40% 的门槛已达成，FPS 约 27，仍未达到 60fps。\n- 保留 v0.8.3 的玻璃成本优化与后台原生库加载，以及大字体适配、TalkBack 语义与跟随系统的减弱动效。\n- 版本 0.8.5-compose · code 39；包名与签名不变；APK 33,686,752 bytes。滚动中暂停实时模糊是刻意的性能取舍。",
-    "publishedAt":  "2026-12-20T10:11:55.704Z"
+    "sha256":  "a78f255249d878fc3a61eade6164fc7ffd1a38159273775416b7ece44e0414f9",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.6-compose/CtomallAI-v0.8.6-compose.apk",
+    "notes":  "# Ctomall AI v0.8.6-compose · 真实账号回归修复\n\n## 本轮修复\n\n- 修复真实账号升级后，某个会话在桥接返回空名称时，列表直接显示字面量“null”的问题；现在会回退为可读号码/未命名会话，并修正本地缓存里的同类空值。\n- 真实账号回归发现：在用户授权的 5554 设备上，v0.5.0 → v0.8.6 保留数据升级成功，5 个会话与历史消息完整，重连正常；但原生桥 `/api/send` 返回 ok 后未回写消息、无 ACK，真实发送仍阻塞，因此 v1.0.0 暂缓发布。\n- 版本 0.8.6-compose · code 40；包名与签名不变；APK 33,686,752 bytes。仅修复名称解析与缓存回退，性能/滚动/OTA/语义/布局未改；性能数据沿用 v0.8.5。",
+    "publishedAt":  "2026-12-20T11:48:13.494Z"
 }
