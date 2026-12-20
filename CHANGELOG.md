@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.8.9-compose · 2026-12-20 · 线程顶栏重设计：头像 / 联系人 / 时区 / 国家当地时间
+
+### Changed
+- 线程顶栏（`IosThreadScreen`）重设计：38dp 稳定取色/首字母头像 + 16sp 联系人名；第二行 `IANA 时区 · UTC 偏移`；右侧国家中文名 + `HH:mm`；每 30 秒刷新，重新进入线程立即解析。视频/语音/返回保持原角色；seed/mock/未登录/缓存/群组仍用原语义状态副标题，不显示伪造国家时间。
+- 新增 `ContactLocales`（`ContactClock.kt`）：`@s.whatsapp.net` 直接取号码；`@lid` 只读查询本应用 `wa_mobile.db.lid_pn_mapping`；按最长国家呼叫码匹配内置 70+ 国家/默认时区，`java.time` 计算夏令时偏移/当地时间。未收录/映射失败回退原状态，不猜时区。
+- `versionCode 43` / `versionName 0.8.9-compose`；APK **33,703,136 bytes** / SHA-256 `740603a96c59183a2e63fb5ab5b970519bd3b5a3b3507d7acfab1702a8a62515`；同签名/包名。
+
+### Verification
+- 5558 `qa-whatsapp-ios-v089.ps1 -Fresh` → **35/35**，无 FATAL（截图 490–507）；seed 线程仍显示 `QA seed · 非真实消息`，发送/失败队列路径通过。
+- 5554（已授权，保留数据、无新发送）：安装 v0.8.9 Success；真实线程顶栏 `CT` 头像、`ctomall-well`、`Asia/Shanghai · UTC+8`、`中国 20:40`；裁切证据 `screenshots/508-apk-v089-thread-header.png`；5 会话/9 历史保留，linked/open。
+- 原生 `glassbridge 0.2.0` 发送阻塞仍在（/api/session/send 404；/api/send、/api/quote ok 无回写）；v1.0.0 暂缓。
+- 发布后 GitHub latest OTA：待发布后补。
+
+### Boundaries
+- 时区基于号码呼叫码的默认时区（美国/加拿大/澳大利亚等多时区大国不精确到区号/城市）；未收录或 `lid_pn_mapping` 缺失时回退原副标题。头像为本地 initials 彩色头像，非 WhatsApp 真实照片。未重跑 font13/anim0/dark/性能；真机/耗电/旧 Android/TalkBack 未验证；Haze2 仍撤回。
+
 ## v0.8.8-compose · 2026-12-20 · 修复用户截图标记：真实联系人名称 + 编辑态输入栏
 
 ### Fixed

@@ -2234,6 +2234,8 @@ private fun IosThreadScreen(
     var pendingDialog by remember(chat.jid) { mutableStateOf<PreviewOutboxItem?>(null) }
     var callNotice by remember { mutableStateOf(false) }
     var composerEditing by remember(chat.jid) { mutableStateOf(false) }
+    var contactLocale by remember(chat.jid) { mutableStateOf<ContactLocale?>(null) }
+    var clockNow by remember(chat.jid) { mutableStateOf(System.currentTimeMillis()) }
     val threadListState = rememberLazyListState()
     val threadHaze = rememberHazeState()
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
@@ -2242,6 +2244,17 @@ private fun IosThreadScreen(
     val mock = snapshot?.mock == true
     val seedChat = iosIsSeedChat(chat)
     val autoFlush = online && linked
+    val showContactTime = contactLocale != null && online && linked && !seedChat && !mock && !iosIsGroupJid(chat.jid)
+
+    LaunchedEffect(chat.jid) {
+        contactLocale = withContext(Dispatchers.IO) { ContactLocales.resolve(context, chat.jid) }
+    }
+    LaunchedEffect(chat.jid) {
+        while (true) {
+            delay(30_000)
+            clockNow = System.currentTimeMillis()
+        }
+    }
 
     LaunchedEffect(chat.count) {
         if (chat.count > 0) onSeen()
@@ -2375,28 +2388,53 @@ private fun IosThreadScreen(
                 }
             }
             Spacer(Modifier.width(5.dp))
-            Box(Modifier.weight(1f).heightIn(min = 44.dp).iosGlass(threadHaze, CircleShape)) {
+            Box(Modifier.weight(1f).heightIn(min = if (showContactTime) 50.dp else 44.dp).iosGlass(threadHaze, CircleShape)) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 6.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                    Modifier.fillMaxWidth().padding(start = 6.dp, end = if (showContactTime) 8.dp else 10.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IosAvatar(chat, 29)
+                    IosAvatar(chat, if (showContactTime) 38 else 29)
                     Column(Modifier.weight(1f).padding(start = 8.dp)) {
                         Text(
-                            chat.name, color = IosInk, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold,
+                            chat.name, color = IosInk, fontSize = if (showContactTime) 16.sp else 15.5.sp,
+                            fontWeight = FontWeight.SemiBold, letterSpacing = if (showContactTime) (-0.1).sp else 0.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
-                        Text(
-                            when {
-                                mock -> "QA Mock · 非真实账号"
-                                seedChat -> "QA seed · 非真实消息"
-                                online && linked -> if (iosIsGroupJid(chat.jid)) "群组 · 已关联设备" else "已关联设备"
-                                online -> if (iosIsGroupJid(chat.jid)) "群组 · 未登录 · 桥内数据" else "未登录 · 桥内数据"
-                                fromCache -> "本地缓存"
-                                else -> "桥离线"
-                            },
-                            color = IosMuted, fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
-                        )
+                        val locale = contactLocale
+                        if (showContactTime && locale != null) {
+                            Text(
+                                "${locale.zoneId} · ${contactUtcLabel(locale.zoneId, clockNow)}",
+                                color = IosMuted, fontSize = 9.5.sp, lineHeight = 12.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                        } else {
+                            Text(
+                                when {
+                                    mock -> "QA Mock · 非真实账号"
+                                    seedChat -> "QA seed · 非真实消息"
+                                    online && linked -> if (iosIsGroupJid(chat.jid)) "群组 · 已关联设备" else "已关联设备"
+                                    online -> if (iosIsGroupJid(chat.jid)) "群组 · 未登录 · 桥内数据" else "未登录 · 桥内数据"
+                                    fromCache -> "本地缓存"
+                                    else -> "桥离线"
+                                },
+                                color = IosMuted, fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    val locale = contactLocale
+                    if (showContactTime && locale != null) {
+                        Spacer(Modifier.width(4.dp))
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                locale.country, color = IosSecondary, fontSize = 9.5.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                contactTimeText(locale.zoneId, clockNow), color = IosInk,
+                                fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }

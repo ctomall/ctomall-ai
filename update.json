@@ -1,9 +1,9 @@
 {
-    "versionCode":  42,
-    "versionName":  "0.8.8-compose",
-    "size":  33686748,
-    "sha256":  "b395c316567c166038f63f7ff0e54768475a214bf6c0181cfec0e640f8057f16",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.8-compose/CtomallAI-v0.8.8-compose.apk",
-    "notes":  "# Ctomall AI v0.8.8-compose · 修复真实联系人名称与输入栏\n\n## 本轮修复\n\n- 顶栏不再把真实联系人显示成 +61496147103902：客户端会记住桥接返回的可信联系人名称；遇到重启后名称变空时，先从本地名称记忆，再只读恢复本应用数据库历史页里同一会话的旧名称。本机实测由 +61496147103902 恢复为 ctomall-well。\n- 编辑态输入栏修复：去掉输入框下方的白色矩形，空草稿显示“输入消息”占位和绿色麦克风，输入后才出现发送箭头；键盘展开后聊天列表自动滚到最新消息，最后一条不再被输入栏截住。\n- 仅修复客户端显示与名称恢复；原生 glassbridge 发送阻塞仍在（/api/session/send 404；/api/send、/api/quote 只回 ok 无回写），v1.0.0 继续暂缓。\n- 版本 0.8.8-compose · code 42；包名与签名不变；APK 33,686,748 bytes；功能 QA 35/35。",
-    "publishedAt":  "2026-12-20T12:34:15.636Z"
+    "versionCode":  43,
+    "versionName":  "0.8.9-compose",
+    "size":  33703136,
+    "sha256":  "740603a96c59183a2e63fb5ab5b970519bd3b5a3b3507d7acfab1702a8a62515",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.9-compose/CtomallAI-v0.8.9-compose.apk",
+    "notes":  "# Ctomall AI v0.8.9-compose · 线程顶栏重设计\n\n## 本轮更新\n\n- 重新设计聊天顶栏：更大的联系人头像、联系人名称、IANA 时区与 UTC 偏移，以及对应国家/地区和当地时间（每 30 秒更新）。例如本机真实测试会话显示 CT 头像、ctomall-well、Asia/Shanghai · UTC+8、中国 20:40。\n- 时区由国家呼叫码解析：@lid 会话只读查询本机已配对数据库中的号码映射；支持 70+ 常见国家和地区默认时区。美国/加拿大/澳大利亚等多时区大国仅显示默认时区，不精确到区号/城市；未收录号码或群组不显示时间，保留原有状态副标题。\n- 沿用 v0.8.8 的真实名称恢复、编辑态输入栏修复，以及 v0.8.7 的未确认送达状态。avatar 为本地生成的彩色 initials 头像，不是 WhatsApp 真实头像。\n- 版本 0.8.9-compose · code 43；包名与签名不变；APK 33,703,136 bytes；功能 QA 35/35。原生 glassbridge 发送阻塞仍在，v1.0.0 继续暂缓。",
+    "publishedAt":  "2026-12-20T12:48:37.518Z"
 }
