@@ -29,7 +29,7 @@
 - **36/36 passed**，无 FATAL（pid 2622）；截图 `screenshots/770…788-apk-v0817-ios-*.png`（20 张含 773a/b）。
 - 覆盖首页/筛选/更多/搜索、线程/输入/queued/重试/移除、状态入口、通话/联系人/我、设置、桥接、AI 审阅（设置 + Dock 中央）、升级/旧版诊断、新聊天。
 - 首次在 5558 的失败为并行 `waweb` 干扰，不是功能失败；隔离 5560 一次通过。
-- 未重跑 font13/animator=0/深色三组矩阵/性能/TalkBack（按用户精简节奏；v0.8.16 仍 latest 的发布参考）。
+- 发布后追加矩阵（见 [QA-A11Y-MATRIX-V0817.md](QA-A11Y-MATRIX-V0817.md)）：独立 `glassx-smoke`/5564 上 font_scale 1.3、animator=0、系统深色三组各 **36/36** 无 FATAL；截图见 `docs/a11y-eval/{font13,dark,anim0}-v0817/`。未重跑性能/TalkBack。
 
 ## 4. 边界
 

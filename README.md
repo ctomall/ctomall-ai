@@ -20,7 +20,7 @@
 
 - **功能**：首页滚动离开顶部后，Dock 右上方出现黑色 ↑ “回到顶部”圆钮（40dp，end 18dp/bottom 104dp）；点圆钮或再次点击 Dock 当前“聊天”tab 时调用 `animateScrollToItem(0)` 回顶，回顶后按钮消失；`animator_duration_scale=0` 时 `scrollToItem(0)` 瞬时回顶。
 - **动机**：解决真实账号中已观察到的问题——新入站把会话插到顶部，LazyColumn 保持滚动锚点使顶部会话暂时藏在视口上方，只能手动滑回顶部。此为 `ui-motion` NAV-03“再点回顶”（库外推导，非原视频提示词），新增单动效。
-- **验证**：长列表 mock 专项：初始无按钮→下滚出现→点圆钮回顶且消失；滚动后 Dock 恢复标签，再点“聊天”回顶；`animator=0` 瞬时回顶；录屏 `docs/motion/696-scroll-to-top-demo.mp4`、截图 760–762。常规 QA 在隔离 **5560** 上 36/36 无 FATAL（770–788）；不再使用 5558（并行任务 `com.ctomall.waweb` 干扰，非候选崩溃）。**发布后 OTA 实测通过**：官方 v0.8.16 code50 → latest v0.8.17 code51 → 系统安装器 → 已是新版（790–793）。
+- **验证**：长列表 mock 专项：初始无按钮→下滚出现→点圆钮回顶且消失；滚动后 Dock 恢复标签，再点“聊天”回顶；`animator=0` 瞬时回顶；录屏 `docs/motion/696-scroll-to-top-demo.mp4`、截图 760–762。常规 QA 在隔离 **5560** 上 36/36 无 FATAL（770–788）；不再使用 5558（并行任务 `com.ctomall.waweb` 干扰，非候选崩溃）。**发布后 OTA 实测通过**：官方 v0.8.16 code50 → latest v0.8.17 code51 → 系统安装器 → 已是新版（790–793）。**发布后追加矩阵**：独立 `glassx-smoke`/5564 上 font_scale 1.3、animator=0、系统深色各 **36/36**（[QA-A11Y-MATRIX-V0817.md](docs/QA-A11Y-MATRIX-V0817.md)）。
 详情：[docs/QA-WHATSAPP-IOS-V0817.md](docs/QA-WHATSAPP-IOS-V0817.md)
 
 ### v0.8.16-compose（上一版）· 滚动性能修复
