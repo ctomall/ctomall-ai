@@ -41,7 +41,15 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
 ## 3. 发布后 OTA 实测
 
-待 v0.8.4 发布后补入：官方 v0.8.3 code37 → latest v0.8.4 → 摘要 → 一键升级 → 系统安装器 → code38。截图编号待定。
+2026-12-20 v0.8.4 发布后在 5558 上用**官方 v0.8.3 APK (code37)** 实测：
+
+1. `adb install -r -d release/CtomallAI-v0.8.3-compose.apk`，`pm clear`，`appops set com.ctomall.ai REQUEST_INSTALL_PACKAGES allow`，进入「我 → 更新、缓存与诊断 → 在线升级」。
+2. 页面显示「发现新版本 0.8.4-compose / 当前 0.8.3-compose · code 37」、本轮滚动暂停说明与「一键升级」；截图 [360](../screenshots/360-apk-v084-ota-083-available.png)。
+3. 点一键升级 → 下载/校验 → Android 系统安装器 [361](../screenshots/361-apk-v084-ota-083-installer.png) → 点 Update → 系统完成安装 [362](../screenshots/362-apk-v084-ota-083-installed.png)。
+4. 点 Open → 「我 → 更新、缓存与诊断 → 在线升级」显示 `已是最新版本`、`当前 0.8.4-compose · code 38`、`latest: 0.8.4-compose · code 38`；截图 [363](../screenshots/363-apk-v084-ota-083-after.png)。
+5. `dumpsys package`：`versionCode=38 minSdk=26 targetSdk=35`、`versionName=0.8.4-compose`；最近 3000 行 logcat 无 `ANR in com.ctomall.ai` / `FATAL EXCEPTION`。
+
+注：本次 appops 已允许，没有重走「首次未知来源授权 → 返回自动刷新」分支（其代码未改，证据仍在 v0.8.1 QA）。
 
 ## 4. 边界
 

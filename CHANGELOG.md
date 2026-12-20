@@ -12,7 +12,7 @@
 - 同一 5558 SwiftShader AVD 三轮（F3/F3b/final）：长列表 Janky **41.62–47.75%**（v0.8.3 52.05–57.23%；v0.8.1 基线 59.41–60.62%），FPS **23.4–25.5**（v0.8.3 21.8–23.0），p50 44–46ms、p90 61ms、p95 65ms、p99 125–150ms；接近 no-blur 下限（40.32%/24 FPS）。仍未达到 60fps。
 - 启动 fresh/warm skip 85–105/79–102；fresh/warm maxDavey 1495–1907/≤1853ms；warm TotalTime 1578–1952ms（有波动，未宣称本轮改善启动）。无新 App ANR；/data/anr 仅 1 个旧的 GMS 广播超时。
 - 最终 APK：`qa-whatsapp-ios-v084.ps1 -Fresh` → **35/35**，无 FATAL（340–357）。未重跑 font13/anim0/TalkBack（逻辑未改）。
-- 发布后 GitHub latest OTA：见 QA V084（待发布后补）。
+- **发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.3 code37 发现 `0.8.4-compose` code38 → 滚动暂停说明 → 一键升级 → 系统安装器 → 安装为 code38 → 页面显示「已是最新版本 / latest: 0.8.4-compose · code 38」；截图 360–363，无 App ANR/FATAL。
 
 ### Boundaries
 - 只对首页聊天列表做滚动暂停；线程列表仍实时 Haze；未重跑三轮无障碍专项；SwiftShader 单一 AVD，不代表真机 GPU；Haze2 仍撤回。

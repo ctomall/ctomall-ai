@@ -18,7 +18,7 @@
 
 - **性能策略**：首页聊天列表 `isScrollInProgress` → 立即暂停底栏 Haze 模糊、移除 `hazeSource(tabHaze)`；底栏显示 Haze fallbackTint（约 90% 不透明的浅灰）+ 原 sheen/edge；停止滚动 **400ms** 后恢复实时模糊与高光。`collectLatest` 去抖避免滑动手势间隙反复重建；离开首页/切换 tab 重置状态。默认 `iosGlass(..., blurEnabled = true)`，线程/其它页面不受影响。
 - **实测（5558 SwiftShader 三轮）**：长列表 Janky **41.62–47.75%**（v0.8.3 为 52.05–57.23%，v0.8.1 基线 59.41–60.62%）；FPS **23.4–25.5**（v0.8.3 21.8–23.0）；p50 44–46ms、p90 61ms、p95 65ms、p99 125–150ms。已接近 no-blur 下限（40.32%/24 FPS）；仍未达到 60fps。启动与 v0.8.3 大致同档，未宣称本轮改善启动。
-- **验证**：`qa-whatsapp-ios-v084.ps1 -Fresh` → **35/35**，无 FATAL（截图 340–357）；新 ANR 0。滚动暂停/恢复截图见 `docs/perf/v084-expF3-scroll-paused.png`、`v084-expF3-settled.png`。实验数据 `docs/perf/v084-*`，详见 [V0.8.4-PERF-SCROLL.md](docs/V0.8.4-PERF-SCROLL.md)。
+- **验证**：`qa-whatsapp-ios-v084.ps1 -Fresh` → **35/35**，无 FATAL（截图 340–357）；新 ANR 0。**OTA 实测通过**：官方 v0.8.3 → v0.8.4 → 系统安装器 → code38（360–363）。滚动暂停/恢复截图见 `docs/perf/v084-expF3-scroll-paused.png`、`v084-expF3-settled.png`。实验数据 `docs/perf/v084-*`，详见 [V0.8.4-PERF-SCROLL.md](docs/V0.8.4-PERF-SCROLL.md)。
 - **边界**：只在首页长列表实现；滚动中不实时模糊是刻意 UX 取舍（若不可接受可回退 v0.8.3）；线程列表、font13/anim0/TalkBack 专项未重跑；真机硬件 GPU/耗电待测；Haze2 仍撤回。
 详情：[docs/V0.8.4-PERF-SCROLL.md](docs/V0.8.4-PERF-SCROLL.md) · QA：[docs/QA-WHATSAPP-IOS-V084.md](docs/QA-WHATSAPP-IOS-V084.md)
 

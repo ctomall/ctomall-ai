@@ -23,7 +23,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 - **滚动感知 Haze 暂停**：`iosGlass(..., blurEnabled)`；`IosBottomTabBar` 接收开关；首页 `LazyListState.isScrollInProgress` + `collectLatest` 去抖 400ms；滚动开始即关闭底栏 Haze 模糊并移除 `hazeSource(tabHaze)`，停止 400ms 后恢复；离开首页/切 tab 重置。线程列表与其它页面仍实时 Haze。
 - **实测（三轮）**：长列表 Janky **41.62–47.75%**（v0.8.3 52.05–57.23%，v0.8.1 59.41–60.62%），FPS **23.4–25.5**，p50 44–46ms、p90 61ms、p95 65ms、p99 125–150ms；接近 no-blur 下限（40.32%/24 FPS），仍未达 60fps。启动与 v0.8.3 同档（fresh/warm skip 85–105/79–102，maxDavey ≤1907/≤1853ms；warm TotalTime 有波动），未宣称本轮改善启动。无新 App ANR；/data/anr 单个旧 GMS ANR 与本 App 无关。
-- **验证**：最终 APK `qa-whatsapp-ios-v084.ps1 -Fresh` → **35/35**，无 FATAL（340–357）；滚动暂停/恢复截图 `docs/perf/v084-expF3-scroll-paused.png` / `v084-expF3-settled.png`。未重跑 font13/anim0/TalkBack 专项（逻辑未改）。
+- **验证**：最终 APK `qa-whatsapp-ios-v084.ps1 -Fresh` → **35/35**，无 FATAL（340–357）；**发布后 OTA 实测通过**：官方 v0.8.3 code37 → latest v0.8.4 → 系统安装器 → code38（360–363），无 ANR/FATAL。滚动暂停/恢复截图 `docs/perf/v084-expF3-scroll-paused.png` / `v084-expF3-settled.png`。未重跑 font13/anim0/TalkBack 专项（逻辑未改）。
 - **取舍/边界**：滚动中底栏暂停实时模糊（约 90% 不透明浅灰 fallback），停止后恢复；这是性能优先的刻意 UX 取舍，可回退 v0.8.3。只在首页长列表实现；真机 GPU/耗电未测；Haze2 仍撤回。
 
 ## v0.8.3（上一版）
