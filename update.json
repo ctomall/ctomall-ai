@@ -1,9 +1,9 @@
 {
-    "versionCode":  47,
-    "versionName":  "0.8.13-compose",
+    "versionCode":  49,
+    "versionName":  "0.8.15-compose",
     "size":  33703140,
-    "sha256":  "c5125f34de1795107471cf9a5162ea2bbe4bd202abd7addd4157110fdb43ba7e",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.13-compose/CtomallAI-v0.8.13-compose.apk",
-    "notes":  "# Ctomall AI v0.8.13-compose · 首页整体视觉改版\n\n- 首页：柔和竖向渐变背景与右上冷绿/左侧暖色光晕，23sp 加粗“聊天”标题，更通透的圆形按钮。\n- 搜索：白玻璃胶囊 + 绿色 ✨ AI 胶囊；筛选选中态改为黑白胶囊；提示卡改为圆角琥珀卡片（线程页提示条同步）。\n- 底部 Dock：收窄到 84%，白到浅雾渐变 + 更柔和阴影；图标 25dp；中央 AI 助手按钮暖橙渐变。保留五栏、AI 入口与未读角标。\n- 保留 v0.8.12 的真实账号名称防污染修复、v0.8.10 的浅色顶栏/输入栏、v0.8.9 的联系人/时区/国家时间。\n- 版本 0.8.13-compose · code 47；包名与签名不变；APK 33,703,140 bytes。5558 常规 QA 36/36；按用户要求不做三组矩阵重复验收。原生 glassbridge 发送阻塞仍在，v1.0.0 继续暂缓。",
-    "publishedAt":  "2026-12-20T14:56:43.380Z"
+    "sha256":  "2b1291c5a1fcafb8f44cf658f7825f1a2df7ed90dd57c24221325a130b42f6cf",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v0.8.15-compose/CtomallAI-v0.8.15-compose.apk",
+    "notes":  "# Ctomall AI v0.8.15-compose · 线程页视觉 + UI Motion Dock 落槽回弹\n\n- 线程页：在暖米色聊天底上加入柔和渐变与冷绿/暖色光晕，涂鸦纹理减淡；消息气泡增加细描边与很轻的纵向高光，待发送气泡同步。\n- UI Motion：按 ui-motion 的 NAV-03「弹球落槽」思路（库外推导，非原视频提示词），Dock 新选中的图标会从略小、略低处 spring 弹入落位并轻微回弹后停稳；仅动图标 transform，标签/布局/点击区不动，支持系统 animator=0 时静止。\n- 保留 v0.8.13 首页视觉改版、v0.8.12 真实账号名称防污染、v0.8.10 浅色 chrome 顶栏/输入栏。\n- 版本 0.8.15-compose · code 49；包名与签名不变；APK 33,703,140 bytes。5558 常规 QA 36/36；动效有默认/3倍慢速录屏证据。原生 glassbridge 发送阻塞仍在，v1.0.0 继续暂缓。",
+    "publishedAt":  "2026-12-20T15:24:11.908Z"
 }

@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.8.15-compose · 2026-12-20 · 线程页视觉 + UI Motion · Dock 落槽回弹
+
+### Changed
+- **v0.8.14 线程页视觉**：暖米色底渐变 + 右上冷绿/左下暖色光晕；涂鸦纹理降到 72%；消息气泡 0.7dp 细描边 + 轻微纵向高光/底部微暗；待发送气泡同步描边；不加阴影/模糊。
+- **v0.8.15 UI Motion（NAV-03 弹球落槽，库外推导）**：仅新选中 Dock 项的 25dp 图标从 86% 大小、下移 5dp，用 `Animatable` spring（damping .48 / stiffness 560）弹入并轻微过冲后回正；标签/布局/点击区不动；保留按压缩放；参数在 `IosDockMotionSpec`；`animator=0` snap。
+- `versionCode 49` / `versionName 0.8.15-compose`；APK **33,703,140 bytes** / SHA-256 `2b1291c5a1fcafb8f44cf658f7825f1a2df7ed90dd57c24221325a130b42f6cf`；同签名/包名。沿用 v0.8.13 首页改版、v0.8.12 名称防污染、v0.8.10 浅色 chrome 顶栏/输入栏。
+
+### Verification
+- v0.8.14 线程视觉 QA 36/36（截图 670–688）；v0.8.15 `qa-whatsapp-ios-v0815.ps1 -Fresh` → **36/36**，无 FATAL（700–718）。
+- 动效证据：`docs/motion/690-dock-settle-demo.mp4`（默认速度）、`695-dock-settle-demo-slow3x.mp4`（仅录屏慢放 3×）；中途帧图标 48×49 下移 1px → 落定 50×50；`animator=0` 切“联系人”正常无动画。
+- 按用户要求只做一次常规 QA：未重跑三组矩阵/性能/TalkBack；v0.8.12 矩阵与 v0.8.5 性能仍为参考。
+- 原生 `glassbridge 0.2.0` 发送阻塞未变；v1.0.0 暂缓；发布后 OTA 待补。
+
+### Boundaries
+- 动效基于公开摘要推导（非原视频提示词）；只播放于选中图标，未做高频连点压力测试；真机 GPU/耗电/TalkBack 未验；Haze2 仍撤回。
+
 ## v0.8.13-compose · 2026-12-20 · 首页整体视觉改版（渐变光晕 / AI 搜索胶囊 / 黑白筛选 / 渐变 Dock）
 
 ### Changed

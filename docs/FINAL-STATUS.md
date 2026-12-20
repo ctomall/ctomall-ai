@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v0.8.13-compose，2026-12-20）
+# Ctomall AI · 当前状态 / 已发布（v0.8.15-compose，2026-12-20）
 
-> 当前 latest：**v0.8.13-compose (code 47)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
+> 当前 latest：**v0.8.15-compose (code 49)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,10 +14,10 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v0.8.13-compose (code 47)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v0.8.13-compose.apk` · **33,703,140 bytes** · SHA-256 `c5125f34de1795107471cf9a5162ea2bbe4bd202abd7addd4157110fdb43ba7e`
-- GitHub Release：`v0.8.13-compose`（非 pre-release，latest）；`update.json` = versionCode 47 / size 33703140 / SHA `c5125f34…ba7e`。
-- 文档/QA：`docs/QA-WHATSAPP-IOS-V0813.md`、`tools/qa-whatsapp-ios-v0813.ps1`；截图 630–648 + 设计预览 620–623；5554 保持 v0.8.12 linked/open；性能仍引用 v0.8.5 数据。
+- **v0.8.15-compose (code 49)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v0.8.15-compose.apk` · **33,703,140 bytes** · SHA-256 `2b1291c5a1fcafb8f44cf658f7825f1a2df7ed90dd57c24221325a130b42f6cf`
+- GitHub Release：`v0.8.15-compose`（非 pre-release，latest）；`update.json` = versionCode 49 / size 33703140 / SHA `2b1291c5…b42f6cf`。
+- 文档/QA：`docs/QA-WHATSAPP-IOS-V0815.md`、`tools/qa-whatsapp-ios-v0815.ps1`；截图 700–718 + 动效 `docs/motion/`（690/695 录屏、693/694 帧）；5554 发布前保持 v0.8.13 linked/open；性能仍引用 v0.8.5 数据。
 
 ## v1.0.0 就绪状态（2026-12-20）
 
