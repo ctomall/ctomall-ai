@@ -504,6 +504,7 @@ internal fun WhatsAppIosShell() {
     val top = stack.lastOrNull()
     val tabHaze = rememberHazeState()
     var chatsScrolling by remember { mutableStateOf(false) }
+    var homeScrollTopTick by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(tab) {
         if (tab != "chats") chatsScrolling = false
@@ -620,6 +621,7 @@ internal fun WhatsAppIosShell() {
                             onBridge = { push(IosOverlay.BridgeSetup) },
                             onAi = { push(IosOverlay.AiReview) },
                             onRefresh = { refreshTick += 1 },
+                            scrollTopTick = homeScrollTopTick,
                             onScrollChange = { chatsScrolling = it }
                         )
                         "updates" -> IosUpdatesScreen(onRefresh = { refreshTick += 1 })
@@ -641,7 +643,15 @@ internal fun WhatsAppIosShell() {
                     scrolling = chatsScrolling,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onPick = { picked ->
-                        if (picked == "ai") push(IosOverlay.AiReview) else tab = picked
+                        when (picked) {
+                            "ai" -> push(IosOverlay.AiReview)
+                            "chats" -> {
+                                val wasChatContext = tab == "chats" || tab == "updates"
+                                tab = "chats"
+                                if (wasChatContext) homeScrollTopTick += 1
+                            }
+                            else -> tab = picked
+                        }
                     }
                 )
             }
@@ -954,10 +964,28 @@ private fun IosChatsHome(
     onBridge: () -> Unit,
     onAi: () -> Unit,
     onRefresh: () -> Unit,
+    scrollTopTick: Int = 0,
     onScrollChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val listState = rememberLazyListState()
+    val motionScale = LocalIosMotionScale.current
+    val scope = rememberCoroutineScope()
+    fun scrollHomeToTop() {
+        scope.launch {
+            if (motionScale > 0f) listState.animateScrollToItem(0) else listState.scrollToItem(0)
+        }
+    }
+    LaunchedEffect(scrollTopTick) {
+        if (scrollTopTick > 0) {
+            if (motionScale > 0f) listState.animateScrollToItem(0) else listState.scrollToItem(0)
+        }
+    }
+    val showScrollTop by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0
+        }
+    }
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }.collectLatest { scrolling ->
             if (scrolling) {
@@ -1155,6 +1183,18 @@ private fun IosChatsHome(
                         item { Spacer(Modifier.height(96.dp)) }
                     }
                 }
+            }
+        }
+        if (showScrollTop) {
+            Box(
+                Modifier.align(Alignment.BottomEnd).navigationBarsPadding()
+                    .padding(end = 18.dp, bottom = 104.dp)
+            ) {
+                IosCircleButton(
+                    Icons.Filled.ArrowUpward, "回到顶部",
+                    background = IosInk, tint = IosBackground,
+                    size = 40, onClick = { scrollHomeToTop() }
+                )
             }
         }
         if (sheetOpen) {
