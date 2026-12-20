@@ -1,0 +1,486 @@
+package com.ctomall.waweb.data
+
+import android.content.Context
+import android.util.Log
+import com.wa.bridge.whatsbridge.Whatsbridge
+import java.util.Locale
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Real bridge backed by the MIT-licensed whatsbridge_rs native library.
+ *
+ * The native library emits JSON events on a JNI thread. We enqueue events into
+ * an unlimited channel so the JNI callback never blocks, then map them to the
+ * project-owned BridgeEvent contract. Outgoing sends use a local id from the
+ * store; we map that to the server message id and let SENDER/DELIVERED/READ
+ * receipts advance the bubble.
+ */
+class WuppWhatsAppBridge(
+    private val context: Context,
+) : WhatsAppBridge {
+    override val isDemo: Boolean = false
+
+    private val eventChannel = Channel<BridgeEvent>(Channel.UNLIMITED)
+    override val events: Flow<BridgeEvent> = eventChannel.receiveAsFlow()
+
+    private val lock = Any()
+    private val contacts = mutableMapOf<String, String>()
+    private val chats = linkedMapOf<String, WebChat>()
+    private val chatForAlt = mutableMapOf<String, String>()
+    private val messagesByChat = mutableMapOf<String, MutableList<WebMessage>>()
+    private val senderByMessage = mutableMapOf<String, String>()
+    private val pendingServerToLocal = mutableMapOf<String, String>()
+    private val pendingChatForServer = mutableMapOf<String, String>()
+    private val seenIds = mutableSetOf<String>()
+
+    private var started = false
+    private var linked = false
+    private var selfJid: String? = null
+    private var contactEventCount = 0
+
+    override suspend fun start() {
+        synchronized(lock) {
+            if (started) return
+            started = true
+        }
+        emit(BridgeEvent.ConnectionChanged(ConnectionState.Starting))
+        loadSeedIfPresent()
+        withContext(Dispatchers.IO) {
+            try {
+                Whatsbridge.initClient(context.filesDir.absolutePath) { eventType, payload ->
+                    try {
+                        onNativeEvent(eventType, payload)
+                    } catch (t: Throwable) {
+                        Log.e(TAG, "native event mapping failed: $eventType", t)
+                    }
+                }
+                val own = Whatsbridge.getOwnJID()
+                val loggedIn = Whatsbridge.isLoggedIn()
+                if (loggedIn || Whatsbridge.isConnected()) {
+                    linked = true
+                    if (own.isNotBlank()) selfJid = own
+                    emit(BridgeEvent.QrChanged(null))
+                    emit(BridgeEvent.ConnectionChanged(ConnectionState.Connected, selfJid = selfJid))
+                }
+            } catch (t: Throwable) {
+                Log.e(TAG, "initClient failed", t)
+                emit(BridgeEvent.Error(t.message ?: t.javaClass.simpleName))
+                emit(BridgeEvent.ConnectionChanged(ConnectionState.Error, error = t.message))
+            }
+        }
+    }
+
+    override suspend fun requestQr() {
+        if (linked) return
+        withContext(Dispatchers.IO) {
+            runCatching { Whatsbridge.connectClient() }
+                .onFailure { emit(BridgeEvent.Error(it.message ?: "connect failed")) }
+        }
+    }
+
+    override suspend fun sendText(
+        chatId: String,
+        text: String,
+        replyToMessageId: String?,
+        clientId: String,
+    ): BridgeSendAck {
+        if (text.isBlank()) return BridgeSendAck(false, error = "empty-text")
+        if (!Whatsbridge.isConnected()) return BridgeSendAck(false, error = "bridge-not-connected")
+        val generated = Whatsbridge.generateMessageId().ifBlank { UUID.randomUUID().toString() }
+        val quote = synchronized(lock) {
+            replyToMessageId?.let { id ->
+                messagesByChat[chatId]?.firstOrNull { it.id == id }
+            }
+        }
+        val returned = withContext(Dispatchers.IO) {
+            runCatching {
+                Whatsbridge.sendTextMessage(
+                    chatJid = chatId,
+                    text = text,
+                    quotedId = quote?.id.orEmpty(),
+                    quotedSender = quote?.let { senderByMessage[it.id].orEmpty() }.orEmpty(),
+                    quotedBody = quote?.text.orEmpty(),
+                    mentionsCsv = "",
+                    ghostTyping = false,
+                    linkPreviewJson = "",
+                    messageId = generated,
+                    forwardingScore = 0,
+                )
+            }.getOrElse { error ->
+                Log.e(TAG, "sendTextMessage failed", error)
+                emit(BridgeEvent.Error(error.message ?: "send failed"))
+                ""
+            }
+        }
+        if (returned.isBlank()) return BridgeSendAck(false, error = "native-send-failed")
+        synchronized(lock) {
+            pendingServerToLocal[returned] = clientId
+            pendingChatForServer[returned] = chatId
+        }
+        emit(BridgeEvent.MessageChanged(chatId, clientId, status = MessageStatus.Sent))
+        return BridgeSendAck(accepted = true, remoteId = returned)
+    }
+
+    override suspend fun markRead(chatId: String, messageIds: List<String>) {
+        if (messageIds.isEmpty()) return
+        val sender = synchronized(lock) {
+            messageIds.firstNotNullOfOrNull { senderByMessage[it] }.orEmpty()
+        }
+        withContext(Dispatchers.IO) {
+            runCatching {
+                Whatsbridge.markReadManual(chatId, sender, messageIds.joinToString(","))
+            }.onFailure { Log.w(TAG, "markReadManual failed: ${it.message}") }
+        }
+    }
+
+    override suspend fun deleteLocal(chatId: String, messageId: String): Boolean {
+        synchronized(lock) {
+            val list = messagesByChat[chatId] ?: return false
+            if (list.none { it.id == messageId }) return false
+            messagesByChat[chatId] = list.filterNot { it.id == messageId }.toMutableList()
+            seenIds.remove(messageId)
+        }
+        emit(BridgeEvent.MessageRemoved(chatId, messageId))
+        return true
+    }
+
+    override suspend fun stop() {
+        withContext(Dispatchers.IO) {
+            runCatching { Whatsbridge.disconnectClient() }
+        }
+    }
+
+    private fun emit(event: BridgeEvent) {
+        eventChannel.trySend(event)
+    }
+
+    /**
+     * One-time migration cache exported from the previous Ctomall client
+     * (`ctomall_seed_v1.json` in filesDir). It only seeds the UI; all new
+     * activity, sends and receipts still go through the native bridge.
+     * A fresh install without the seed simply starts with QR pairing.
+     */
+    private fun loadSeedIfPresent() {
+        val file = java.io.File(context.filesDir, "ctomall_seed_v1.json")
+        if (!file.exists()) return
+        val root = runCatching { JSONObject(file.readText()) }.getOrNull() ?: return
+        val chatArray = root.optJSONArray("chats") ?: JSONArray()
+        val messageArray = root.optJSONArray("messages") ?: JSONArray()
+        var seededChats: List<WebChat> = emptyList()
+        var seededMessages: Map<String, List<WebMessage>> = emptyMap()
+        synchronized(lock) {
+            if (chats.isNotEmpty()) return
+            for (i in 0 until chatArray.length()) {
+                val o = chatArray.optJSONObject(i) ?: continue
+                val id = o.optString("id")
+                if (id.isBlank()) continue
+                chats[id] = WebChat(
+                    id = id,
+                    name = o.optString("name").ifBlank { prettyJid(id) },
+                    lastText = o.optString("lastText"),
+                    lastTimestamp = o.optLong("lastTimestamp", 0L),
+                    isGroup = o.optBoolean("isGroup") || id.endsWith("@g.us"),
+                    avatarTone = AvatarTone.entries[(id.hashCode() and Int.MAX_VALUE) % AvatarTone.entries.size],
+                )
+            }
+            for (i in 0 until messageArray.length()) {
+                val o = messageArray.optJSONObject(i) ?: continue
+                val id = o.optString("id")
+                val chatId = o.optString("chatId")
+                if (id.isBlank() || chatId.isBlank() || chats[chatId] == null) continue
+                if (!seenIds.add(id)) continue
+                val fromMe = o.optBoolean("fromMe")
+                val status = if (fromMe) {
+                    when (o.optString("status").lowercase(Locale.ROOT)) {
+                        "read" -> MessageStatus.Read
+                        "delivered" -> MessageStatus.Delivered
+                        "failed", "error", "unconfirmed" -> MessageStatus.Failed
+                        else -> MessageStatus.Sent
+                    }
+                } else {
+                    MessageStatus.Sent
+                }
+                val senderName = o.optString("senderName").takeIf { it.isNotBlank() && it != "null" }
+                messagesByChat.getOrPut(chatId) { mutableListOf() }.add(
+                    WebMessage(
+                        id = id,
+                        chatId = chatId,
+                        fromMe = fromMe,
+                        text = o.optString("text"),
+                        timestamp = o.optLong("timestamp", 0L),
+                        senderName = if (fromMe) null else senderName,
+                        status = status,
+                    ),
+                )
+            }
+            messagesByChat.values.forEach { it.sortBy { message -> message.timestamp } }
+            seededChats = chats.values.toList()
+            seededMessages = messagesByChat.mapValues { it.value.toList() }
+        }
+        emit(BridgeEvent.ChatsReplaced(seededChats))
+        seededMessages.forEach { (chatId, list) -> emit(BridgeEvent.MessagesReplaced(chatId, list)) }
+        Log.d(TAG, "seed loaded chats=${seededChats.size} messages=${seededMessages.values.sumOf { it.size }}")
+    }
+
+    private fun onNativeEvent(type: String, payload: String) {
+        if (type == "BRIDGE_LOG") return
+        val json = runCatching { JSONObject(payload) }.getOrDefault(JSONObject())
+        if (type == "CHAT_META_UPDATE") {
+            contactEventCount += 1
+            if (contactEventCount <= 2) Log.d(TAG, "native event $type kind=${json.optString("kind")}")
+        } else {
+            Log.d(TAG, "native event $type len=${payload.length}")
+        }
+        when (type) {
+            "QR" -> {
+                val code = json.optString("code")
+                if (code.isNotBlank()) {
+                    emit(BridgeEvent.QrChanged(code))
+                    emit(BridgeEvent.ConnectionChanged(ConnectionState.QrReady))
+                }
+            }
+            "CONNECTION_STATE" -> {
+                val raw = json.optString("state").filter { it.isLetter() || it == '_' }
+                val logged = json.optBoolean("isLoggedIn")
+                val own = json.optString("ownJid").takeIf { it.isNotBlank() }
+                if (own != null) selfJid = own
+                when (raw) {
+                    "CONNECTED" -> {
+                        linked = true
+                        emit(BridgeEvent.QrChanged(null))
+                        emit(BridgeEvent.ConnectionChanged(ConnectionState.Connected, selfJid = selfJid))
+                    }
+                    "DISCONNECTED", "DISCONNECT", "STREAM_REPLACED", "CONNECT_FAILURE",
+                    "CONNECT_FAILED", "LOG_OUT", "LOGGED_OUT" -> {
+                        linked = false
+                        emit(
+                            BridgeEvent.ConnectionChanged(
+                                if (raw == "CONNECT_FAILURE" || raw == "CONNECT_FAILED") {
+                                    ConnectionState.Error
+                                } else {
+                                    ConnectionState.Disconnected
+                                },
+                                selfJid = selfJid,
+                                error = if (raw == "STREAM_REPLACED") "session-replaced" else null,
+                            ),
+                        )
+                    }
+                    "QR_EXPIRED" -> {
+                        linked = false
+                        emit(BridgeEvent.QrChanged(null))
+                        emit(BridgeEvent.ConnectionChanged(ConnectionState.Starting, error = "qr-expired"))
+                    }
+                    "PAIRED", "AUTHENTICATED", "CONNECTING", "CONNECTING_WS" -> {
+                        if (!logged && !linked) {
+                            emit(BridgeEvent.ConnectionChanged(ConnectionState.Starting, selfJid = selfJid))
+                        }
+                    }
+                }
+                if (logged) linked = true
+            }
+            "CHAT_META_UPDATE" -> onChatMeta(json)
+            "MESSAGE_UPSERT" -> onMessage(json)
+            "HISTORY_SYNC_BATCH" -> onHistoryBatch(json)
+            "RECEIPT" -> onReceipt(json)
+            "ERROR" -> emit(BridgeEvent.Error(json.optString("message", "bridge error")))
+        }
+    }
+
+    private fun onChatMeta(json: JSONObject) {
+        val kind = json.optString("kind")
+        val jid = json.optString("jid").ifBlank { json.optString("altJid") }
+        val alt = json.optString("altJid")
+        if (jid.isBlank()) return
+        val name = json.optString("name").trim()
+        var changed = false
+        synchronized(lock) {
+            when (kind) {
+                "CONTACT" -> {
+                    if (name.isNotBlank()) {
+                        contacts[jid] = name
+                        if (alt.isNotBlank()) contacts[alt] = name
+                        val target = chats[jid] ?: chatForAlt[alt]?.let { chats[it] }
+                        if (target != null && target.name != name) {
+                            chats[target.id] = target.copy(name = name)
+                            changed = true
+                        }
+                    }
+                }
+                "MUTE" -> {
+                    val muted = json.optBoolean("muted")
+                    val target = findChatLocked(jid, alt)
+                    if (target != null && target.isMuted != muted) {
+                        chats[target.id] = target.copy(isMuted = muted)
+                        changed = true
+                    }
+                }
+                "PIN" -> {
+                    val pinned = json.optBoolean("pinned", json.optBoolean("pin"))
+                    val target = findChatLocked(jid, alt)
+                    if (target != null && target.isPinned != pinned) {
+                        chats[target.id] = target.copy(isPinned = pinned)
+                        changed = true
+                    }
+                }
+                "ARCHIVE" -> {
+                    val archived = json.optBoolean("archived")
+                    val target = findChatLocked(jid, alt)
+                    if (target != null && target.isArchived != archived) {
+                        chats[target.id] = target.copy(isArchived = archived)
+                        changed = true
+                    }
+                }
+                "MARK_READ" -> {
+                    if (json.optBoolean("read")) {
+                        val target = findChatLocked(jid, alt)
+                        if (target != null && target.unreadCount != 0) {
+                            chats[target.id] = target.copy(unreadCount = 0)
+                            changed = true
+                        }
+                    }
+                }
+            }
+            if (changed) emit(BridgeEvent.ChatsReplaced(chats.values.toList()))
+        }
+    }
+
+    private fun findChatLocked(jid: String, alt: String): WebChat? =
+        chats[jid] ?: chatForAlt[alt]?.let { chats[it] }
+
+    private fun onHistoryBatch(json: JSONObject) {
+        val messages = json.optJSONArray("messages") ?: JSONArray()
+        Log.d(TAG, "history batch messages=${messages.length()} chats=${json.optJSONArray("chats")?.length() ?: 0}")
+        for (i in 0 until messages.length()) {
+            messages.optJSONObject(i)?.let { onMessage(it) }
+        }
+    }
+
+    private fun onMessage(json: JSONObject) {
+        val id = json.optString("id").ifBlank { json.optString("messageId") }
+        if (id.isBlank()) return
+        val chatId = json.optString("chatJid").ifBlank { json.optString("altChatJid") }
+        if (chatId.isBlank()) return
+        val altChat = json.optString("altChatJid")
+        val fromMe = json.optBoolean("isFromMe")
+        val ts = json.optLong("timestamp", System.currentTimeMillis())
+        val body = json.optString("body").ifBlank { json.optString("caption") }
+        if (body.isBlank() && json.optString("msgType").contains("image", true)) return
+        val senderJid = json.optString("senderJid")
+        val senderAlt = json.optString("altSenderJid")
+        val rawSenderName = json.optString("senderName").trim()
+        val senderName = rawSenderName.ifBlank {
+            contacts[senderJid] ?: contacts[senderAlt] ?: if (!fromMe) prettyJid(senderJid) else null
+        }
+        val status = if (fromMe) {
+            when (json.optString("deliveryStatus").uppercase(Locale.ROOT)) {
+                "READ" -> MessageStatus.Read
+                "DELIVERED" -> MessageStatus.Delivered
+                "FAILED", "ERROR" -> MessageStatus.Failed
+                else -> MessageStatus.Sent
+            }
+        } else {
+            MessageStatus.Sent
+        }
+        val reply = json.optString("quotedId").takeIf { it.isNotBlank() }?.let { quotedId ->
+            MessageReply(
+                messageId = quotedId,
+                senderName = json.optString("quotedSender").ifBlank { null },
+                preview = json.optString("quotedBody").take(160),
+            )
+        }
+        var chatAdded = false
+        var inserted = false
+        val message: WebMessage
+        synchronized(lock) {
+            if (!seenIds.add(id)) return
+            var chat = chats[chatId]
+            if (chat == null) {
+                val isGroup = json.optBoolean("isGroup") || chatId.endsWith("@g.us")
+                val name = contacts[chatId] ?: contacts[altChat] ?: if (!fromMe && !isGroup) {
+                    senderName?.takeIf { it.isNotBlank() } ?: prettyJid(chatId)
+                } else {
+                    prettyJid(chatId)
+                }
+                chat = WebChat(
+                    id = chatId,
+                    name = name,
+                    isGroup = isGroup,
+                    avatarTone = AvatarTone.entries[(chatId.hashCode() and Int.MAX_VALUE) % AvatarTone.entries.size],
+                )
+                chats[chatId] = chat
+                chatForAlt[altChat] = chatId
+                chatAdded = true
+                Log.d(TAG, "new chat $chatId name=${chat.name} group=${chat.isGroup}")
+            } else if (chatForAlt[altChat] == null && altChat.isNotBlank()) {
+                chatForAlt[altChat] = chatId
+            }
+            message = WebMessage(
+                id = id,
+                chatId = chatId,
+                fromMe = fromMe,
+                text = body,
+                timestamp = ts,
+                senderName = if (fromMe) null else senderName,
+                status = status,
+                replyTo = reply,
+            )
+            val list = messagesByChat.getOrPut(chatId) { mutableListOf() }
+            val existingIndex = list.indexOfFirst { it.id == id }
+            if (existingIndex < 0) {
+                list.add(message)
+                list.sortBy { it.timestamp }
+                inserted = true
+                Log.d(TAG, "new message chat=$chatId id=$id fromMe=$fromMe body=${body.take(50)}")
+            } else {
+                return
+            }
+            senderByMessage[id] = senderJid
+        }
+        if (chatAdded) emit(BridgeEvent.ChatsReplaced(chatsSnapshot()))
+        if (inserted) emit(BridgeEvent.MessageAdded(message))
+    }
+
+    private fun chatsSnapshot(): List<WebChat> = synchronized(lock) { chats.values.toList() }
+
+    private fun onReceipt(json: JSONObject) {
+        val status = when (json.optString("receiptType").uppercase(Locale.ROOT)) {
+            "SENDER" -> MessageStatus.Sent
+            "DELIVERED" -> MessageStatus.Delivered
+            "READ", "READ_SELF" -> MessageStatus.Read
+            else -> null
+        } ?: return
+        val receiptChat = json.optString("chatJid")
+        val ids = json.optJSONArray("messageIds") ?: return
+        for (i in 0 until ids.length()) {
+            val serverOrRemoteId = ids.optString(i)
+            if (serverOrRemoteId.isBlank()) continue
+            val mapped = synchronized(lock) { pendingServerToLocal[serverOrRemoteId] }
+            val localId = mapped ?: serverOrRemoteId
+            val chatId = receiptChat.ifBlank {
+                synchronized(lock) { pendingChatForServer[serverOrRemoteId] }
+                    ?: synchronized(lock) { chats.values.firstOrNull { c -> messagesByChat[c.id]?.any { it.id == serverOrRemoteId } == true }?.id }
+                    ?: ""
+            }
+            if (chatId.isNotBlank()) {
+                emit(BridgeEvent.MessageChanged(chatId, localId, status = status))
+            }
+        }
+    }
+
+    private fun prettyJid(jid: String): String {
+        if (jid.isBlank()) return "未知会话"
+        val user = jid.substringBefore('@').substringBefore(':')
+        return if (user.length > 6) "…${user.takeLast(6)}" else user
+    }
+
+    private companion object {
+        const val TAG = "WuppBridge"
+    }
+}

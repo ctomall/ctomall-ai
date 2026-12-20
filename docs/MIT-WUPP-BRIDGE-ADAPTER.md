@@ -1,0 +1,42 @@
+# MIT whatsbridge → WA Web 原生适配层验证（2026-12-21，Round32）
+
+接续 `MIT-RUSTBRIDGE-SPIKE.md`：把 MIT `whatsbridge_rs`（Wupp `731dc646…`）接到并行 `compose-preview/waweb` 的 `WhatsAppBridge`/`WebClientStore`，在隔离 AVD 5564（glassx-smoke，x86_64）实测真实 UI。
+
+## 代码
+
+- `compose-preview/waweb/src/main/java/com/ctomall/waweb/data/WuppWhatsAppBridge.kt`
+  - JNI callback → 无界 `Channel<BridgeEvent>`（不在 JNI 线程阻塞/丢失同步事件）。
+  - `CONNECTION_STATE`/`QR` → `ConnectionChanged`/`QrChanged`；`CONNECTED` → `Connected`。
+  - `CHAT_META_UPDATE`：`CONTACT` 名称、MUTE/PIN/ARCHIVE/MARK_READ 更新，名称变更时发 `ChatsReplaced`。
+  - `MESSAGE_UPSERT` 与 `HISTORY_SYNC_BATCH.messages`：`id/chatJid/altChatJid/isFromMe/timestamp/body|caption/senderName/deliveryStatus/quoted*` → `WebMessage` + `MessageAdded`；新会话时先 `ChatsReplaced`；`seenIds` 去重。
+  - `RECEIPT`：`SENDER→Sent`、`DELIVERED→Delivered`、`READ/READ_SELF→Read`；用 `pendingServerToLocal` 把服务器 ID 映射回 `clientId`，发 `MessageChanged`。
+  - `sendText`：`Whatsbridge.generateMessageId()` + `sendTextMessage(chatId,text,quoted*,messageId,0)`，返回 `BridgeSendAck(accepted, remoteId=serverId)`；发送成功后发 `MessageChanged(chatId, clientId, Sent)`（不伪造送达）。
+  - `markRead` → `markReadManual`（senderJid 从缓存消息取）；`deleteLocal` 仅本地移除；`stop` → `disconnectClient`。
+  - 可选迁移 seed：`filesDir/ctomall_seed_v1.json`；启动时导入 `chats`/`messages` 到本人状态并发 `ChatsReplaced`/`MessagesReplaced`；无 seed 不加载，走正常 QR/事件。
+- `WebViewModel.kt`：若 `filesDir/wa_rust.db` 存在 → `WuppWhatsAppBridge`；否则保留 `DemoWhatsAppBridge`（旧演示 QA 不破坏）。**注意**：对全新真实用户，最终 v1.0.0 需要改成始终真实桥/明确演示入口；当前是渐进式验证开关。
+- `InboxScreen.kt`：仅 `state.isDemoTransport` 才显示 DemoBanner；真实模式不再显示 “Demo data · Not connected”。
+- `BridgeProbeActivity.kt`（已提交）仍用于原生层探测；本轮新适配器走 `MainActivity`/真实 UI。
+
+## 迁移 seed（旧客户端 → 新客户端一次性缓存）
+
+- 从 5554 旧 v0.8.17 的本机 API 导出：`/api/chats`（6 会话）、`/api/messages`（43 条明文，含真实 3 会话与 QA 3 会话），读取旧名称记忆 `compose_chat_names.xml` 恢复 `ctomall-well`、`Ctomall`、阿哲、妈妈、设计组。生成 `ctomall_seed_v1.json`（8.6 KB）到新 app `filesDir`。
+- 本轮测试 seed 还追加了 `256766432426@s.whatsapp.net` 的“我自己（自测）”聊天（own JID），仅用于避免向真实联系人发送；不是生产 seed。
+- `glass.db` 的 `messages.text` 是加密 blob，不能直接作为 UI 缓存；所以采用旧 app API 解密导出，而不是读旧玻璃 DB。
+- 该 seed 只负责 UI 初始数据；实时事件/发送仍由 MIT 桥提供。
+
+## 实测（隔离 AVD 5564，5554 的 `wa_mobile.db` 快照 + `android_companion_mode.json` + binding 迁移补丁）
+
+1. 启动真实 `MainActivity`（`wa_rust.db` 存在 → real bridge）：日志 `WuppBridge: seed loaded chats=6 messages=43`，随后 `ENGINE_READY`、`CONNECTION_STATE`、`LID_PN_MAPPINGS`。
+2. 首页显示 6 个会话：`ctomall-well`（哦哦哦）、`Ctomall` 群（1111）、`Ctomall`（你好测试）、`阿哲`、`妈妈`、`设计组`；真实时间/摘要/已读双勾来自 seed（截图 `screenshots/waweb-real-seeded-round32.png`）。
+3. 追加 self 测试聊天并重启后（7 会话），点开“我自己（自测）” → 输入 `UI self test 07-50` → 点 Send；adb logcat：`WuppBridge: native event RECEIPT len=266`；聊天页出现绿色气泡 `UI self test 07-50 07:49 ✓`（单勾 Sent），截图 `screenshots/waweb-self-sent-round32.png`。这是**真实 UI 发起**的 native `sendTextMessage`；未发给其他联系人或群。
+4. 全程 5554 旧 v0.8.17 glassbridge 保持 `linked=true/status=open/net=tcp ok`，未发送；测试结束后停止 5564，避免同账号双桥在线。
+
+## 尚未完成（不能发布 v1.0.0）
+
+- **实时入站 / 对方 DELIVERED/READ**：本轮未观察到真实对端回执；self-chat 只到 SENT/单勾。`RECEIPT`/`MESSAGE_UPSERT` 映射代码已写，但只有 self-send 的 SENDER 实测。
+- **持久化**：适配器目前内存保存新事件；重启后只会回到 seed，不保留新收/新发消息，也没有 ACK/离线队列/分页历史。旧桥不会自动重发历史（首次 probe 看到的多数事件是 event journal 重放）；需要本地持久化或显式历史请求。
+- **历史/会话完整性**：seed 来自 5554 旧 app 的解密导出（6 会话/43 条）；仅本轮测试用，最终需正式迁移 UI/导出流程或让新桥首次配对时完成 history sync。
+- **全新账号 QR 配对**：桥会发 QR（probe 验证 `QR_ISSUED`+QR payload），但新 app 的 QR 关联页/配对全流程尚未实测；本路由依赖 5554 快照（免扫码）。
+- **arm64**：仅构建 x86_64；需 arm64 `.so` 与最终签名 release 构建。
+- **UI 原型清理**：Demo banner 已按 transport 隐藏，但 `DemoControlsSheet`/“Explore demo chats”/演示文案等仍需按真实模式整理；当前 `WebViewModel` 按 `wa_rust.db` 存在的分支选择桥。
+- **真实回归/QA/OTA**：正式版本号、README/CHANGELOG/FINAL、全量 QA（大字体/dark/anim0）、真实发送/送达/已读与断线重连、GitHub OTA 尚未做。latest 仍 v0.8.17-compose (code51)。
