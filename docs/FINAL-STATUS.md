@@ -1,10 +1,10 @@
-# Ctomall AI · 当前状态 / 已发布（v0.8.1-compose，2026-12-20）
+# Ctomall AI · 当前状态 / 已发布（v0.8.2-compose，2026-12-20）
 
-> 当前 latest：**v0.8.1-compose (code 34)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
-> 上一版 v0.8.0（code 33）：系统暗色 / 页面转场 / GitHub 在线一键升级；v0.7.1：键盘 adjustResize + 发送即收起；v0.7.0：Haze 真实背景模糊 / Inter / 弹簧触感。
+> 当前 latest：**v0.8.2-compose (code 36)**。长期目标：从 v0.8.0 逐步演进到可日常使用的 **v1.0.0-compose**（一步一版本、每版 QA + GitHub latest OTA 实测、截图与文档）。
+> 上一版 v0.8.1（code 34）：OTA 摘要/首次授权返回；v0.8.0：系统暗色 / 页面转场 / GitHub 一键升级；v0.7.x：Haze 真实背景模糊 / Inter / 键盘修复。
 > `5554` 的 v0.5.0 linked=true 实例全程未重装/未清数据。
 
-> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release，latest 回到 v0.8.1。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
+> **v0.9.0-compose Haze2 Glass 是撤回候选，不是 latest**：在 SwiftShader AVD 上首次启动 `Skipped 350–372 frames`（~5.8s）并有 ANR 记录（v0.8.1 为 109 frames/1.8s；去掉 hazeGlass 后 65 frames）；已通过 revert 恢复 main 为 v0.8.1，GitHub v0.9.0-compose 标为 pre-release；当前 latest 为 v0.8.2。完整证据与重试门槛见 [V0.9.0-HAZE2-ROLLBACK.md](V0.9.0-HAZE2-ROLLBACK.md)，原型在 `glass2-eval` 分支。
 
 ## 性能基线（2026-12-20，v0.8.1）
 
@@ -14,12 +14,20 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v0.8.1-compose (code 34)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v0.8.1-compose.apk` · **33,670,368 bytes** · SHA-256 `3aca2566c664c12010c48643cbe3bdc926b28a6b1ccd4bdb7337553ff936296c`
-- GitHub Release：`v0.8.1-compose`（非 pre-release，latest）；`update.json` = versionCode 34 / size 33670368 / SHA `3aca2566…296c`。
-- 文档/QA：`docs/V0.8.1-OTA-POLISH.md`、`docs/QA-WHATSAPP-IOS-V081.md`、`tools/qa-whatsapp-ios-v081.ps1`；截图 light 223–240。
+- **v0.8.2-compose (code 36)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v0.8.2-compose.apk` · **33,686,752 bytes** · SHA-256 `8b2f7be87b63c8c4ca59dd439cbb4f7a3ad261693d3c3bde5640842e8839be88`
+- GitHub Release：`v0.8.2-compose`（非 pre-release，latest）；`update.json` = versionCode 36 / size 33686752 / SHA `8b2f7be8…9be88`。
+- 文档/QA：`docs/V0.8.2-A11Y-MOTION.md`、`docs/QA-WHATSAPP-IOS-V082.md`、`tools/qa-whatsapp-ios-v082.ps1`；截图 280–297，font13/reduced-motion 副本在 `docs/a11y-eval/`。
 
-## v0.8.1（本轮）
+## v0.8.2（本轮）
+
+- **大字体**：线程顶栏 `heightIn(min=44/46dp)` + 内边距，`font_scale=1.3` 下副标题不裁切；未读角标 `heightIn(min=17/21dp)` + 显式行高 + 单行，底栏数字可见。修复前截图 `docs/a11y-eval/v081-font13-*.png`。
+- **TalkBack**：底栏 `Role.Tab` + `selected`；未读角标「N 条未读」；会话行/动作表/设置行/图标按钮角色与描述；头像初始字从语义树移除；筛选 chip 可检查选择状态。证据 `docs/a11y-eval/v082-home-tree.xml`、`v082-thread-tree.xml`、`talkback-*.png`。
+- **减弱动效**：读取系统 `ANIMATOR_DURATION_SCALE`（ON_RESUME 刷新），0 时转场 `Enter/ExitTransition.None`、按压/输入栏用 `snap()`；0<scale<1 按比例缩短转场。
+- **验证**：正常字体 35/35（280–297）；font_scale 1.3 35/35（`docs/a11y-eval/font13/`）；animator_duration_scale=0 35/35（`docs/a11y-eval/reduced-motion/`）；TalkBack 16.0.0 已绑定并触发焦点框/按钮提示。发布后 OTA 实测记录于 QA V082。
+- **边界**：只验 1080×2400/420dpi、font_scale 1.3；未测 1.5/2.0、平板、逐句 TalkBack 听写、逐帧动效录屏。Haze2 仍撤回。
+
+## v0.8.1（上一版）
 
 - **OTA 更新摘要**：`iosOtaSummaryLines` 只取 notes 第一个 `##` 小节的列表项，去 Markdown / 去重复元数据（.apk、SHA-256、applicationId、GitHub Release）；每条 ≤150 字、最多 5 条，界面显示「更新摘要」圆点列表。不再直接显示 `m.notes.take(420)` 原始 Markdown。
 - **首次授权返回**：`IosUpdateScreen` 新增 `canInstall` + `LocalLifecycleOwner` ON_RESUME 观察者；无权限时提示并跳到系统「安装未知应用」设置；下载并 SHA 校验的 APK 路径保留；返回后自动刷新，显示「安装权限已允许」，点「继续安装」直接拉起系统安装器、不重复下载。

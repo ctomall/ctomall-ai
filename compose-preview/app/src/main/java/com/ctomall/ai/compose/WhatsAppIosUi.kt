@@ -3,9 +3,13 @@ package com.ctomall.ai.compose
 import android.app.Activity
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -99,6 +103,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -247,6 +257,36 @@ private val IosDarkPalette = IosPalette(
 )
 
 private val LocalIosPalette = staticCompositionLocalOf { IosLightPalette }
+
+// Follow the platform animator scale (Accessibility > Remove animations and the
+// developer animator scale). 0 means decorative motion is skipped entirely.
+private val LocalIosMotionScale = compositionLocalOf { 1f }
+
+private fun readIosMotionScale(context: Context): Float {
+    val scale = Settings.Global.getFloat(
+        context.contentResolver,
+        Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f
+    )
+    return if (scale.isFinite()) scale.coerceIn(0f, 1f) else 1f
+}
+
+@Composable
+private fun rememberIosMotionScale(): Float {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var scale by remember { mutableFloatStateOf(readIosMotionScale(context)) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                scale = readIosMotionScale(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    return scale
+}
 
 private val IosGreen: Color
     @Composable @ReadOnlyComposable get() = LocalIosPalette.current.green
@@ -493,6 +533,7 @@ internal fun WhatsAppIosShell() {
     }
 
     val darkTheme = isSystemInDarkTheme()
+    val iosMotionScale = rememberIosMotionScale()
     val view = LocalView.current
     SideEffect {
         val activity = context as? Activity ?: return@SideEffect
@@ -507,6 +548,7 @@ internal fun WhatsAppIosShell() {
     }
 
     CompositionLocalProvider(
+        LocalIosMotionScale provides iosMotionScale,
         LocalIosPalette provides if (darkTheme) IosDarkPalette else IosLightPalette,
         LocalCtomallPalette provides if (darkTheme) CtomallDarkPalette else CtomallLightPalette,
         LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = IosFontFamily)
@@ -514,12 +556,20 @@ internal fun WhatsAppIosShell() {
     AnimatedContent(
         targetState = top,
         transitionSpec = {
-            if (navForward) {
-                (slideInHorizontally(animationSpec = tween(300), initialOffsetX = { it }) + fadeIn(tween(180))) togetherWith
-                    (slideOutHorizontally(animationSpec = tween(260), targetOffsetX = { -it / 4 }) + fadeOut(tween(160)))
+            if (iosMotionScale <= 0f) {
+                EnterTransition.None togetherWith ExitTransition.None
             } else {
-                (slideInHorizontally(animationSpec = tween(300), initialOffsetX = { -it / 4 }) + fadeIn(tween(180))) togetherWith
-                    (slideOutHorizontally(animationSpec = tween(260), targetOffsetX = { it }) + fadeOut(tween(160)))
+                val slideInMs = (300f * iosMotionScale).toInt().coerceAtLeast(1)
+                val slideOutMs = (260f * iosMotionScale).toInt().coerceAtLeast(1)
+                val fadeInMs = (180f * iosMotionScale).toInt().coerceAtLeast(1)
+                val fadeOutMs = (160f * iosMotionScale).toInt().coerceAtLeast(1)
+                if (navForward) {
+                    (slideInHorizontally(animationSpec = tween(slideInMs), initialOffsetX = { it }) + fadeIn(tween(fadeInMs))) togetherWith
+                        (slideOutHorizontally(animationSpec = tween(slideOutMs), targetOffsetX = { -it / 4 }) + fadeOut(tween(fadeOutMs)))
+                } else {
+                    (slideInHorizontally(animationSpec = tween(slideInMs), initialOffsetX = { -it / 4 }) + fadeIn(tween(fadeInMs))) togetherWith
+                        (slideOutHorizontally(animationSpec = tween(slideOutMs), targetOffsetX = { it }) + fadeOut(tween(fadeOutMs)))
+                }
             }
         },
         label = "iosPageStack"
@@ -652,22 +702,24 @@ private fun RowScope.IosTabItem(
     badge: Int = 0
 ) {
     val selected = current == id
+    val motionScale = LocalIosMotionScale.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.86f else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 720f),
+        targetValue = if (pressed && motionScale > 0f) 0.86f else 1f,
+        animationSpec = if (motionScale == 0f) snap() else spring(dampingRatio = 0.55f, stiffness = 720f),
         label = "iosTabScale"
     )
     val haptic = LocalHapticFeedback.current
     Box(
         Modifier.weight(1f).fillMaxHeight().clickable(
             interactionSource = interaction,
-            indication = null
+            indication = null,
+            role = Role.Tab
         ) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onPick(id)
-        },
+        }.semantics { this.selected = selected },
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -685,14 +737,18 @@ private fun RowScope.IosTabItem(
             if (badge > 0) {
                 Box(
                     Modifier.align(Alignment.TopEnd).offset(x = (-5).dp, y = 3.dp)
-                        .height(17.dp).widthIn(min = 17.dp).clip(CircleShape)
-                        .background(IosGreen).padding(horizontal = 4.dp),
+                        .heightIn(min = 17.dp).widthIn(min = 17.dp).clip(CircleShape)
+                        .background(IosGreen).padding(horizontal = 4.dp)
+                        .clearAndSetSemantics {
+                            contentDescription = if (badge > 99) "超过 99 条未读" else "$badge 条未读"
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         if (badge > 99) "99+" else badge.toString(),
-                        color = Color(0xFFFFFEFA), fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
+                        color = Color(0xFFFFFEFA), fontSize = 10.sp, lineHeight = 11.sp,
+                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                        maxLines = 1, softWrap = false
                     )
                 }
             }
@@ -703,22 +759,24 @@ private fun RowScope.IosTabItem(
 @Composable
 private fun RowScope.IosYouTabItem(current: String, onPick: (String) -> Unit) {
     val selected = current == "settings"
+    val motionScale = LocalIosMotionScale.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.86f else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 720f),
+        targetValue = if (pressed && motionScale > 0f) 0.86f else 1f,
+        animationSpec = if (motionScale == 0f) snap() else spring(dampingRatio = 0.55f, stiffness = 720f),
         label = "iosYouTabScale"
     )
     val haptic = LocalHapticFeedback.current
     Box(
         Modifier.weight(1f).fillMaxHeight().clickable(
             interactionSource = interaction,
-            indication = null
+            indication = null,
+            role = Role.Tab
         ) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onPick("settings")
-        },
+        }.semantics { this.selected = selected },
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -753,7 +811,8 @@ private fun IosCircleButton(
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onClick()
         },
-        shape = CircleShape, color = background, modifier = Modifier.size(size.dp)
+        shape = CircleShape, color = background,
+        modifier = Modifier.size(size.dp).semantics { role = Role.Button }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size((size - 15).dp))
@@ -826,6 +885,7 @@ private fun IosChatsHome(
             Surface(
                 onClick = onSearch, shape = RoundedCornerShape(14.dp), color = IosControl,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(40.dp)
+                    .semantics { role = Role.Button }
             ) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Search, contentDescription = "搜索", tint = IosMuted, modifier = Modifier.size(19.dp))
@@ -841,6 +901,10 @@ private fun IosChatsHome(
                     val selected = label == filter
                     Surface(
                         onClick = { onFilter(label) },
+                        modifier = Modifier.semantics {
+                            this.selected = selected
+                            role = Role.Button
+                        },
                         shape = RoundedCornerShape(50),
                         color = if (selected) IosGreenTint else Color.Transparent,
                         border = if (selected) null else BorderStroke(0.8.dp, IosSeparator)
@@ -857,7 +921,8 @@ private fun IosChatsHome(
                 Surface(
                     onClick = { filterSheetOpen = true },
                     shape = RoundedCornerShape(50), color = Color.Transparent,
-                    border = BorderStroke(0.8.dp, IosSeparator)
+                    border = BorderStroke(0.8.dp, IosSeparator),
+                    modifier = Modifier.semantics { role = Role.Button }
                 ) {
                     Box {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -971,7 +1036,7 @@ private fun IosStatusItem(
     content: @Composable () -> Unit
 ) {
     Column(
-        Modifier.widthIn(min = 56.dp).clickable(onClick = onClick),
+        Modifier.widthIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.size(50.dp), contentAlignment = Alignment.Center) {
@@ -1036,7 +1101,7 @@ private fun IosHintStrip(
 
 @Composable
 private fun IosChatRow(chat: PreviewChat, unread: Int, seed: Boolean, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -1075,14 +1140,18 @@ private fun IosChatRow(chat: PreviewChat, unread: Int, seed: Boolean, onClick: (
                     if (unread > 0) {
                         Spacer(Modifier.width(8.dp))
                         Box(
-                            Modifier.height(21.dp).widthIn(min = 21.dp).clip(CircleShape)
-                                .background(IosGreen).padding(horizontal = 5.dp),
+                            Modifier.heightIn(min = 21.dp).widthIn(min = 21.dp).clip(CircleShape)
+                                .background(IosGreen).padding(horizontal = 5.dp)
+                                .clearAndSetSemantics {
+                                    contentDescription = if (unread > 99) "超过 99 条未读" else "$unread 条未读"
+                                },
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 if (unread > 99) "99+" else unread.toString(),
-                                color = Color(0xFFFFFEFA), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
-                                textAlign = TextAlign.Center
+                                color = Color(0xFFFFFEFA), fontSize = 11.5.sp, lineHeight = 14.sp,
+                                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                                maxLines = 1, softWrap = false
                             )
                         }
                     }
@@ -1096,7 +1165,8 @@ private fun IosChatRow(chat: PreviewChat, unread: Int, seed: Boolean, onClick: (
 @Composable
 private fun IosAvatar(chat: PreviewChat, size: Int) {
     Box(
-        Modifier.size(size.dp).clip(CircleShape).background(iosAvatarColor(chat.jid)),
+        Modifier.size(size.dp).clip(CircleShape).background(iosAvatarColor(chat.jid))
+            .clearAndSetSemantics { },
         contentAlignment = Alignment.Center
     ) {
         if (iosIsGroupJid(chat.jid)) {
@@ -1159,7 +1229,7 @@ private fun IosActionSheet(actions: List<Pair<String, () -> Unit>>, onDismiss: (
                             Box(Modifier.fillMaxWidth().padding(start = 16.dp).height(0.6.dp).background(IosSeparator))
                         }
                         Box(
-                            Modifier.fillMaxWidth().height(56.dp).clickable {
+                            Modifier.fillMaxWidth().height(56.dp).clickable(role = Role.Button) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onDismiss()
                                 action()
@@ -1173,7 +1243,7 @@ private fun IosActionSheet(actions: List<Pair<String, () -> Unit>>, onDismiss: (
                 Spacer(Modifier.height(8.dp))
                 Box(
                     Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(15.dp))
-                        .background(IosSheet).clickable {
+                        .background(IosSheet).clickable(role = Role.Button) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onDismiss()
                         },
@@ -1577,7 +1647,7 @@ private fun IosUpdateScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
             IosSettingsSectionLabel("诊断")
             Surface(
                 shape = RoundedCornerShape(16.dp), color = IosBackground,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onDiagnostics)
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onDiagnostics)
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
@@ -1632,7 +1702,7 @@ private fun IosSettingsTabScreen(
         ) {
             Surface(shape = RoundedCornerShape(16.dp), color = IosBackground, modifier = Modifier.fillMaxWidth()) {
                 Row(
-                    Modifier.fillMaxWidth().clickable(onClick = onBridge).padding(horizontal = 14.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onBridge).padding(horizontal = 14.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -1718,7 +1788,7 @@ private fun IosSettingsRow(
     onClick: (() -> Unit)?
 ) {
     Row(
-        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(start = 13.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -2244,21 +2314,21 @@ private fun IosThreadScreen(
         Box(Modifier.fillMaxSize().hazeSource(threadHaze).iosChatPattern())
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 6.dp).height(46.dp),
+            Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 6.dp).heightIn(min = 46.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 Modifier.size(42.dp).iosGlass(threadHaze, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Box(Modifier.fillMaxSize().clip(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize().clip(CircleShape).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.ChevronLeft, contentDescription = "返回聊天列表", tint = IosInk, modifier = Modifier.size(29.dp))
                 }
             }
             Spacer(Modifier.width(5.dp))
-            Box(Modifier.weight(1f).height(44.dp).iosGlass(threadHaze, CircleShape)) {
+            Box(Modifier.weight(1f).heightIn(min = 44.dp).iosGlass(threadHaze, CircleShape)) {
                 Row(
-                    Modifier.fillMaxSize().padding(start = 6.dp, end = 10.dp),
+                    Modifier.fillMaxWidth().padding(start = 6.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IosAvatar(chat, 29)
@@ -2285,13 +2355,13 @@ private fun IosThreadScreen(
             Box(Modifier.height(42.dp).iosGlass(threadHaze, CircleShape)) {
                 Row(Modifier.fillMaxHeight().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(38.dp).clip(CircleShape).clickable { callNotice = true },
+                        Modifier.size(38.dp).clip(CircleShape).clickable(role = Role.Button) { callNotice = true },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.Outlined.Videocam, contentDescription = "视频通话", tint = IosSecondary, modifier = Modifier.size(23.dp))
                     }
                     Box(
-                        Modifier.size(38.dp).clip(CircleShape).clickable { callNotice = true },
+                        Modifier.size(38.dp).clip(CircleShape).clickable(role = Role.Button) { callNotice = true },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.Outlined.Call, contentDescription = "语音通话", tint = IosSecondary, modifier = Modifier.size(21.dp))
@@ -2522,6 +2592,7 @@ private fun IosComposerGlass(
     val keyboard = LocalSoftwareKeyboardController.current
     val haptic = LocalHapticFeedback.current
     val focusManager = LocalFocusManager.current
+    val motionScale = LocalIosMotionScale.current
     val showEditor = editing || draft.isNotEmpty()
     LaunchedEffect(editing) {
         if (editing) {
@@ -2538,7 +2609,9 @@ private fun IosComposerGlass(
     }
     Box(
         Modifier.fillMaxWidth()
-            .animateContentSize(animationSpec = spring(dampingRatio = 0.82f, stiffness = 560f))
+            .animateContentSize(
+                animationSpec = if (motionScale == 0f) snap() else spring(dampingRatio = 0.82f, stiffness = 560f)
+            )
             .iosGlass(hazeState, RoundedCornerShape(28.dp))
     ) {
         if (!showEditor) {

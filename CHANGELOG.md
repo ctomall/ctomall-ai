@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.8.2-compose · 2026-12-20 · 大字体 / TalkBack / 减弱动效
+
+### Added
+- TalkBack 语义：底栏 5 个 tab 使用 `Role.Tab` + `selected`；未读角标读出「N 条未读」；会话行 `Role.Button`，头像初始字从语义树移除避免重复；筛选 chip 提供 `checked` 选中状态；动作表/设置行/输入图标按钮补角色与描述。
+- 减弱动效：`LocalIosMotionScale` 读取系统 `ANIMATOR_DURATION_SCALE`（ON_RESUME 刷新，0–1）；为 0 时 `AnimatedContent` 用 `EnterTransition.None togetherWith ExitTransition.None`，tab 按压缩放与输入栏 `animateContentSize` 用 `snap()`；0<scale<1 时转场时长按比例缩短。
+- 大字体布局：线程顶栏由固定 44/46dp 改为 `heightIn(min=…)` + 内边距，`font_scale=1.3` 下姓名/副标题不再裁切；底栏与行未读角标改为最小高度 + 显式行高 + 单行不换行。
+
+### Changed
+- `versionCode 36` / `versionName 0.8.2-compose`；APK **33,686,752 bytes** / SHA-256 `8b2f7be87b63c8c4ca59dd439cbb4f7a3ad261693d3c3bde5640842e8839be88`；同包名/签名。沿用 v0.8.1 的 OTA 摘要/授权返回、暗色、转场、Haze 1.7.3、Inter、触感与键盘修复。
+
+### Verification
+- 5558 只读 AVD：`qa-whatsapp-ios-v082.ps1 -Fresh` 正常字体 **35/35**（截图 280–297）；`font_scale=1.3` **35/35**（`docs/a11y-eval/font13/`）；`animator_duration_scale=0` **35/35**（`docs/a11y-eval/reduced-motion/`）。
+- TalkBack 16.0.0 服务绑定，焦点框可见；UI 树：当前 tab `selected=true`，筛选 chip `checked=true`，角标「2 条未读」；视频通话按钮可触发「通话尚未接入」提示。
+- 发布后真实 GitHub latest OTA 实测：见 `docs/QA-WHATSAPP-IOS-V082.md`（待发布后补）。
+
+### Boundaries
+- 未测 font_scale 1.5/2.0、平板/横屏、逐句 TalkBack 语音听写、逐帧动效录屏；Haze2 仍因启动性能撤回。
+
 ## v0.9.0-compose（撤回候选，2026-12-20）· Haze 2.3 Glass
 
 本候选曾短暂发布 latest 并通过 35/35 QA/OTA，但性能隔离显示在 SwiftShader AVD 上每次冷启动 `Skipped 350–372 frames`（~5.8s）并出现 ANR；v0.8.1 基线为 109 frames，去掉 `hazeGlass` 后 65 frames。`HazePerformanceMode.Performance`、`expandLayerBounds=false`、`depth=0` 均未改善。
