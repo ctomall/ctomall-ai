@@ -114,6 +114,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -1319,6 +1322,48 @@ private fun IosCallsScreen(onOpenBridge: () -> Unit) {
     }
 }
 
+/**
+ * `update.json.notes` is release Markdown. The OTA screen only needs a short
+ * scannable summary: take bullets from the first meaningful section, strip
+ * syntax, and drop asset/hash/version metadata that is already shown above.
+ */
+private fun iosOtaSummaryLines(notes: String, maxLines: Int = 5): List<String> {
+    if (notes.isBlank()) return emptyList()
+    val lines = notes.lines().map { it.trim() }
+    val headings = lines.withIndex().filter { it.value.startsWith("## ") }
+    val scopes = if (headings.isNotEmpty()) {
+        headings.indices.map { index ->
+            val start = headings[index].index + 1
+            val end = if (index + 1 < headings.size) headings[index + 1].index else lines.size
+            lines.subList(start, end)
+        }
+    } else {
+        listOf(lines)
+    }
+    val metadata = listOf(".apk", "sha-256", "applicationid", "github release")
+    for (scope in scopes) {
+        val bullets = scope.mapNotNull { raw ->
+            if (!raw.startsWith("- ") && !raw.startsWith("* ")) return@mapNotNull null
+            var clean = raw.removePrefix("- ").removePrefix("* ").trim()
+            clean = clean.replace("`", "").replace("**", "")
+            clean = Regex("\\[([^\\]]+)\\]\\([^)]+\\)").replace(clean, "$1")
+            clean = clean.replace(Regex("\\s+"), " ").trim()
+            val lower = clean.lowercase(Locale.ROOT)
+            if (clean.isEmpty() || metadata.any { lower.contains(it) }) return@mapNotNull null
+            if (clean.length > 150) clean.take(147).trimEnd() + "…" else clean
+        }
+        if (bullets.isNotEmpty()) return bullets.take(maxLines)
+    }
+    val fallback = lines
+        .filter { it.isNotBlank() && !it.startsWith("#") }
+        .joinToString(" ")
+        .replace("`", "")
+        .replace("**", "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+    return if (fallback.isBlank()) emptyList() else listOf(fallback.take(240))
+}
+
 @Composable
 private fun IosUpdateScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
     val context = LocalContext.current
@@ -1332,8 +1377,20 @@ private fun IosUpdateScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
     var stage by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var preparedPath by remember { mutableStateOf("") }
+    var canInstall by remember { mutableStateOf(PreviewUpdater.canInstall(context)) }
     val manifestUrl = remember { PreviewOtaConfig.manifestUrl(context) }
     val currentLabel = PreviewUpdater.currentVersionLabel(context)
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                canInstall = PreviewUpdater.canInstall(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(tick) {
         checking = true
@@ -1352,6 +1409,7 @@ private fun IosUpdateScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
             is PreviewUpdateCheck.Failed -> checkError = result.error
         }
         checking = false
+        canInstall = PreviewUpdater.canInstall(context)
     }
 
     fun beginUpgrade() {
@@ -1376,7 +1434,9 @@ private fun IosUpdateScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
             }
             preparedPath = result.path
             message = "下载完成，SHA-256 已校验（${result.bytes} bytes）"
-            if (!PreviewUpdater.canInstall(context)) {
+            val allowed = PreviewUpdater.canInstall(context)
+            canInstall = allowed
+            if (!allowed) {
                 stage = "需要允许本应用安装未知应用"
                 message = "已下载并校验。允许后回到这里再点「继续安装」。"
                 PreviewUpdater.openInstallPermission(context)
@@ -1445,10 +1505,32 @@ private fun IosUpdateScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
                                 color = IosInk, fontSize = 13.sp, fontWeight = FontWeight.Medium
                             )
                             Text("SHA-256 ${m.sha256.take(20)}…", color = IosMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
-                            if (m.notes.isNotBlank()) {
+                            val summary = remember(m.notes) { iosOtaSummaryLines(m.notes) }
+                            if (summary.isNotEmpty()) {
+                                Column(Modifier.padding(top = 8.dp)) {
+                                    Text("更新摘要", color = IosMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                    summary.forEach { line ->
+                                        Row(Modifier.padding(top = 5.dp)) {
+                                            Text("•", color = IosGreenDark, fontSize = 12.sp, lineHeight = 17.sp)
+                                            Text(
+                                                line, color = IosSecondary, fontSize = 12.sp, lineHeight = 17.sp,
+                                                modifier = Modifier.padding(start = 6.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            if (!canInstall) {
                                 Text(
-                                    m.notes.take(420), color = IosSecondary, fontSize = 12.sp, lineHeight = 17.sp,
-                                    modifier = Modifier.padding(top = 8.dp)
+                                    "首次安装需要允许本应用安装未知应用；点「一键升级」会先带你到系统授权页。",
+                                    color = IosMuted, fontSize = 12.sp, lineHeight = 17.sp,
+                                    modifier = Modifier.padding(top = 10.dp)
+                                )
+                            } else if (preparedPath.isNotBlank() && !busy) {
+                                Text(
+                                    "安装权限已允许。点「继续安装」打开系统安装器。",
+                                    color = IosGreenDark, fontSize = 12.sp, lineHeight = 17.sp,
+                                    modifier = Modifier.padding(top = 10.dp)
                                 )
                             }
                             Button(
