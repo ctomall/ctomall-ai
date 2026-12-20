@@ -30,7 +30,8 @@
 - 用 `adb install -r release/CtomallAI-v0.8.12-compose.apk`（未清数据、未 wipe），启动 15 秒内 `linked/open`、`net=tcp ok`。
 - 首页 UI 节点显示：`ctomall-well`（61496…@lid）、`Ctomall`（90855…@lid）、`Ctomall`（新群 12036…@g.us）、`阿哲`、`妈妈`、`设计组` 均区分正确；v0.8.12 新 Dock（聊天/通话/AI 助手/联系人/我）与 AI 助手 desc 仍在。
 - `compose_chat_names.xml`：61496…@lid → `ctomall-well`（已恢复并写回）；其余两个 Ctomall 会话保留 wire name（WAL 未给出不同名称）。
-- 安装后未发送新消息；6 会话/19 条与恢复后一致；versionCode=46。实拍 `%TEMP%\ctomall-real-account\v0812-5554-home.png` 含真实消息，未入库。
+- **重启持久性复核**：force-stop 后重新启动 App，14 秒重新 `linked/open`、net=tcp ok；首页仍有 `ctomall-well` + 2 个 `Ctomall` + AI 助手 desc；偏好文件仍包含 `ctomall-well`。此时 `/api/session` 的 messages 从 19 变为 20（期间真实新入站 1 条；本轮未发送任何消息）。
+- 安装后未发送新消息；6 会话保留；versionCode=46；CPU load 0.77（模拟器恢复健康）。实拍 `%TEMP%\ctomall-real-account\v0812-5554-home.png` 含真实消息，未入库。
 
 ### 5558 功能 QA
 ```powershell
@@ -43,7 +44,15 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
 ## 4. 发布后 OTA 实测
 
-待 v0.8.12 发布后补入：官方 v0.8.11 code45 → latest v0.8.12 → 摘要 → 一键升级 → 系统安装器 → code46。截图编号待定。
+2026-12-20 v0.8.12 发布后在 5558 上用**官方 v0.8.11 APK (code45)** 实测：
+
+1. `adb install -r -d release/CtomallAI-v0.8.11-compose.apk`，`pm clear`，`appops set com.ctomall.ai REQUEST_INSTALL_PACKAGES allow`，进入「我 → 更新、缓存与诊断 → 在线升级」。
+2. 页面显示「发现新版本 0.8.12-compose / 当前 0.8.11-compose · code 45」、v0.8.12 名称污染修复说明与「一键升级」；截图 [610](../screenshots/610-apk-v0812-ota-0811-available.png)。
+3. 点一键升级 → 下载/校验 → Android 系统安装器 [611](../screenshots/611-apk-v0812-ota-0811-installer.png) → 点 Update → 安装为 code46 [612](../screenshots/612-apk-v0812-ota-0811-installed.png)。
+4. 点 Open → 「我 → 更新、缓存与诊断 → 在线升级」显示 `已是最新版本`、`当前 0.8.12-compose · code 46`、`latest: 0.8.12-compose · code 46`；截图 [613](../screenshots/613-apk-v0812-ota-0811-after.png)。
+5. `dumpsys package`：`versionCode=46 minSdk=26 targetSdk=35`、`versionName=0.8.12-compose`；最近 3000 行 logcat 无 `ANR in com.ctomall.ai` / `FATAL EXCEPTION`。
+
+注：appops 已允许，未重走首次授权分支（代码未改，证据见 v0.8.1 QA）。
 
 ## 5. 边界
 

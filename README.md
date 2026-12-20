@@ -20,7 +20,7 @@
 
 - **真实账号发现**：5554 模拟器进程保留 AVD 数据冷重启后恢复 linked/open（net=tcp ok），但 `/api/chats` 把 3 个非电话会话（2 个 `@lid` + 新 `@g.us`）都返回 `Ctomall`，此前恢复的 `ctomall-well` 被覆盖；只读 WAL 里 `ctomall-well` 仍出现 5 次。
 - **修复**：`ChatNameMemory.apply` 统计非 `@s.whatsapp.net` JID 的重复 wire name；同名 >1 时视为桥接歧义——已记住不同有效名则保留（不再覆盖），否则从只读 WAL 最早存活记录恢复不同名称（`ctomall-well`）；唯一直名照常更新，电话簿联系人不受启发式影响。未写原生 DB、未发送消息、未改桥。
-- **验证**：5554 保留数据安装 v0.8.12 → linked/open、net=tcp ok；首页正确区分 `ctomall-well` 与两个 `Ctomall`，`compose_chat_names.xml` 已写回 `ctomall-well`；6 会话/19 条保留，新 Dock 仍在。5558 `qa-whatsapp-ios-v0812.ps1 -Fresh` → **36/36**，无 FATAL（截图 590–608）。发布后 OTA 待补。
+- **验证**：5554 保留数据安装 v0.8.12 → linked/open、net=tcp ok；首页正确区分 `ctomall-well` 与两个 `Ctomall`，`compose_chat_names.xml` 已写回 `ctomall-well`；force-stop 重启后 14s 重新 linked/open，名称仍保持恢复状态（期间真实新入站 1 条，本轮未发送）。5558 `qa-whatsapp-ios-v0812.ps1 -Fresh` → **36/36**，无 FATAL（截图 590–608）。**发布后 OTA 实测通过**：官方 v0.8.11 code45 → latest v0.8.12 code46 → 系统安装器 → 已是新版（610–613）。
 详情：[docs/QA-WHATSAPP-IOS-V0812.md](docs/QA-WHATSAPP-IOS-V0812.md)
 
 ### v0.8.11-compose（上一版）· 底部 Dock 按参考图重设计
