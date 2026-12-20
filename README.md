@@ -19,7 +19,7 @@
 - **更新摘要**：新增 `iosOtaSummaryLines(notes)`：只取 notes 第一个 `##` 小节的列表项，去掉 Markdown 标记与 `.apk` / SHA / applicationId / GitHub Release 等重复元数据，每条最多 150 字、最多 5 条；在线升级页以圆点摘要显示，不再把原始 Markdown 整段塞进卡片。
 - **首次授权返回**：`IosUpdateScreen` 用 `LocalLifecycleOwner` 在 `ON_RESUME` 重新读取 `PreviewUpdater.canInstall(context)`；没权限时提示并引导到系统授权页，下载并校验的 APK 保留，回来后提示「安装权限已允许」，点「继续安装」直接拉起系统安装器、不重复下载。
 - **一键升级链保持**：自动检查 GitHub latest → 下载 → SHA-256/大小校验 → 系统安装器（最后确认仍由 Android 完成）；旧版诊断入口、Haze、暗色、转场、键盘修复全部保留。
-- **验证**：5558 上 `qa-whatsapp-ios-v081.ps1 -Fresh` → **35/35 通过**，无 FATAL（223–240）；aapt2 = code 34 / 0.8.1-compose。发布后 OTA 实测（v0.8.0 → v0.8.1；QA code33 无权限→授权→返回→继续安装）见 [QA 文档](docs/QA-WHATSAPP-IOS-V081.md)。
+- **验证**：5558 上 `qa-whatsapp-ios-v081.ps1 -Fresh` → **35/35 通过**，无 FATAL（223–240）；aapt2 = code 34 / 0.8.1-compose。**OTA 实测通过**：官方 v0.8.0 → v0.8.1 一键升级（241–243）；QA code33 无权限→系统授权→返回自动刷新→继续安装→code34（244–249）。详见 [QA 文档](docs/QA-WHATSAPP-IOS-V081.md)。
 - **边界**：仍是 Android 原生 Compose 的 iOS 风格还原；无 SF Pro/苹方/灵动岛/系统手势；Haze 1.7.3 无完整 AGSL 折射；系统安装确认不可绕过；真实账号回归未在本版重做。
 详情：[docs/V0.8.1-OTA-POLISH.md](docs/V0.8.1-OTA-POLISH.md) · QA：[docs/QA-WHATSAPP-IOS-V081.md](docs/QA-WHATSAPP-IOS-V081.md)
 

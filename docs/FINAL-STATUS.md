@@ -16,12 +16,12 @@
 - **OTA 更新摘要**：`iosOtaSummaryLines` 只取 notes 第一个 `##` 小节的列表项，去 Markdown / 去重复元数据（.apk、SHA-256、applicationId、GitHub Release）；每条 ≤150 字、最多 5 条，界面显示「更新摘要」圆点列表。不再直接显示 `m.notes.take(420)` 原始 Markdown。
 - **首次授权返回**：`IosUpdateScreen` 新增 `canInstall` + `LocalLifecycleOwner` ON_RESUME 观察者；无权限时提示并跳到系统「安装未知应用」设置；下载并 SHA 校验的 APK 路径保留；返回后自动刷新，显示「安装权限已允许」，点「继续安装」直接拉起系统安装器、不重复下载。
 - **保持**：GitHub latest 自动检查、一键升级（下载 → SHA-256/大小校验 → 系统安装器）、旧版诊断入口、系统暗色、页面转场、Haze 1.7.3、Inter、弹簧/触感、adjustResize 与发送即收起。
-- **验证**：5558 上 light QA 35/35 无 FATAL（223–240）；aapt2 = code 34 / 0.8.1-compose / 签名同前。发布后的 OTA 实测（v0.8.0 → v0.8.1 一键升级；QA-only code33 无权限→系统授权页→返回自动刷新→继续安装 → code34）见 QA V081 文档。
+- **验证**：5558 上 light QA 35/35 无 FATAL（223–240）；aapt2 = code 34 / 0.8.1-compose / 签名同前。**OTA 实测通过**：官方 v0.8.0 → v0.8.1 一键升级（241–243）；QA-only code33 无权限→系统授权页→返回自动刷新→继续安装→code34（244–249）。详见 QA V081 文档。
 - **边界**：一键升级仍必须由 Android 系统安装器确认；无 SF Pro/苹方/灵动岛/系统手势；Haze 1.7.3 无完整 AGSL 折射/色散；真实账号 v0.8.1 未重验（5554 未升级）；真实账号回归需用户明示授权。
 
 ## 长期路线（当前 timeline：tree-81d1cceb1b8d3020）
 
-1. **进行中/本轮**：v0.8.1 OTA 摘要 + 首次授权返回（实现/QA/发布/OTA 实测）。
+1. **已完成本轮**：v0.8.1 OTA 摘要 + 首次授权返回（实现/QA/发布/OTA 实测）。
 2. **下一项**：Haze 2.x 真玻璃折射升级评估（隔离 worktree；Kotlin 2.4.21/Compose 1.13 风险；可行 → v0.9.0 视觉里程碑，否则 go/no-go 记录）。
 3. **可访问性 / 动效**：font_scale 1.3 布局检查、TalkBack 语义、跟随系统 animator scale 减弱/关闭弹簧。
 4. **性能与耗电**：冷启动、长列表 Haze 帧时间、内存/耗电基线，必要时低端机关闭/降模糊。

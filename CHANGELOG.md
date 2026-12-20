@@ -10,7 +10,7 @@
 
 ### Verification
 - 独立只读 AVD 5558：`tools/qa-whatsapp-ios-v081.ps1 -Fresh` → 35/35 断言通过、无 FATAL；截图 223–240。
-- OTA 发布后实测（v0.8.0 → v0.8.1 一键升级；同源 QA code33 无权限→授权→返回→继续安装）结果与截图见 `docs/QA-WHATSAPP-IOS-V081.md`。
+- OTA 发布后实测通过：官方 v0.8.0 → v0.8.1 一键升级（241–243）；同源 QA code33 无权限→系统授权→返回 ON_RESUME 刷新→继续安装→code34（244–249）。详见 `docs/QA-WHATSAPP-IOS-V081.md`。
 - 5554 的 v0.5.0 linked 实例未动。
 
 ### Released
