@@ -39,4 +39,5 @@
 
 - v0.8.12 在 font13、animator=0、系统深色三种条件下均 36/36，无 FATAL；Dock/顶栏/输入栏视觉与语义抽查未发现新问题。
 - 已补齐 `docs/a11y-eval/{font13,anim0,dark}-v0812/` 三套 20 张截图与 Dock XML 证据。
+- **5554 追加观察（未发送）**：矩阵跑完后真实账号继续收到外部入站批量测试消息（`/api/chats` 仍 6 个会话但 unread 大增、`/api/session` 计数上涨；非本轮或本 App 发送）。此时首页首屏最初未显示 `ctomall-well`，误以为名称再次被污染；核对 `compose_chat_names.xml` 仍保存 `ctomall-well`，`compose_preview_cache` 中 6 个会话含最新 `ctomall-well`，向下滑动列表后该行正常出现（位于视口上方）。原因是 `LazyColumn` 以 JID key 维持滚动锚点，新入站把会话插到顶部时视口仍停在旧首项；不是名称记忆或数据丢失。未改动自动滚顶行为。
 - 原生 `glassbridge 0.2.0` 发送/ACK 阻塞未变；v1.0.0 仍不发布。真实账号 5554 只做只读/UI 回归，未发送新消息。
