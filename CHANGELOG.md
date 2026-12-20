@@ -10,7 +10,7 @@
 ### Verification
 - **5554 真实账号**：保留数据安装 v0.8.12（未清数据、未发新消息）；15 秒内 linked/open、net=tcp ok；首页区分 `ctomall-well`、`Ctomall`×2、`阿哲`、`妈妈`、`设计组`；偏好 `compose_chat_names.xml` 已把 61496…@lid 写回 `ctomall-well`；6 会话保留（恢复期间实收新增真实群/消息，未由本轮发送），新 Dock/AI 助手 desc 仍在；versionCode=46。**重启持久性复核**：force-stop 重启后 14s 重新 linked/open，名称仍为 `ctomall-well`+2×`Ctomall`，偏好仍保存；messages 19→20 为期间真实新入站，本轮未发送。实拍未入库。
 - **5558 QA**：`qa-whatsapp-ios-v0812.ps1 -Fresh` → **36/36**，无 FATAL（截图 590–608）。
-- 未重跑 font13/anim0/dark/性能（仅改名称记忆逻辑）。
+- **追加验证矩阵**：font_scale 1.3、animator=0、系统深色三组各 **36/36** 无 FATAL（`docs/a11y-eval/{font13,anim0,dark}-v0812/`，各 20 图）；抽查大字体 Dock/顶栏/输入栏无溢出、深色白胶囊/浅色 chrome 正常；Dock UI Automator 语义审计（选中项 focusable+selected，其余 clickable，AI 助手 desc、未读角标 desc）。详见 `docs/QA-A11Y-MATRIX-V0812.md`。未重跑性能基准。
 - **发布后真实 GitHub latest OTA 实测通过**：官方 v0.8.11 code45 发现 `0.8.12-compose` code46 → 一键升级 → 系统安装器 → 安装为 code46 → 页面「已是最新版本 / latest: 0.8.12-compose · code 46」；截图 610–613，无 App ANR/FATAL。
 - 原生 `glassbridge 0.2.0` 发送阻塞仍在（/api/session/send 404；/api/send、/api/quote 只回 ok 无回写/ACK）；v1.0.0 继续暂缓。
 

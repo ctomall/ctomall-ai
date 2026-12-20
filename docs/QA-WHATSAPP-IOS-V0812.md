@@ -40,7 +40,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 ```
 - **36/36 passed**，无 FATAL；截图 `screenshots/590…608-apk-v0812-ios-*.png`（Dock 五栏/AI 中央按钮/状态入口/设置/升级/诊断等全部沿用 v0.8.11）。
 - 未改 Dock/顶栏/输入栏布局；仅改 `ChatNameMemory` 名称选择与版本号。
-- 未重跑 font13/anim0/dark/性能：本轮改动仅名称记忆逻辑。
+- **追加验证矩阵**（见 [QA-A11Y-MATRIX-V0812.md](QA-A11Y-MATRIX-V0812.md)）：font_scale 1.3、animator=0、系统深色三组各 **36/36**，无 FATAL；三套截图在 `docs/a11y-eval/{font13,anim0,dark}-v0812/`；另存 Dock UI XML 语义审计（选中项 focusable+selected、其余 clickable、AI 助手 desc、未读角标 desc）。未重跑性能基准（仅名称记忆/语义审计，无性能相关改动）。
 
 ## 4. 发布后 OTA 实测
 
