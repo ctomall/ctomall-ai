@@ -10,6 +10,7 @@
 import http from "node:http";
 
 const PORT = Number(process.argv[2] || 8788);
+const LONG = process.argv.slice(3).includes("long");
 const JID = "8613912345678@s.whatsapp.net";
 const NAME = "阿哲";
 const t0 = Date.now();
@@ -20,6 +21,26 @@ const messages = [
   { id: "mock-in-2", chat: JID, fromMe: false, ts: t0 - 820000, text: "19:40，万达 6 号厅", status: "" },
   { id: "mock-out-2", chat: JID, fromMe: true, ts: t0 - 780000, text: "行，我提前半小时到", status: "read" }
 ];
+const longChats = LONG ? Array.from({ length: 16 }, (_, index) => {
+  const n = String(index + 1).padStart(2, "0");
+  const lines = [
+    "这是 QA 长列表的测试摘要，不是真实 WhatsApp 消息。",
+    "滚动内容应该穿过底部 Liquid Glass 栏并被实时模糊。",
+    "Haze 长列表验收 · 仅用于检查底部玻璃的流光效果。",
+    "暗色模式下，同样的内容应当显示深色卡片与浅色文字。"
+  ];
+  return {
+    jid: `qa-long-${n}@demo.invalid`,
+    name: `QA 长列表 ${n}`,
+    lastAt: t0 - 15000 - index * 210000,
+    lastText: lines[index % lines.length],
+    count: index % 3 === 0 ? (index % 4) + 1 : 0
+  };
+}) : [];
+
+function chatList() {
+  return [chatSummary(), ...longChats].sort((a, b) => b.lastAt - a.lastAt);
+}
 
 function publicMessage(m) {
   return {
@@ -68,14 +89,24 @@ const server = http.createServer(async (req, res) => {
         storeKind: "mock", storeMode: "mock", storeBytes: 0,
         net: "mock qa bridge", me: { id: JID, number: "8613912345678", name: "阿哲 (QA Mock)" }
       },
-      chats: 1, messages: messages.length, mock: true
+      chats: chatList().length, messages: messages.length, mock: true
     });
   }
   if (req.method === "GET" && url.pathname === "/api/chats") {
-    return sendJson(res, 200, { chats: [chatSummary()], mock: true });
+    return sendJson(res, 200, { chats: chatList(), mock: true });
   }
   if (req.method === "GET" && url.pathname === "/api/messages") {
     const chat = url.searchParams.get("chat") || "";
+    const long = longChats.find((item) => item.jid === chat);
+    if (long) {
+      return sendJson(res, 200, {
+        chat,
+        messages: [publicMessage({
+          id: `long-${chat}`, chat, fromMe: false, ts: long.lastAt, text: long.lastText, status: ""
+        })],
+        mock: true
+      });
+    }
     const list = messages.filter((m) => !chat || m.chat === chat).sort((a, b) => a.ts - b.ts);
     return sendJson(res, 200, { chat, messages: list.map(publicMessage), mock: true });
   }

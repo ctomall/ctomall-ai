@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -66,22 +67,75 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// H5 design tokens (assets/styles.css) restored for the Compose main client.
-private val CtomallGreen = Color(0xFF007D63)
-private val CtomallDeep = Color(0xFF005B47)
-private val CtomallInk = Color(0xFF10241D)
-private val CtomallInk2 = Color(0xFF3F554C)
-private val CtomallInk3 = Color(0xFF63776D)
-private val CtomallBg = Color(0xFFF5F8F2)
-private val CtomallMint = Color(0xFFDFF2E8)
-private val CtomallLine = Color(0xFFD8E3D7)
-private val CtomallAmber = Color(0xFFFBEBDE)
-private val CtomallSurface = Color(0xFFFCFEFA)
-private val CtomallSoft = Color(0xFFEBF1E9)
-private val CtomallNeeds = Color(0xFFB54D19)
-private val CtomallNeedsInk = Color(0xFF7A330E)
-private val CtomallChatBg = Color(0xFFEEF4EA)
-private val CtomallBubbleOut = Color(0xFFD8F1DF)
+// H5 design tokens (assets/styles.css) restored for the legacy AI / diagnostics
+// screens. Dark values keep the green brand but avoid white cards on a dark
+// iOS shell (those two legacy screens are wrapped by the same provider).
+internal data class CtomallPalette(
+    val green: Color,
+    val deep: Color,
+    val ink: Color,
+    val ink2: Color,
+    val ink3: Color,
+    val bg: Color,
+    val mint: Color,
+    val line: Color,
+    val amber: Color,
+    val surface: Color,
+    val soft: Color,
+    val needs: Color,
+    val needsInk: Color,
+    val chatBg: Color,
+    val bubbleOut: Color
+)
+
+internal val CtomallLightPalette = CtomallPalette(
+    green = Color(0xFF007D63), deep = Color(0xFF005B47), ink = Color(0xFF10241D),
+    ink2 = Color(0xFF3F554C), ink3 = Color(0xFF63776D), bg = Color(0xFFF5F8F2),
+    mint = Color(0xFFDFF2E8), line = Color(0xFFD8E3D7), amber = Color(0xFFFBEBDE),
+    surface = Color(0xFFFCFEFA), soft = Color(0xFFEBF1E9), needs = Color(0xFFB54D19),
+    needsInk = Color(0xFF7A330E), chatBg = Color(0xFFEEF4EA), bubbleOut = Color(0xFFD8F1DF)
+)
+
+internal val CtomallDarkPalette = CtomallPalette(
+    green = Color(0xFF2AC16C), deep = Color(0xFF73D9A6), ink = Color(0xFFF0F3EF),
+    ink2 = Color(0xFFB3BBB6), ink3 = Color(0xFF929A94), bg = Color(0xFF0D110E),
+    mint = Color(0xFF1B4532), line = Color(0xFF2D342F), amber = Color(0xFF3A2E18),
+    surface = Color(0xFF171C19), soft = Color(0xFF252B27), needs = Color(0xFFFF9B72),
+    needsInk = Color(0xFFFFC9AE), chatBg = Color(0xFF10140F), bubbleOut = Color(0xFF1D3E2F)
+)
+
+internal val LocalCtomallPalette = staticCompositionLocalOf { CtomallLightPalette }
+
+private val CtomallGreen: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.green
+private val CtomallDeep: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.deep
+private val CtomallInk: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.ink
+private val CtomallInk2: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.ink2
+private val CtomallInk3: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.ink3
+private val CtomallBg: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.bg
+private val CtomallMint: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.mint
+private val CtomallLine: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.line
+private val CtomallAmber: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.amber
+private val CtomallSurface: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.surface
+private val CtomallSoft: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.soft
+private val CtomallNeeds: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.needs
+private val CtomallNeedsInk: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.needsInk
+private val CtomallChatBg: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.chatBg
+private val CtomallBubbleOut: Color
+    @Composable @ReadOnlyComposable get() = LocalCtomallPalette.current.bubbleOut
 
 private val ctomallAvatarPalette = listOf(
     listOf(Color(0xFF2B6D58), Color(0xFF174A3B)),
@@ -98,8 +152,11 @@ private fun ctomallAvatarBrush(jid: String): Brush {
 }
 
 /** H5 `.chat-scroll` 160dp tile doodle pattern, redrawn with Compose vector strokes. */
-private fun Modifier.ctomallChatPattern(): Modifier = drawBehind {
-    drawRect(CtomallChatBg)
+@Composable
+private fun Modifier.ctomallChatPattern(): Modifier {
+    val palette = LocalCtomallPalette.current
+    return Modifier.drawBehind {
+    drawRect(palette.chatBg)
     val tile = 160.dp.toPx()
     val width = 1.4.dp.toPx()
     val ink = Color(0x14007A60)
@@ -159,6 +216,7 @@ private fun Modifier.ctomallChatPattern(): Modifier = drawBehind {
             drawPath(arch, ink, style = stroke)
         }
     }
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -167,26 +225,36 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         runCatching { LegacyUpgradeImport.runIfNeeded(applicationContext) }
         setContent {
-            MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = CtomallGreen,
-                    onPrimary = Color.White,
-                    primaryContainer = CtomallMint,
-                    onPrimaryContainer = CtomallDeep,
-                    secondary = CtomallGreen,
-                    onSecondary = Color.White,
-                    secondaryContainer = CtomallMint,
-                    onSecondaryContainer = CtomallDeep,
-                    background = CtomallBg,
-                    onBackground = CtomallInk,
-                    surface = CtomallSurface,
-                    onSurface = CtomallInk,
-                    surfaceVariant = CtomallSoft,
-                    onSurfaceVariant = CtomallInk2,
-                    outline = CtomallLine
-                )
+            val dark = isSystemInDarkTheme()
+            CompositionLocalProvider(
+                LocalCtomallPalette provides if (dark) CtomallDarkPalette else CtomallLightPalette
             ) {
-                CtomallComposePreview()
+                val scheme = if (dark) {
+                    darkColorScheme(
+                        primary = CtomallGreen, onPrimary = Color.White,
+                        primaryContainer = CtomallMint, onPrimaryContainer = CtomallDeep,
+                        secondary = CtomallGreen, onSecondary = Color.White,
+                        secondaryContainer = CtomallMint, onSecondaryContainer = CtomallDeep,
+                        background = CtomallBg, onBackground = CtomallInk,
+                        surface = CtomallSurface, onSurface = CtomallInk,
+                        surfaceVariant = CtomallSoft, onSurfaceVariant = CtomallInk2,
+                        outline = CtomallLine
+                    )
+                } else {
+                    lightColorScheme(
+                        primary = CtomallGreen, onPrimary = Color.White,
+                        primaryContainer = CtomallMint, onPrimaryContainer = CtomallDeep,
+                        secondary = CtomallGreen, onSecondary = Color.White,
+                        secondaryContainer = CtomallMint, onSecondaryContainer = CtomallDeep,
+                        background = CtomallBg, onBackground = CtomallInk,
+                        surface = CtomallSurface, onSurface = CtomallInk,
+                        surfaceVariant = CtomallSoft, onSurfaceVariant = CtomallInk2,
+                        outline = CtomallLine
+                    )
+                }
+                MaterialTheme(colorScheme = scheme) {
+                    CtomallComposePreview()
+                }
             }
         }
     }
@@ -838,7 +906,7 @@ private fun BridgeCard(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh: (
     val online = snapshot?.online == true
     val mock = snapshot?.mock == true
     val cached = snapshot?.fromCache == true
-    Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
+    Surface(shape = RoundedCornerShape(20.dp), color = CtomallMint) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("●", color = if (online && !mock) CtomallGreen else Color(0xFF9C7A42), fontSize = 13.sp)
@@ -1232,7 +1300,7 @@ private fun OutboxPanel(
 
 @Composable
 private fun ReceiptPanel(items: List<PreviewOutboxItem>, onClear: () -> Unit) {
-    Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFFE7F3EC)) {
+    Surface(shape = RoundedCornerShape(18.dp), color = CtomallMint) {
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("发送回执 · ACK 映射", color = CtomallDeep, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -1372,7 +1440,7 @@ private fun AiPreviewScreen(
         ScreenTitle("AI 审阅", "你点头，才算数。", "每次外部发送都会先停在这里。AI 只起草，不替你发送。")
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = if (cfg.apiKey.isBlank()) CtomallAmber else Color(0xFFE7F3EC),
+            color = if (cfg.apiKey.isBlank()) CtomallAmber else CtomallMint,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
             Column(Modifier.padding(14.dp)) {
@@ -1499,7 +1567,7 @@ private fun AiPreviewScreen(
                     Text(if (generating) "正在起草…" else "用 AI 起草回复")
                 }
                 if (aiError.isNotBlank()) {
-                    Text(aiError, color = Color(0xFF9C4120), fontSize = 11.sp, lineHeight = 16.sp,
+                    Text(aiError, color = CtomallNeeds, fontSize = 11.sp, lineHeight = 16.sp,
                         modifier = Modifier.padding(top = 6.dp))
                 }
             }
@@ -1617,7 +1685,7 @@ private fun AiReceiptCard(r: PreviewAiReceipt) {
     val (bg, fg) = when (r.decision) {
         "approved" -> CtomallMint to CtomallDeep
         "rejected" -> CtomallAmber to Color(0xFF8A5A16)
-        "error" -> Color(0xFFFFE7D9) to Color(0xFF9C4120)
+        "error" -> CtomallAmber to CtomallNeeds
         else -> Color(0xFFEAF2EC) to CtomallInk2
     }
     val label = when (r.decision) {
@@ -1646,7 +1714,7 @@ private fun AiReceiptCard(r: PreviewAiReceipt) {
                 color = CtomallInk3, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp)
             )
             if (r.error.isNotBlank()) {
-                Text(r.error.take(180), color = Color(0xFF9C4120), fontSize = 10.sp, lineHeight = 15.sp,
+                Text(r.error.take(180), color = CtomallNeeds, fontSize = 10.sp, lineHeight = 15.sp,
                     modifier = Modifier.padding(top = 3.dp))
             }
         }
@@ -1681,7 +1749,7 @@ private fun EmbeddedBridgeCard(snapshot: BridgeSnapshot?, onRefresh: () -> Unit)
             delay(1600)
         }
     }
-    Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
+    Surface(shape = RoundedCornerShape(20.dp), color = CtomallMint) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Text("whatsapp-rust 桥接器", color = CtomallDeep, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
             Text("native: $nativeVersion", color = CtomallInk2, fontSize = 10.sp, lineHeight = 15.sp,
@@ -1689,7 +1757,7 @@ private fun EmbeddedBridgeCard(snapshot: BridgeSnapshot?, onRefresh: () -> Unit)
             Text("lib loaded: $loaded · 端口 8788（与主 App / QA Mock 二选一）", color = CtomallInk3, fontSize = 9.sp,
                 modifier = Modifier.padding(top = 2.dp))
             if (!loaded) {
-                Text("glassbridge .so 未加载；启动不会生效。", color = Color(0xFF9C4120), fontSize = 10.sp,
+                Text("glassbridge .so 未加载；启动不会生效。", color = CtomallNeeds, fontSize = 10.sp,
                     modifier = Modifier.padding(top = 4.dp))
             }
             Button(
@@ -1758,7 +1826,7 @@ private fun PreviewOtaCard() {
     var canInstall by remember { mutableStateOf(PreviewUpdater.canInstall(context)) }
     val current = PreviewUpdater.currentVersionLabel(context)
     val url = PreviewOtaConfig.manifestUrl(context)
-    Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
+    Surface(shape = RoundedCornerShape(20.dp), color = CtomallMint) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Text("在线更新 · GitHub OTA", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text("当前 $current", color = CtomallInk2, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
@@ -1904,7 +1972,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
                 else
                     "Compose 预览：消息 / 线程 / 发送 / outbox / 缓存 / AI 审阅 / 运行回执 / OTA / Keystore；可手动启动内嵌 whatsapp-rust 桥并在 qr 状态显示配对二维码（未扫码）。\nWebView 主 App 仍是当前官方 OTA 通道（v0.3.6 / code 10）。"
             )
-            Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFE7F3EC)) {
+            Surface(shape = RoundedCornerShape(20.dp), color = CtomallMint) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text("本机桥状态", color = CtomallDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(
@@ -1923,7 +1991,7 @@ private fun ProfileScreen(snapshot: BridgeSnapshot?, loading: Boolean, onRefresh
             PreviewOtaCard()
             Text(
                 if (mainPackage)
-                    "边界：Compose 原生主客户端 v0.7.1-compose（同 com.ctomall.ai 包名与签名，code 32；Android 原生 + iOS Liquid Glass 风格聊天外壳 + Haze 真实背景模糊 + Inter 字体 + 弹簧/触感 + adjustResize 键盘适配 + 发送即收起输入栏 + 桥接配对流程）；真实历史 / 真实发送 / ACK / 断线重连仍待回归；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
+                    "边界：Compose 原生主客户端 v0.8.0-compose（同 com.ctomall.ai 包名与签名，code 33；Android 原生 + iOS Liquid Glass 风格聊天外壳 + 暗色模式 + 页面推入/返回转场 + 一键 GitHub OTA + Haze 真实背景模糊 + Inter 字体 + 弹簧/触感 + adjustResize 键盘适配 + 桥接配对流程）；真实历史 / 真实发送 / ACK / 断线重连仍待回归；AI endpoint / model 与运行回执未加密，API key 用 Android Keystore AES-GCM；仅 QA Mock 模型验证；seed 不是真实 WhatsApp 消息。"
                 else
                     "边界：Compose 预览还没有替换 WebView 主 App；内嵌 whatsapp-rust .so 可手动启动，并可在 qr 状态显示配对二维码（未扫码登录 / 未真实账号验证）；OTA 仅验证清单 / 下载 / 校验（无正式更新清单）；AI endpoint / model 与运行回执为未加密 SharedPreferences，API key 由 Android Keystore AES-GCM 加密；仅 QA Mock 模型验证。界面数据中的 seed 不是真实 WhatsApp 消息。",
                 color = CtomallInk3, fontSize = 10.sp, lineHeight = 16.sp,

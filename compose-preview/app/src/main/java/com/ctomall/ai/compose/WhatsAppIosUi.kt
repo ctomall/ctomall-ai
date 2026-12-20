@@ -1,11 +1,20 @@
 package com.ctomall.ai.compose
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -89,6 +98,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -103,6 +113,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.view.WindowCompat
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -116,6 +127,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.io.File
 
 private val IosFontFamily = FontFamily(
     Font(R.font.inter_variable, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
@@ -128,25 +140,158 @@ private val IosFontFamily = FontFamily(
 // zh-CN, version 26.49.75, fetched 2026-12-20). These are hand-built Compose
 // primitives; no Apple or WhatsApp assets are bundled.
 
-private val IosGreen = Color(0xFF1FB65B)
-private val IosGreenDark = Color(0xFF0B7C4D)
-private val IosGreenTint = Color(0xFFD9FDD3)
-private val IosInk = Color(0xFF121613)
-private val IosMuted = Color(0xFF8A8F93)
-private val IosSecondary = Color(0xFF6C7378)
-private val IosBackground = Color(0xFFFEFEFD)
-private val IosGrouped = Color(0xFFF2F2F6)
-private val IosControl = Color(0xFFF0F1F2)
-private val IosSeparator = Color(0xFFE6E7E9)
-private val IosPaper = Color(0xFFF2EBDD)
-private val IosOutgoing = Color(0xFF2FAE67)
-private val IosIncoming = Color(0xFFFFFEFB)
-private val IosEncryptBg = Color(0xFFFFF4C4)
-private val IosAmber = Color(0xFFFFF2D6)
-private val IosAmberInk = Color(0xFF7A571A)
-private val IosDanger = Color(0xFFD13A32)
-private val IosBlueTick = Color(0xFF2D9CDB)
-private val IosActionBlue = Color(0xFF007AFF)
+@Immutable
+private data class IosPalette(
+    val green: Color,
+    val greenDark: Color,
+    val greenTint: Color,
+    val ink: Color,
+    val muted: Color,
+    val secondary: Color,
+    val background: Color,
+    val grouped: Color,
+    val control: Color,
+    val separator: Color,
+    val paper: Color,
+    val outgoing: Color,
+    val incoming: Color,
+    val encryptBg: Color,
+    val amber: Color,
+    val amberInk: Color,
+    val danger: Color,
+    val blueTick: Color,
+    val actionBlue: Color,
+    val tabSelected: Color,
+    val sheet: Color,
+    val dateChip: Color,
+    val patternInk: Color,
+    val haze: HazeStyle,
+    val sheen: Brush,
+    val edge: Brush
+)
+
+private val IosLightPalette = IosPalette(
+    green = Color(0xFF1FB65B),
+    greenDark = Color(0xFF0B7C4D),
+    greenTint = Color(0xFFD9FDD3),
+    ink = Color(0xFF121613),
+    muted = Color(0xFF8A8F93),
+    secondary = Color(0xFF6C7378),
+    background = Color(0xFFFEFEFD),
+    grouped = Color(0xFFF2F2F6),
+    control = Color(0xFFF0F1F2),
+    separator = Color(0xFFE6E7E9),
+    paper = Color(0xFFF2EBDD),
+    outgoing = Color(0xFF2FAE67),
+    incoming = Color(0xFFFFFEFB),
+    encryptBg = Color(0xFFFFF4C4),
+    amber = Color(0xFFFFF2D6),
+    amberInk = Color(0xFF7A571A),
+    danger = Color(0xFFD13A32),
+    blueTick = Color(0xFF2D9CDB),
+    actionBlue = Color(0xFF007AFF),
+    tabSelected = Color(0xCCE5E5E2),
+    sheet = Color(0xFFF8F8F7),
+    dateChip = Color(0xE8FFFFFF),
+    patternInk = Color(0x1D6D604D),
+    haze = HazeStyle(
+        backgroundColor = Color.Transparent,
+        tints = listOf(HazeTint(Color(0x52FFFDF8))),
+        blurRadius = 24.dp,
+        noiseFactor = 0.035f,
+        fallbackTint = HazeTint(Color(0xE6F7F5EF))
+    ),
+    sheen = Brush.verticalGradient(listOf(Color(0x3DFFFFFF), Color(0x00FFFFFF), Color(0x16FFFFFF))),
+    edge = Brush.verticalGradient(listOf(Color(0xCCFFFFFF), Color(0x55FFFFFF), Color(0x24FFFFFF)))
+)
+
+// Dark palette follows the system. It is not a simple inversion: the paper
+// stays slightly warm, message bubbles stay opaque, and glass uses a dark
+// tint + restrained white rim so Haze still reads as a material on top of it.
+private val IosDarkPalette = IosPalette(
+    green = Color(0xFF2AC16C),
+    greenDark = Color(0xFF62D999),
+    greenTint = Color(0xFF1B4632),
+    ink = Color(0xFFF0F3EF),
+    muted = Color(0xFF929A94),
+    secondary = Color(0xFFB3BBB6),
+    background = Color(0xFF141916),
+    grouped = Color(0xFF0C100D),
+    control = Color(0xFF252B27),
+    separator = Color(0xFF2D342F),
+    paper = Color(0xFF17140F),
+    outgoing = Color(0xFF1E7A52),
+    incoming = Color(0xFF232724),
+    encryptBg = Color(0xFF3A311A),
+    amber = Color(0xFF3A2E18),
+    amberInk = Color(0xFFF0D18A),
+    danger = Color(0xFFFF7268),
+    blueTick = Color(0xFF62BDF4),
+    actionBlue = Color(0xFF58AFFF),
+    tabSelected = Color(0xFF2B312D),
+    sheet = Color(0xFF222724),
+    dateChip = Color(0xE62B302C),
+    patternInk = Color(0x30E8DFCD),
+    haze = HazeStyle(
+        backgroundColor = Color.Transparent,
+        tints = listOf(HazeTint(Color(0x521A201C))),
+        blurRadius = 24.dp,
+        noiseFactor = 0.035f,
+        fallbackTint = HazeTint(Color(0xE61B211D))
+    ),
+    sheen = Brush.verticalGradient(listOf(Color(0x2EFFFFFF), Color(0x00FFFFFF), Color(0x12FFFFFF))),
+    edge = Brush.verticalGradient(listOf(Color(0x72FFFFFF), Color(0x30FFFFFF), Color(0x16FFFFFF)))
+)
+
+private val LocalIosPalette = staticCompositionLocalOf { IosLightPalette }
+
+private val IosGreen: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.green
+private val IosGreenDark: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.greenDark
+private val IosGreenTint: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.greenTint
+private val IosInk: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.ink
+private val IosMuted: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.muted
+private val IosSecondary: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.secondary
+private val IosBackground: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.background
+private val IosGrouped: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.grouped
+private val IosControl: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.control
+private val IosSeparator: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.separator
+private val IosPaper: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.paper
+private val IosOutgoing: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.outgoing
+private val IosIncoming: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.incoming
+private val IosEncryptBg: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.encryptBg
+private val IosAmber: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.amber
+private val IosAmberInk: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.amberInk
+private val IosDanger: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.danger
+private val IosBlueTick: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.blueTick
+private val IosActionBlue: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.actionBlue
+private val IosTabSelected: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.tabSelected
+private val IosSheet: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.sheet
+private val IosDateChip: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.dateChip
+private val IosPatternInk: Color
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.patternInk
+
 private val IosGlass = Color(0xCCFAF8F2)
 private val IosGlassStrong = Color(0xE0FBF9F2)
 private val IosGlassBorder = Color(0x99FFFFFF)
@@ -157,23 +302,15 @@ private val IosAvatarOrange = Color(0xFFDC9464)
 private val IosAvatarGreen = Color(0xFF86A558)
 private val IosAvatarRose = Color(0xFFCB7D89)
 
-// Real backdrop blur via Haze 1.7.3 (RenderEffect on Android 12+; on older
-// devices Haze draws the fallbackTint scrim). The sheen/edge brushes add the
-// bright upper rim and subtle lower glow from iOS Liquid Glass.
-private val IosGlassHaze = HazeStyle(
-    backgroundColor = Color.Transparent,
-    tints = listOf(HazeTint(Color(0x52FFFDF8))),
-    blurRadius = 24.dp,
-    noiseFactor = 0.035f,
-    fallbackTint = HazeTint(Color(0xE6F7F5EF))
-)
-private val IosGlassSheen = Brush.verticalGradient(
-    listOf(Color(0x3DFFFFFF), Color(0x00FFFFFF), Color(0x16FFFFFF))
-)
-private val IosGlassEdge = Brush.verticalGradient(
-    listOf(Color(0xCCFFFFFF), Color(0x55FFFFFF), Color(0x24FFFFFF))
-)
+// Haze draws the fallbackTint scrim when real blur is unavailable.
+private val IosGlassHaze: HazeStyle
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.haze
+private val IosGlassSheen: Brush
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.sheen
+private val IosGlassEdge: Brush
+    @Composable @ReadOnlyComposable get() = LocalIosPalette.current.edge
 
+@Composable
 private fun Modifier.iosGlass(hazeState: HazeState, shape: Shape): Modifier =
     this.shadow(2.dp, shape, clip = false)
         .clip(shape)
@@ -287,6 +424,7 @@ private sealed interface IosOverlay {
     data object NewChat : IosOverlay
     data object BridgeSetup : IosOverlay
     data object AiReview : IosOverlay
+    data object Update : IosOverlay
     data object About : IosOverlay
 }
 
@@ -301,6 +439,7 @@ internal fun WhatsAppIosShell() {
     var tab by rememberSaveable { mutableStateOf("chats") }
     var chatFilter by rememberSaveable { mutableStateOf("全部") }
     var stack by remember { mutableStateOf<List<IosOverlay>>(emptyList()) }
+    var navForward by remember { mutableStateOf(true) }
     val top = stack.lastOrNull()
     val tabHaze = rememberHazeState()
 
@@ -336,20 +475,53 @@ internal fun WhatsAppIosShell() {
         } else 0
     }
 
-    fun push(overlay: IosOverlay) { stack = stack + overlay }
-    fun pop() { if (stack.isNotEmpty()) stack = stack.dropLast(1) }
+    fun push(overlay: IosOverlay) {
+        navForward = true
+        stack = stack + overlay
+    }
+    fun pop() {
+        navForward = false
+        if (stack.isNotEmpty()) stack = stack.dropLast(1)
+    }
     fun openChat(chat: PreviewChat) {
         WaSeenStore.markSeen(context, chat.jid, chat.count)
         seenTick += 1
         push(IosOverlay.Thread(chat))
     }
 
+    val darkTheme = isSystemInDarkTheme()
+    val view = LocalView.current
+    SideEffect {
+        val activity = context as? Activity ?: return@SideEffect
+        WindowCompat.getInsetsController(activity.window, view).apply {
+            isAppearanceLightStatusBars = !darkTheme
+            isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
+
     BackHandler(enabled = stack.isNotEmpty() || tab != "chats") {
         if (stack.isNotEmpty()) pop() else tab = "chats"
     }
 
-    CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = IosFontFamily)) {
-    when (val route = top) {
+    CompositionLocalProvider(
+        LocalIosPalette provides if (darkTheme) IosDarkPalette else IosLightPalette,
+        LocalCtomallPalette provides if (darkTheme) CtomallDarkPalette else CtomallLightPalette,
+        LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = IosFontFamily)
+    ) {
+    AnimatedContent(
+        targetState = top,
+        transitionSpec = {
+            if (navForward) {
+                (slideInHorizontally(animationSpec = tween(300), initialOffsetX = { it }) + fadeIn(tween(180))) togetherWith
+                    (slideOutHorizontally(animationSpec = tween(260), targetOffsetX = { -it / 4 }) + fadeOut(tween(160)))
+            } else {
+                (slideInHorizontally(animationSpec = tween(300), initialOffsetX = { -it / 4 }) + fadeIn(tween(180))) togetherWith
+                    (slideOutHorizontally(animationSpec = tween(260), targetOffsetX = { it }) + fadeOut(tween(160)))
+            }
+        },
+        label = "iosPageStack"
+    ) { route ->
+    when (route) {
         null -> {
             Box(Modifier.fillMaxSize().background(IosBackground)) {
                 Box(Modifier.fillMaxSize().hazeSource(tabHaze)) {
@@ -376,7 +548,7 @@ internal fun WhatsAppIosShell() {
                             loading = loading,
                             onBridge = { push(IosOverlay.BridgeSetup) },
                             onAi = { push(IosOverlay.AiReview) },
-                            onAbout = { push(IosOverlay.About) },
+                            onAbout = { push(IosOverlay.Update) },
                             onRefresh = { refreshTick += 1 }
                         )
                     }
@@ -419,6 +591,10 @@ internal fun WhatsAppIosShell() {
                 LegacyAiPreviewScreen(snapshot = snapshot, selectedChat = null, onRefresh = { refreshTick += 1 })
             }
         }
+        IosOverlay.Update -> IosUpdateScreen(
+            onBack = { pop() },
+            onDiagnostics = { push(IosOverlay.About) }
+        )
         IosOverlay.About -> Column(
             Modifier.fillMaxSize().background(IosBackground).statusBarsPadding().navigationBarsPadding()
         ) {
@@ -427,6 +603,7 @@ internal fun WhatsAppIosShell() {
                 LegacyProfileScreen(snapshot = snapshot, loading = loading, onRefresh = { refreshTick += 1 })
             }
         }
+    }
     }
     }
 }
@@ -492,7 +669,7 @@ private fun RowScope.IosTabItem(
     ) {
         Box(
             Modifier.width(50.dp).height(40.dp).clip(RoundedCornerShape(21.dp))
-                .background(if (selected) Color(0xCCE5E5E2) else Color.Transparent)
+                .background(if (selected) IosTabSelected else Color.Transparent)
                 .graphicsLayer { scaleX = scale; scaleY = scale },
             contentAlignment = Alignment.Center
         ) {
@@ -543,7 +720,7 @@ private fun RowScope.IosYouTabItem(current: String, onPick: (String) -> Unit) {
     ) {
         Box(
             Modifier.width(50.dp).height(40.dp).clip(RoundedCornerShape(21.dp))
-                .background(if (selected) Color(0xCCE5E5E2) else Color.Transparent)
+                .background(if (selected) IosTabSelected else Color.Transparent)
                 .graphicsLayer { scaleX = scale; scaleY = scale },
             contentAlignment = Alignment.Center
         ) {
@@ -972,7 +1149,7 @@ private fun IosActionSheet(actions: List<Pair<String, () -> Unit>>, onDismiss: (
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp).navigationBarsPadding()
             ) {
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xFFF8F8F7))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(IosSheet)
                 ) {
                     actions.forEachIndexed { index, (label, action) ->
                         if (index > 0) {
@@ -993,7 +1170,7 @@ private fun IosActionSheet(actions: List<Pair<String, () -> Unit>>, onDismiss: (
                 Spacer(Modifier.height(8.dp))
                 Box(
                     Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(15.dp))
-                        .background(Color(0xFFF8F8F7)).clickable {
+                        .background(IosSheet).clickable {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onDismiss()
                         },
@@ -1138,6 +1315,208 @@ private fun IosCallsScreen(onOpenBridge: () -> Unit) {
                 modifier = Modifier.padding(top = 7.dp)
             )
             TextButton(onClick = onOpenBridge) { Text("查看本机桥", color = IosGreenDark, fontWeight = FontWeight.SemiBold) }
+        }
+    }
+}
+
+@Composable
+private fun IosUpdateScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(true) }
+    var tick by remember { mutableStateOf(0) }
+    var manifest by remember { mutableStateOf<PreviewUpdateManifest?>(null) }
+    var latestManifest by remember { mutableStateOf<PreviewUpdateManifest?>(null) }
+    var checkError by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var stage by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var preparedPath by remember { mutableStateOf("") }
+    val manifestUrl = remember { PreviewOtaConfig.manifestUrl(context) }
+    val currentLabel = PreviewUpdater.currentVersionLabel(context)
+
+    LaunchedEffect(tick) {
+        checking = true
+        checkError = ""
+        when (val result = PreviewUpdater.check(context, manifestUrl)) {
+            is PreviewUpdateCheck.Available -> {
+                manifest = result.manifest
+                latestManifest = result.manifest
+                message = ""
+                preparedPath = ""
+            }
+            is PreviewUpdateCheck.Latest -> {
+                manifest = null
+                latestManifest = result.manifest
+            }
+            is PreviewUpdateCheck.Failed -> checkError = result.error
+        }
+        checking = false
+    }
+
+    fun beginUpgrade() {
+        val m = manifest ?: return
+        if (busy) return
+        busy = true
+        checkError = ""
+        message = ""
+        val cached = preparedPath
+        if (cached.isBlank()) stage = "正在从 GitHub 下载 ${m.versionName}…"
+        scope.launch {
+            val result = if (cached.isNotBlank()) {
+                PreviewDownloadResult(true, path = cached)
+            } else {
+                PreviewUpdater.download(context, m)
+            }
+            if (!result.ok) {
+                checkError = "下载失败：${result.error}"
+                busy = false
+                stage = ""
+                return@launch
+            }
+            preparedPath = result.path
+            message = "下载完成，SHA-256 已校验（${result.bytes} bytes）"
+            if (!PreviewUpdater.canInstall(context)) {
+                stage = "需要允许本应用安装未知应用"
+                message = "已下载并校验。允许后回到这里再点「继续安装」。"
+                PreviewUpdater.openInstallPermission(context)
+                busy = false
+                return@launch
+            }
+            stage = "正在打开 Android 系统安装器…"
+            runCatching { PreviewUpdater.install(context, File(result.path)) }
+                .onFailure { checkError = "无法打开系统安装器：${it.message ?: it.javaClass.simpleName}" }
+            busy = false
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(IosGrouped).statusBarsPadding().navigationBarsPadding()) {
+        IosNavBar(title = "在线升级", onBack = onBack, trailing = {
+            TextButton(onClick = onDiagnostics) {
+                Text("旧版诊断", color = IosActionBlue, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            }
+        })
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            IosSettingsSectionLabel("GitHub 在线升级")
+            Surface(shape = RoundedCornerShape(18.dp), color = IosBackground, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = RoundedCornerShape(10.dp), color = IosGreen, modifier = Modifier.size(36.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Outlined.Refresh, contentDescription = null,
+                                    tint = Color(0xFFF8FFFA), modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+                        Column(Modifier.padding(start = 11.dp).weight(1f)) {
+                            Text(
+                                when {
+                                    checking -> "正在检查…"
+                                    manifest != null -> "发现新版本 ${manifest?.versionName}"
+                                    else -> "已是最新版本"
+                                },
+                                color = IosInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold
+                            )
+                            Text("当前 $currentLabel", color = IosMuted, fontSize = 12.5.sp, modifier = Modifier.padding(top = 2.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    if (checking) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(color = IosGreenDark, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                            Text(
+                                "正在读取 GitHub latest 的 update.json…",
+                                color = IosMuted, fontSize = 13.sp, modifier = Modifier.padding(start = 9.dp)
+                            )
+                        }
+                    } else if (checkError.isNotBlank()) {
+                        Text(checkError, color = IosDanger, fontSize = 13.sp, lineHeight = 18.sp)
+                        Button(
+                            onClick = { tick += 1 },
+                            colors = ButtonDefaults.buttonColors(containerColor = IosGreen, contentColor = Color(0xFFF8FFFA)),
+                            modifier = Modifier.padding(top = 10.dp)
+                        ) { Text("重试检查") }
+                    } else {
+                        val m = manifest
+                        if (m != null) {
+                            Text(
+                                "${m.versionName} · code ${m.versionCode} · ${m.size} bytes",
+                                color = IosInk, fontSize = 13.sp, fontWeight = FontWeight.Medium
+                            )
+                            Text("SHA-256 ${m.sha256.take(20)}…", color = IosMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
+                            if (m.notes.isNotBlank()) {
+                                Text(
+                                    m.notes.take(420), color = IosSecondary, fontSize = 12.sp, lineHeight = 17.sp,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
+                            }
+                            Button(
+                                onClick = { beginUpgrade() },
+                                enabled = !busy,
+                                colors = ButtonDefaults.buttonColors(containerColor = IosGreen, contentColor = Color(0xFFF8FFFA)),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp)
+                            ) { Text(if (busy) "升级中…" else if (preparedPath.isNotBlank()) "继续安装" else "一键升级") }
+                        } else {
+                            Text(
+                                "已是最新版本。当前 code 不低于 GitHub latest。",
+                                color = IosSecondary, fontSize = 13.sp, lineHeight = 18.sp
+                            )
+                            latestManifest?.let { latest ->
+                                Text(
+                                    "latest: ${latest.versionName} · code ${latest.versionCode}",
+                                    color = IosMuted, fontSize = 11.5.sp, modifier = Modifier.padding(top = 3.dp)
+                                )
+                            }
+                            TextButton(onClick = { tick += 1 }) {
+                                Text("重新检查", color = IosGreenDark, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                    if (busy) {
+                        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(color = IosGreenDark, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                            Text(
+                                stage.ifBlank { "处理中…" }, color = IosMuted, fontSize = 12.5.sp,
+                                modifier = Modifier.padding(start = 8.dp)
+                            )
+                        }
+                    }
+                    if (message.isNotBlank()) {
+                        Text(
+                            message,
+                            color = if (checkError.isBlank()) IosGreenDark else IosDanger,
+                            fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                }
+            }
+            IosSettingsSectionLabel("诊断")
+            Surface(
+                shape = RoundedCornerShape(16.dp), color = IosBackground,
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onDiagnostics)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.Info, contentDescription = null, tint = IosActionBlue, modifier = Modifier.size(22.dp))
+                    Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                        Text("旧版诊断与安全边界", color = IosInk, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            "桥版本、缓存、构建信息与历史诊断入口", color = IosMuted,
+                            fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp)
+                        )
+                    }
+                    Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = IosMuted, modifier = Modifier.size(21.dp))
+                }
+            }
+            Text(
+                "一键升级 = 检查 GitHub latest → 下载 APK → SHA-256 校验 → 打开 Android 系统安装器。最终安装仍由系统确认；不会静默安装或清数据。首次需要允许本应用安装未知应用。更新源：$manifestUrl",
+                color = IosMuted, fontSize = 12.sp, lineHeight = 17.sp,
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 14.dp, bottom = 28.dp)
+            )
         }
     }
 }
@@ -1577,10 +1956,13 @@ private data class IosDisplayMessage(
     val outboxItem: PreviewOutboxItem? = null
 )
 
-private fun Modifier.iosChatPattern(): Modifier = drawBehind {
-    drawRect(IosPaper)
+@Composable
+private fun Modifier.iosChatPattern(): Modifier {
+    val palette = LocalIosPalette.current
+    return Modifier.drawBehind {
+    drawRect(palette.paper)
     val tile = 176.dp.toPx()
-    val ink = Color(0x1D6D604D)
+    val ink = palette.patternInk
     val width = 1.3.dp.toPx()
     val stroke = Stroke(width = width, cap = StrokeCap.Round)
     val cols = (size.width / tile).toInt() + 1
@@ -1632,6 +2014,7 @@ private fun Modifier.iosChatPattern(): Modifier = drawBehind {
             drawLine(ink, pt(122f, 137f), pt(132f, 137f), width, StrokeCap.Round)
             drawLine(ink, pt(122f, 144f), pt(130f, 144f), width, StrokeCap.Round)
         }
+    }
     }
 }
 
@@ -1931,7 +2314,7 @@ private fun IosThreadScreen(
                                 if (prev == null || iosDayKey(prev.ts) != iosDayKey(message.ts)) {
                                     item(key = "day-${iosDayKey(message.ts)}-$index") {
                                         Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
-                                            Surface(shape = RoundedCornerShape(9.dp), color = Color(0xE8FFFFFF)) {
+                                            Surface(shape = RoundedCornerShape(9.dp), color = IosDateChip) {
                                                 Text(
                                                     iosDayLabel(message.ts), color = IosSecondary, fontSize = 11.5.sp,
                                                     fontWeight = FontWeight.SemiBold,
