@@ -1,9 +1,9 @@
 {
-    "versionCode":  68,
-    "versionName":  "1.6.0-compose",
+    "versionCode":  69,
+    "versionName":  "1.6.1-compose",
     "size":  69456506,
-    "sha256":  "da980b3daf54d65d46d7a0003d51b5bbba02b1497838f8df6fc5359ffe186a39",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.6.0-compose/CtomallAI-v1.6.0-compose.apk",
-    "notes":  "# Ctomall AI v1.6.0-compose · 前端↔协议桥第 1 阶段：会话操作\n\n- 会话操作接入真实协议桥：置顶/免打扰/归档。ChatScreen 头部下新增 chips（置顶/取消置顶、免打扰/取消免打扰、归档/取消归档），Store 调 WhatsAppBridge.setPinned/setMuted/setArchived → Wupp 适配器调 Whatsbridge.pinChat/muteChat/archiveChat（IO），成功后本地幂等更新 isPinned/isMuted/isArchived、加密持久化、emit ChatsReplaced（与原生 CHAT_META_UPDATE 兼容）；Demo bridge 同样支持；失败 Snackbar 提示。\n- 单测 26/26（新增 WebClientStoreTest 会话操作链路测试）；release 构建、aapt2 code68 确认；保留 v1.5.0 通知深链/更新横幅+面板、v1.4.0 不出二维码修复/自动检查更新、v1.3.x 加密缓存/映射、FGS/通知/媒体占位与全部既有能力。\n- 本版为长期任务“前端↔协议桥逐步打通 v1.6.0→v1.9.0”第 1 阶段；后续：v1.7.0 消息操作/原生事件（撤回/编辑/反应/删除）、v1.8.0 媒体真实下载/发送、v1.9.0 联系人/新聊天/群资料。\n- 限制：服务端多设备同步未独立核实；QR terminal 重置待用户真机；通知权限被拒/无定时唤醒；旧 seed/协议 DB/ring log 未加密；媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。\n- 版本 1.6.0-compose · code68；APK 69,456,506 bytes；SHA-256 da980b3daf54d65d46d7a0003d51b5bbba02b1497838f8df6fc5359ffe186a39。",
-    "publishedAt":  "2026-12-21T05:01:57.763Z"
+    "sha256":  "4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.6.1-compose/CtomallAI-v1.6.1-compose.apk",
+    "notes":  "# Ctomall AI v1.6.1-compose · 会话操作持久化修复\n\n- 修复 v1.6.0 实测发现的问题：置顶/免打扰/归档 chips 即时回写正常，但 force-stop 重启后复位。原因 persistLocked 未写 isPinned/isMuted/isArchived/isFavorite/unreadCount，loadSeedIfPresent 未恢复。\n- 修复：persist 增写 5 字段（仍整体 CTENC1 AES-GCM 加密），loadSeedIfPresent 恢复（旧 cache 缺省 false/0）。\n- 保留 v1.6.0 会话操作全链路（chips→Store→WhatsAppBridge.setPinned/setMuted/setArchived→Wupp pinChat/muteChat/archiveChat + 本地幂等/CHAT_META_UPDATE 回写/ChatsReplaced/失败 Snackbar），以及 v1.5.0 通知深链与更新闭环、v1.4.0 二维码重置/自动更新等全部能力。\n- 单测 26/26；release 构建、aapt2 code69 确认；v1.6.0→v1.6.1 OTA 与重启持久化/恢复实测发布后追加。\n- 限制：服务端多设备同步未独立核实（PIN/MUTE 原生事件已见，ARCHIVE 日志未见）；QR terminal 重置待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体仅占位/arm64 等环境项如实保留；独立第三方客户端。\n- 版本 1.6.1-compose · code69；APK 69,456,506 bytes；SHA-256 4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff。",
+    "publishedAt":  "2026-12-21T05:08:33.720Z"
 }

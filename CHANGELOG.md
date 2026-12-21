@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.6.1-compose · 2026-12-21 · 会话操作重启持久化修复（pin/mute/archive flags）
+
+### Fixed
+- v1.6.0 实测：chips 置顶/免打扰/归档即时回写正常（PIN/MUTE 原生 `CHAT_META_UPDATE` 事件已见），但 force-stop 重启后复位。
+- 根因：`persistLocked()` 写 chat JSON 缺 `isPinned/isMuted/isArchived/isFavorite/unreadCount`；`loadSeedIfPresent()` 未恢复这些字段。
+- 修复：persist 增写 5 字段（仍整体 `CTENC1:` AES-GCM 加密）；load 恢复以上 flags（旧 cache 缺失默认 false/0）。
+- `versionCode 69 / 1.6.1-compose`；APK 69,456,506 bytes / SHA-256 `4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff`，同签名。
+
+### Verification
+- release 构建、单测 26/26、aapt2 code69 确认；v1.6.0→v1.6.1 OTA 及重启持久化/恢复实测结果发布后追加。
+
 ## v1.6.0-compose · 2026-12-21 · 前端↔协议桥第 1 阶段：会话操作（置顶/免打扰/归档）
 
 ### Added

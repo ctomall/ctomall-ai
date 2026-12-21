@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.6.0-compose**（前端↔协议桥第 1 阶段）：会话操作打通——**置顶 / 免打扰 / 归档** 前端 chip → Store → `WhatsAppBridge.setPinned/setMuted/setArchived` → Wupp `pinChat/muteChat/archiveChat` 真实桥 + 本地/`CHAT_META_UPDATE` 幂等回写 + 加密持久化；保留 v1.5.0 通知直达会话/更新横幅+面板、v1.4.0 不出二维码修复/自动检查更新、v1.3.x 加密缓存/映射与全部既有能力。
+> Android 原生聊天客户端 **v1.6.1-compose**（前端↔协议桥第 1 阶段修复）：会话操作——**置顶 / 免打扰 / 归档** 前端 chip → Store → `WhatsAppBridge` → Wupp `pinChat/muteChat/archiveChat` 真实桥 + 本地/`CHAT_META_UPDATE` 幂等回写 + **加密持久化 flags（v1.6.1 修复重启丢失）**；保留通知直达会话/更新横幅+面板、不出二维码修复/自动检查更新、加密缓存/映射与全部既有能力。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.6.0-compose · 前端↔协议桥：会话操作）
+## Android APK（v1.6.1-compose · 前端↔协议桥：会话操作 + 持久化修复）
 
-**下载**：[CtomallAI-v1.6.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.6.0-compose/CtomallAI-v1.6.0-compose.apk)（本地副本在 `release/CtomallAI-v1.6.0-compose.apk`；GitHub Release `v1.6.0-compose`，latest）
-**上一版**：[v1.5.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.5.0-compose) · [CtomallAI-v1.5.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.5.0-compose/CtomallAI-v1.5.0-compose.apk)
+**下载**：[CtomallAI-v1.6.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.6.1-compose/CtomallAI-v1.6.1-compose.apk)（本地副本在 `release/CtomallAI-v1.6.1-compose.apk`；GitHub Release `v1.6.1-compose`，latest）
+**上一版**：[v1.6.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.6.0-compose) · [CtomallAI-v1.6.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.6.0-compose/CtomallAI-v1.6.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.6.0-compose (68)` · Android 8.0+ · 69,456,506 bytes · SHA-256 `da980b3daf54d65d46d7a0003d51b5bbba02b1497838f8df6fc5359ffe186a39` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.6.1-compose (69)` · Android 8.0+ · 69,456,506 bytes · SHA-256 `4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.6.0-compose**：`WhatsAppBridge` 新增 `setPinned/setMuted/setArchived`；Wupp 适配器调 `Whatsbridge.pinChat/muteChat/archiveChat`（IO），成功后本地幂等更新+加密持久化+`ChatsReplaced`（与原生 `CHAT_META_UPDATE` 兼容）；Demo bridge 同步支持；Store 三方法带结果回调；`ChatScreen` 头部下新增 `ChatActionStrip` chips（置顶/取消置顶、免打扰/取消免打扰、归档/取消归档）；成功/失败 Snackbar。单测 **26/26**（WebClientStoreTest 新增会话操作链路测试）。发布后 OTA/真实 QA 群往返/重启持久化/恢复结果见 [QA-WHATSAPP-V160.md](docs/QA-WHATSAPP-V160.md)。限制：服务端多设备同步未独立核实；QR terminal 重置待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留。
+> **v1.6.1-compose**：会话操作（置顶/免打扰/归档）chips→Store→`WhatsAppBridge.setPinned/setMuted/setArchived`→Wupp `pinChat/muteChat/archiveChat`（IO）+ 本地幂等回写/`ChatsReplaced`（原生 `CHAT_META_UPDATE` 兼容）+ 成功/失败 Snackbar（v1.6.0）。**v1.6.1 修复实测发现的重启丢失**：`persistLocked` 增写与 `loadSeedIfPresent` 恢复 `isPinned/isMuted/isArchived/isFavorite/unreadCount`（加密 `CTENC1:` 内）；单测 **26/26**；发布后 OTA/重启持久化/恢复结果见 [QA-WHATSAPP-V161.md](docs/QA-WHATSAPP-V161.md)。限制：服务端多设备同步未独立核实（PIN/MUTE 原生事件已见，ARCHIVE 日志未见）；QR terminal 重置待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留。
+
+**v1.6.1-compose：会话操作 + 重启持久化修复**
+
+- 详细见 [QA-WHATSAPP-V161.md](docs/QA-WHATSAPP-V161.md)；v1.6.0 见 [QA-WHATSAPP-V160.md](docs/QA-WHATSAPP-V160.md)。
+
+**v1.6.0-compose：前端↔协议桥 · 会话操作（上一版）**
 
 **v1.6.0-compose：前端↔协议桥 · 会话操作（置顶/免打扰/归档）**
 

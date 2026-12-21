@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.6.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.6.1-compose，2026-12-21）
 
-> 当前 latest：**v1.6.0-compose (code 68)**：前端↔协议桥第 1 阶段——会话操作（置顶/免打扰/归档）接入真实桥 + UI chips + 本地/事件回写；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V160.md](QA-WHATSAPP-V160.md)。
+> 当前 latest：**v1.6.1-compose (code 69)**：前端↔协议桥第 1 阶段——会话操作（置顶/免打扰/归档）接入真实桥 + UI chips + 事件回写 + 重启持久化修复；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V160.md](QA-WHATSAPP-V160.md)、[QA-WHATSAPP-V161.md](QA-WHATSAPP-V161.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,13 +14,13 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.6.0-compose (code 68)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.6.0-compose.apk` · **69,456,506 bytes** · SHA-256 `da980b3daf54d65d46d7a0003d51b5bbba02b1497838f8df6fc5359ffe186a39`
-- GitHub Release：`v1.6.0-compose`（非 pre-release，latest）；`update.json` = versionCode 68 / versionName 1.6.0-compose / size 69456506 / SHA `da980b3d…6a39`。
-- 改动：WhatsAppBridge.setPinned/setMuted/setArchived（Wupp pinChat/muteChat/archiveChat + 本地幂等回写/加密持久化/ChatsReplaced；Demo 同步）；Store 三方法；ChatScreen ChatActionStrip chips（置顶/免打扰/归档及取消态）；成功/失败 Snackbar；单测 26/26。
-- 已验证：release 构建、单测 26/26、aapt2 code68。v1.6.0 发布后 OTA/真实会话操作往返/重启持久化/恢复结果追加。
+- **v1.6.1-compose (code 69)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.6.1-compose.apk` · **69,456,506 bytes** · SHA-256 `4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff`
+- GitHub Release：`v1.6.1-compose`（非 pre-release，latest）；`update.json` = versionCode 69 / versionName 1.6.1-compose / size 69456506 / SHA `4d4f0e96…efff`。
+- 改动：会话操作（置顶/免打扰/归档）chips→Store→WhatsAppBridge→Wupp pinChat/muteChat/archiveChat + 本地幂等回写/ChatsReplaced（原生 CHAT_META_UPDATE 兼容）；v1.6.1 修复 persist/load 丢失 isPinned/isMuted/isArchived/isFavorite/unreadCount；单测 26/26。
+- 已验证：v1.6.0 OTA 与 chips 即时回写、PIN/MUTE 原生事件；v1.6.1 release 构建、单测 26/26、aapt2 code69。v1.6.1 发布后 OTA/重启持久化/恢复结果追加。
 - 长期任务：前端↔协议桥逐步打通（v1.6.0→v1.9.0），后续 v1.7.0 消息操作/原生事件、v1.8.0 媒体真实下载/发送、v1.9.0 联系人/新聊天/群资料。
-- 剩余未验/限制：服务端多设备同步未独立核实；QR terminal 重置需用户真机复测；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
+- 剩余未验/限制：服务端多设备同步未独立核实（PIN/MUTE 原生事件已见，ARCHIVE 原生日志未见）；QR terminal 重置需用户真机复测；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

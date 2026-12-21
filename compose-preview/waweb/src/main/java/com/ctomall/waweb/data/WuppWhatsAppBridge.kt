@@ -440,7 +440,12 @@ class WuppWhatsAppBridge(
                     .put("name", c.name)
                     .put("lastText", c.lastText)
                     .put("lastTimestamp", c.lastTimestamp)
-                    .put("isGroup", c.isGroup),
+                    .put("isGroup", c.isGroup)
+                    .put("isPinned", c.isPinned)
+                    .put("isMuted", c.isMuted)
+                    .put("isArchived", c.isArchived)
+                    .put("isFavorite", c.isFavorite)
+                    .put("unreadCount", c.unreadCount),
             )
         }
         val messageArray = JSONArray()
@@ -551,6 +556,11 @@ class WuppWhatsAppBridge(
                     lastText = o.optString("lastText"),
                     lastTimestamp = o.optLong("lastTimestamp", 0L),
                     isGroup = o.optBoolean("isGroup") || id.endsWith("@g.us"),
+                    isPinned = o.optBoolean("isPinned", false),
+                    isMuted = o.optBoolean("isMuted", false),
+                    isArchived = o.optBoolean("isArchived", false),
+                    isFavorite = o.optBoolean("isFavorite", false),
+                    unreadCount = o.optInt("unreadCount", 0),
                     avatarTone = AvatarTone.entries[(id.hashCode() and Int.MAX_VALUE) % AvatarTone.entries.size],
                 )
             }
