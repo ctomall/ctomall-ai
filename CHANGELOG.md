@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.1-compose · 2026-12-21 · 加密迁移修复（server-id 映射回写加密）
+
+### Fixed
+- v1.3.0 实测：cache 自动迁移加密 `CTENC1:hRdZaXSM…`（14907B）并重启解密加载 10 chats/55 成功；但 `ctomall_server_ids_v1.json` 仍为旧明文（158B，前缀 `{"serverToLocal":`）——`loadServerIdsLocked` 读取明文后未回写加密。
+- 修复：`loadServerIdsLocked` 成功解析后，若 `!LocalSecretCodec.isEncrypted(stored)` 立即 `persistServerIdsLocked()` 重写为 `CTENC1:` 密文；解密失败保持文件不动。
+- `versionCode 64 / 1.3.1-compose`；APK 69,440,122 bytes / SHA-256 `594cf06e3354d48d75a529c0fd6d7d27f4bc9b51dc04cafd133c39153325630d`，同签名；其余保持 v1.3.0。
+
+### Verification
+- release 构建；`:waweb:testDebugUnitTest` 22/22；aapt2 code64 确认。
+- v1.3.0 OTA 实测已通过（首次发现、code63、cache 加密迁移/重启解密、FGS/CONNECTED）；v1.3.1 发布后 v1.3.0→v1.3.1 真实 OTA、映射 `CTENC1:` 前缀、重启解密、性能对比结果追加。
+
 ## v1.3.0-compose · 2026-12-21 · 最终加固：缓存/映射 AES-GCM 加密 + 通知锁屏隐私
 
 ### Added / Security

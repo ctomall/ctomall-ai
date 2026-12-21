@@ -451,6 +451,8 @@ class WuppWhatsAppBridge(
                 }
             }
             Log.d(TAG, "server id map loaded mappings=${pendingServerToLocal.size}")
+            // First load of a legacy plaintext mapping: rewrite it in CTENC1 form now.
+            if (!LocalSecretCodec.isEncrypted(stored)) persistServerIdsLocked()
         }.onFailure { Log.w(TAG, "load server ids failed: ${it.message}") }
     }
 

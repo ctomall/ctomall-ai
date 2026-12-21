@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.3.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.3.1-compose，2026-12-21）
 
-> 当前 latest：**v1.3.0-compose (code 63)** 最终加固版：缓存/serverId 映射 AES-256-GCM 加密落盘（Keystore 密钥、旧明文自动迁移）+ 通知锁屏隐私；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V130.md](QA-WHATSAPP-V130.md)。
+> 当前 latest：**v1.3.1-compose (code 64)**：加密迁移修复——v1.3.0 实测 cache 已 `CTENC1:` 密文化并重启解密；映射文件旧明文未回写，本版修复后 cache/映射均密文；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V131.md](QA-WHATSAPP-V131.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,10 +14,10 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.3.0-compose (code 63)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.3.0-compose.apk` · **69,440,122 bytes** · SHA-256 `8ef52f10f89347462aed61bdbe6c0e7c10f2e914d0932d3c498f7e4a3ae48b14`
-- GitHub Release：`v1.3.0-compose`（非 pre-release，latest）；`update.json` = versionCode 63 / versionName 1.3.0-compose / size 69440122 / SHA `8ef52f10…8b14`。
-- 已验证：单测 **22/22**、release 构建；v1.3.0 发布后 OTA/加密迁移/重启解密/性能对比/通知隐私结果追加。
+- **v1.3.1-compose (code 64)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.3.1-compose.apk` · **69,440,122 bytes** · SHA-256 `594cf06e3354d48d75a529c0fd6d7d27f4bc9b51dc04cafd133c39153325630d`
+- GitHub Release：`v1.3.1-compose`（非 pre-release，latest）；`update.json` = versionCode 64 / versionName 1.3.1-compose / size 69440122 / SHA `594cf06e…630d`。
+- 已验证：v1.3.0→真实 OTA（code63、cache 加密迁移/重启解密、FGS/CONNECTED）；v1.3.1 单测 22/22、release 构建；v1.3.1 发布后 OTA/映射密文/重启解密/性能对比结果追加。
 - 剩余未验：旧 seed/协议 DB/ring log 未加密；真实媒体占位待真实事件；用户真机 server-verdict 日志未取得；通知被拒/force-stop 恢复；arm64 真机/TalkBack 音频/真机性能；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）

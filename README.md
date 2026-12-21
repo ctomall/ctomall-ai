@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.3.0-compose**（最终加固版）：**缓存与 serverId↔localId 映射用 Android Keystore 密钥 AES-256-GCM 加密落盘**（旧明文自动迁移）；**通知锁屏隐私**（VISIBILITY_PRIVATE + 通用 publicVersion）；保留 v1.2.2 媒体占位/server-verdict 恢复、v1.2.1 后台保活/通知、v1.2.0 cache-bust 与 READ-after-restart、v1.0.1 自动旧史迁移与全部回执/QR 验证。
+> Android 原生聊天客户端 **v1.3.1-compose**（加密迁移修复维护版）：修复 v1.3.0 中 `ctomall_server_ids_v1.json` 读取旧明文后未回写加密的问题；cache 与 serverId↔localId 映射现均用 Android Keystore 密钥 AES-256-GCM 密文落盘（`CTENC1:`），旧明文自动迁移；通知锁屏隐私、v1.2.2 媒体占位/server-verdict 恢复、v1.2.1 后台保活/通知、v1.2.0 cache-bust 与 READ-after-restart 全部保留。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.3.0-compose · 最终加固：加密缓存/映射 + 通知隐私）
+## Android APK（v1.3.1-compose · 加密迁移修复维护版）
 
-**下载**：[CtomallAI-v1.3.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.3.0-compose/CtomallAI-v1.3.0-compose.apk)（本地副本在 `release/CtomallAI-v1.3.0-compose.apk`；GitHub Release `v1.3.0-compose`，latest）
-**上一版**：[v1.2.2-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.2.2-compose) · [CtomallAI-v1.2.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.2.2-compose/CtomallAI-v1.2.2-compose.apk)
+**下载**：[CtomallAI-v1.3.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.3.1-compose/CtomallAI-v1.3.1-compose.apk)（本地副本在 `release/CtomallAI-v1.3.1-compose.apk`；GitHub Release `v1.3.1-compose`，latest）
+**上一版**：[v1.3.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.3.0-compose) · [CtomallAI-v1.3.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.3.0-compose/CtomallAI-v1.3.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.3.0-compose (63)` · Android 8.0+ · 69,440,122 bytes · SHA-256 `8ef52f10f89347462aed61bdbe6c0e7c10f2e914d0932d3c498f7e4a3ae48b14` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.3.1-compose (64)` · Android 8.0+ · 69,440,122 bytes · SHA-256 `594cf06e3354d48d75a529c0fd6d7d27f4bc9b51dc04cafd133c39153325630d` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.3.0-compose（最终加固版）**：`LocalSecretCodec` 使用既有 Android Keystore 32B 数据密钥（StoreKey.hex）做 AES-256-GCM；cache 与 `ctomall_server_ids_v1.json` 写为 `CTENC1:` 密文，旧明文自动迁移、解密失败不覆盖；通知 incoming/read 设 `VISIBILITY_PRIVATE` + 通用 `publicVersion`（锁屏脱敏）。单测 **22/22**（新增 LocalSecretCodecTest 4）。保留 v1.2.2 媒体占位/server-verdict 恢复、v1.2.1 FGS/通知、v1.2.0 READ-after-restart/cache-bust；v1.3.0 发布后 verify/OTA 结果追加于 [QA-WHATSAPP-V130.md](docs/QA-WHATSAPP-V130.md)。未加密保留：旧 seed/协议 DB/ring log（app-private、无备份）；环境项 arm64 真机/TalkBack 音频/真机性能仍未验。
+> **v1.3.1-compose（加密迁移修复维护版）**：v1.3.0 实测 cache 已迁移为 `CTENC1:hRdZaXSM…`（14907B）并重启解密加载成功，但 `ctomall_server_ids_v1.json` 仍为旧明文；本版补上 `loadServerIdsLocked()` 的明文→密文回写（`if (!isEncrypted(stored)) persistServerIdsLocked()`）。单测 **22/22**。保留 v1.3.0 通知锁屏隐私（VISIBILITY_PRIVATE + publicVersion）与全部既有能力。v1.3.1 发布后 OTA/加密迁移/重启解密/性能对比结果追加于 [QA-WHATSAPP-V131.md](docs/QA-WHATSAPP-V131.md)。未加密保留：旧 seed/协议 DB/ring log（app-private、无备份）；环境项 arm64 真机/TalkBack 音频/真机性能仍未验。
+
+**v1.3.1-compose：加密迁移修复维护版（映射回写加密）**
+
+- 详细见 [QA-WHATSAPP-V131.md](docs/QA-WHATSAPP-V131.md)；v1.3.0 见 [QA-WHATSAPP-V130.md](docs/QA-WHATSAPP-V130.md)。
+
+**v1.3.0-compose：最终加固（上一版）**
 
 **v1.3.0-compose：最终加固（加密缓存/映射 + 通知隐私）**
 
