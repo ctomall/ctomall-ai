@@ -781,8 +781,7 @@ class WuppWhatsAppBridge(
             for (i in 0 until ids.length()) {
                 val serverOrRemoteId = ids.optString(i)
                 if (serverOrRemoteId.isBlank()) continue
-                val mapped = pendingServerToLocal[serverOrRemoteId]
-                val localId = mapped ?: serverOrRemoteId
+                val localId = resolveReceiptLocalId(serverOrRemoteId, pendingServerToLocal)
                 val chatId = when {
                     receiptChat.isNotBlank() && (
                         chats.containsKey(receiptChat) ||

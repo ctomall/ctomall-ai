@@ -18,7 +18,7 @@
 
 1. **v1.1.3 持久化映射后的 READ-after-restart 最终确认**
    - 现状：v1.1.3 已发送新消息 `v1.1.3 read-after-restart 1110`（local-233a… ↔ 3EB09C21…）并落盘映射；重启后 `server id map loaded mappings=1`；但等待 90s 对方尚未 READ 该新消息（仍 delivered）。此前实时对方 READ 回执（`测试`→read）已验；本次只差“重启后收到该新消息的 READ→本地消息状态变 read”的最终一步。
-   - 需要：对方手机在测试群读取 `v1.1.3 read-after-restart 1110` 或回复；随后 5554 ring log 应出现 `RECEIPT type=READ … ids=["3EB09C216E6C680E1D9998"]`，cache 本地 id local-233a… 应由 delivered→read（经持久化 serverToLocal 映射）。
+   - 需要：对方手机在测试群读取 `v1.1.3 read-after-restart 1110` 或回复；随后 5554 ring log 应出现 `RECEIPT type=READ … ids=["3EB09C216E6C680E1D9998"]`，cache 本地 id local-233a… 应由 delivered→read（经持久化 serverToLocal 映射）。Round14：新增 `resolveReceiptLocalId` 纯函数与第 4 项 ReceiptRulesTest（单测 9/9，compileReleaseKotlin 通过；行为等同 v1.1.3 未重发）；5554 ring 33 条仍无新消息 READ。
 2. **arm64 真机运行**：环境仅 x86_64 系统镜像；已完成 ELF64 AArch64/符号/NEEDED 静态验证，未真机。
 3. **TalkBack 实际音频朗读**：已验证启用/绑定/焦点框/语义；无音频监听，未声称听见朗读。
 4. **真机性能基准**：目前仅 5554 软件 GPU 模拟器基线（冷启 2.15–2.53s、PSS 61.5MB、gfxinfo 含 uiautomator 开销），不是真机评估。

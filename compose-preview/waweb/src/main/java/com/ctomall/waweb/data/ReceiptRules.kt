@@ -16,3 +16,14 @@ internal fun receiptStatusFor(receiptType: String): MessageStatus? =
         "READ" -> MessageStatus.Read
         else -> null
     }
+
+/**
+ * Receipts carry the server message id; locally sent bubbles are stored with
+ * their local client id. The persisted server→local map (v1.1.3) is consulted
+ * first; messages sent from another linked device already use the server id
+ * and therefore resolve to themselves.
+ */
+internal fun resolveReceiptLocalId(
+    serverOrRemoteId: String,
+    pendingServerToLocal: Map<String, String>,
+): String = pendingServerToLocal[serverOrRemoteId] ?: serverOrRemoteId

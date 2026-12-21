@@ -53,3 +53,9 @@
 
 - arm64 真机、TalkBack 实际音频朗读、真机性能基准；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
 - 历史遗留：v1.0.1 test 0925 在修复前已错过映射，无法追溯升级为 read（保留 delivered；之后新发送消息映射已持久化）。
+
+## Round14 回归测试补充（行为等同 v1.1.3，未重发）
+
+- 抽出纯函数 `resolveReceiptLocalId(serverOrRemoteId, pendingServerToLocal)`（`pendingServerToLocal[id] ?: id`），`onReceipt` 使用它；新增 ReceiptRulesTest 第 4 项：持久化加载的 `3EB09C216E6C680E1D9998 → local-233a2941-…` 正确解析；服务器 id 消息（3AFA8BC5…）解析为自身；未知/修复前 id 原样回退不崩溃。
+- `:waweb:testDebugUnitTest` **9/9** 通过（ReceiptRulesTest 4 + WebClientStoreTest 5）；`:waweb:compileReleaseKotlin` exit 0。此为行为等价抽取/测试，未重发新版本。
+- 5554 复查：新消息仍 delivered，ring 33 条（新增 11:13:09 对方 DELIVERED），仍无该消息的 READ；`测试` read 保持。
