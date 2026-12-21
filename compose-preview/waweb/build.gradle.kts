@@ -28,8 +28,8 @@ android {
         applicationId = if (proto) "com.ctomall.waweb" else "com.ctomall.ai"
         minSdk = 26
         targetSdk = 35
-        versionCode = if (proto) 1 else 81
-        versionName = if (proto) "0.1.0-webproto" else "1.14.0-compose"
+        versionCode = if (proto) 1 else 82
+        versionName = if (proto) "0.1.0-webproto" else "1.14.1-compose"
         buildConfigField("boolean", "PROTO_BUILD", proto.toString())
     }
 

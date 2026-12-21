@@ -1,9 +1,9 @@
 {
-    "versionCode":  81,
-    "versionName":  "1.14.0-compose",
+    "versionCode":  82,
+    "versionName":  "1.14.1-compose",
     "size":  69522042,
-    "sha256":  "281050fdb862f5694338ef2dbf1df967148b0c8f6ca9d16b2c07721483db1169",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.14.0-compose/CtomallAI-v1.14.0-compose.apk",
-    "notes":  "# Ctomall AI v1.14.0-compose · 附件发送：文件/文档\n- 附件面板“文件”→系统 GetContent(\"*/*\")→copyPickedFileToCache（pdf/docx/xlsx/zip/txt 等）→Store.sendMedia 按 MIME 归类 DOCUMENT（占位 📄 文件）→Wupp sendMediaMessage；图片发送共用管线；相机/语音/位置/联系人仍不可用。\n- 新单测 outgoingDocumentUsesDocumentKindAndFilePlaceholder；总 39/39；aapt2 code81；保留 v1.13.1 群成员姓名、v1.13.0 Tab 内容切换、v1.12.x 发图/语音、v1.11.x 底部导航/群资料等；不新增 ui-motion。\n- 限制：文档无大小/缩略图/打开按钮；无 caption/预览；5554 仍未重配停 fresh QR → 文件选择/真实 sendMediaMessage/应用内 OTA 及此前真实协议/媒体/动画/UI 运行时均待重配后补测；本轮仅 adb install -r 验证版本；其余未验/环境项如实保留。\n- 版本 1.14.0-compose · code81；69,522,042 bytes；SHA-256 281050fdb862f5694338ef2dbf1df967148b0c8f6ca9d16b2c07721483db1169。",
-    "publishedAt":  "2026-12-21T06:45:10.188Z"
+    "sha256":  "bf93797184f27e67c04607c154aa53cec1f896494a1f88b933a674b35d91be57",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.14.1-compose/CtomallAI-v1.14.1-compose.apk",
+    "notes":  "# Ctomall AI v1.14.1-compose · 附件草稿 caption + 自己回显去重\n- 附件发送时当前输入框草稿作为 caption 随图片/文件发送并清空草稿；Wupp onMessage 对原生自己消息回显按 pendingServerToLocal 去重（SKIP_MESSAGE own_echo），避免重复气泡，回执仍更新本地气泡。\n- 新单测 outgoingImageCarriesDraftCaptionToBridge；总 40/40；aapt2 code82；保留 v1.14.0 文件附件等；不新增 ui-motion。\n- 限制：附件不支持回复引用；无 caption 独立弹窗；own_echo 去重依赖乐观本地消息存在；5554 仍未重配停 fresh QR → caption/去重、应用内 OTA 及此前真实协议/媒体/动画/UI 运行时均待重配后补测；本轮仅 adb install -r 验证版本；其余未验/环境项如实保留。\n- 版本 1.14.1-compose · code82；69,522,042 bytes；SHA-256 bf93797184f27e67c04607c154aa53cec1f896494a1f88b933a674b35d91be57。",
+    "publishedAt":  "2026-12-21T06:47:05.114Z"
 }

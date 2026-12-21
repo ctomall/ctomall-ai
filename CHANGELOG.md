@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.14.1-compose · 2026-12-21 · 附件草稿 caption + 自己回显去重
+
+### Fixed / Added
+- ChatScreen.onSendImage 改为 (path,mime,caption)；图片/文档选择器复制成功后取 draft.trim() 作为 caption→Store.sendMedia，非空清空草稿；WebApp 两处传入 caption。
+- Wupp onMessage：pendingServerToLocal[id] 命中已有乐观本地消息时记录 seenIds/senderByMessage、ring SKIP_MESSAGE own_echo 并跳过，避免原生自己消息回显追加重复气泡；回执仍映射更新本地气泡。
+- 测试 outgoingImageCarriesDraftCaptionToBridge（+mediaSendCaptions 记录）；总 **40/40**；`versionCode 82 / 1.14.1-compose`；APK 69,522,042 bytes / SHA-256 `bf93797184f27e67c04607c154aa53cec1f896494a1f88b933a674b35d91be57`；不新增 ui-motion。
+
+### Verification
+- release 构建成功、单测 40/40、aapt2 code82 确认；5554 未重配停 fresh QR → caption 发送/own_echo 去重未实测；adb install -r 验证版本/QR/FGS；应用内 OTA 未测。
+
 ## v1.14.0-compose · 2026-12-21 · 附件发送：文件/文档
 
 ### Added

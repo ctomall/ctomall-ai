@@ -384,6 +384,19 @@ class WebClientStoreTest {
     }
 
     @Test
+    fun outgoingImageCarriesDraftCaptionToBridge() = runTest {
+        val harness = StoreHarness(this)
+        harness.emit(BridgeEvent.ChatsReplaced(listOf(chat())))
+        harness.store.sendMedia("maya", "/tmp/photo.jpg", "image/jpeg", "hello caption")
+        val optimistic = harness.lastMessage()
+        assertEquals("hello caption", optimistic.text)
+        assertEquals("IMAGE", optimistic.msgType)
+        assertEquals("DOWNLOADED", optimistic.mediaState)
+        harness.runCurrent()
+        assertEquals(listOf("hello caption"), harness.bridge.mediaSendCaptions)
+    }
+
+    @Test
     fun outgoingDocumentUsesDocumentKindAndFilePlaceholder() = runTest {
         val harness = StoreHarness(this)
         harness.emit(BridgeEvent.ChatsReplaced(listOf(chat())))
@@ -454,6 +467,7 @@ class WebClientStoreTest {
         var groupSummaryResult: GroupSummary? = null
         var participantNamesResult: Map<String, String> = emptyMap()
         val mediaSendCalls = mutableListOf<Triple<String, String, String>>()
+        val mediaSendCaptions = mutableListOf<String>()
 
         override suspend fun sendText(
             chatId: String,
@@ -509,6 +523,7 @@ class WebClientStoreTest {
             clientId: String,
         ): BridgeSendAck {
             mediaSendCalls += Triple(chatId, filePath, mimeType)
+            mediaSendCaptions += caption
             return ack.copy(accepted = ack.accepted, remoteId = clientId)
         }
         override suspend fun resolveParticipantNames(jids: List<String>): Map<String, String> =

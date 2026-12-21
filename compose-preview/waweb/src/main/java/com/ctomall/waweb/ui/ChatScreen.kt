@@ -135,7 +135,7 @@ fun ChatScreen(
     onEditMessage: (String, String) -> Unit = { _, _ -> },
     onReactMessage: (String, String) -> Unit = { _, _ -> },
     onDownloadMedia: (String) -> Unit = {},
-    onSendImage: (String, String) -> Unit = { _, _ -> },
+    onSendImage: (String, String, String) -> Unit = { _, _, _ -> },
     groupSummary: GroupSummary? = null,
     groupSummaryLoading: Boolean = false,
     groupSummaryError: String? = null,
@@ -162,13 +162,21 @@ fun ChatScreen(
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             val picked = copyPickedFileToCache(context, uri, isImage = true)
-            if (picked != null) onSendImage(picked.first, picked.second) else onNotify("读取所选图片失败")
+            if (picked != null) {
+                val caption = draft.trim()
+                onSendImage(picked.first, picked.second, caption)
+                if (caption.isNotEmpty()) draft = ""
+            } else onNotify("读取所选图片失败")
         }
     }
     val documentPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             val picked = copyPickedFileToCache(context, uri, isImage = false)
-            if (picked != null) onSendImage(picked.first, picked.second) else onNotify("读取所选文件失败")
+            if (picked != null) {
+                val caption = draft.trim()
+                onSendImage(picked.first, picked.second, caption)
+                if (caption.isNotEmpty()) draft = ""
+            } else onNotify("读取所选文件失败")
         }
     }
     fun stopVoice() {

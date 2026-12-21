@@ -2,17 +2,17 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.14.0-compose**：**附件（文件/文档）发送**——附件面板“文件”→系统 `GetContent("*/*")`→`copyPickedFileToCache` 复制 cache→`Store.sendMedia`（非图片/视频/音频按 DOCUMENT，占位 `📄 文件`）→Wupp `sendMediaMessage`；保留 v1.13.1 群成员名称、v1.13.0 Tab 内容切换、v1.12.x 发图/语音播放、v1.11.x 底部导航/群资料与全部既有能力。
+> Android 原生聊天客户端 **v1.14.1-compose**：出站附件补强——发送图片/文件时把输入框草稿作为 **caption** 随附件发送并清空；Wupp `onMessage` 对原生自己消息回显（`pendingServerToLocal` 命中已有乐观气泡）去重，避免重复消息。保留 v1.14.0 文件附件、v1.13.1 群成员名称、v1.13.0 Tab 内容切换、v1.12.x 发图/语音、v1.11.x 底部导航/群资料等全部既有能力。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.14.0-compose · 附件发送：文件/文档）
+## Android APK（v1.14.1-compose · 附件 caption + 自己回显去重）
 
-**下载**：[CtomallAI-v1.14.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.14.0-compose/CtomallAI-v1.14.0-compose.apk)（本地副本在 `release/CtomallAI-v1.14.0-compose.apk`；GitHub Release `v1.14.0-compose`，latest）
-**上一版**：[v1.13.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.13.1-compose) · [CtomallAI-v1.13.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.13.1-compose/CtomallAI-v1.13.1-compose.apk)
+**下载**：[CtomallAI-v1.14.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.14.1-compose/CtomallAI-v1.14.1-compose.apk)（本地副本在 `release/CtomallAI-v1.14.1-compose.apk`；GitHub Release `v1.14.1-compose`，latest）
+**上一版**：[v1.14.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.14.0-compose) · [CtomallAI-v1.14.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.14.0-compose/CtomallAI-v1.14.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.14.0-compose (81)` · Android 8.0+ · 69,522,042 bytes · SHA-256 `281050fdb862f5694338ef2dbf1df967148b0c8f6ca9d16b2c07721483db1169` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.13.1/v1.13.0/v1.12.1/v1.12.0/v1.11.1/v1.11.0/v1.10.0/v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.14.1-compose (82)` · Android 8.0+ · 69,522,042 bytes · SHA-256 `bf93797184f27e67c04607c154aa53cec1f896494a1f88b933a674b35d91be57` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.14.0/v1.13.1/v1.13.0/v1.12.1/v1.12.0/v1.11.1/v1.11.0/v1.10.0/v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
 > **v1.7.0-compose**：①数据模型：`MessageReaction`、`WebMessage.isRevoked/reactions`、`MessageChanged.revoked/reactions`；cache 加密持久化 edited/isRevoked/reactions。②桥：`WhatsAppBridge.revokeMessage/editMessage/sendReaction`；Wupp 解析 serverId/senderJid/fromMe 调 `Whatsbridge.sendReaction/revokeMessage/editMessage`，本地回写+emit（echo 幂等）；消费原生 `MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION`（targetId 映射、chat 解析、摘要/持久化/emit）。③UI：长按菜单 `👍 表情反应/取消 👍`、仅自己 `撤回/编辑`、`删除（仅本地）`；编辑 AlertDialog；气泡显示 `此消息已撤回` 斜体与 reactions 聚合。单测 **27/27**（WebClientStoreTest 新增消息操作链路）。发布后 OTA/真实 QA 群操作/重启持久化结果见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)。限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 待用户真机；环境项如实保留。
 
@@ -38,7 +38,11 @@
 
 > **v1.14.0-compose（code81，最新）**：文件/文档发送——附件“文件”→GetContent("*/*")→copyPickedFileToCache（pdf/docx/xlsx/zip/txt等扩展名）→Store.sendMedia 按 MIME 归类 DOCUMENT + `📄 文件`→Wupp sendMediaMessage；新单测→39/39。运行时因 5554 未重配未实测；详见 [QA-WHATSAPP-V1140.md](docs/QA-WHATSAPP-V1140.md)。
 
-**v1.14.0-compose：附件发送（文件/文档）（最新）**
+> **v1.14.1-compose（code82，最新）**：附件草稿 caption 随图片/文件发送并清空；Wupp `onMessage` 自己的原生回显按 `pendingServerToLocal` 去重（ring `SKIP_MESSAGE own_echo`）；新单测→40/40；运行时因 5554 未重配未实测；详见 [QA-WHATSAPP-V1141.md](docs/QA-WHATSAPP-V1141.md)。
+
+**v1.14.1-compose：附件 caption + 自己回显去重（最新）**
+
+**v1.14.0-compose：附件发送（文件/文档）（上一版）**
 
 **v1.13.1-compose：群成员名称解析接桥（上一版）**
 

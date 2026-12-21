@@ -1436,6 +1436,15 @@ class WuppWhatsAppBridge(
         var notifyChatName = ""
         val message: WebMessage
         synchronized(lock) {
+            // Echo of a message we sent locally (text/image/document): the optimistic bubble
+            // already exists under localId, so do not add a second bubble with the server id.
+            val ownEchoLocal = pendingServerToLocal[id]
+            if (ownEchoLocal != null && messagesByChat[chatId]?.any { it.id == ownEchoLocal } == true) {
+                seenIds.add(id)
+                if (senderJid.isNotBlank()) senderByMessage[id] = senderJid
+                appendBridgeRing("SKIP_MESSAGE own_echo server=$id local=$ownEchoLocal")
+                return
+            }
             if (!seenIds.add(id)) {
                 Log.d(TAG, "skip message: already seen id=$id chat=$chatId")
                 appendBridgeRing("SKIP_MESSAGE already_seen id=$id chat=$chatId")
