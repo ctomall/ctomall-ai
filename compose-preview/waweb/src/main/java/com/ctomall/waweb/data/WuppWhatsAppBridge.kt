@@ -60,13 +60,18 @@ class WuppWhatsAppBridge(
         synchronized(lock) {
             if (started) return
             started = true
-            loadServerIdsLocked()
         }
-        BridgeKeepAliveService.start(context)
         emit(BridgeEvent.ConnectionChanged(ConnectionState.Starting))
-        ensureSessionMigration()
-        withContext(Dispatchers.IO) { ensureLegacyExportAndWait() }
-        loadSeedIfPresent()
+        // v1.3.2 cold-start optimization: Keystore decrypt + cache/server-id load +
+        // legacy checks + foreground-service start all happen off the main thread,
+        // so the first Compose frame is not blocked by disk/crypto work.
+        withContext(Dispatchers.IO) {
+            synchronized(lock) { loadServerIdsLocked() }
+            BridgeKeepAliveService.start(context)
+            ensureSessionMigration()
+            ensureLegacyExportAndWait()
+            loadSeedIfPresent()
+        }
         withContext(Dispatchers.IO) {
             try {
                 Whatsbridge.initClient(context.filesDir.absolutePath) { eventType, payload ->

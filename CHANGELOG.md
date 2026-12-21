@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.3.2-compose · 2026-12-21 · 冷启动优化维护版（IO 线程化加密加载/迁移/FGS）
+
+### Changed
+- `WuppWhatsAppBridge.start()`：将 `loadServerIdsLocked()`（Keystore 解密映射）、`BridgeKeepAliveService.start()`、`ensureSessionMigration()`、`ensureLegacyExportAndWait()`、`loadSeedIfPresent()`（Keystore 解密 cache+JSON+加密重写）整体移入 `withContext(Dispatchers.IO)`，仅先 `emit(Starting)`；行为/顺序/数据格式不变，避免阻塞首帧。
+- 背景：v1.3.1 实测性能对比冷启 4693–6424ms（v1.0.3 基线 2153–2529ms）、PSS 62,793KB、gfxinfo 25帧/23janky；主线程加密加载是嫌疑之一。
+- `versionCode 65 / 1.3.2-compose`；APK 69,440,126 bytes / SHA-256 `6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864`，同签名。
+
+### Verification
+- release 构建、单测 22/22、aapt2 code65 确认；v1.3.1→v1.3.2 真实 OTA 及相同方法性能复测（冷启/内存/gfxinfo）与最终状态结果发布后追加/记录于 QA-V132。
+
 ## v1.3.1-compose · 2026-12-21 · 加密迁移修复（server-id 映射回写加密）
 
 ### Fixed

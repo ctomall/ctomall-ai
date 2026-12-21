@@ -1,9 +1,9 @@
 {
-    "versionCode":  64,
-    "versionName":  "1.3.1-compose",
-    "size":  69440122,
-    "sha256":  "594cf06e3354d48d75a529c0fd6d7d27f4bc9b51dc04cafd133c39153325630d",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.3.1-compose/CtomallAI-v1.3.1-compose.apk",
-    "notes":  "# Ctomall AI v1.3.1-compose · 加密迁移修复维护版\n\n- 修复 v1.3.0 实测发现的映射迁移遗漏：ctomall_cache_v1.json 已自动加密（CTENC1:）且重启解密正常，但 ctomall_server_ids_v1.json 仍是旧明文。本版 loadServerIdsLocked 成功解析旧明文后立即 persistServerIdsLocked() 重写为 CTENC1: 密文；解密失败保持原文件不动。\n- 单测 22/22；release 构建、aapt2 code64 确认；保留 v1.3.0 通知锁屏隐私、v1.2.2 媒体占位/server-verdict 恢复、v1.2.1 FGS/通知、v1.2.0 READ-after-restart/cache-bust 及全部既有能力。\n- 仍未加密：旧 seed/wa_rust.db/wa_mobile.db/glass.db/bridge_events_ring.log（app-private、无备份）；媒体仅占位；用户真机 server-verdict 日志未取得；通知被拒/force-stop 恢复未验；arm64 真机、TalkBack 音频、真机性能环境限制；独立第三方客户端。\n- 版本 1.3.1-compose · code64；APK 69,440,122 bytes，SHA-256 594cf06e3354d48d75a529c0fd6d7d27f4bc9b51dc04cafd133c39153325630d。",
-    "publishedAt":  "2026-12-21T03:48:31.955Z"
+    "versionCode":  65,
+    "versionName":  "1.3.2-compose",
+    "size":  69440126,
+    "sha256":  "6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.3.2-compose/CtomallAI-v1.3.2-compose.apk",
+    "notes":  "# Ctomall AI v1.3.2-compose · 冷启动优化维护版\n\n- 将 WuppWhatsAppBridge.start() 中的 Keystore 解密（server-id 映射/cache）、旧数据迁移、FGS 启动、cache JSON/加密重写全部移入 Dispatchers.IO，仅先 emit Starting，避免阻塞首帧；行为/顺序/文件格式不变。\n- 背景：v1.3.1 实测两文件均 CTENC1 密文并重启解密成功（10 chats/55、mapping=1、CONNECTED、FGS），但性能对比冷启 4693–6424ms（v1.0.3 基线 2153–2529ms）、PSS 62,793KB、gfxinfo 25帧/23janky；主线程加密加载是嫌疑之一，本版尝试优化并复测。\n- 单测 22/22；release 构建、aapt2 code65 确认；保留加密缓存/映射、通知锁屏隐私、媒体占位、server-verdict 恢复、FGS/通知、cache-bust、READ-after-restart 与全部既有能力。\n- 版本 1.3.2-compose · code65；APK 69,440,126 bytes，SHA-256 6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864。",
+    "publishedAt":  "2026-12-21T03:54:17.992Z"
 }
