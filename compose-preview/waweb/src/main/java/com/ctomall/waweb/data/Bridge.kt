@@ -30,6 +30,8 @@ sealed interface BridgeEvent {
         val status: MessageStatus? = null,
         val text: String? = null,
         val edited: Boolean? = null,
+        val revoked: Boolean? = null,
+        val reactions: List<MessageReaction>? = null,
     ) : BridgeEvent
 
     data class MessageRemoved(
@@ -78,5 +80,9 @@ interface WhatsAppBridge {
     suspend fun setPinned(chatId: String, pinned: Boolean): Boolean
     suspend fun setMuted(chatId: String, muted: Boolean): Boolean
     suspend fun setArchived(chatId: String, archived: Boolean): Boolean
+    /** v1.7.0 message actions wired to the protocol bridge; state changes arrive via MessageChanged. */
+    suspend fun revokeMessage(chatId: String, messageId: String): Boolean
+    suspend fun editMessage(chatId: String, messageId: String, newText: String): Boolean
+    suspend fun sendReaction(chatId: String, messageId: String, emoji: String): Boolean
     suspend fun stop()
 }

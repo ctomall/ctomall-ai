@@ -233,6 +233,65 @@ class WebClientStoreTest {
     }
 
     @Test
+    fun messageActionsCallBridgeAndEventsUpdateEditedRevokedReactions() = runTest {
+        val harness = StoreHarness(this)
+        harness.emit(BridgeEvent.ChatsReplaced(listOf(chat(lastText = "hi", lastTimestamp = 2_000L))))
+        val own = WebMessage(
+            id = "local-own",
+            chatId = "maya",
+            fromMe = true,
+            text = "hi",
+            timestamp = 2_000L,
+            status = MessageStatus.Sent,
+        )
+        harness.emit(BridgeEvent.MessagesReplaced("maya", listOf(own)))
+
+        var editResult: Boolean? = null
+        harness.store.editMessage("maya", "local-own", "edited text") { editResult = it }
+        harness.runCurrent()
+        assertEquals(listOf(Triple("maya", "local-own", "edited text")), harness.bridge.editCalls)
+        assertTrue(editResult == true)
+        harness.emit(
+            BridgeEvent.MessageChanged("maya", "local-own", text = "edited text", edited = true),
+        )
+        assertEquals("edited text", harness.lastMessage().text)
+        assertTrue(harness.lastMessage().edited)
+        assertEquals("edited text", harness.store.state.value.chats.first().lastText)
+
+        var reactionResult: Boolean? = null
+        harness.store.reactToMessage("maya", "local-own", "👍") { reactionResult = it }
+        harness.runCurrent()
+        assertEquals(listOf(Triple("maya", "local-own", "👍")), harness.bridge.reactionCalls)
+        assertTrue(reactionResult == true)
+        harness.emit(
+            BridgeEvent.MessageChanged(
+                "maya",
+                "local-own",
+                reactions = listOf(MessageReaction("👍", "me", fromMe = true)),
+            ),
+        )
+        assertEquals("👍", harness.lastMessage().reactions.single().emoji)
+        assertTrue(harness.lastMessage().reactions.single().fromMe)
+
+        var revokeResult: Boolean? = null
+        harness.store.revokeMessage("maya", "local-own") { revokeResult = it }
+        harness.runCurrent()
+        assertEquals(listOf("maya" to "local-own"), harness.bridge.revokeCalls)
+        assertTrue(revokeResult == true)
+        harness.emit(
+            BridgeEvent.MessageChanged(
+                "maya",
+                "local-own",
+                text = "此消息已撤回",
+                revoked = true,
+            ),
+        )
+        assertTrue(harness.lastMessage().isRevoked)
+        assertEquals("此消息已撤回", harness.lastMessage().text)
+        assertEquals("此消息已撤回", harness.store.state.value.chats.first().lastText)
+    }
+
+    @Test
     fun qrAndConnectionEventsAreExposedToTheUiState() = runTest {
         val harness = StoreHarness(this)
         harness.emit(BridgeEvent.QrChanged("waweb-demo://test"))
@@ -278,6 +337,9 @@ class WebClientStoreTest {
         val pinnedCalls = mutableListOf<Pair<String, Boolean>>()
         val mutedCalls = mutableListOf<Pair<String, Boolean>>()
         val archivedCalls = mutableListOf<Pair<String, Boolean>>()
+        val editCalls = mutableListOf<Triple<String, String, String>>()
+        val revokeCalls = mutableListOf<Pair<String, String>>()
+        val reactionCalls = mutableListOf<Triple<String, String, String>>()
 
         override suspend fun sendText(
             chatId: String,
@@ -304,6 +366,18 @@ class WebClientStoreTest {
         }
         override suspend fun setArchived(chatId: String, archived: Boolean): Boolean {
             archivedCalls += chatId to archived
+            return true
+        }
+        override suspend fun revokeMessage(chatId: String, messageId: String): Boolean {
+            revokeCalls += chatId to messageId
+            return true
+        }
+        override suspend fun editMessage(chatId: String, messageId: String, newText: String): Boolean {
+            editCalls += Triple(chatId, messageId, newText)
+            return true
+        }
+        override suspend fun sendReaction(chatId: String, messageId: String, emoji: String): Boolean {
+            reactionCalls += Triple(chatId, messageId, emoji)
             return true
         }
         override suspend fun stop() = Unit

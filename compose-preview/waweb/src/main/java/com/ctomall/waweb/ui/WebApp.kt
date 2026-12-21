@@ -266,6 +266,27 @@ private fun HomeSurface(
                             store.deleteMessage(activeChat.id, messageId)
                             onNotify(deletionNotice)
                         },
+                        onRevokeMessage = { messageId ->
+                            store.revokeMessage(activeChat.id, messageId) { ok ->
+                                onNotify(if (ok) "已请求撤回消息" else "撤回失败：未连接到协议桥")
+                            }
+                        },
+                        onEditMessage = { messageId, newText ->
+                            store.editMessage(activeChat.id, messageId, newText) { ok ->
+                                onNotify(if (ok) "已保存消息编辑" else "编辑失败：未连接到协议桥")
+                            }
+                        },
+                        onReactMessage = { messageId, emoji ->
+                            store.reactToMessage(activeChat.id, messageId, emoji) { ok ->
+                                onNotify(
+                                    when {
+                                        !ok -> "表情发送失败：未连接到协议桥"
+                                        emoji.isBlank() -> "已取消 👍"
+                                        else -> "已添加 👍"
+                                    },
+                                )
+                            }
+                        },
                         onTogglePinned = { next ->
                             store.setPinned(activeChat.id, next) { ok ->
                                 onNotify(
@@ -324,6 +345,27 @@ private fun HomeSurface(
                     onDeleteMessage = { messageId ->
                         store.deleteMessage(activeChat.id, messageId)
                         onNotify(deletionNotice)
+                    },
+                    onRevokeMessage = { messageId ->
+                        store.revokeMessage(activeChat.id, messageId) { ok ->
+                            onNotify(if (ok) "已请求撤回消息" else "撤回失败：未连接到协议桥")
+                        }
+                    },
+                    onEditMessage = { messageId, newText ->
+                        store.editMessage(activeChat.id, messageId, newText) { ok ->
+                            onNotify(if (ok) "已保存消息编辑" else "编辑失败：未连接到协议桥")
+                        }
+                    },
+                    onReactMessage = { messageId, emoji ->
+                        store.reactToMessage(activeChat.id, messageId, emoji) { ok ->
+                            onNotify(
+                                when {
+                                    !ok -> "表情发送失败：未连接到协议桥"
+                                    emoji.isBlank() -> "已取消 👍"
+                                    else -> "已添加 👍"
+                                },
+                            )
+                        }
                     },
                     onTogglePinned = { next ->
                         store.setPinned(activeChat.id, next) { ok ->

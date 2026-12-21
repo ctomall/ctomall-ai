@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.6.1-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.7.0-compose，2026-12-21）
 
-> 当前 latest：**v1.6.1-compose (code 69)**：前端↔协议桥第 1 阶段——会话操作（置顶/免打扰/归档）接入真实桥 + UI chips + 事件回写 + 重启持久化修复；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V160.md](QA-WHATSAPP-V160.md)、[QA-WHATSAPP-V161.md](QA-WHATSAPP-V161.md)。
+> 当前 latest：**v1.7.0-compose (code 70)**：前端↔协议桥第 2 阶段——消息操作（👍反应/撤回/编辑/删除仅本地）接桥 + 原生 MESSAGE_EDIT/REVOKE/REACTION 消费 + 加密持久化；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V170.md](QA-WHATSAPP-V170.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,13 +14,13 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.6.1-compose (code 69)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.6.1-compose.apk` · **69,456,506 bytes** · SHA-256 `4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff`
-- GitHub Release：`v1.6.1-compose`（非 pre-release，latest）；`update.json` = versionCode 69 / versionName 1.6.1-compose / size 69456506 / SHA `4d4f0e96…efff`。
-- 改动：会话操作（置顶/免打扰/归档）chips→Store→WhatsAppBridge→Wupp pinChat/muteChat/archiveChat + 本地幂等回写/ChatsReplaced（原生 CHAT_META_UPDATE 兼容）；v1.6.1 修复 persist/load 丢失 isPinned/isMuted/isArchived/isFavorite/unreadCount；单测 26/26。
-- 已验证：v1.6.0 OTA 与 chips 即时回写、PIN/MUTE 原生事件；**v1.6.1 真实 OTA 通过**（首次发现、code69）；置顶/免打扰/归档→重启持久化（取消态保持、Archived 1 archived）→恢复初始（原生 ARCHIVE/MUTE 事件）→最终重启确认初始；cache 10 chats/57、mapping=1、CONNECTED、FGS、密文保持；单测 26/26。
+- **v1.7.0-compose (code 70)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.7.0-compose.apk` · **69,472,890 bytes** · SHA-256 `0f42e9e0fa2feeb5278f5ea1e53481dc54fbf32f6d374d75ccf5ec7538d717ac`
+- GitHub Release：`v1.7.0-compose`（非 pre-release，latest）；`update.json` = versionCode 70 / versionName 1.7.0-compose / size 69472890 / SHA `0f42e9e0…17ac`。
+- 改动：消息操作+原生事件：MessageReaction/isRevoked/reactions 模型与加密持久化；WhatsAppBridge.revokeMessage/editMessage/sendReaction→Wupp native；消费 MESSAGE_EDIT/REVOKE/REACTION；ChatScreen 长按菜单 👍/撤回/编辑（弹窗）/删除仅本地；气泡已撤回占位+reaction 聚合；deleteLocal 持久化；单测 27/27。
+- 已验证：release 构建、单测 27/27、aapt2 code70。v1.7.0 发布后 OTA/QA 群真实操作/重启持久化结果追加。
 - 长期任务：前端↔协议桥逐步打通（v1.6.0→v1.9.0），后续 v1.7.0 消息操作/原生事件、v1.8.0 媒体真实下载/发送、v1.9.0 联系人/新聊天/群资料。
-- 剩余未验/限制：服务端多设备同步未独立核实（本机原生 PIN/MUTE/ARCHIVE 事件已见）；QR terminal 重置需用户真机复测；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
+- 剩余未验/限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 重置需用户真机复测；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

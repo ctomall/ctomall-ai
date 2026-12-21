@@ -164,6 +164,19 @@ class WebClientStore(
         applyChatFlag(onResult) { bridge.setArchived(chatId, archived) }
     }
 
+    /** v1.7.0 message actions: call the bridge; UI changes arrive via MessageChanged events. */
+    fun revokeMessage(chatId: String, messageId: String, onResult: (Boolean) -> Unit = {}) {
+        applyChatFlag(onResult) { bridge.revokeMessage(chatId, messageId) }
+    }
+
+    fun editMessage(chatId: String, messageId: String, newText: String, onResult: (Boolean) -> Unit = {}) {
+        applyChatFlag(onResult) { bridge.editMessage(chatId, messageId, newText) }
+    }
+
+    fun reactToMessage(chatId: String, messageId: String, emoji: String, onResult: (Boolean) -> Unit = {}) {
+        applyChatFlag(onResult) { bridge.sendReaction(chatId, messageId, emoji) }
+    }
+
     private fun applyChatFlag(onResult: (Boolean) -> Unit, action: suspend () -> Boolean) {
         scope.launch {
             val ok = runCatching { action() }.getOrDefault(false)
@@ -255,6 +268,8 @@ class WebClientStore(
                         ?: previous.status,
                     text = event.text ?: previous.text,
                     edited = event.edited ?: previous.edited,
+                    isRevoked = event.revoked ?: previous.isRevoked,
+                    reactions = event.reactions ?: previous.reactions,
                 )
                 val updatedMessages = messages.toMutableList().also { it[index] = changed }
                 val isLast = updatedMessages.lastOrNull()?.id == changed.id

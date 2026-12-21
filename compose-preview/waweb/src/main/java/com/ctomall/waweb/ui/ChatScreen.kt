@@ -52,12 +52,15 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,6 +82,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -100,6 +104,9 @@ fun ChatScreen(
     onBack: () -> Unit,
     onSend: (String, String?) -> Unit,
     onDeleteMessage: (String) -> Unit,
+    onRevokeMessage: (String) -> Unit = {},
+    onEditMessage: (String, String) -> Unit = { _, _ -> },
+    onReactMessage: (String, String) -> Unit = { _, _ -> },
     onTogglePinned: (Boolean) -> Unit = {},
     onToggleMuted: (Boolean) -> Unit = {},
     onToggleArchived: (Boolean) -> Unit = {},
@@ -110,6 +117,8 @@ fun ChatScreen(
     var draft by remember(chat.id) { mutableStateOf("") }
     var replyToId by remember(chat.id) { mutableStateOf<String?>(null) }
     var actionMessageId by remember(chat.id) { mutableStateOf<String?>(null) }
+    var editMessageId by remember(chat.id) { mutableStateOf<String?>(null) }
+    var editDraft by remember(chat.id) { mutableStateOf("") }
     var showAttachments by remember(chat.id) { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val rows = remember(messages, chat.isGroup) { buildThreadRows(messages, chat.isGroup) }
@@ -182,6 +191,19 @@ fun ChatScreen(
                                 actionMessageId = null
                                 onDeleteMessage(row.message.id)
                             },
+                            onRevoke = {
+                                actionMessageId = null
+                                onRevokeMessage(row.message.id)
+                            },
+                            onEdit = {
+                                actionMessageId = null
+                                editDraft = row.message.text
+                                editMessageId = row.message.id
+                            },
+                            onReact = { emoji ->
+                                actionMessageId = null
+                                onReactMessage(row.message.id, emoji)
+                            },
                             onNotify = onNotify,
                         )
                     }
@@ -219,6 +241,35 @@ fun ChatScreen(
             onDismiss = { showAttachments = false },
             onPick = { showAttachments = false },
             onNotify = onNotify,
+        )
+    }
+
+    val editingMessage = editMessageId?.let { id -> messagesById[id] }
+    if (editingMessage != null) {
+        AlertDialog(
+            onDismissRequest = { editMessageId = null },
+            title = { Text("编辑消息") },
+            text = {
+                OutlinedTextField(
+                    value = editDraft,
+                    onValueChange = { editDraft = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    maxLines = 5,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val text = editDraft.trim()
+                    if (text.isNotEmpty()) {
+                        val id = editingMessage.id
+                        editMessageId = null
+                        onEditMessage(id, text)
+                    }
+                }) { Text("保存") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editMessageId = null }) { Text("取消") }
+            },
         )
     }
 }
@@ -424,6 +475,9 @@ private fun ThreadMessageRow(
     onCloseActions: () -> Unit,
     onReply: () -> Unit,
     onDelete: () -> Unit,
+    onRevoke: () -> Unit,
+    onEdit: () -> Unit,
+    onReact: (String) -> Unit,
     onNotify: (String) -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
@@ -479,10 +533,27 @@ private fun ThreadMessageRow(
                         onNotify(copiedLabel)
                     },
                 )
+                if (!message.isRevoked) {
+                    val mineThumb = message.reactions.any { it.fromMe && it.emoji == "👍" }
+                    DropdownMenuItem(
+                        text = { Text(if (mineThumb) "取消 👍" else "👍 表情反应") },
+                        onClick = { onReact(if (mineThumb) "" else "👍") },
+                    )
+                }
+                if (message.fromMe && !message.isRevoked) {
+                    DropdownMenuItem(
+                        text = { Text("撤回") },
+                        onClick = onRevoke,
+                    )
+                    DropdownMenuItem(
+                        text = { Text("编辑") },
+                        onClick = onEdit,
+                    )
+                }
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = stringResource(R.string.delete),
+                            text = "删除（仅本地）",
                             color = LocalWaPalette.current.danger,
                         )
                     },
@@ -533,11 +604,33 @@ private fun MessageBubble(
                 modifier = Modifier.padding(bottom = 5.dp),
             )
         }
-        Text(
-            text = message.text,
-            style = WaType.bubble,
-            color = palette.bubbleText,
-        )
+        if (message.isRevoked) {
+            Text(
+                text = "此消息已撤回",
+                style = WaType.bubble.copy(fontStyle = FontStyle.Italic),
+                color = palette.bubbleMeta,
+            )
+        } else {
+            Text(
+                text = message.text,
+                style = WaType.bubble,
+                color = palette.bubbleText,
+            )
+        }
+        if (message.reactions.isNotEmpty()) {
+            val summary = message.reactions
+                .groupingBy { it.emoji }
+                .eachCount()
+                .entries
+                .joinToString("  ") { (emoji, count) -> if (count > 1) "$emoji $count" else emoji }
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = summary,
+                color = palette.bubbleText,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+            )
+        }
         Row(
             modifier = Modifier
                 .align(Alignment.End)

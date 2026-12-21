@@ -157,6 +157,49 @@ class DemoWhatsAppBridge(
     override suspend fun setArchived(chatId: String, archived: Boolean): Boolean =
         updateDemoChat(chatId) { it.copy(isArchived = archived) }
 
+    override suspend fun revokeMessage(chatId: String, messageId: String): Boolean {
+        if (!linked) return false
+        _events.emit(
+            BridgeEvent.MessageChanged(
+                chatId = chatId,
+                messageId = messageId,
+                text = REVOKED_TEXT,
+                revoked = true,
+            ),
+        )
+        return true
+    }
+
+    override suspend fun editMessage(chatId: String, messageId: String, newText: String): Boolean {
+        if (!linked || newText.isBlank()) return false
+        _events.emit(
+            BridgeEvent.MessageChanged(
+                chatId = chatId,
+                messageId = messageId,
+                text = newText.trim(),
+                edited = true,
+            ),
+        )
+        return true
+    }
+
+    override suspend fun sendReaction(chatId: String, messageId: String, emoji: String): Boolean {
+        if (!linked) return false
+        val reactions = if (emoji.isBlank()) {
+            emptyList()
+        } else {
+            listOf(MessageReaction(emoji, senderKey = "me", fromMe = true))
+        }
+        _events.emit(
+            BridgeEvent.MessageChanged(
+                chatId = chatId,
+                messageId = messageId,
+                reactions = reactions,
+            ),
+        )
+        return true
+    }
+
     /**
      * Demo-only control: show a typing indicator, then add a local incoming
      * message. Real adapters never call this helper.
@@ -200,5 +243,6 @@ class DemoWhatsAppBridge(
 
     private companion object {
         const val QR_DELAY_MS = 380L
+        const val REVOKED_TEXT = "此消息已撤回"
     }
 }

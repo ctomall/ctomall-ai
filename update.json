@@ -1,9 +1,9 @@
 {
-    "versionCode":  69,
-    "versionName":  "1.6.1-compose",
-    "size":  69456506,
-    "sha256":  "4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.6.1-compose/CtomallAI-v1.6.1-compose.apk",
-    "notes":  "# Ctomall AI v1.6.1-compose · 会话操作持久化修复\n\n- 修复 v1.6.0 实测发现的问题：置顶/免打扰/归档 chips 即时回写正常，但 force-stop 重启后复位。原因 persistLocked 未写 isPinned/isMuted/isArchived/isFavorite/unreadCount，loadSeedIfPresent 未恢复。\n- 修复：persist 增写 5 字段（仍整体 CTENC1 AES-GCM 加密），loadSeedIfPresent 恢复（旧 cache 缺省 false/0）。\n- 保留 v1.6.0 会话操作全链路（chips→Store→WhatsAppBridge.setPinned/setMuted/setArchived→Wupp pinChat/muteChat/archiveChat + 本地幂等/CHAT_META_UPDATE 回写/ChatsReplaced/失败 Snackbar），以及 v1.5.0 通知深链与更新闭环、v1.4.0 二维码重置/自动更新等全部能力。\n- 单测 26/26；release 构建、aapt2 code69 确认；v1.6.0→v1.6.1 OTA 与重启持久化/恢复实测发布后追加。\n- 限制：服务端多设备同步未独立核实（PIN/MUTE 原生事件已见，ARCHIVE 日志未见）；QR terminal 重置待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体仅占位/arm64 等环境项如实保留；独立第三方客户端。\n- 版本 1.6.1-compose · code69；APK 69,456,506 bytes；SHA-256 4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff。",
-    "publishedAt":  "2026-12-21T05:08:33.720Z"
+    "versionCode":  70,
+    "versionName":  "1.7.0-compose",
+    "size":  69472890,
+    "sha256":  "0f42e9e0fa2feeb5278f5ea1e53481dc54fbf32f6d374d75ccf5ec7538d717ac",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.7.0-compose/CtomallAI-v1.7.0-compose.apk",
+    "notes":  "# Ctomall AI v1.7.0-compose · 前端↔协议桥第 2 阶段：消息操作 + 原生事件\n\n- 消息操作接桥：长按消息菜单新增 👍 表情反应/取消 👍、仅自己且未撤回的 撤回/编辑（编辑弹窗）、删除（仅本地）；Store→WhatsAppBridge.revokeMessage/editMessage/sendReaction→Wupp 调 Whatsbridge.revokeMessage/editMessage/sendReaction（IO，serverId 反向映射/senderJid/fromMe 解析），成功后本地回写+加密持久化+emit MessageChanged（echo 幂等）。\n- 原生事件：消费 MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION（targetMessageId 经 pendingServerToLocal 映射；更新 text/edited/isRevoked/reactions；缺失写 ring）；WebMessage 增 isRevoked/reactions，cache 加密持久化补齐；气泡显示“此消息已撤回”斜体与 reaction 聚合；deleteLocal 现在持久化（仍仅本地删除）。\n- 单测 27/27（新增消息操作链路测试）；release 构建、aapt2 code70 确认；保留 v1.6.x 会话操作/持久化、v1.5.0 深链+更新闭环、v1.4.0 二维码重置/自动检查、加密缓存/映射、FGS/通知与全部既有能力。\n- 本版为长期任务“前端↔协议桥逐步打通 v1.6.0→v1.9.0”第 2 阶段；下一步 v1.8.0 媒体真实下载/发送、v1.9.0 联系人/新聊天/群资料。\n- 限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 重置待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留；独立第三方客户端。\n- 版本 1.7.0-compose · code70；APK 69,472,890 bytes；SHA-256 0f42e9e0fa2feeb5278f5ea1e53481dc54fbf32f6d374d75ccf5ec7538d717ac。",
+    "publishedAt":  "2026-12-21T05:18:35.816Z"
 }

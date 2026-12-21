@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.6.1-compose**（前端↔协议桥第 1 阶段修复）：会话操作——**置顶 / 免打扰 / 归档** 前端 chip → Store → `WhatsAppBridge` → Wupp `pinChat/muteChat/archiveChat` 真实桥 + 本地/`CHAT_META_UPDATE` 幂等回写 + **加密持久化 flags（v1.6.1 修复重启丢失）**；保留通知直达会话/更新横幅+面板、不出二维码修复/自动检查更新、加密缓存/映射与全部既有能力。
+> Android 原生聊天客户端 **v1.7.0-compose**（前端↔协议桥第 2 阶段）：**消息操作接桥 + 原生事件**——长按菜单支持 **👍 表情反应/取消、撤回、编辑（弹窗）、删除（仅本地）**；Wupp 调用 `sendReaction/revokeMessage/editMessage`，消费 `MESSAGE_REACTION/MESSAGE_REVOKE/MESSAGE_EDIT` 并加密持久化 edited/isRevoked/reactions；保留 v1.6.x 会话操作（置顶/免打扰/归档）、通知深链/更新闭环、加密缓存/映射与全部既有能力。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.6.1-compose · 前端↔协议桥：会话操作 + 持久化修复）
+## Android APK（v1.7.0-compose · 前端↔协议桥：消息操作 + 原生事件）
 
-**下载**：[CtomallAI-v1.6.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.6.1-compose/CtomallAI-v1.6.1-compose.apk)（本地副本在 `release/CtomallAI-v1.6.1-compose.apk`；GitHub Release `v1.6.1-compose`，latest）
-**上一版**：[v1.6.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.6.0-compose) · [CtomallAI-v1.6.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.6.0-compose/CtomallAI-v1.6.0-compose.apk)
+**下载**：[CtomallAI-v1.7.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.7.0-compose/CtomallAI-v1.7.0-compose.apk)（本地副本在 `release/CtomallAI-v1.7.0-compose.apk`；GitHub Release `v1.7.0-compose`，latest）
+**上一版**：[v1.6.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.6.1-compose) · [CtomallAI-v1.6.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.6.1-compose/CtomallAI-v1.6.1-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.6.1-compose (69)` · Android 8.0+ · 69,456,506 bytes · SHA-256 `4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.7.0-compose (70)` · Android 8.0+ · 69,472,890 bytes · SHA-256 `0f42e9e0fa2feeb5278f5ea1e53481dc54fbf32f6d374d75ccf5ec7538d717ac` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.6.1-compose**：会话操作（置顶/免打扰/归档）chips→Store→`WhatsAppBridge.setPinned/setMuted/setArchived`→Wupp `pinChat/muteChat/archiveChat`（IO）+ 本地幂等回写/`ChatsReplaced`（原生 `CHAT_META_UPDATE` 兼容）+ 成功/失败 Snackbar（v1.6.0）；**v1.6.1 修复实测发现的重启丢失**：`persistLocked` 增写与 `loadSeedIfPresent` 恢复 `isPinned/isMuted/isArchived/isFavorite/unreadCount`（`CTENC1:` 加密内）。**实测**：v1.5.0→v1.6.0→v1.6.1 真实 OTA 均首次发现；QA 群 chips 即时翻转（取消置顶/免打扰/归档+原生 PIN/MUTE 事件）；重启后保持取消态、列表 `Archived / 1 archived`；取消归档/免打扰/置顶恢复初始（原生 ARCHIVE/MUTE 事件）；最终重启回到初始、cache10 chats/57、mapping=1、CONNECTED、FGS、密文保持。单测 **26/26**。详见 [QA-WHATSAPP-V161.md](docs/QA-WHATSAPP-V161.md)。限制：服务端多设备同步未独立核实；QR terminal 重置待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留。
+> **v1.7.0-compose**：①数据模型：`MessageReaction`、`WebMessage.isRevoked/reactions`、`MessageChanged.revoked/reactions`；cache 加密持久化 edited/isRevoked/reactions。②桥：`WhatsAppBridge.revokeMessage/editMessage/sendReaction`；Wupp 解析 serverId/senderJid/fromMe 调 `Whatsbridge.sendReaction/revokeMessage/editMessage`，本地回写+emit（echo 幂等）；消费原生 `MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION`（targetId 映射、chat 解析、摘要/持久化/emit）。③UI：长按菜单 `👍 表情反应/取消 👍`、仅自己 `撤回/编辑`、`删除（仅本地）`；编辑 AlertDialog；气泡显示 `此消息已撤回` 斜体与 reactions 聚合。单测 **27/27**（WebClientStoreTest 新增消息操作链路）。发布后 OTA/真实 QA 群操作/重启持久化结果见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)。限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 待用户真机；环境项如实保留。
+
+**v1.7.0-compose：前端↔协议桥第 2 阶段 · 消息操作 + 原生事件**
+
+- 详细见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)；v1.6.1 见 [QA-WHATSAPP-V161.md](docs/QA-WHATSAPP-V161.md)。
+
+**v1.6.1-compose：会话操作 + 重启持久化修复（上一版）**
 
 **v1.6.1-compose：会话操作 + 重启持久化修复**
 

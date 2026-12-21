@@ -233,6 +233,8 @@ class WuppWhatsAppBridge(
             if (list.none { it.id == messageId }) return false
             messagesByChat[chatId] = list.filterNot { it.id == messageId }.toMutableList()
             seenIds.remove(messageId)
+            refreshChatSummaryLocked(chatId)
+            persistLocked()
         }
         emit(BridgeEvent.MessageRemoved(chatId, messageId))
         return true
@@ -278,6 +280,120 @@ class WuppWhatsAppBridge(
 
     override suspend fun setArchived(chatId: String, archived: Boolean): Boolean =
         applyChatFlag(chatId, { Whatsbridge.archiveChat(chatId, archived) }) { it.copy(isArchived = archived) }
+
+    private fun serverIdForLocked(messageId: String): String =
+        pendingServerToLocal.entries.firstOrNull { it.value == messageId }?.key ?: messageId
+
+    override suspend fun revokeMessage(chatId: String, messageId: String): Boolean {
+        val serverId = synchronized(lock) {
+            val target = messagesByChat[chatId]?.firstOrNull { it.id == messageId } ?: return false
+            if (!target.fromMe || target.isRevoked) return false
+            serverIdForLocked(messageId)
+        }
+        val accepted = withContext(Dispatchers.IO) {
+            runCatching { Whatsbridge.revokeMessage(chatId, serverId); true }
+                .onFailure { Log.w(TAG, "revokeMessage failed: ${it.message}") }
+                .getOrDefault(false)
+        }
+        if (!accepted) return false
+        var changed = false
+        synchronized(lock) {
+            val list = messagesByChat[chatId] ?: return@synchronized
+            val index = list.indexOfFirst { it.id == messageId }
+            if (index >= 0) {
+                val previous = list[index]
+                if (!previous.isRevoked) {
+                    list[index] = previous.copy(isRevoked = true, text = "此消息已撤回", edited = false)
+                    refreshChatSummaryLocked(chatId)
+                    persistLocked()
+                    changed = true
+                }
+            }
+        }
+        if (changed) {
+            emit(
+                BridgeEvent.MessageChanged(
+                    chatId,
+                    messageId,
+                    text = "此消息已撤回",
+                    revoked = true,
+                ),
+            )
+        }
+        return true
+    }
+
+    override suspend fun editMessage(chatId: String, messageId: String, newText: String): Boolean {
+        val text = newText.trim()
+        if (text.isEmpty()) return false
+        val serverId = synchronized(lock) {
+            val target = messagesByChat[chatId]?.firstOrNull { it.id == messageId } ?: return false
+            if (!target.fromMe || target.isRevoked) return false
+            serverIdForLocked(messageId)
+        }
+        val accepted = withContext(Dispatchers.IO) {
+            runCatching { Whatsbridge.editMessage(chatId, serverId, text); true }
+                .onFailure { Log.w(TAG, "editMessage failed: ${it.message}") }
+                .getOrDefault(false)
+        }
+        if (!accepted) return false
+        var changed = false
+        synchronized(lock) {
+            val list = messagesByChat[chatId] ?: return@synchronized
+            val index = list.indexOfFirst { it.id == messageId }
+            if (index >= 0) {
+                val previous = list[index]
+                if (!previous.isRevoked && (previous.text != text || !previous.edited)) {
+                    list[index] = previous.copy(text = text, edited = true)
+                    refreshChatSummaryLocked(chatId)
+                    persistLocked()
+                    changed = true
+                }
+            }
+        }
+        if (changed) emit(BridgeEvent.MessageChanged(chatId, messageId, text = text, edited = true))
+        return true
+    }
+
+    override suspend fun sendReaction(chatId: String, messageId: String, emoji: String): Boolean {
+        val target = synchronized(lock) {
+            val msg = messagesByChat[chatId]?.firstOrNull { it.id == messageId } ?: return false
+            val serverId = serverIdForLocked(messageId)
+            val senderJid = if (msg.fromMe) {
+                senderByMessage[messageId]?.takeIf { it.isNotBlank() }
+                    ?: selfJid
+                    ?: runCatching { Whatsbridge.getOwnJID() }.getOrDefault("")
+            } else {
+                senderByMessage[messageId].orEmpty()
+            }
+            Triple(serverId, msg.fromMe, senderJid)
+        }
+        val accepted = withContext(Dispatchers.IO) {
+            runCatching {
+                Whatsbridge.sendReaction(chatId, target.first, target.third, target.second, emoji)
+                true
+            }.onFailure { Log.w(TAG, "sendReaction failed: ${it.message}") }.getOrDefault(false)
+        }
+        if (!accepted) return false
+        var updated: List<MessageReaction>? = null
+        synchronized(lock) {
+            val list = messagesByChat[chatId] ?: return@synchronized
+            val index = list.indexOfFirst { it.id == messageId }
+            if (index >= 0) {
+                val previous = list[index]
+                val next = previous.reactions.filterNot { it.fromMe }.toMutableList()
+                if (emoji.isNotBlank()) next.add(MessageReaction(emoji, "me", null, fromMe = true))
+                if (next != previous.reactions) {
+                    list[index] = previous.copy(reactions = next)
+                    persistLocked()
+                    updated = next
+                }
+            }
+        }
+        val reactions = updated
+        if (reactions != null) emit(BridgeEvent.MessageChanged(chatId, messageId, reactions = reactions))
+        return true
+    }
 
     override suspend fun stop() {
         withContext(Dispatchers.IO) {
@@ -459,7 +575,23 @@ class WuppWhatsAppBridge(
                         .put("text", m.text)
                         .put("timestamp", m.timestamp)
                         .put("status", statusName(m.status))
-                        .put("senderName", m.senderName ?: JSONObject.NULL),
+                        .put("senderName", m.senderName ?: JSONObject.NULL)
+                        .put("edited", m.edited)
+                        .put("isRevoked", m.isRevoked)
+                        .put(
+                            "reactions",
+                            JSONArray().also { arr ->
+                                m.reactions.forEach { r ->
+                                    arr.put(
+                                        JSONObject()
+                                            .put("emoji", r.emoji)
+                                            .put("senderKey", r.senderKey)
+                                            .put("senderName", r.senderName ?: JSONObject.NULL)
+                                            .put("fromMe", r.fromMe),
+                                    )
+                                }
+                            },
+                        ),
                 )
             }
         }
@@ -584,6 +716,22 @@ class WuppWhatsAppBridge(
                 val text = o.optString("text")
                 if (text.isBlank()) continue
                 val senderName = o.optString("senderName").takeIf { it.isNotBlank() && it != "null" }
+                val reactions = mutableListOf<MessageReaction>()
+                o.optJSONArray("reactions")?.let { arr ->
+                    for (j in 0 until arr.length()) {
+                        val ro = arr.optJSONObject(j) ?: continue
+                        val emoji = ro.optString("emoji")
+                        if (emoji.isBlank()) continue
+                        reactions.add(
+                            MessageReaction(
+                                emoji = emoji,
+                                senderKey = ro.optString("senderKey").ifBlank { "unknown" },
+                                senderName = ro.optString("senderName").takeIf { it.isNotBlank() && it != "null" },
+                                fromMe = ro.optBoolean("fromMe", false),
+                            ),
+                        )
+                    }
+                }
                 messagesByChat.getOrPut(chatId) { mutableListOf() }.add(
                     WebMessage(
                         id = id,
@@ -593,6 +741,9 @@ class WuppWhatsAppBridge(
                         timestamp = o.optLong("timestamp", 0L),
                         senderName = if (fromMe) null else senderName,
                         status = status,
+                        edited = o.optBoolean("edited", false),
+                        isRevoked = o.optBoolean("isRevoked", false),
+                        reactions = reactions,
                     ),
                 )
             }
@@ -700,7 +851,169 @@ class WuppWhatsAppBridge(
             "MESSAGE_UPSERT" -> onMessage(json)
             "HISTORY_SYNC_BATCH" -> onHistoryBatch(json)
             "RECEIPT" -> onReceipt(json)
+            "MESSAGE_EDIT" -> onMessageEdit(json)
+            "MESSAGE_REVOKE" -> onMessageRevoke(json)
+            "MESSAGE_REACTION" -> onMessageReaction(json)
             "ERROR" -> emit(BridgeEvent.Error(json.optString("message", "bridge error")))
+        }
+    }
+
+    private fun findEventChatLocked(
+        chatJid: String,
+        altChat: String,
+        localId: String,
+        remoteId: String,
+    ): String = when {
+        chatJid.isNotBlank() && (
+            chats.containsKey(chatJid) ||
+                messagesByChat[chatJid]?.any { it.id == localId || it.id == remoteId } == true
+            ) -> chatJid
+        chatForAlt[chatJid] != null -> chatForAlt[chatJid]!!
+        altChat.isNotBlank() && chats.containsKey(altChat) -> altChat
+        chatForAlt[altChat] != null -> chatForAlt[altChat]!!
+        pendingChatForServer[remoteId] != null -> pendingChatForServer[remoteId]!!
+        else -> chats.keys.firstOrNull { c ->
+            messagesByChat[c]?.any { it.id == localId || it.id == remoteId } == true
+        } ?: ""
+    }
+
+    /** Maps an edit/revoke/reaction target (server id or local id) to the local bubble id. */
+    private fun resolveTargetLocalIdLocked(chatId: String, remoteId: String): String {
+        val list = messagesByChat[chatId] ?: return ""
+        if (list.any { it.id == remoteId }) return remoteId
+        val mapped = resolveReceiptLocalId(remoteId, pendingServerToLocal)
+        return if (list.any { it.id == mapped }) mapped else ""
+    }
+
+    private fun onMessageEdit(json: JSONObject) {
+        val remoteId = json.optString("targetMessageId")
+        val newBody = json.optString("newBody")
+        if (remoteId.isBlank() || newBody.isBlank()) return
+        val rawChat = json.optString("chatJid")
+        val altChat = json.optString("altChatJid")
+        var changedChat = ""
+        var changedId = ""
+        synchronized(lock) {
+            val mapped = resolveReceiptLocalId(remoteId, pendingServerToLocal)
+            val chatId = findEventChatLocked(rawChat, altChat, mapped, remoteId)
+            if (chatId.isBlank()) return
+            val localId = resolveTargetLocalIdLocked(chatId, remoteId)
+            if (localId.isBlank()) {
+                appendBridgeRing("EDIT_MISS target=$remoteId chat=$chatId")
+                return
+            }
+            val list = messagesByChat[chatId] ?: return
+            val index = list.indexOfFirst { it.id == localId }
+            if (index < 0) return
+            val previous = list[index]
+            if (previous.isRevoked) return
+            if (previous.text != newBody || !previous.edited) {
+                list[index] = previous.copy(text = newBody, edited = true)
+                refreshChatSummaryLocked(chatId)
+                persistLocked()
+                changedChat = chatId
+                changedId = localId
+            }
+        }
+        if (changedChat.isNotBlank()) {
+            emit(BridgeEvent.MessageChanged(changedChat, changedId, text = newBody, edited = true))
+        }
+    }
+
+    private fun onMessageRevoke(json: JSONObject) {
+        val remoteId = json.optString("targetMessageId")
+        if (remoteId.isBlank()) return
+        val isDeleteForMe = json.optBoolean("isDeleteForMe", false)
+        val rawChat = json.optString("chatJid")
+        val altChat = json.optString("altChatJid")
+        var changedChat = ""
+        var changedId = ""
+        var removed = false
+        synchronized(lock) {
+            val mapped = resolveReceiptLocalId(remoteId, pendingServerToLocal)
+            val chatId = findEventChatLocked(rawChat, altChat, mapped, remoteId)
+            if (chatId.isBlank()) return
+            val localId = resolveTargetLocalIdLocked(chatId, remoteId)
+            if (localId.isBlank()) {
+                appendBridgeRing("REVOKE_MISS target=$remoteId chat=$chatId")
+                return
+            }
+            val list = messagesByChat[chatId] ?: return
+            val index = list.indexOfFirst { it.id == localId }
+            if (index < 0) return
+            val previous = list[index]
+            if (isDeleteForMe) {
+                messagesByChat[chatId] = list.filterNot { it.id == localId }.toMutableList()
+                seenIds.remove(localId)
+                refreshChatSummaryLocked(chatId)
+                persistLocked()
+                changedChat = chatId
+                changedId = localId
+                removed = true
+            } else if (!previous.isRevoked) {
+                list[index] = previous.copy(isRevoked = true, text = "此消息已撤回", edited = false)
+                refreshChatSummaryLocked(chatId)
+                persistLocked()
+                changedChat = chatId
+                changedId = localId
+            }
+        }
+        if (changedChat.isNotBlank()) {
+            if (removed) emit(BridgeEvent.MessageRemoved(changedChat, changedId))
+            else emit(
+                BridgeEvent.MessageChanged(
+                    changedChat,
+                    changedId,
+                    text = "此消息已撤回",
+                    revoked = true,
+                ),
+            )
+        }
+    }
+
+    private fun onMessageReaction(json: JSONObject) {
+        val remoteId = json.optString("targetMessageId")
+        if (remoteId.isBlank()) return
+        val emoji = json.optString("emoji")
+        val fromMe = json.optBoolean("isFromMe", false)
+        val senderJid = json.optString("senderJid").ifBlank { json.optString("altSenderJid") }
+        val senderKey = senderJid.ifBlank { if (fromMe) "me" else "unknown" }
+        val senderName = json.optString("senderName").takeIf { it.isNotBlank() }
+        val rawChat = json.optString("chatJid")
+        val altChat = json.optString("altChatJid")
+        var updated: List<MessageReaction>? = null
+        var changedChat = ""
+        var changedId = ""
+        synchronized(lock) {
+            val mapped = resolveReceiptLocalId(remoteId, pendingServerToLocal)
+            val chatId = findEventChatLocked(rawChat, altChat, mapped, remoteId)
+            if (chatId.isBlank()) return
+            val localId = resolveTargetLocalIdLocked(chatId, remoteId)
+            if (localId.isBlank()) {
+                appendBridgeRing("REACTION_MISS target=$remoteId chat=$chatId")
+                return
+            }
+            val list = messagesByChat[chatId] ?: return
+            val index = list.indexOfFirst { it.id == localId }
+            if (index < 0) return
+            val previous = list[index]
+            val next = previous.reactions.filterNot { r ->
+                if (fromMe) r.fromMe else (!r.fromMe && r.senderKey == senderKey)
+            }.toMutableList()
+            if (emoji.isNotBlank()) {
+                next.add(MessageReaction(emoji, senderKey, senderName, fromMe))
+            }
+            if (next != previous.reactions) {
+                list[index] = previous.copy(reactions = next)
+                persistLocked()
+                updated = next
+                changedChat = chatId
+                changedId = localId
+            }
+        }
+        val reactions = updated
+        if (reactions != null && changedChat.isNotBlank()) {
+            emit(BridgeEvent.MessageChanged(changedChat, changedId, reactions = reactions))
         }
     }
 

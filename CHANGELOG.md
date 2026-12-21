@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.7.0-compose · 2026-12-21 · 前端↔协议桥第 2 阶段：消息操作 + 原生事件
+
+### Added
+- `Models.kt`：`MessageReaction(emoji,senderKey,senderName?,fromMe)`；`WebMessage.isRevoked/reactions`；`BridgeEvent.MessageChanged.revoked/reactions`；Store 应用并刷新 chat summary；Wupp cache 消息 JSON 读写 edited/isRevoked/reactions（仍 `CTENC1:` 加密）。
+- `WhatsAppBridge`：`revokeMessage/editMessage/sendReaction`；Demo 本地 emit；Wupp 调 `Whatsbridge.revokeMessage/editMessage/sendReaction`（IO，serverId 反向映射，senderJid/fromMe 解析）并本地回写/加密持久化/emit，echo 幂等。
+- Wupp 原生事件处理：`MESSAGE_EDIT`（targetMessageId/newBody→text/edited）、`MESSAGE_REVOKE`（isDeleteForMe 移除 local；否则 isRevoked+“此消息已撤回”）、`MESSAGE_REACTION`（按 sender/fromMe 增删/替换 emoji）；目标经 pendingServerToLocal 映射；缺失写 ring `EDIT_MISS/REVOKE_MISS/REACTION_MISS`。
+- `WebClientStore`：`revokeMessage/editMessage/reactToMessage`（onResult）；`deleteLocal` 现在 refresh summary + persist（仅本地删除重启不再复现）。
+- `ChatScreen`：长按菜单 `👍 表情反应`⇄`取消 👍`、自己且未撤回的 `撤回`/`编辑`、`删除（仅本地）`；编辑 `AlertDialog+OutlinedTextField`；气泡斜体 `此消息已撤回` 与 reaction 聚合显示；WebApp 两处调用点接入 Snackbar 成功/失败提示。
+- 单测 WebClientStoreTest 新增消息操作链路测试；总 **27/27**。
+- `versionCode 70 / 1.7.0-compose`；APK 69,472,890 bytes / SHA-256 `0f42e9e0fa2feeb5278f5ea1e53481dc54fbf32f6d374d75ccf5ec7538d717ac`，同签名。
+
+### Verification
+- release 构建成功、单测 27/27、aapt2 code70 确认；待/已追加：5554 v1.6.1→v1.7.0 真实 OTA；QA 群自有消息 👍/编辑/撤回→UI 占位与 label→重启持久化；logcat 原生事件；回归 FGS/密文。
+- 未验/限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 仅固定 👍；无编辑/撤回历史版本；QR terminal 待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留。
+
 ## v1.6.1-compose · 2026-12-21 · 会话操作重启持久化修复（pin/mute/archive flags）
 
 ### Fixed
