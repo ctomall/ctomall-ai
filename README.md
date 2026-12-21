@@ -14,7 +14,7 @@
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`1.6.1-compose (69)` · Android 8.0+ · 69,456,506 bytes · SHA-256 `4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.6.1-compose**：会话操作（置顶/免打扰/归档）chips→Store→`WhatsAppBridge.setPinned/setMuted/setArchived`→Wupp `pinChat/muteChat/archiveChat`（IO）+ 本地幂等回写/`ChatsReplaced`（原生 `CHAT_META_UPDATE` 兼容）+ 成功/失败 Snackbar（v1.6.0）。**v1.6.1 修复实测发现的重启丢失**：`persistLocked` 增写与 `loadSeedIfPresent` 恢复 `isPinned/isMuted/isArchived/isFavorite/unreadCount`（加密 `CTENC1:` 内）；单测 **26/26**；发布后 OTA/重启持久化/恢复结果见 [QA-WHATSAPP-V161.md](docs/QA-WHATSAPP-V161.md)。限制：服务端多设备同步未独立核实（PIN/MUTE 原生事件已见，ARCHIVE 日志未见）；QR terminal 重置待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留。
+> **v1.6.1-compose**：会话操作（置顶/免打扰/归档）chips→Store→`WhatsAppBridge.setPinned/setMuted/setArchived`→Wupp `pinChat/muteChat/archiveChat`（IO）+ 本地幂等回写/`ChatsReplaced`（原生 `CHAT_META_UPDATE` 兼容）+ 成功/失败 Snackbar（v1.6.0）；**v1.6.1 修复实测发现的重启丢失**：`persistLocked` 增写与 `loadSeedIfPresent` 恢复 `isPinned/isMuted/isArchived/isFavorite/unreadCount`（`CTENC1:` 加密内）。**实测**：v1.5.0→v1.6.0→v1.6.1 真实 OTA 均首次发现；QA 群 chips 即时翻转（取消置顶/免打扰/归档+原生 PIN/MUTE 事件）；重启后保持取消态、列表 `Archived / 1 archived`；取消归档/免打扰/置顶恢复初始（原生 ARCHIVE/MUTE 事件）；最终重启回到初始、cache10 chats/57、mapping=1、CONNECTED、FGS、密文保持。单测 **26/26**。详见 [QA-WHATSAPP-V161.md](docs/QA-WHATSAPP-V161.md)。限制：服务端多设备同步未独立核实；QR terminal 重置待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留。
 
 **v1.6.1-compose：会话操作 + 重启持久化修复**
 

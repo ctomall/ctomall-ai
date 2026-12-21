@@ -22,7 +22,12 @@ v1.6.0 在 5554 实测（v1.5.0→v1.6.0 真实 OTA，首次检查即发现、co
 ## 验证
 
 - release 构建成功；`:waweb:testDebugUnitTest` **26/26**；aapt2 确认 code69 / 1.6.1-compose。
-- 待测/已追加：5554 v1.6.0→v1.6.1 真实 OTA；再次置顶/免打扰/归档 → force-stop 重启 → chips 保持取消态/归档区含该会话；取消归档/免打扰/置顶恢复初始并再次重启确认；回归 FGS/密文/映射。
+- **5554 v1.6.0→v1.6.1 真实 OTA**：首次检查即发现 `1.6.1-compose`（iterations=0）→ 安装器 Update → **code69**（`versionName=1.6.1-compose`）。
+- 打开 QA 群初始 chips `置顶 / 免打扰 / 归档`；依次点按 → `取消置顶 / 免打扰 / 归档` → `取消置顶 / 取消免打扰 / 归档` → `取消置顶 / 取消免打扰 / 取消归档`；logcat 再次收到 `CHAT_META_UPDATE kind=PIN`、`kind=MUTE`。
+- **force-stop 重启（OPEN_CHAT 深链打开）**：16s 后 `cache loaded 10 chats/57`、CONNECTED；chips = **`取消置顶 / 取消免打扰 / 取消归档`**（持久化修复生效，不再复位）。返回列表：顶部显示 `Archived / 1 archived`，QA 群从主列表隐藏（`screenshots/v160-archive-list.png` 含真实联系人列表，未提交）。
+- **恢复初始**：再次打开该群，依次 `取消归档` → `取消免打扰` → `取消置顶`，chips 依次变为 `取消置顶 / 取消免打扰 / 归档` → `取消置顶 / 免打扰 / 归档` → `置顶 / 免打扰 / 归档`；logcat 收到 `CHAT_META_UPDATE kind=ARCHIVE`、`kind=MUTE`（取消归档/免打扰的原生回写事件）；返回列表 `Archived/归档` 行消失（0 归档）。
+- **最终 force-stop 重启**：chips = `置顶 / 免打扰 / 归档`（初始状态）；`server id map loaded mappings=1`、`cache loaded 10 chats/57`、CONNECTED、FGS `isForeground=true foregroundId=41`；两文件仍 `CTENC1:` 密文（cache `CTENC1:CbH1ohN…`、mapping `CTENC1:fRmsmtl…`）。
+- 结论：会话操作前端 chip→Store→`WhatsAppBridge`→真实 Wupp `pinChat/muteChat/archiveChat` 调用、即时 UI 回写、原生 PIN/MUTE/ARCHIVE 事件回写（原生事件在打开归档/取消归档时实际到达）、加密 cache 持久化与重启恢复、归档列表与恢复初始均实测通过；5554 保持 QA 群初始 flags。
 
 ## 限制/未验
 

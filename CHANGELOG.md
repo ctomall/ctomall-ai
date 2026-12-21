@@ -9,7 +9,7 @@
 - `versionCode 69 / 1.6.1-compose`；APK 69,456,506 bytes / SHA-256 `4d4f0e96af0ca8016dbce29de0ea2aeb91babd729d018a4ea1948af091afdfff`，同签名。
 
 ### Verification
-- release 构建、单测 26/26、aapt2 code69 确认；v1.6.0→v1.6.1 OTA 及重启持久化/恢复实测结果发布后追加。
+- release 构建、单测 26/26、aapt2 code69 确认；**v1.6.0→v1.6.1 真实 OTA 通过**（首次发现、code69）；置顶/免打扰/归档 chips 即时回写（PIN/MUTE 原生事件）→ force-stop 重启 chips 保持 `取消置顶 / 取消免打扰 / 取消归档`、列表 `Archived / 1 archived`；取消归档/免打扰/置顶恢复初始（原生 ARCHIVE/MUTE 事件到达）、Archived 行消失；最终重启回到初始 `置顶 / 免打扰 / 归档`、cache 10 chats/57、mapping=1、CONNECTED、FGS、`CTENC1:` 密文保持。截图 `v160-chat-actions-initial/active/restored.png`、`v160-updater-available-real.png`；`v160-archive-list.png` 含真实联系人列表未提交。
 
 ## v1.6.0-compose · 2026-12-21 · 前端↔协议桥第 1 阶段：会话操作（置顶/免打扰/归档）
 

@@ -30,9 +30,11 @@
 - `WebClientStoreTest` 新增 `conversationActionsCallBridgeAndMetaEventsUpdateUiState`：验证 store.setPinned/setMuted/setArchived 调用桥方法并带参数/回调 true；`ChatsReplaced`（模拟本地/原生 CHAT_META_UPDATE 回写）后 UI state flags 及 `archivedChats` 正确；取消归档后回归主列表。RecordingBridge 增加 pinnedCalls/mutedCalls/archivedCalls 记录。
 - 总单测 **26/26**（OtaUrlTest 3 + AutoUpdatePolicyTest 3 + BridgeRecoveryTest 2 + LocalSecretCodecTest 4 + MediaPlaceholderTest 4 + ReceiptRulesTest 4 + WebClientStoreTest 6）；release 构建成功；aapt2 确认 code68 / 1.6.0-compose。
 
-## 验证（发布后追加）
+## 验证
 
-- 待测：5554 v1.5.0→v1.6.0 真实 OTA；打开 QA 群会话，检查 chip 初始状态；点置顶/免打扰/归档→UI 立即反映（取消态 chip）；返回会话列表验证归档入口/置顶排序；重开 App（force-stop/start）验证 flags 从加密 cache 恢复；全部恢复为初始状态（不改变真实账号设置）；检查 logcat/原生事件/错误；回归深链/更新/FGS/密文。
+- **5554 v1.5.0→v1.6.0 真实 OTA**：首次检查即发现 `1.6.0-compose`（iterations=0）→ code68；cache 10 chats/57、mapping=1、CONNECTED、FGS。截图 `screenshots/v160-updater-available-real.png`。
+- 打开 QA 群（`OPEN_CHAT` 深链）初始 chips `置顶 / 免打扰 / 归档`；依次点按→ `取消置顶 / 免打扰 / 归档` → `取消置顶 / 取消免打扰 / 归档` → `取消置顶 / 取消免打扰 / 取消归档`；logcat 收到原生 `CHAT_META_UPDATE kind=PIN`、`kind=MUTE`。截图 `screenshots/v160-chat-actions-initial.png`、`v160-chat-actions-active.png`。
+- **发现并记录持久化缺口**：force-stop 重启后 chips 回到初始，归档未保留 → v1.6.1 修复（见 QA-V161）。
 
 ## 已知限制/未验
 
