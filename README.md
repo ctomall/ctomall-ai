@@ -18,7 +18,7 @@
 
 **v1.1.1-compose：READ_SELF 回执语义修复**
 
-- 详细见 [QA-WHATSAPP-V111.md](docs/QA-WHATSAPP-V111.md)；v1.1.0 综合 QA 见 [QA-WHATSAPP-V110.md](docs/QA-WHATSAPP-V110.md)。
+- 详细见 [QA-WHATSAPP-V111.md](docs/QA-WHATSAPP-V111.md)（含真实应用内 OTA：v1.1.0 code56→v1.1.1 code57 已通过、cache 6/44、CONNECTED）；v1.1.0 综合 QA 见 [QA-WHATSAPP-V110.md](docs/QA-WHATSAPP-V110.md)。
 
 **v1.1.0-compose：最终收尾版（上一版）**
 

@@ -11,7 +11,7 @@
 ### Verification
 - release 构建成功；`:waweb:testDebugUnitTest` 5/5；aapt2 确认 code57 / 1.1.1-compose。
 - 真实 READ_SELF 事件已被 5554 ring log 记录（904B：chat=8613370968882@s.whatsapp.net / 8615315799789@s.whatsapp.net，sender=256766432426@s.whatsapp.net）。
-- 发布后真实应用内 OTA：5554 v1.1.0 code56 → 1.1.1-compose → 下载/校验 → 安装器 Update → Open → code57（发布后追加）。
+- 真实应用内 OTA：5554 v1.1.0 code56 → 检查更新 → 发现 1.1.1-compose+notes → 下载/SHA校验 → 安装器 Update → Open → `versionName=1.1.1-compose`、cache 6/44、CONNECTED；截图 `screenshots/v111-updater-available-real.png`、`screenshots/v111-ota-after-upgrade.png`。
 
 ### Known limitations
 - **真实对方 READ 回执仍未验证**（抓到的是 READ_SELF）；真实对方新入站文本未验；QR 实际扫码未验；TalkBack 实际音频未监听；arm64 无镜像未真机；性能仅模拟器基线；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。

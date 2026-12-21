@@ -30,6 +30,8 @@
 - `:waweb:assembleRelease` 成功；`:waweb:testDebugUnitTest` **5/5**；`aapt2` 确认 code57 / 1.1.1-compose。
 - 5554：真实 `READ_SELF` 回执已被 ring log 捕获（证明事件/环形日志通道工作）；修复后这些主设备已读同步不再被当作对方 READ。
 - 发布后真实应用内 OTA：5554 v1.1.0 code56 → 检查更新 → `1.1.1-compose` → 下载/校验 → 系统安装器 Update → Open → code57、cache、native CONNECTED（见下，发布后追加）。
+- **真实应用内 OTA 结果**：5554 真实 UI More options → 检查更新（真实 GitHub latest）→ `发现新版本 1.1.1-compose` + release notes → 下载并安装 → 大小/SHA 校验 → 系统安装器 `Do you want to update this app? Cancel / Update` → Update → 安装 code57 → Open → 启动后 `versionName=1.1.1-compose`、`cache loaded from=ctomall_cache_v1.json chats=6 messages=44`、native `CONNECTED loggedIn=true deviceSlot=35`；首页 6 会话保留。截图 `screenshots/v111-updater-available-real.png`、`screenshots/v111-ota-after-upgrade.png`。
+- READ_SELF ring log 两条事件仍在 app-private `bridge_events_ring.log`（v1.1.0 期间生成，904B）；修复后仅 READ 才会升 Read，READ_SELF 被忽略。
 
 ## 仍未验证 / 限制（不声称完成）
 
