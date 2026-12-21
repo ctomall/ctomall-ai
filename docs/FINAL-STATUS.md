@@ -20,6 +20,10 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - 改动：附件草稿 caption 随图片/文件发送；Wupp onMessage own_echo 去重（pendingServerToLocal 命中乐观气泡跳过）；新单测→40/40；不新增 ui-motion。
 - 待验证：5554 仍未重配停 fresh QR → caption/own_echo 去重、应用内 OTA 及此前全部真实协议/媒体/动画/UI 运行时均待重配后补测；本轮仅 release/单测/aapt2/adb install -r。
 
+### Demo(proto) 运行时验收（2026-12-21 14:4x–14:5x）
+- 独立 `-Pproto=true` 包 `com.ctomall.waweb` 在 5554 与 release 并存安装并实测：底部导航 **聊天/更新/设置** 真实显示（uiautomator bounds）；点击切换 UpdatesPane（版本/自动检查提示/检查更新）、SettingsPane（版本/桥/联系人同步/自动更新/隐私/关于）正常、无 FATAL；Demo Maya Chen 会话长按菜单（Reply/Copy/👍 表情反应/撤回/编辑/删除仅本地）、点 👍 出现反应、编辑弹窗（预填文本/保存/取消）、撤回后气泡 `此消息已撤回` 均真实运行通过。测后已卸载 proto，release v1.14.1 保持、MainActivity 前台，未触碰 release 数据。
+- 证据：[QA-WHATSAPP-V1150-DEMO-RUNTIME.md](QA-WHATSAPP-V1150-DEMO-RUNTIME.md)、`screenshots/v1150-proto-bottom-nav.png`（Demo 固定数据）。**边界**：DemoWhatsAppBridge 不等于真实 WhatsApp 协议；真实出站/入站、媒体下载/发送、语音、群资料/姓名、真实 OTA 仍未验，待重新扫码。
+
 - **v1.14.0-compose (code 81)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.14.0-compose.apk` · **69,522,042 bytes** · SHA-256 `281050fdb862f5694338ef2dbf1df967148b0c8f6ca9d16b2c07721483db1169`
 - GitHub Release：`v1.14.0-compose`（非 pre-release，latest）；`update.json` = versionCode 81 / versionName 1.14.0-compose / size 69522042 / SHA `281050fd…1169`。
