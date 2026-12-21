@@ -493,9 +493,16 @@ class WuppWhatsAppBridge(
             return BridgeSendAck(false, error = "native-media-send-failed")
         }
         val kind = when {
+            mimeType.startsWith("image/") -> "IMAGE"
             mimeType.startsWith("video/") -> "VIDEO"
             mimeType.startsWith("audio/") -> "AUDIO"
-            else -> "IMAGE"
+            else -> "DOCUMENT"
+        }
+        val placeholder = when (kind) {
+            "IMAGE" -> "📷 图片"
+            "VIDEO" -> "🎥 视频"
+            "AUDIO" -> "🎤 语音"
+            else -> "📄 文件"
         }
         val now = System.currentTimeMillis()
         synchronized(lock) {
@@ -509,7 +516,7 @@ class WuppWhatsAppBridge(
                         id = clientId,
                         chatId = chatId,
                         fromMe = true,
-                        text = caption.ifBlank { "📷 图片" },
+                        text = caption.ifBlank { placeholder },
                         timestamp = now,
                         senderName = null,
                         status = MessageStatus.Sent,

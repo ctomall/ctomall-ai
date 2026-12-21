@@ -1,6 +1,8 @@
 package com.ctomall.waweb.ui
 
 import android.graphics.BitmapFactory
+import android.content.Context
+import android.net.Uri
 import android.media.MediaPlayer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -159,20 +161,14 @@ fun ChatScreen(
     val context = LocalContext.current
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
-            val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
-            val ext = when {
-                mime.contains("png") -> "png"
-                mime.contains("webp") -> "webp"
-                mime.contains("gif") -> "gif"
-                else -> "jpg"
-            }
-            val file = File(context.cacheDir, "outgoing_${System.currentTimeMillis()}.$ext")
-            val copied = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    file.outputStream().use { output -> input.copyTo(output) }
-                } != null
-            }.getOrDefault(false)
-            if (copied) onSendImage(file.absolutePath, mime) else onNotify("读取所选图片失败")
+            val picked = copyPickedFileToCache(context, uri, isImage = true)
+            if (picked != null) onSendImage(picked.first, picked.second) else onNotify("读取所选图片失败")
+        }
+    }
+    val documentPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val picked = copyPickedFileToCache(context, uri, isImage = false)
+            if (picked != null) onSendImage(picked.first, picked.second) else onNotify("读取所选文件失败")
         }
     }
     fun stopVoice() {
@@ -341,7 +337,10 @@ fun ChatScreen(
             onDismiss = { showAttachments = false },
             onPick = { kind ->
                 showAttachments = false
-                if (kind == "photos") imagePicker.launch("image/*")
+                when (kind) {
+                    "photos" -> imagePicker.launch("image/*")
+                    "document" -> documentPicker.launch("*/*")
+                }
             },
             onNotify = onNotify,
         )
@@ -1041,6 +1040,33 @@ private fun ReactionSummary(
     )
 }
 
+/** Copies a picked content URI into app cache; returns (absolutePath, mimeType) or null on failure. */
+private fun copyPickedFileToCache(context: Context, uri: Uri, isImage: Boolean): Pair<String, String>? {
+    val mime = context.contentResolver.getType(uri)
+        ?: if (isImage) "image/jpeg" else "application/octet-stream"
+    val ext = when {
+        mime.contains("png") -> "png"
+        mime.contains("webp") -> "webp"
+        mime.contains("gif") -> "gif"
+        mime.contains("jpeg") || mime.contains("jpg") -> "jpg"
+        mime.contains("pdf") -> "pdf"
+        mime.contains("word") -> "docx"
+        mime.contains("sheet") || mime.contains("excel") -> "xlsx"
+        mime.contains("zip") -> "zip"
+        mime.contains("text") -> "txt"
+        mime.startsWith("video/") -> "mp4"
+        mime.startsWith("audio/") -> "m4a"
+        else -> if (isImage) "jpg" else "bin"
+    }
+    val file = File(context.cacheDir, "outgoing_${System.currentTimeMillis()}.$ext")
+    val copied = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            file.outputStream().use { output -> input.copyTo(output) }
+        } != null
+    }.getOrDefault(false)
+    return if (copied) file.absolutePath to mime else null
+}
+
 private fun decodeMediaThumbnail(path: String): android.graphics.Bitmap? = runCatching {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(path, bounds)
@@ -1283,7 +1309,6 @@ private fun AttachmentSheet(
                 label = stringResource(R.string.attachment_document),
             ) {
                 onPick("document")
-                onNotify(unavailable)
             }
             AttachmentOption(
                 icon = Icons.Outlined.LocationOn,

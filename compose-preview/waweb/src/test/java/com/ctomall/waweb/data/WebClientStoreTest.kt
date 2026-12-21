@@ -384,6 +384,24 @@ class WebClientStoreTest {
     }
 
     @Test
+    fun outgoingDocumentUsesDocumentKindAndFilePlaceholder() = runTest {
+        val harness = StoreHarness(this)
+        harness.emit(BridgeEvent.ChatsReplaced(listOf(chat())))
+        harness.store.sendMedia("maya", "/tmp/report.pdf", "application/pdf")
+        val optimistic = harness.lastMessage()
+        assertTrue(optimistic.fromMe)
+        assertEquals("DOCUMENT", optimistic.msgType)
+        assertEquals("application/pdf", optimistic.mimeType)
+        assertEquals("📄 文件", optimistic.text)
+        assertEquals("/tmp/report.pdf", optimistic.localPath)
+        harness.runCurrent()
+        assertEquals(
+            listOf(Triple("maya", "/tmp/report.pdf", "application/pdf")),
+            harness.bridge.mediaSendCalls,
+        )
+    }
+
+    @Test
     fun qrAndConnectionEventsAreExposedToTheUiState() = runTest {
         val harness = StoreHarness(this)
         harness.emit(BridgeEvent.QrChanged("waweb-demo://test"))

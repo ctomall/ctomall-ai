@@ -164,15 +164,22 @@ class WebClientStore(
         if (current.chats.none { it.id == chatId }) return
         val clientId = "local-${UUID.randomUUID()}"
         val kind = when {
+            mimeType.startsWith("image/") -> "IMAGE"
             mimeType.startsWith("video/") -> "VIDEO"
             mimeType.startsWith("audio/") -> "AUDIO"
-            else -> "IMAGE"
+            else -> "DOCUMENT"
+        }
+        val placeholder = when (kind) {
+            "IMAGE" -> "📷 图片"
+            "VIDEO" -> "🎥 视频"
+            "AUDIO" -> "🎤 语音"
+            else -> "📄 文件"
         }
         val optimistic = WebMessage(
             id = clientId,
             chatId = chatId,
             fromMe = true,
-            text = caption.trim().ifBlank { "📷 图片" },
+            text = caption.trim().ifBlank { placeholder },
             timestamp = System.currentTimeMillis(),
             senderName = null,
             status = MessageStatus.Sending,

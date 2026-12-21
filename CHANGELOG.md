@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.14.0-compose · 2026-12-21 · 附件发送：文件/文档
+
+### Added
+- Store/Wupp sendMedia 按 MIME 归类：image/* IMAGE、video/* VIDEO、audio/* AUDIO、其他 DOCUMENT；占位文本 `📄 文件`。
+- ChatScreen 抽出 copyPickedFileToCache（pdf/docx/xlsx/zip/txt/mp4/m4a/bin 扩展名）；新增 documentPicker GetContent("*/*")；附件面板“文件”启用，复制失败提示 `读取所选文件失败`；相机/语音/位置/联系人仍不可用。
+- 新单测 `outgoingDocumentUsesDocumentKindAndFilePlaceholder`；总 **39/39**；`versionCode 81 / 1.14.0-compose`；APK 69,522,042 bytes / SHA-256 `281050fdb862f5694338ef2dbf1df967148b0c8f6ca9d16b2c07721483db1169`；不新增 ui-motion。
+
+### Verification
+- release 构建成功、单测 39/39、aapt2 code81 确认；5554 未重配停 fresh QR → 文件选择/复制/真实 sendMediaMessage 未实测；adb install -r 验证版本/QR/FGS；应用内 OTA 未测。限制：文档无大小/缩略图/打开按钮；无 caption/预览；真实附件发送未验；既有未验项延续。
+
 ## v1.13.1-compose · 2026-12-21 · 群成员名称解析接桥
 
 ### Added
