@@ -12,7 +12,7 @@
 **下载**：[CtomallAI-v1.0.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.0-compose/CtomallAI-v1.0.0-compose.apk)（本地副本在 `release/CtomallAI-v1.0.0-compose.apk`；GitHub Release `v1.0.0-compose`，latest）
 **上一版**：[v0.8.17-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.17-compose) · [CtomallAI-v0.8.17-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.17-compose/CtomallAI-v0.8.17-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.0.0-compose (52)` · Android 8.0+ · 50,237,527 bytes · SHA-256 `d56b36025ec8cdc873cbd87d8e9a25a5f418678e707a8c864fbd334e5366cdcb` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v0.8.17 相同）
+**版本**：`1.0.0-compose (52)` · Android 8.0+ · 50,237,527 bytes · SHA-256 `3b2fee4b1c810bad628683685b2204fcb04d37aaec1ade8d3a9ecfcb5919b1f9` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v0.8.17 相同）
 
 > **v1.0.0-compose**：新原生 WA Web 界面（会话/筛选/搜索/线程/回复/发送与 Delivered 状态/暗色/中英文）；真实桥为 MIT 旧 `whatsbridge_rs`（不使用 Wupp 名称/logo；许可/补丁在 `third_party/wupp-rustbridge-MIT/`）。同包同签名升级自动迁移旧 `wa_mobile.db`；全新安装使用 Android Companion 模式生成真实 QR。实测真实测试群发送达到 **Delivered 双勾**；旧数据迁移、重启持久化、fresh QR 已验证。**已知限制**：真实对方实时入站文本与 READ 回执尚未完成端到端验证，新用户实际扫码配对未走完；少量原型 demo 控件/文案仍可能存在。独立第三方客户端，非 WhatsApp 官方产品。详见 [QA-WHATSAPP-V100.md](docs/QA-WHATSAPP-V100.md) 与 [V1.0.0-READINESS.md](docs/V1.0.0-READINESS.md)。
 

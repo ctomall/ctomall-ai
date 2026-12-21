@@ -15,7 +15,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 ## 当前最新发布
 
 - **v1.0.0-compose (code 52)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`（与 v0.8.17 相同）
-- APK：`release/CtomallAI-v1.0.0-compose.apk` · **50,237,527 bytes** · SHA-256 `d56b36025ec8cdc873cbd87d8e9a25a5f418678e707a8c864fbd334e5366cdcb`
+- APK：`release/CtomallAI-v1.0.0-compose.apk` · **50,237,527 bytes** · SHA-256 `3b2fee4b1c810bad628683685b2204fcb04d37aaec1ade8d3a9ecfcb5919b1f9`
 - GitHub Release：`v1.0.0-compose`（非 pre-release，latest）；`update.json` = versionCode 52 / versionName 1.0.0-compose / size 50237527 / SHA `b4027295…f2ea`。
 - 验证：单元测试 5/5；final release fresh QR（`screenshots/v100-release-final-qr.png`）；release 旧数据自动迁移（`v100-release-migrated.png`）；真实测试群发送 **Delivered** 双勾（`waweb-group-test-sent-round35.png`）；重启持久化（`waweb-persisted-round33.png`）；OTA/5554 升级记录待本文件/QA 末尾更新。
 - 已知限制：真实对方实时入站文本进 UI 与 READ 尚未端到端验证；新用户实际扫码配对未完成；少量原型 demo 文案/控件；arm64 未真机运行；未重跑旧 iOS 风格 UI 的 36 项 QA/矩阵/性能；独立第三方客户端，非 WhatsApp 官方产品。

@@ -1,7 +1,7 @@
 # Ctomall AI v1.0.0-compose QA 与已知限制（2026-12-21）
 
 - 包：`com.ctomall.ai` · `versionCode 52` · `versionName 1.0.0-compose` · label `Ctomall AI`
-- APK：`release/CtomallAI-v1.0.0-compose.apk` · **50,237,527 bytes** · SHA-256 `d56b36025ec8cdc873cbd87d8e9a25a5f418678e707a8c864fbd334e5366cdcb`
+- APK：`release/CtomallAI-v1.0.0-compose.apk` · **50,237,527 bytes** · SHA-256 `3b2fee4b1c810bad628683685b2204fcb04d37aaec1ade8d3a9ecfcb5919b1f9`
 - 签名：与 v0.8.17-compose 相同 release 证书 SHA-256 `f6163de8add6e07da70f95dd6f187d0ad96a2a81285f1825fb6cc1c91d6a78a3`（同包覆盖升级前提）
 - 双 ABI：zip 内含 `lib/x86_64/libwhatsbridge_rs.so`（19,410,552B）与 `lib/arm64-v8a/libwhatsbridge_rs.so`（16,797,040B）；MIT whatsbridge_rs（Wupp `731dc646…` 快照）+ whatsapp-rust rev `d1e0791…`，许可/补丁见 `third_party/wupp-rustbridge-MIT/`。
 - 设备：隔离 AVD `glassx-smoke`（emulator-5564，x86_64，1080×2400/420dpi/Android 16）。5554 真实账号在发布后升级；测试期间未清 5554 数据。
@@ -55,4 +55,11 @@
 
 ## OTA （发布后填写）
 
-待 v1.0.0-compose 发布后，在隔离 5564 从官方 v0.8.17-compose 走旧 app 的「我 → 更新、缓存与诊断 → 在线升级」到 v1.0.0-compose，并验证安装/迁移；随后升级 5554。见 `docs/QA-WHATSAPP-V100.md` 末尾更新/ `docs/V1.0.0-READINESS.md`。
+### 2026-12-21 最终 OTA / 5554 升级实测
+
+- **v1.0.0-compose 已发布为 GitHub latest**；`update.json`（versionCode 52 / size 50,237,527 / SHA `3b2fee4b1c810bad628683685b2204fcb04d37aaec1ade8d3a9ecfcb5919b1f9`）线上可读。release 资产经多次修复重传（最初 b402…，加 WAL 迁移修复 d56b…，加 skipped-message 诊断日志 3b2f…）；最终安装与线上资产均为 **3b2fee4b…19b1f9**。
+- **隔离 5564 OTA 安装链**：装官方 v0.8.17-compose → 旧 app「我 → 更新、缓存与诊断 → 在线升级」显示 `发现新版本 1.0.0-compose / 当前 0.8.17-compose · code 51` → 一键升级 → 系统安装器 Update → 安装 code52。截图 `screenshots/v100-ota-old-available.png`、`v100-ota-installer.png`、`v100-ota-after-upgrade.png`。该次首次升级后因测试注入的 legacy DB 只有主文件/不一致，迁移后 native 出 QR 未登录；随后用 **5554 停止状态的一致 `wa_mobile.db`+`-wal`+`-shm`** 重测 release 迁移成功（`ENGINE_READY len=97`、`CONNECTED loggedIn=true deviceSlot=35`、UI 真实会话）。已修复 `ensureSessionMigration` 同时复制 `-wal`/`-shm` 为 `wa_rust.db-wal/-shm`（修复前只复制 4KB 主文件会丢整个链接会话）。
+- **5554 真实在线 OTA**：旧 v0.8.17 → 旧 app OTA 页发现 1.0.0 → 一键升级 → 安装器 → code52 安装成功 → 新 app 启动；native 日志 `CONNECTED loggedIn=true deviceSlot=35 version=2.26.48.5`、`CONNECTION_STATE`、`LID_PN_MAPPINGS`。**注意**：5554 没有 `ctomall_seed_v1.json`，首次打开新 app 因旧桥不重放历史、UI 显示 “No chats found”；以 root 注入从旧 app `/api/chats`+`/api/messages` 导出的干净 seed（6 会话/43 条）后，首页正常显示 `ctomall-well`、`Ctomall` 群、`Ctomall`、`阿哲`、`妈妈`、`设计组`；截图 `screenshots/v100-5554-final-home.png`。**协议会话自动迁移成功；UI 历史不是自动迁移的，需要 seed 导出/导入或后续实现自动导出。**
+- 5554 安装的最终版本：`versionCode 52 / versionName 1.0.0-compose`；当前 UI 正常、真实桥 `CONNECTED loggedIn=true`；旧 `/api/session` glassbridge server 已随旧 app 替换消失（预期）。
+- 最终 release 同签名证书与 v0.8.17 相同（`f6163de8…d6a78a3`）；同包升级/数据保留已验证。
+- **仍存在/未验证**：①首次 5554 升级连接时 15 条 `MESSAGE_UPSERT len=799` 被适配器跳过（当时无诊断日志，怀疑空 body/协议 stub；之后重启不再重放，未确认字段）；真实对方新入站文本进 UI 仍未验证；②READ 未观察（已到 Delivered）；③新用户实际扫码完成配对未验证（真实 QR 显示已验）；④UI 历史 seed 非自动；⑤少量 demo 控件/文案/边缘界面；⑥arm64 未真机运行、未跑旧 iOS 风格 QA/矩阵/性能/TalkBack；独立第三方客户端。

@@ -4,7 +4,7 @@
 
 ### Changed / Added
 - 全新 Kotlin+Jetpack Compose 原生 WA Web 风格客户端：会话列表、搜索、全部/未读/收藏/群组筛选、线程、回复、发送状态、删除、暗色、中英文；release 包沿用 `com.ctomall.ai`、code52/`1.0.0-compose`、Ctomall AI 标题、与 v0.8.17 相同 release 签名（证书 SHA-256 `f6163de8…d6a78a3`）。
-- 真实协议桥切到 MIT 时期 whatsbridge_rs（Wupp `731dc646…` 快照；whatsapp-rust rev `d1e0791…`；MIT 许可与补丁在 `third_party/wupp-rustbridge-MIT/`；不使用 Wupp 名称/logo）。x86_64（19,410,552B）+ arm64（16,797,040B）双 ABI；release APK **50,237,527 bytes** / SHA-256 `d56b36025ec8cdc873cbd87d8e9a25a5f418678e707a8c864fbd334e5366cdcb`。
+- 真实协议桥切到 MIT 时期 whatsbridge_rs（Wupp `731dc646…` 快照；whatsapp-rust rev `d1e0791…`；MIT 许可与补丁在 `third_party/wupp-rustbridge-MIT/`；不使用 Wupp 名称/logo）。x86_64（19,410,552B）+ arm64（16,797,040B）双 ABI；release APK **50,237,527 bytes** / SHA-256 `3b2fee4b1c810bad628683685b2204fcb04d37aaec1ade8d3a9ecfcb5919b1f9`。
 - `WuppWhatsAppBridge`：QR/CONNECTION_STATE/CHAT_META_UPDATE/MESSAGE_UPSERT/HISTORY_SYNC_BATCH/RECEIPT → `BridgeEvent`；发送 `clientId↔serverId`；Sent/Delivered/Read 状态；`ctomall_cache_v1.json` 重启持久化；空白协议 stub 过滤；companion 模式 `isConnected=false` 不再阻断发送；`markRead/deleteLocal/reply`。
 - 同包升级迁移：旧 v0.8.17 `wa_mobile.db`+`phone_id` 自动复制为 `wa_rust.db` 并生成 `android_companion_mode.json`；旧数据保留无需重新扫码。全新安装自动创建 companion config 并生成真实 QR。`-Pproto=true` 保留原 `com.ctomall.waweb` 0.1.0-webproto 原型路径。
 - 品牌/文案清理：app 名/首页/关联页/空态改 Ctomall AI；QR 生成/扫码提示与 MIT notice 中英文更新；真实模式隐藏 Demo banner。

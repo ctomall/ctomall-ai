@@ -553,15 +553,24 @@ class WuppWhatsAppBridge(
 
     private fun onMessage(json: JSONObject) {
         val id = json.optString("id").ifBlank { json.optString("messageId") }
-        if (id.isBlank()) return
+        if (id.isBlank()) {
+            Log.w(TAG, "skip message: no id keys=${json.keys().asSequence().toList()}")
+            return
+        }
         val chatId = json.optString("chatJid").ifBlank { json.optString("altChatJid") }
-        if (chatId.isBlank()) return
+        if (chatId.isBlank()) {
+            Log.w(TAG, "skip message: no chat id=$id keys=${json.keys().asSequence().toList()}")
+            return
+        }
         val altChat = json.optString("altChatJid")
         val fromMe = json.optBoolean("isFromMe")
         val ts = json.optLong("timestamp", System.currentTimeMillis())
         val body = json.optString("body").ifBlank { json.optString("caption") }
         // Text-only MVP: ignore empty-body protocol stubs / non-text messages for now.
-        if (body.isBlank()) return
+        if (body.isBlank()) {
+            Log.d(TAG, "skip message: empty body id=$id chat=$chatId type=${json.optString("msgType")} fromMe=$fromMe keys=${json.keys().asSequence().toList()}")
+            return
+        }
         val senderJid = json.optString("senderJid")
         val senderAlt = json.optString("altSenderJid")
         val rawSenderName = json.optString("senderName").trim()
@@ -589,7 +598,10 @@ class WuppWhatsAppBridge(
         var inserted = false
         val message: WebMessage
         synchronized(lock) {
-            if (!seenIds.add(id)) return
+            if (!seenIds.add(id)) {
+                Log.d(TAG, "skip message: already seen id=$id chat=$chatId")
+                return
+            }
             var chat = chats[chatId]
             if (chat == null) {
                 val isGroup = json.optBoolean("isGroup") || chatId.endsWith("@g.us")

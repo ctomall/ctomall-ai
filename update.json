@@ -2,8 +2,8 @@
     "versionCode":  52,
     "versionName":  "1.0.0-compose",
     "size":  50237527,
-    "sha256":  "d56b36025ec8cdc873cbd87d8e9a25a5f418678e707a8c864fbd334e5366cdcb",
+    "sha256":  "3b2fee4b1c810bad628683685b2204fcb04d37aaec1ade8d3a9ecfcb5919b1f9",
     "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.0.0-compose/CtomallAI-v1.0.0-compose.apk",
     "notes":  "# Ctomall AI v1.0.0-compose · 新原生 WA Web 界面 + 真实发送桥\n\n- 全新原生 Compose 聊天界面（WhatsApp Web 风格参考）：会话列表、搜索/全部/未读/收藏/群组筛选、线程、回复、发送与 Sent/Delivered/Read 状态、长按/删除、文件夹、暗色与中英文。\n- 真实协议桥改用 MIT 时期 whatsbridge_rs（whatsapp-rust，MIT 许可；不使用 Wupp 名称/logo）；x86_64 + arm64 双 ABI。\n- **从 v0.8.17-compose 直接升级**：同包名 com.ctomall.ai、同一 release 签名；保留聊天数据并自动迁移旧 wa_mobile.db → 新桥，无需重新扫码。旧首页 → 新 WA Web 原生界面。\n- 全新安装：自动创建 Android Companion profile 并显示真实 QR（用手机 WhatsApp → Linked devices 扫描）。\n- 实测：真实测试群发送达到 Delivered 双勾；旧 DB 升级迁移后历史会话/消息保留；进程重启后新发消息仍在本地缓存；fresh 安装 QR 可见。\n- 已知限制：真实对方实时入站文本与 READ 回执仍需继续验证；新用户实际扫描 QR 的完整配对流程未做端到端实测；少量原型/演示文案与控件仍可能在边缘界面可见。这是独立第三方客户端，不是 WhatsApp 官方产品。\n- 版本 1.0.0-compose · code 52；APK 50,237,527 bytes；签名证书与 v0.8.17 相同。完整 QA 与限制见仓库 docs/QA-WHATSAPP-V100.md。",
-    "publishedAt":  "2026-12-21T00:20:11.768Z"
+    "publishedAt":  "2026-12-21T00:23:54.313Z"
 }
