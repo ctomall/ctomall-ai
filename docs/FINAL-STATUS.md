@@ -32,6 +32,9 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 ### v1.15.0 追加：安装器实际完成（Round 24）
 - proto 更新流程点击 `Update` → 系统 `App installed.` / `Done` / `Open`（截图 `screenshots/v150-proto-installed.png`）；`com.ctomall.ai` lastUpdateTime=2026-12-21 15:34:50、versionName=1.15.0-compose；`Open` 启动 release 显示 fresh QR（数据保留）；测后卸载 proto。验证了下载+校验+权限+PackageInstaller 确认+替换安装+启动；为 proto 发起的同版本同签名覆盖，跨版本升级/已登录 release 内发起的完整 OTA 场景仍未验证。
 
+### v1.15.0 追加：跨版本 OTA 1.14.4→1.15.0 实测通过（Round 25）
+- `adb install -r -d` 将 release 降至 1.14.4-compose（fresh QR 数据无损）；proto 发起更新下载（约 180s）→系统确认页点 Update→`PackageInstaller` `InstallSuccess`：`App installed. / Done / Open`；dumpsys：versionName=1.15.0-compose、lastUpdateTime=2026-12-21 15:40:56；卸载 proto 后启动 release 显示 fresh QR，数据保留。跨版本真实 OTA 全流程通过（proto 发起）；已登录 release 自身发起的 OTA 与真实 Wupp E2E 仍待重新扫码。
+
 - **v1.14.4-compose (code 85)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.14.4-compose.apk` · **69,522,046 bytes** · SHA-256 `3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b`
 - GitHub Release：`v1.14.4-compose`（非 pre-release，latest）；`update.json` = versionCode 85 / versionName 1.14.4-compose / size 69522046 / SHA `3aac3291…784b`。

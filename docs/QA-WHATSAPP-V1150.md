@@ -38,3 +38,8 @@
 - 重装 proto + appops 预授权 → 更新页下载（约 120s 到安装器）→ 系统确认页 `Do you want to update this app? / Cancel / Update` → 点击 `Update` → 系统显示 **`App installed.`**、`Done`、`Open`；截图 `screenshots/v150-proto-installed.png`。
 - `dumpsys package com.ctomall.ai`：`versionName=1.15.0-compose`、`lastUpdateTime=2026-12-21 15:34:50`；点 `Open` 后焦点到 `com.ctomall.ai/com.ctomall.waweb.MainActivity`，uiautomator 真实显示 `Ctomall AI / Link Ctomall AI / Link this device… / Scan this QR code…`（fresh QR，数据保留）。
 - 测后卸载 proto；release 保持 v1.15.0-compose。**验证了下载+校验+未知来源权限+PackageInstaller 确认+实际替换安装+安装后启动**；为同版本同签名覆盖（proto 演示包发起），未验证“旧版本→新版本跨版本升级/已登录 release 内发起”的完整场景，真实 Wupp 协议仍未扫码。
+
+### 追加：Round 25 跨版本升级 1.14.4 → 1.15.0（proto 发起）
+- 用 `adb install -r -d release/CtomallAI-v1.14.4-compose.apk` 把 release 降到 **1.14.4-compose**（同签名降级，fresh QR 数据无损）；重装 proto + appops 预授权 → 更新页检查到 1.15.0 → 下载约 180s 到系统安装器 → 确认页 `Ctomall AI / Do you want to update this app? / Cancel / Update` → 点 `Update`。
+- 结果：系统 `PackageInstaller` `InstallSuccess` 界面真实显示 `App installed. / Done / Open`；`dumpsys package com.ctomall.ai`：`versionName=1.15.0-compose`、`lastUpdateTime=2026-12-21 15:40:56`（从 1.14.4 升级成功）。点 Open 后焦点短暂 null；卸载 proto、`am start` release 后 uiautomator 实际显示 `Ctomall AI / Link Ctomall AI / Link this device… / Scan this QR code…`（fresh QR 数据保留）。
+- 结论：**跨版本（1.14.4→1.15.0）真实 OTA 流程已完整运行通过**（由 proto 演示包发起）；仍待验证的是“已登录 release App 自身发起”的场景，以及真实 Wupp 协议 E2E。
