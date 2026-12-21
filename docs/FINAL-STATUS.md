@@ -17,7 +17,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **v1.1.0-compose (code 56)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.1.0-compose.apk` · **69,423,650 bytes** · SHA-256 `ba798ab46b3fcea95525d43e25e031621f7809b75cc6ea63036559515268da0f`
 - GitHub Release：`v1.1.0-compose`（非 pre-release，latest）；`update.json` = versionCode 56 / versionName 1.1.0-compose / size 69423650 / SHA `ba798ab4…8da0f`。
-- 验证：unit 5/5；累计 v1.0.1 自动迁移、v1.0.2 更新器/UI 清理、v1.0.3 a11y/perf/arm64 静态、真实 OTA v1.0.2→v1.0.3；v1.1.0 发布后真实 OTA v1.0.3 code55→v1.1.0 code56（结果见 QA-V110）。
+- 验证：unit 5/5；累计 v1.0.1 自动迁移、v1.0.2 更新器/UI 清理、v1.0.3 a11y/perf/arm64 静态、真实 OTA v1.0.2→v1.0.3；**v1.1.0 发布后真实应用内 OTA v1.0.3 code55→v1.1.0 code56 已通过（发现/说明/下载/SHA校验/系统安装器 Update/Open，cache 6/44、CONNECTED）**；首次检查遇 latest CDN 短暂旧缓存后重试成功。
 - 已知限制：真实入站/READ 未验；QR 实际扫码未验；TalkBack 实际音频未验；arm64 无镜像未真机；性能数值仅模拟器基线；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）

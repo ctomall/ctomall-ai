@@ -18,7 +18,7 @@
 
 **v1.1.0-compose：最终收尾版**
 
-- 综合 QA/累计版本验收/限制见 [QA-WHATSAPP-V110.md](docs/QA-WHATSAPP-V110.md)；v1.0.3 见 [QA-WHATSAPP-V103.md](docs/QA-WHATSAPP-V103.md)。
+- 综合 QA/累计版本验收/限制见 [QA-WHATSAPP-V110.md](docs/QA-WHATSAPP-V110.md)（含真实应用内 OTA：v1.0.3 code55→v1.1.0 code56 已通过，6会话/44消息保留+CONNECTED）；v1.0.3 见 [QA-WHATSAPP-V103.md](docs/QA-WHATSAPP-V103.md)。
 
 **v1.0.3-compose：无障碍/性能基线/arm64 等效验证（上一版）**
 

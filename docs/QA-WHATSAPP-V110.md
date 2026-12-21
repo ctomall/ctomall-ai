@@ -28,7 +28,9 @@
 
 ## 真实应用内 OTA（发布后追加）
 
-- v1.1.0-compose 发布为 latest 后，5554 仍为 v1.0.3-compose（code55，保留 6 会话/44 消息）；通过 RealAccountSheet → 检查更新（真实 GitHub latest）→ 发现 `1.1.0-compose` → 下载/校验 → 系统安装器 Update → 安装 → Open；验证 code56、cache、native CONNECTED 与 UI。
+- v1.1.0-compose 发布为 latest 后，5554 仍为 v1.0.3-compose（code55，保留 6 会话/44 消息）；通过 RealAccountSheet → 检查更新（真实 GitHub latest）→ 发现 `1.1.0-compose` + release notes → 下载/校验 → 系统安装器 `Do you want to update this app? Cancel / Update` → Update → 安装 code56 → Open。
+- 结果：`versionName=1.1.0-compose`；`cache loaded from=ctomall_cache_v1.json chats=6 messages=44`；native `CONNECTED loggedIn=true deviceSlot=35`；首页 6 会话保留（`Ctomall 09:23 v1.0.1 test 0925`）。截图 `screenshots/v110-updater-available-real.png`、`screenshots/v110-ota-after-upgrade.png`。
+- 观察：发布后立刻第一次检查更新时，GitHub `releases/latest/download/update.json` 的 CDN 仍有短暂旧缓存（返回 code55），app 显示“已是最新（当前 1.0.3）”；约 1 分钟后重试即返回 code56 并正常升级。后续可考虑在 manifest URL 增加 cache-bust 参数（本版未改）。
 
 ## 已知限制 / 未验证项（不声称完成）
 
