@@ -49,3 +49,12 @@
 - 新用户真实 QR 实际扫码配对未完成（显示 QR 已验证）。
 - TalkBack 实际语音输出未监听；arm64 真机未跑；独立第三方客户端，非 WhatsApp 官方产品。
 - 真实新版本应用内 OTA（v1.0.2→v1.0.3）发布后补测；本版先记录了 v1.0.2 的 mock Available→下载→校验→安装器 path。
+
+## 发布后真实应用内 OTA（v1.0.2 code54 → v1.0.3 code55，5554）
+
+- 发布 v1.0.3-compose latest 后，5554 仍为 v1.0.2-compose（保留数据，manifestUrl 无 mock override，走真实 GitHub latest）。
+- 5554 真实 UI：More options → 检查更新 → **发现新版本 1.0.3-compose** + 完整 release notes → `下载并安装 1.0.3-compose` → 下载/大小/SHA 校验通过 → 系统安装器 `Do you want to update this app? Cancel / Update` → 点 **Update** → 约 4s 后 `App installed. Done / Open` → 点 **Open**。
+- 启动后：`versionName=1.0.3-compose`（code55）；`cache loaded from=ctomall_cache_v1.json chats=6 messages=44`；native `CONNECTED loggedIn=true deviceSlot=35`；首页 6 会话保留（`Ctomall 09:23 v1.0.1 test 0925` 等）。
+- 截图 `screenshots/v103-updater-available-real.png`（可用版本）、`screenshots/v103-ota-after-upgrade.png`（升级后首页）。
+- 结论：**从 v1.0.2 通过应用内“检查更新”真实在线升级到 GitHub latest v1.0.3 的完整链路（发现/说明/下载/校验/系统安装/新版本启动）已实测通过**。
+- v1.0.3 语义核对：uiautomator 中搜索 EditText 内子节点 View 带 `content-desc="Search or start a new chat"`；EditText 节点本身 desc/hint 仍空（Compose 把 semantics 放在子节点；TalkBack 可聚焦该语义节点）。测试后已恢复 font_scale 1.0、动画缩放 1、TalkBack 关闭。

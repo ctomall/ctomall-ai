@@ -17,8 +17,8 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **v1.0.3-compose (code 55)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.0.3-compose.apk` · **69,423,654 bytes** · SHA-256 `5586ab971d2ba2e954f7b3254668a3375ea5518eb3b423d52b70a62faca8f0bf`
 - GitHub Release：`v1.0.3-compose`（非 pre-release，latest）；`update.json` = versionCode 55 / versionName 1.0.3-compose / size 69423654 / SHA `5586ab97…f0bf`。
-- 验证（5554）：大字体1.3/深色/animator=0/TalkBack 焦点/语义审计；搜索框语义修复；性能基线（冷启 2.1–2.5s、PSS 61.5MB、gfxinfo 仅基线）；arm64 ELF/符号/NEEDED 静态通过；unit 5/5。
-- 已知限制：真实对方入站/READ 未验；QR 实际扫码未验；TalkBack 实际音频未验；arm64 无镜像未真机；性能数值仅模拟器基线；更新器 mock 已验证 Available→下载→校验→安装器，真实 v1.0.2→v1.0.3 应用内 OTA 发布后补测；独立第三方客户端。
+- 验证（5554）：大字体1.3/深色/animator=0/TalkBack 焦点/语义审计；搜索框语义（语义子节点 desc=Search or start a new chat）；性能基线（冷启 2.1–2.5s、PSS 61.5MB、gfxinfo 仅基线）；arm64 ELF/符号/NEEDED 静态通过；unit 5/5；**真实应用内 OTA v1.0.2 code54→v1.0.3 code55 完整通过（发现/说明/下载/SHA校验/系统安装器 Update/Open，6会话44消息保留、CONNECTED）**；mock 更新器路径 v1.0.2 已验。
+- 已知限制：真实对方入站/READ 未验；QR 实际扫码未验；TalkBack 实际音频未验；arm64 无镜像未真机；性能数值仅模拟器基线；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 
