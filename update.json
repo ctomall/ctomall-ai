@@ -1,9 +1,9 @@
 {
-    "versionCode":  59,
-    "versionName":  "1.1.3-compose",
+    "versionCode":  60,
+    "versionName":  "1.2.0-compose",
     "size":  69423654,
-    "sha256":  "bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.1.3-compose/CtomallAI-v1.1.3-compose.apk",
-    "notes":  "# Ctomall AI v1.1.3-compose · READ 回执/映射持久化修复\n\n- 真实世界首次收到对方 READ 回执（5554，sender=8613370968882，isPrimaryActive=false，含群消息 测试）：测试状态由 delivered 升 read，UI 显示 Read；同时收到真实 live 入站 安排（fromMe=false），cache 6 chats/47，UI 显示 测试 10:47 / 安排 11:00。\n- 发现：pendingServerToLocal 仅内存，重启/OTA 后本地发送消息的本地 id 无法与 READ/DELIVERED 回执的服务器 id 匹配（v1.0.1 test 0925 仍 local…/delivered）。\n- 修复：新增 ctomall_server_ids_v1.json 持久化 serverToLocal/chatForServer，发送落盘、启动恢复；onReceipt 继续支持 chatJid/altChatJid/chatForAlt/全聊天搜索。新发送消息在重启后收到 READ 能正确升 read。\n- 保留 v1.1.2 回执规则/8 项回归测试（ReceiptRulesTest 3 + WebClientStoreTest 5）；v1.1.1 READ_SELF 修复；v1.1.0 ring log；v1.0.1 自动旧历史迁移；v1.0.2 内置更新器；v1.0.3 无障碍/性能基线/arm64 静态等效。\n- 仍未验证：arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.1.3-compose · code59；APK 69,423,654 bytes，SHA-256 bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3。",
-    "publishedAt":  "2026-12-21T03:06:32.765Z"
+    "sha256":  "744785cb1fa1b7a0ea7517fd3a0aeecfe481214336de3189f96b3d5e78f51a7d",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.2.0-compose/CtomallAI-v1.2.0-compose.apk",
+    "notes":  "# Ctomall AI v1.2.0-compose · READ-after-restart 闭环 + manifest CDN cache-bust\n\n- READ-after-restart 最终闭环成功：v1.1.3 新消息 v1.1.3 read-after-restart 1110（local-233a… ↔ serverId 3EB09C216E6C680E1D9998）重启后收到真实对方 READ（RECEIPT type=READ，isPrimaryActive=false，sender=8613370968882），cache 中本地 id 消息由 delivered 升 read（6 chats/48）。\n- manifest CDN 旧缓存修复：新增 withManifestCacheBust，PreviewUpdater.check 每次给 update.json 追加 cb=\u003ctimestamp\u003e（已有查询用 \u0026、保留 fragment），绕过 GitHub releases/latest/download 发布后短时旧缓存导致的“已是最新”误报；新增 OtaUrlTest 3 项。\n- 单测 12/12（OtaUrlTest 3 + ReceiptRulesTest 4 + WebClientStoreTest 5）；release 构建、aapt2 code60 确认；保留 v1.1.3 映射持久化、v1.1.2 回执规则、v1.1.1 READ_SELF 修复与全部既有能力。\n- 仍未验证/环境限制：arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.2.0-compose · code60；APK 69,423,654 bytes，SHA-256 744785cb1fa1b7a0ea7517fd3a0aeecfe481214336de3189f96b3d5e78f51a7d。",
+    "publishedAt":  "2026-12-21T03:18:30.493Z"
 }

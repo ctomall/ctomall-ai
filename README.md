@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.1.3-compose**：**真实对方 READ 回执已实测**（`测试` 升 read、UI Read）；修复 READ 回执后本地消息匹配——将服务端↔本地 id 映射持久化到 `ctomall_server_ids_v1.json`，重启后本地发送消息仍可被 DELIVERED/READ 更新。保留 v1.1.2 回执规则/8 项回归测试、fresh QR 实际扫码/108 条真实入站、live 入站 `安排`、v1.1.0 ring log、v1.0.1 自动迁移、v1.0.2 更新器、v1.0.3 无障碍/性能/arm64 静态等效。
+> Android 原生聊天客户端 **v1.2.0-compose**：**READ-after-restart 实测闭环**（新消息 local id 经持久化映射在重启后收到真实 READ → read）；并修复更新检查的 GitHub latest CDN 短时旧缓存误报（每次请求追加 `cb=<timestamp>`）。保留 v1.1.3 真实 READ/入站、v1.1.2 回执规则/测试、fresh QR 实际扫码/108 条真实入站、自动旧历史迁移、内置更新器、无障碍/性能/arm64 静态等效。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.1.3-compose · READ 回执/映射持久化修复）
+## Android APK（v1.2.0-compose · READ-after-restart 闭环 + manifest cache-bust）
 
-**下载**：[CtomallAI-v1.1.3-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.3-compose/CtomallAI-v1.1.3-compose.apk)（本地副本在 `release/CtomallAI-v1.1.3-compose.apk`；GitHub Release `v1.1.3-compose`，latest）
-**上一版**：[v1.1.2-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.1.2-compose) · [CtomallAI-v1.1.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.2-compose/CtomallAI-v1.1.2-compose.apk)
+**下载**：[CtomallAI-v1.2.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.2.0-compose/CtomallAI-v1.2.0-compose.apk)（本地副本在 `release/CtomallAI-v1.2.0-compose.apk`；GitHub Release `v1.2.0-compose`，latest）
+**上一版**：[v1.1.3-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.1.3-compose) · [CtomallAI-v1.1.3-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.3-compose/CtomallAI-v1.1.3-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.1.3-compose (59)` · Android 8.0+ · 69,423,654 bytes · SHA-256 `bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.2.0-compose (60)` · Android 8.0+ · 69,423,654 bytes · SHA-256 `744785cb1fa1b7a0ea7517fd3a0aeecfe481214336de3189f96b3d5e78f51a7d` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.1.3-compose**：v1.1.2 后真实世界首次收到对方 READ 回执（sender=8613370968882, isPrimaryActive=false, 含 `测试`）并升 read；同时暴露本地发送消息在重启后收 READ 无法匹配（serverId↔localId 映射仅内存）。本版新增 `ctomall_server_ids_v1.json` 持久化映射，启动恢复/发送落盘；并验证真实 live 入站文本 `安排`（fromMe=false）进入 cache/UI。**v1.1.3 真实 OTA 已通过（v1.1.2→v1.1.3，cache 6/47→48、CONNECTED）；新消息映射落盘 158B，force-stop 重启日志 `server id map loaded mappings=1`**；重启后对方 READ 该新消息的最终验证待观察。保留 v1.1.2 回执规则/8 项单测、fresh QR 实际扫码（deviceSlot=37）、108 条真实入站、empty_body 根因。剩余：v1.1.3 新消息 READ-after-restart、arm64 真机、TalkBack 实际音频、真机性能。详见 [QA-WHATSAPP-V113.md](docs/QA-WHATSAPP-V113.md)。
+> **v1.2.0-compose**：READ-after-restart 最终闭环成功——`v1.1.3 read-after-restart 1110`（local-233a… ↔ 3EB09C21…）在重启后经持久化映射收到真实 READ（ring `RECEIPT type=READ … isPrimaryActive=false sender=8613370968882`），cache 本地消息 delivered→**read**。新增 `withManifestCacheBust`：`PreviewUpdater.check` 每次带 `cb=<timestamp>` 绕过 GitHub latest CDN 短时旧缓存；单测 **12/12**（OtaUrlTest 3 + ReceiptRulesTest 4 + WebClientStoreTest 5）。保留全部既有能力。剩余环境项：arm64 真机、TalkBack 实际音频、真机性能。详见 [QA-WHATSAPP-V120.md](docs/QA-WHATSAPP-V120.md)。
+
+**v1.2.0-compose：READ-after-restart 闭环 + manifest cache-bust**
+
+- 详细见 [QA-WHATSAPP-V120.md](docs/QA-WHATSAPP-V120.md)；v1.1.3 见 [QA-WHATSAPP-V113.md](docs/QA-WHATSAPP-V113.md)。
+
+**v1.1.3-compose：READ 回执/映射持久化修复（上一版）**
 
 **v1.1.3-compose：READ 回执/映射持久化修复**
 

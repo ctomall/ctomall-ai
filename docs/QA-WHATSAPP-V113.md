@@ -59,3 +59,10 @@
 - 抽出纯函数 `resolveReceiptLocalId(serverOrRemoteId, pendingServerToLocal)`（`pendingServerToLocal[id] ?: id`），`onReceipt` 使用它；新增 ReceiptRulesTest 第 4 项：持久化加载的 `3EB09C216E6C680E1D9998 → local-233a2941-…` 正确解析；服务器 id 消息（3AFA8BC5…）解析为自身；未知/修复前 id 原样回退不崩溃。
 - `:waweb:testDebugUnitTest` **9/9** 通过（ReceiptRulesTest 4 + WebClientStoreTest 5）；`:waweb:compileReleaseKotlin` exit 0。此为行为等价抽取/测试，未重发新版本。
 - 5554 复查：新消息仍 delivered，ring 33 条（新增 11:13:09 对方 DELIVERED），仍无该消息的 READ；`测试` read 保持。
+
+## Round15 最终确认：READ-after-restart 实测闭环成功
+
+- 5554 新消息 `v1.1.3 read-after-restart 1110`（本地 id `local-233a2941-3552-4994-8166-f430d7365bf3`）cache 状态已由 delivered → **read**（cache 6 chats/48 msgs）。
+- ring log 新真实回执（epoch 1797822991767）：`RECEIPT type=READ chat=120363432714286222@g.us altChat= isPrimaryActive=false ids=["3EB09C216E6C680E1D9998"] sender=8613370968882@s.whatsapp.net`。
+- 即：服务器 id `3EB09C216E6C680E1D9998` 经 v1.1.3 持久化的 `serverToLocal` 映射正确解析到本地 id `local-233a…`，重启后仍将本地发送消息升为 read；altChat/群解析正常，READ_SELF/peer_msg 未被误判。v1.1.3 映射持久化修复端到端验证完成。
+- 此前真实 READ（`测试`→read）与 live 入站（`安排`）保持有效；本轮确认后，实时 READ、重启后本地消息 READ 映射、真实入站、跳 skip 根因全部验证完成。

@@ -130,7 +130,9 @@ object PreviewUpdater {
 
     suspend fun check(context: Context, manifestUrl: String): PreviewUpdateCheck = withContext(Dispatchers.IO) {
         try {
-            val conn = open(manifestUrl, 8000, 12000)
+            // Bypass the brief CDN cache of releases/latest/download after a publish.
+            val requestUrl = withManifestCacheBust(manifestUrl, System.currentTimeMillis())
+            val conn = open(requestUrl, 8000, 12000)
             val text: String
             try {
                 conn.inputStream.use { input ->

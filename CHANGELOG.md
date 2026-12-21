@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.2.0-compose · 2026-12-21 · READ-after-restart 闭环 + manifest CDN cache-bust
+
+### Added / Fixed
+- **READ-after-restart 最终验证成功**：v1.1.3 新消息 `v1.1.3 read-after-restart 1110`（local-233a… ↔ serverId 3EB09C216E6C680E1D9998）重启后收到真实对方 READ：ring `RECEIPT type=READ … isPrimaryActive=false sender=8613370968882 ids=["3EB09C216E6C680E1D9998"]`，cache 本地 id 消息 **delivered→read**（cache 6 chats/48）。映射持久化修复端到端闭环。
+- **manifest CDN 旧缓存修复**：新增 `OtaUrl.kt` `withManifestCacheBust(manifestUrl, nonce)`（追加 `cb=<timestamp>`，已有查询用 `&`，保留 fragment）；`PreviewUpdater.check` 每次使用该 URL 绕过 GitHub `releases/latest/download` 发布后短时旧缓存。新增 `OtaUrlTest` 3 项。
+- `versionCode 60 / 1.2.0-compose`；APK 69,423,654 bytes / SHA-256 `744785cb1fa1b7a0ea7517fd3a0aeecfe481214336de3189f96b3d5e78f51a7d`，同签名；其余保持 v1.1.3。
+
+### Verification
+- release 构建成功；`:waweb:testDebugUnitTest` **12/12**（OtaUrlTest 3 + ReceiptRulesTest 4 + WebClientStoreTest 5）；aapt2 确认 code60 / 1.2.0-compose。
+- 真实 READ-after-restart/cache 状态/ring 证据见 [QA-WHATSAPP-V113.md](docs/QA-WHATSAPP-V113.md)；v1.2.0 发布后 v1.1.3→v1.2.0 真实应用内 OTA 结果发布后追加。
+
+### Known limitations
+- arm64 真机、TalkBack 实际音频朗读、真机性能基准（环境限制）；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。修复前 v1.0.1 test 0925 保留 delivered。
+
 ## v1.1.3-compose · 2026-12-21 · READ 回执/服务端↔本地 id 映射持久化修复
 
 ### Added / Fixed
