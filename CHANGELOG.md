@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.14.2-compose · 2026-12-21 · Demo 群资料 + 群资料面板运行时验收
+
+### Added
+- DemoWhatsAppBridge.fetchGroupSummary：design/weekend/book-club/old-projects 返回确定性 GroupSummary（Me (demo) 管理员 + 固定成员姓名/管理员/JID、description `Demo group · local fixtures only`）；非群 null。真实 Wupp 逻辑未改。
+- 单测 40/40；`versionCode 83 / 1.14.2-compose`；APK 69,522,046 bytes / SHA-256 `6c5963013ac594143b4cf15f75434bcb65a62cd9b056d3d29f3042f1e401eb14`；不新增 ui-motion。
+
+### Verification
+- 5554：release v1.14.2 安装成功；proto 包并存入 Demo → Design Crew → chips `免打扰/归档/群资料` → 群资料面板真实显示 `5 位成员 · 2 位管理员`、简介、5 位成员姓名+JID+管理员 badge、关闭，无 FATAL；测后卸载 proto。截图 `screenshots/v142-demo-group-info.png`。
+- 边界：群资料运行时为 Demo bridge（fixtures）；真实 Wupp getGroupInfoJson/resolveParticipantNamesJson 仍待扫码后验证；应用内 OTA 未测。
+
 ## v1.14.1-compose · 2026-12-21 · 附件草稿 caption + 自己回显去重
 
 ### Fixed / Added

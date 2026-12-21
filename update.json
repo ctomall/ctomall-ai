@@ -1,9 +1,9 @@
 {
-    "versionCode":  82,
-    "versionName":  "1.14.1-compose",
-    "size":  69522042,
-    "sha256":  "bf93797184f27e67c04607c154aa53cec1f896494a1f88b933a674b35d91be57",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.14.1-compose/CtomallAI-v1.14.1-compose.apk",
-    "notes":  "# Ctomall AI v1.14.1-compose · 附件草稿 caption + 自己回显去重\n- 附件发送时当前输入框草稿作为 caption 随图片/文件发送并清空草稿；Wupp onMessage 对原生自己消息回显按 pendingServerToLocal 去重（SKIP_MESSAGE own_echo），避免重复气泡，回执仍更新本地气泡。\n- 新单测 outgoingImageCarriesDraftCaptionToBridge；总 40/40；aapt2 code82；保留 v1.14.0 文件附件等；不新增 ui-motion。\n- 限制：附件不支持回复引用；无 caption 独立弹窗；own_echo 去重依赖乐观本地消息存在；5554 仍未重配停 fresh QR → caption/去重、应用内 OTA 及此前真实协议/媒体/动画/UI 运行时均待重配后补测；本轮仅 adb install -r 验证版本；其余未验/环境项如实保留。\n- 版本 1.14.1-compose · code82；69,522,042 bytes；SHA-256 bf93797184f27e67c04607c154aa53cec1f896494a1f88b933a674b35d91be57。",
-    "publishedAt":  "2026-12-21T06:47:05.114Z"
+    "versionCode":  83,
+    "versionName":  "1.14.2-compose",
+    "size":  69522046,
+    "sha256":  "6c5963013ac594143b4cf15f75434bcb65a62cd9b056d3d29f3042f1e401eb14",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.14.2-compose/CtomallAI-v1.14.2-compose.apk",
+    "notes":  "# Ctomall AI v1.14.2-compose · Demo 群资料 + 群资料面板运行时验收\n- DemoWhatsAppBridge.fetchGroupSummary 为 Demo 群 fixtures（design/weekend/book-club/old-projects）返回确定性 GroupSummary（Me (demo) 管理员 + 固定成员姓名/管理员/JID）；真实 Wupp 逻辑未改。\n- 5554 运行时验收（proto 包与 release 并存）：Design Crew 群 → chips 免打扰/归档/群资料 → 群资料面板真实显示 5 位成员 · 2 位管理员、简介、Me/Aisha/Maya/Luca/Elena 姓名+JID+管理员 badge、关闭；无 FATAL；测后卸载 proto。截图 screenshots/v142-demo-group-info.png。\n- 单测 40/40；aapt2 code83；保留 v1.14.1 caption/回显去重、v1.14.0 文件附件、v1.13.1 群成员名称等全部既有能力；不新增 ui-motion。\n- 边界：群资料运行时为 Demo bridge，真实 Wupp getGroupInfoJson/resolveParticipantNamesJson、真实出站/媒体/语音/附件/OTA 仍待 5554 重新扫码后验证；release 安装 v1.14.2 成功，保持 fresh QR。\n- 版本 1.14.2-compose · code83；69,522,046 bytes；SHA-256 6c5963013ac594143b4cf15f75434bcb65a62cd9b056d3d29f3042f1e401eb14。",
+    "publishedAt":  "2026-12-21T06:55:52.244Z"
 }

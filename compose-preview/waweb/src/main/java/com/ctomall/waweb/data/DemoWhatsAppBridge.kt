@@ -215,7 +215,32 @@ class DemoWhatsAppBridge(
 
     override suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult> = emptyList()
     override suspend fun syncContacts(): Boolean = linked
-    override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? = null
+    override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? {
+        val chat = DemoFixtures.chats().firstOrNull { it.id == groupJid && it.isGroup } ?: return null
+        val members = when (groupJid) {
+            "design" -> listOf(
+                "Aisha Khan" to true, "Maya Chen" to false, "Luca Bianchi" to false, "Elena Rossi" to false,
+            )
+            "weekend" -> listOf(
+                "Luca Bianchi" to true, "Maya Chen" to false, "Aisha Khan" to false, "Elena Rossi" to false,
+            )
+            "book-club" -> listOf("Priya Nair" to true, "Maya Chen" to false, "Elena Rossi" to false)
+            "old-projects" -> listOf("Jon Bell" to true, "Maya Chen" to false, "Luca Bianchi" to false)
+            else -> emptyList()
+        }
+        val participants = listOf(
+            GroupParticipant("me@demo.local", name = "Me (demo)", isAdmin = true),
+        ) + members.mapIndexed { index, (name, admin) ->
+            GroupParticipant("member${index + 1}@demo.local", name = name, isAdmin = admin)
+        }
+        return GroupSummary(
+            jid = groupJid,
+            subject = chat.name,
+            description = "Demo group · local fixtures only",
+            participantCount = participants.size,
+            participants = participants,
+        )
+    }
     override suspend fun sendMedia(
         chatId: String,
         filePath: String,
