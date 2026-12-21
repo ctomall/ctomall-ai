@@ -36,7 +36,12 @@
 ## 验证
 
 - release 构建成功；`:waweb:testDebugUnitTest` **25/25**（新增 AutoUpdatePolicyTest 3；原有 22）；aapt2 确认 code66 / 1.4.0-compose。
-- 待测：5554 v1.3.2→v1.4.0 真实应用内 OTA；默认 GitHub 源自动检查（最新应 Latest）；mock manifest（code67 / 1.4.1-mock）下自动检查→`app_updates` 通知（清 auto_update prefs 触发；测后恢复默认源）；密文 cache/映射/10 chats/FGS 回归。
+- **5554 v1.3.2→v1.4.0 真实应用内 OTA 通过**：v1.3.2 含 cb，首次检查即发现 `1.4.0-compose`（iterations=0）→ 下载/校验 → 安装器 Update → **code66**。截图 `screenshots/v140-updater-available-real.png`。
+- **默认 GitHub 源自动检查**（安装后启动）：`12:14:48` mapping loaded=1、cache loaded 10 chats/57、`12:14:49 AutoUpdate: auto check result=Latest`、`12:14:52 CONNECTED deviceSlot=35`；FGS `isForeground=true foregroundId=41`；prefs `ctomall_auto_update.xml` 仅 `lastCheckAt=1797826486641`；无 app_updates 通知（仅 keepalive id41）；两文件 `CTENC1:dAkJysg…`/`CTENC1:fRmsmtl…` 密文保持。
+- **mock 自动更新通知实测（code67 / 1.4.1-mock）**：本地 Node HTTP server 127.0.0.1:8765 + `adb reverse`；强停 5554 后写入 `compose_preview_ota` override（manifestUrl→mock）并清 `ctomall_auto_update.xml`；启动 App 16s 内：`AutoUpdate: auto check result=Available`；prefs 写入 `availableVersionName=1.4.1-mock`、`availableVersionCode=67`、`lastCheckAt=1797826527157`；`dumpsys notification --noredact` 出现 **NotificationRecord id=9001 channel=app_updates importance=3**，`android.title=Ctomall AI 更新`、`android.text=发现新版本 1.4.1-mock，点击检查更新`，contentIntent 存在；渠道 `app_updates`（应用更新 DEFAULT）已创建。点击通知 → `mCurrentFocus=...com.ctomall.waweb.MainActivity`，通知自动消失（仅余 keepalive id41）。
+- **清理与回默认源**：删除 `compose_preview_ota.xml`/`ctomall_auto_update.xml`、移除 adb reverse、取消 mock server；重启 App 后 `AutoUpdate: auto check result=Latest`，prefs 仅 `lastCheckAt=1797826560403`；cache 10 chats/57、mapping=1、CONNECTED、FGS 正常，版本 `1.4.0-compose`。最终 app 在后台/FGS 运行。
+- **QR 重置**：未在 5554 上复现 terminal 状态（5554 始终已登录 CONNECTED），未实测“点刷新后出 QR”；该路径由源码逻辑/构建/25 项单测背书，**需在用户报错真机上验证**。
+- 通知权重/渠道、点击回 App、Latest 清除/无通知、Available 存储/通知、6h 节流逻辑均已实测；无遗留 mock override/reverse。
 
 ## 已知限制（沿用 v1.3.x）
 

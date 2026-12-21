@@ -11,7 +11,7 @@
 
 ### Verification
 - release 构建成功；`:waweb:testDebugUnitTest` **25/25**；aapt2 code66 确认。
-- 待测/待追加：5554 v1.3.2→v1.4.0 真实 OTA；默认 GitHub 自动检查（Latest）；mock manifest 下自动检查 → app_updates 通知；密文/FGS 回归。
+- **5554 v1.3.2→v1.4.0 真实 OTA 通过**（首次检查即发现 1.4.0、code66）；默认 GitHub 自动检查 `result=Latest`、prefs lastCheckAt、无更新通知；**mock code67/1.4.1-mock 自动更新实测**：`result=Available`、prefs availableVersionName/Code 写入、NotificationRecord id9001 channel app_updates 标题 `Ctomall AI 更新`/正文 `发现新版本 1.4.1-mock，点击检查更新`、点击回 MainActivity 且通知消失；清理 override/reverse/auto prefs 后默认源 `result=Latest`；cache 10 chats/57、mapping=1、CONNECTED、FGS、两文件 CTENC1 密文回归通过。截图 `v140-updater-available-real.png`。**QR 重置未在 5554 复现 terminal，需用户真机验证**。
 - 未验/限制：用户真机 terminal 状态重置后生成 QR 需实机复测（5554 已登录未复现）；若 ClientOutdated 405 可能仍需升级 appVersion/桥；通知权限被拒或 force-stop 后无定时唤醒；旧 seed/协议 DB/ring log 未加密；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 
 ## v1.3.2-compose · 2026-12-21 · 冷启动优化维护版（IO 线程化加密加载/迁移/FGS）

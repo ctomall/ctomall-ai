@@ -18,7 +18,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - APK：`release/CtomallAI-v1.4.0-compose.apk` · **69,440,126 bytes** · SHA-256 `475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815`
 - GitHub Release：`v1.4.0-compose`（非 pre-release，latest）；`update.json` = versionCode 66 / versionName 1.4.0-compose / size 69440126 / SHA `475dcc30…a815`。
 - 改动：QR terminal 重置（logoutClient→shutdownClient→删失效 wa_rust*+companion config→writeCompanionConfig→initClient→connectClient；cache/seed/映射/ring 保留）；AutoUpdateScheduler（FGS/MainActivity 启动检查、6h 节流、Available 存版本+app_updates 通知 id9001、Latest 清除）；单测 25/25（新增 AutoUpdatePolicyTest 3）。
-- 已验证：release 构建、单测 25/25、aapt2 code66。v1.4.0 发布后 OTA、默认自动检查、mock 自动更新通知、密文/FGS 回归结果追加。
+- 已验证：release 构建、单测 25/25、aapt2 code66；**v1.3.2→v1.4.0 真实 OTA 通过**（首次检查即发现、code66）；默认 GitHub 自动检查 `result=Latest`、prefs lastCheckAt；**mock 1.4.1-mock：`result=Available`、availableVersionName/Code 写入、NotificationRecord id9001 channel app_updates 标题/正文正确、点击回 MainActivity 且通知消失**；清理后默认源再 `result=Latest`；cache 10 chats/57、mapping=1、CONNECTED、FGS、CTENC1 密文保持。QR 重置路径未在 5554 复现 terminal，需用户真机验证。
 - 剩余未验/限制：用户真机 terminal 状态“刷新二维码”需实机确认（5554 未复现）；ClientOutdated 405 可能需升级 appVersion/桥；通知被拒/force-stop 后无定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体占位待真实事件；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
