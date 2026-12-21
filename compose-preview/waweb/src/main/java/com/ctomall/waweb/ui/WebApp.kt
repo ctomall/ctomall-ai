@@ -3,6 +3,8 @@ package com.ctomall.waweb.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -180,6 +182,8 @@ private fun HomeSurface(
     var showDemoControls by rememberSaveable { mutableStateOf(false) }
     var showNewChat by rememberSaveable { mutableStateOf(false) }
     var updateCheckToken by remember { mutableStateOf(0) }
+    var homeTabName by rememberSaveable { mutableStateOf(HomeTab.Chats.name) }
+    val homeTab = runCatching { HomeTab.valueOf(homeTabName) }.getOrDefault(HomeTab.Chats)
     val filter = remember(filterName) {
         runCatching { ChatFilter.valueOf(filterName) }.getOrDefault(ChatFilter.All)
     }
@@ -337,10 +341,22 @@ private fun HomeSurface(
             }
         } else {
             val activeChat = state.activeChat
-            if (activeChat == null) {
-                chatList()
-            } else {
-                ChatScreen(
+            Column(Modifier.fillMaxSize().background(palette.appBackground)) {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    when {
+                        homeTab == HomeTab.Updates -> UpdatesPane(
+                            onNotify = onNotify,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        homeTab == HomeTab.Settings -> SettingsPane(
+                            state = state,
+                            store = store,
+                            onNotify = onNotify,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        activeChat == null -> chatList()
+                        else -> {
+                            ChatScreen(
                     chat = activeChat,
                     messages = state.messagesByChat[activeChat.id].orEmpty(),
                     typingName = state.typingByChat[activeChat.id],
@@ -414,8 +430,21 @@ private fun HomeSurface(
                     },
                     onOpenDemoControls = { showDemoControls = true },
                     onNotify = onNotify,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
+                }
+                if (homeTab != HomeTab.Chats || activeChat == null) {
+                    WaBottomNav(
+                        selected = homeTab,
+                        onSelect = { tab ->
+                            homeTabName = tab.name
+                            if (tab != HomeTab.Chats) store.closeChat()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
     }
@@ -694,6 +723,252 @@ private fun RealAccountSheet(
                 color = palette.textMuted,
             )
         }
+    }
+}
+
+/** Bottom-nav "更新" page: real manual update check + download/install, plus auto-check hint. */
+@Composable
+private fun UpdatesPane(
+    onNotify: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val palette = LocalWaPalette.current
+    val autoVersion by AutoUpdateScheduler.availableVersion.collectAsStateWithLifecycle()
+    var checking by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<PreviewUpdateCheck?>(null) }
+    var downloading by remember { mutableStateOf(false) }
+    var statusText by remember { mutableStateOf<String?>(null) }
+    Column(
+        modifier = modifier
+            .background(palette.panel)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+    ) {
+        Text(
+            text = "更新",
+            style = WaType.pageTitle.copy(fontSize = 24.sp),
+            color = palette.textPrimary,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = "Ctomall AI · v${BuildConfig.VERSION_NAME}（code ${BuildConfig.VERSION_CODE}）",
+            style = WaType.body,
+            color = palette.textPrimary,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "每次启动/前台服务启动时自动检查 GitHub latest（6 小时节流），发现新版会发送通知；也可以在这里手动检查并下载安装。",
+            style = WaType.bodySmall,
+            color = palette.textSecondary,
+        )
+        if (!autoVersion.isNullOrBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "自动检查发现新版本 $autoVersion",
+                style = WaType.bodySmall.copy(fontWeight = FontWeight.Medium),
+                color = palette.accent,
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        DemoControlRow(
+            icon = Icons.Outlined.Refresh,
+            label = when {
+                checking -> "正在检查更新…"
+                downloading -> "正在下载更新…"
+                else -> "检查更新"
+            },
+            onClick = {
+                if (!checking && !downloading) {
+                    checking = true
+                    result = null
+                    statusText = null
+                    scope.launch {
+                        result = PreviewUpdater.check(context, PreviewOtaConfig.manifestUrl(context))
+                        checking = false
+                    }
+                }
+            },
+        )
+        when (val r = result) {
+            is PreviewUpdateCheck.Available -> {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "发现新版本 ${r.manifest.versionName}",
+                    style = WaType.body.copy(fontWeight = FontWeight.Medium),
+                    color = palette.textPrimary,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = r.manifest.notes.take(1200),
+                    style = WaType.bodySmall,
+                    color = palette.textSecondary,
+                )
+                Spacer(Modifier.height(8.dp))
+                DemoControlRow(
+                    icon = Icons.Outlined.Download,
+                    label = if (downloading) "正在下载并校验…" else "下载并安装 ${r.manifest.versionName}",
+                    onClick = {
+                        if (!downloading) {
+                            downloading = true
+                            statusText = null
+                            scope.launch {
+                                val downloaded = PreviewUpdater.download(context, r.manifest)
+                                downloading = false
+                                if (!downloaded.ok) {
+                                    statusText = "下载失败：${downloaded.error}"
+                                } else if (!PreviewUpdater.canInstall(context)) {
+                                    PreviewUpdater.openInstallPermission(context)
+                                    statusText = "请允许本应用安装未知应用；返回后再次检查更新并安装。"
+                                } else {
+                                    PreviewUpdater.install(context, java.io.File(downloaded.path))
+                                    statusText = "已打开系统安装器；请在安装器确认更新。"
+                                }
+                            }
+                        }
+                    },
+                )
+            }
+            is PreviewUpdateCheck.Latest -> {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "已是最新版本（当前 ${BuildConfig.VERSION_NAME}）",
+                    style = WaType.bodySmall,
+                    color = palette.textSecondary,
+                )
+            }
+            is PreviewUpdateCheck.Failed -> {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "检查失败：${r.error}",
+                    style = WaType.bodySmall,
+                    color = palette.danger,
+                )
+            }
+            null -> {}
+        }
+        statusText?.let { message ->
+            Spacer(Modifier.height(8.dp))
+            Text(text = message, style = WaType.bodySmall, color = palette.textSecondary)
+        }
+        Spacer(Modifier.height(18.dp))
+        HorizontalDivider(color = palette.divider, thickness = 1.dp)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.wupp_notice),
+            style = WaType.bodySmall.copy(fontSize = 12.sp),
+            color = palette.textMuted,
+        )
+    }
+}
+
+/** Bottom-nav "设置" page: bridge/version info, contact sync and privacy/update notes. */
+@Composable
+private fun SettingsPane(
+    state: WebUiState,
+    store: WebClientStore,
+    onNotify: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalWaPalette.current
+    Column(
+        modifier = modifier
+            .background(palette.panel)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+    ) {
+        Text(
+            text = "设置",
+            style = WaType.pageTitle.copy(fontSize = 24.sp),
+            color = palette.textPrimary,
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Ctomall AI",
+                style = WaType.section.copy(fontSize = 18.sp),
+                color = palette.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            PillBadge("v${BuildConfig.VERSION_NAME}")
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = "真实协议桥：MIT whatsbridge_rs（whatsapp-rust）· x86_64 + arm64",
+            style = WaType.bodySmall,
+            color = palette.textSecondary,
+        )
+        Spacer(Modifier.height(16.dp))
+        HorizontalDivider(color = palette.divider, thickness = 1.dp)
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = "联系人",
+            style = WaType.section.copy(fontSize = 16.sp),
+            color = palette.textPrimary,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "通过协议桥向手机请求同步联系人/头像；号码查询在“新建聊天”中输入。",
+            style = WaType.bodySmall,
+            color = palette.textSecondary,
+        )
+        Spacer(Modifier.height(8.dp))
+        DemoControlRow(
+            icon = Icons.Outlined.Refresh,
+            label = if (state.contactSyncing) "正在同步联系人…" else "同步联系人",
+            onClick = {
+                store.syncContacts { ok ->
+                    onNotify(if (ok) "已请求同步联系人" else "同步失败：未连接到协议桥")
+                }
+            },
+        )
+        Spacer(Modifier.height(16.dp))
+        HorizontalDivider(color = palette.divider, thickness = 1.dp)
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = "自动更新",
+            style = WaType.section.copy(fontSize = 16.sp),
+            color = palette.textPrimary,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "启动 / 前台服务启动时自动检查 GitHub latest，6 小时节流；发现新版本会发送通知，并在会话页顶部显示“发现新版本”横幅。手动检查与下载安装在“更新”页。",
+            style = WaType.bodySmall,
+            color = palette.textSecondary,
+        )
+        Spacer(Modifier.height(16.dp))
+        HorizontalDivider(color = palette.divider, thickness = 1.dp)
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = "通知与隐私",
+            style = WaType.section.copy(fontSize = 16.sp),
+            color = palette.textPrimary,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "后台新消息/已读通知使用锁屏脱敏文案；本地聊天缓存与服务端 ID 映射使用 Android Keystore 密钥 AES-256-GCM（CTENC1）加密。旧协议数据库/日志未加密（仅应用私有、无备份）。",
+            style = WaType.bodySmall,
+            color = palette.textSecondary,
+        )
+        Spacer(Modifier.height(16.dp))
+        HorizontalDivider(color = palette.divider, thickness = 1.dp)
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = "关于",
+            style = WaType.section.copy(fontSize = 16.sp),
+            color = palette.textPrimary,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "独立第三方客户端，非 WhatsApp 官方产品。使用非官方协议存在账号风控风险。",
+            style = WaType.bodySmall,
+            color = palette.textSecondary,
+        )
+        Spacer(Modifier.height(24.dp))
     }
 }
 

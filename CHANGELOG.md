@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.11.0-compose · 2026-12-21 · 底部导航（聊天/更新/设置）+ /ui-motion Bottom Tab Pop
+
+### Added
+- `HomeTab { Chats("聊天"), Updates("更新"), Settings("设置") }`；`WaBottomNav`（三 tab、Role.Tab、ChatBubbleOutline/SystemUpdateAlt/Settings）。
+- `HomeSurface` compact：Column(内容 + 底栏)；聊天列表显示底栏，打开 `activeChat` 时隐藏底栏；Updates → `UpdatesPane`（自动检查版本提示、检查更新、发现版本/说明、下载并校验/安装权限/系统安装器/已是最新/失败）；Settings → `SettingsPane`（版本/协议桥、同步联系人、自动更新说明、通知与隐私、关于）。宽屏 Rail 与 ⋮ RealAccountSheet 保持不变。
+- `/ui-motion` 第二期：Bottom Tab Pop（参考 NAV-01/NAV-03，库外推导）——MotionTokens 新增 `NAV_ICON_SCALE_FROM=0.92f, NAV_STIFFNESS=500f, NAV_DAMPING=0.62f, NAV_FADE_MS=200`；`animateFloatAsState` 控制 pill scale 与指示 alpha，`graphicsLayer`/背景 alpha 仅动 transform/opacity；`LocalReduceMotion` 时 tween(0) 瞬时。
+- 单测 34/34（无新增纯函数）；`versionCode 75 / 1.11.0-compose`；APK 69,505,658 bytes / SHA-256 `bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e`，同签名。
+
+### Verification
+- release 构建成功、单测 34/34、aapt2 code75 确认；5554 未重新扫码（fresh QR）→ 底部导航/更新页/设置页/Bottom Tab Pop 运行时未实测；仅 adb install -r 验证版本/QR/FGS 无回归；应用内 OTA 未测。
+- 限制：底栏仅 compact 手机；宽屏仍 Rail；无页面切换动效（一次一个动效）；UpdatesPane 与 RealAccountSheet 逻辑重复；真实协议未验项延续。
+
 ## v1.10.0-compose · 2026-12-21 · /ui-motion 第一期：Reaction Pop
 
 ### Added

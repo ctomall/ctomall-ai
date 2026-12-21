@@ -1,9 +1,9 @@
 {
-    "versionCode":  74,
-    "versionName":  "1.10.0-compose",
-    "size":  69489274,
-    "sha256":  "fa8a141a05a66447113249206a8d02fc928b9c3d54cfbc22affb84079e373b7b",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.10.0-compose/CtomallAI-v1.10.0-compose.apk",
-    "notes":  "# Ctomall AI v1.10.0-compose · /ui-motion 第一期：Reaction Pop\n\n- 本期仅做一个动效（ui-motion 规则）：Reaction Pop。参考 CMT-01「长按表情回应」；参数与过程为库外推导（原版提示词未公开）。证据：真实桥 MESSAGE_REACTION/sendReaction 回写后的消息 reactions 聚合条。\n- 参数外置 MotionTokens：scale 0.72→1（spring stiffness 500, damping 0.55）、alpha 0→1（180ms cubic-bezier(0.22,1,0.36,1)）；仅 graphicsLayer scaleX/scaleY/alpha，不改布局；Animatable 取消旧动画可重入。\n- LocalReduceMotion 读取 Settings.Global.ANIMATOR_DURATION_SCALE；为 0 时直接显示终态（无动画）。\n- MotionTest 2 项聚合标签；总单测 34/34；release 构建、aapt2 code74 确认；保留 v1.9.0 联系人/新聊天、v1.8.0 媒体下载、v1.7.x 消息操作/401 自动 fresh QR、v1.6.x 会话操作与全部既有能力。\n- 限制：5554 仍未重新扫码（fresh QR），Reaction Pop 运行时视觉/手感/60fps、真实 reactions 触发、v1.10.0 应用内 OTA 待重配后补测；本轮仅 adb install -r 验证版本与 QR；原库其他动效后续逐个验收；其他既有未验/环境项如实保留。\n- 版本 1.10.0-compose · code74；APK 69,489,274 bytes；SHA-256 fa8a141a05a66447113249206a8d02fc928b9c3d54cfbc22affb84079e373b7b。",
-    "publishedAt":  "2026-12-21T05:38:49.362Z"
+    "versionCode":  75,
+    "versionName":  "1.11.0-compose",
+    "size":  69505658,
+    "sha256":  "bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.11.0-compose/CtomallAI-v1.11.0-compose.apk",
+    "notes":  "# Ctomall AI v1.11.0-compose · 底部导航（聊天/更新/设置）+ /ui-motion Bottom Tab Pop\n\n- 手机底部导航栏：HomeTab Chats/Updates/Settings；聊天列表显示，会话打开时隐藏；宽屏仍左侧 Rail。\n- 更新页 UpdatesPane：当前版本/code、自动检查说明与已发现版本提示、手动检查更新、发现新版本及说明、下载并校验/安装权限/系统安装器/已是最新/失败。\n- 设置页 SettingsPane：版本与协议桥说明、同步联系人、自动更新说明、通知与隐私说明、独立第三方声明。原 ⋮ RealAccountSheet 保留。\n- /ui-motion 第二期 Bottom Tab Pop（参考 NAV-01/NAV-03，参数为库外推导非原版提示词）：MotionTokens NAV scaleFrom .92、spring 500/0.62、indicator alpha 200ms；animateFloatAsState + graphicsLayer/背景 alpha 仅 transform/opacity；LocalReduceMotion 时瞬时终态。\n- 单测 34/34；release 构建、aapt2 code75 确认；保留 v1.10.0 Reaction Pop（LocalReduceMotion）、v1.9.0 联系人/新聊天、v1.8.0 媒体下载、v1.7.x 消息操作/401 自动 fresh QR、v1.6.x 会话操作。\n- 限制：5554 仍未重新扫码（fresh QR），底部导航/更新页/设置页/Bottom Tab Pop 运行时未实机验证；应用内 OTA 未测；本轮仅 adb install -r 验证版本/QR 无回归。底栏仅 compact；无页面切换动效；真实协议未验项/媒体出站发送/语音/群资料 UI 等如实保留。\n- 版本 1.11.0-compose · code75；APK 69,505,658 bytes；SHA-256 bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e。",
+    "publishedAt":  "2026-12-21T05:42:32.614Z"
 }

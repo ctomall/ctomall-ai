@@ -2,17 +2,17 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.10.0-compose**（/ui-motion 第一期）：**Reaction Pop**——已接桥的 `MESSAGE_REACTION/sendReaction` 回写后，消息气泡底部 reactions 聚合条以 scale(0.72→1 spring 500/0.55)+opacity(180ms ease-out) 弹出；参数外置 `MotionTokens`、仅 transform/opacity、可重入；新增 `LocalReduceMotion`（系统 animator scale=0 时瞬时终态）。保留 v1.9.0 联系人/新聊天、v1.8.0 媒体下载、v1.7.x 消息操作/401 自动 QR、v1.6.x 会话操作。
+> Android 原生聊天客户端 **v1.11.0-compose**：**手机底部导航栏（聊天 / 更新 / 设置）**——聊天列表与打开会话时隐藏底栏；更新页支持手动检查/下载安装并显示自动检查发现版本；设置页含版本/协议桥、同步联系人、自动更新与隐私说明；按 `/ui-motion` 做 Bottom Tab Pop（图标 pill scale 0.92→1 spring + 指示 alpha 200ms，reduced-motion 瞬时）。保留 Reaction Pop、联系人/新聊天、媒体下载、消息/会话操作与 401 自动 fresh QR。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.10.0-compose · /ui-motion：Reaction Pop）
+## Android APK（v1.11.0-compose · 底部导航 聊天/更新/设置）
 
-**下载**：[CtomallAI-v1.10.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.10.0-compose/CtomallAI-v1.10.0-compose.apk)（本地副本在 `release/CtomallAI-v1.10.0-compose.apk`；GitHub Release `v1.10.0-compose`，latest）
-**上一版**：[v1.9.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.9.0-compose) · [CtomallAI-v1.9.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.9.0-compose/CtomallAI-v1.9.0-compose.apk)
+**下载**：[CtomallAI-v1.11.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.11.0-compose/CtomallAI-v1.11.0-compose.apk)（本地副本在 `release/CtomallAI-v1.11.0-compose.apk`；GitHub Release `v1.11.0-compose`，latest）
+**上一版**：[v1.10.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.10.0-compose) · [CtomallAI-v1.10.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.10.0-compose/CtomallAI-v1.10.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.10.0-compose (74)` · Android 8.0+ · 69,489,274 bytes · SHA-256 `fa8a141a05a66447113249206a8d02fc928b9c3d54cfbc22affb84079e373b7b` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.11.0-compose (75)` · Android 8.0+ · 69,505,658 bytes · SHA-256 `bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.10.0/v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
 > **v1.7.0-compose**：①数据模型：`MessageReaction`、`WebMessage.isRevoked/reactions`、`MessageChanged.revoked/reactions`；cache 加密持久化 edited/isRevoked/reactions。②桥：`WhatsAppBridge.revokeMessage/editMessage/sendReaction`；Wupp 解析 serverId/senderJid/fromMe 调 `Whatsbridge.sendReaction/revokeMessage/editMessage`，本地回写+emit（echo 幂等）；消费原生 `MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION`（targetId 映射、chat 解析、摘要/持久化/emit）。③UI：长按菜单 `👍 表情反应/取消 👍`、仅自己 `撤回/编辑`、`删除（仅本地）`；编辑 AlertDialog；气泡显示 `此消息已撤回` 斜体与 reactions 聚合。单测 **27/27**（WebClientStoreTest 新增消息操作链路）。发布后 OTA/真实 QA 群操作/重启持久化结果见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)。限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 待用户真机；环境项如实保留。
 
@@ -24,7 +24,13 @@
 
 > **v1.10.0-compose（code74，最新）**：`/ui-motion` 第一期 Reaction Pop（CMT-01 推导，非原版提示词）——`MotionTokens`（scaleFrom .72、spring 500/0.55、180ms ease-out）、`ReactionSummary` 仅 graphicsLayer scale/alpha、`LocalReduceMotion`（animator scale 0→瞬时终态）；`MotionTest` 2 项，总 **34/34**。运行时视觉因 5554 未重配未实测；详见 [QA-WHATSAPP-V1100.md](docs/QA-WHATSAPP-V1100.md)。
 
-**v1.10.0-compose：/ui-motion · Reaction Pop（最新）**
+> **v1.11.0-compose（code75，最新）**：手机底部导航 `HomeTab Chats/Updates/Settings` + `WaBottomNav`（Bottom Tab Pop：MotionTokens NAV scaleFrom .92、spring 500/0.62、alpha 200ms；LocalReduceMotion）；compact `HomeSurface` 底栏（聊天打开隐藏）；`UpdatesPane`（自动检查提示/手动检查/下载并校验/系统安装器）；`SettingsPane`（版本/桥、同步联系人、自动更新/隐私/关于说明）；宽屏仍 Rail；原 ⋮ RealAccountSheet 保留。单测 34/34；运行时因 5554 未重配未实测；详见 [QA-WHATSAPP-V1110.md](docs/QA-WHATSAPP-V1110.md)。
+
+**v1.11.0-compose：底部导航 聊天/更新/设置（最新）**
+
+- 详细见 [QA-WHATSAPP-V1110.md](docs/QA-WHATSAPP-V1110.md)。
+
+**v1.10.0-compose：/ui-motion · Reaction Pop（上一版）**
 
 - 详细见 [QA-WHATSAPP-V1100.md](docs/QA-WHATSAPP-V1100.md)。
 

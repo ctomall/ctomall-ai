@@ -12,6 +12,10 @@ object MotionTokens {
     const val EASE_OUT_Y1 = 1f
     const val EASE_OUT_X2 = 0.36f
     const val EASE_OUT_Y2 = 1f
+    const val NAV_ICON_SCALE_FROM = 0.92f
+    const val NAV_STIFFNESS = 500f
+    const val NAV_DAMPING = 0.62f
+    const val NAV_FADE_MS = 200
 }
 
 /** Aggregates the received reactions for the reaction strip, e.g. "👍 2  ❤️". */

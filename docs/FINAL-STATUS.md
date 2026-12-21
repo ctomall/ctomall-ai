@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.10.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.11.0-compose，2026-12-21）
 
-> 当前 latest：**v1.10.0-compose (code 74)**：/ui-motion 第一期 Reaction Pop（CMT-01 推导；MotionTokens、ReactionSummary、LocalReduceMotion；34/34 单测）；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V1100.md](QA-WHATSAPP-V1100.md)。
+> 当前 latest：**v1.11.0-compose (code 75)**：手机底部导航（聊天/更新/设置）+ /ui-motion Bottom Tab Pop + UpdatesPane/SettingsPane；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V1110.md](QA-WHATSAPP-V1110.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -13,6 +13,13 @@
 Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤180、最长 Davey ≤3000ms、warm median ≤2500ms；长列表 FPS ≥18、Janky ≤65%、p95 ≤100ms、p99 ≤200ms、滚动后 PSS ≤90,000KB。**这是防回归门槛，不是流畅目标**。详见 [PERF-BASELINE-V081.md](PERF-BASELINE-V081.md) 与 `docs/perf/` 原始 JSON/gfxinfo/meminfo。
 
 ## 当前最新发布
+
+- **v1.11.0-compose (code 75)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.11.0-compose.apk` · **69,505,658 bytes** · SHA-256 `bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e`
+- GitHub Release：`v1.11.0-compose`（非 pre-release，latest）；`update.json` = versionCode 75 / versionName 1.11.0-compose / size 69505658 / SHA `bee18c19…046e`。
+- 改动：HomeTab/WaBottomNav（聊天/更新/设置）；compact Column+底栏（聊天打开隐藏）；UpdatesPane 检查/下载/安装；SettingsPane 版本/桥/同步联系人/自动更新/隐私/关于；宽屏 Rail 不变；MotionTokens NAV_* + Bottom Tab Pop（scale .92→1 spring 500/0.62 + alpha 200ms，LocalReduceMotion）；单测 34/34。
+- 待验证：5554 未重配停 fresh QR → 底栏/更新页/设置页/Bottom Tab Pop 运行时、应用内 OTA 及此前 v1.7–v1.10 真实协议/动画均待重配后补测；本轮仅 release/单测/aapt2/adb install -r 验证版本与 QR。
+- 剩余未实现/限制：底栏仅 compact；无页面切换动效；群资料 UI/新号码建会话/媒体出站发送/语音播放仍缺；旧数据未加密；环境项如实保留。
 
 - **v1.10.0-compose (code 74)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.10.0-compose.apk` · **69,489,274 bytes** · SHA-256 `fa8a141a05a66447113249206a8d02fc928b9c3d54cfbc22affb84079e373b7b`
