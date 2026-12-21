@@ -29,3 +29,7 @@
 - 重装 proto，更新页检查到 1.15.0-compose → 点 `下载并安装 1.15.0-compose`；按钮禁用并显示 `正在下载更新…`。
 - 约 **105–120s** 后：焦点从 proto 切到系统 Settings（`com.android.settings.spa.SpaActivity`），界面真实显示 `Install unknown apps`、`Allow from this source` 及风险说明（uiautomator 实际节点）。按 UpdatesPane 代码路径，该设置页只在 `download(...).ok == true`（下载完成且大小/SHA-256 校验通过）且 `canInstall(context)==false` 时由 `PreviewUpdater.openInstallPermission` 打开。
 - 未点击 `Allow from this source`、未进入 PackageInstaller/覆盖安装；测后按 Back、卸载 proto、恢复 release。截图 `screenshots/v150-proto-unknown-sources.png`。结论：真实 APK 下载 + 校验 + 未知来源权限跳转已运行验证；授权后系统安装器/覆盖安装/应用内 OTA 完整闭环仍未验证。
+
+### 追加：Round 23 系统安装器真实打开（取消，不执行安装）
+- proto 安装后 appops 预授权 `REQUEST_INSTALL_PACKAGES allow` → 更新页检查到 1.15.0 → 点 `下载并安装 1.15.0-compose`；约 **135s** 后焦点进入 `com.google.android.packageinstaller/.InstallStaging`，随后 `PackageInstallerActivity` 真实显示：`Ctomall AI`、**`Do you want to update this app?`**、`Cancel`、`Update`（uiautomator bounds：Cancel [655,1372][852,1534]，Update [852,1372][1056,1534]）；截图 `screenshots/v150-proto-installer.png`。
+- **按 Back 取消，未点 Update**：未执行实际安装/覆盖/重启；测后卸载 proto，release 仍 v1.15.0-compose。结论：真实下载+校验+系统安装器确认页已验证；最终安装执行/安装后启动/应用内 OTA 完成态仍未验证。
