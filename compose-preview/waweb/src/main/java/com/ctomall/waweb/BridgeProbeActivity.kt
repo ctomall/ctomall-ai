@@ -45,6 +45,26 @@ class BridgeProbeActivity : Activity() {
                     }
                 }.start()
             }
+            val olderChat = intent?.getStringExtra("olderChatJid")
+            if (!olderChat.isNullOrBlank()) {
+                Thread {
+                    try {
+                        val deadline = System.currentTimeMillis() + 30_000
+                        while (!Whatsbridge.isLoggedIn() && System.currentTimeMillis() < deadline) {
+                            Thread.sleep(500)
+                        }
+                        val oldestId = intent.getStringExtra("olderMsgId") ?: ""
+                        val fromMe = intent.getBooleanExtra("olderFromMe", false)
+                        val ts = intent.getLongExtra("olderTimestampMs", 0L)
+                        val count = intent.getIntExtra("olderCount", 30)
+                        Log.i(tag, "OLDER_START chat=$olderChat id=$oldestId fromMe=$fromMe ts=$ts count=$count")
+                        Whatsbridge.requestOlderMessages(olderChat, oldestId, fromMe, ts, count)
+                        Log.i(tag, "OLDER_REQUESTED")
+                    } catch (t: Throwable) {
+                        Log.e(tag, "OLDER_FAILED", t)
+                    }
+                }.start()
+            }
         } catch (t: Throwable) {
             Log.e(tag, "INIT_FAILED", t)
         }
