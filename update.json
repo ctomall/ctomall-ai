@@ -1,9 +1,9 @@
 {
-    "versionCode":  84,
-    "versionName":  "1.14.3-compose",
+    "versionCode":  85,
+    "versionName":  "1.14.4-compose",
     "size":  69522046,
-    "sha256":  "3601c1c4f6aff39e1d34017ce7e451d0a602a4abe1fce569845632262d74e163",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.14.3-compose/CtomallAI-v1.14.3-compose.apk",
-    "notes":  "# Ctomall AI v1.14.3-compose · Demo 出站媒体事件 + 选图/caption 运行时验收\n- DemoWhatsAppBridge.sendMedia：linked 时接受并异步发 Sent→Delivered→Read；未 linked 返回 demo-not-linked；真实 Wupp 实现不变。\n- 5554 proto 运行时实测：Maya Chen 会话输入 caption→Attach 面板（Photos \u0026 videos/Camera/Document/Location/Contact）→系统 Photopicker 选测试 PNG→气泡显示 Runtime caption sixteen, + 图片、EditText 清空、状态 ticks content-desc Read、无 FATAL；测后卸载 proto/删测试图，release 保持 v1.14.3。截图 screenshots/v143-demo-outgoing-image.png。\n- 单测 40/40；aapt2 code84；保留 v1.14.2 Demo 群资料、v1.14.1 caption/回显去重等；不新增 ui-motion。\n- 边界：运行时为 DemoWhatsAppBridge（fixtures + 测试 PNG），真实 Wupp sendMediaMessage/own_echo/服务端回执、文档选择器、语音播放、真实 OTA 仍待 release 重新扫码；release 安装 v1.14.3 成功保持 fresh QR。\n- 版本 1.14.3-compose · code84；69,522,046 bytes；SHA-256 3601c1c4f6aff39e1d34017ce7e451d0a602a4abe1fce569845632262d74e163。",
-    "publishedAt":  "2026-12-21T07:02:07.777Z"
+    "sha256":  "3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.14.4-compose/CtomallAI-v1.14.4-compose.apk",
+    "notes":  "# Ctomall AI v1.14.4-compose · Demo 号码查询 + 运行时验收\n- DemoWhatsAppBridge.verifyPhoneNumbers：非空查询返回确定性结果（普通号码→在 WhatsApp/Demo on WhatsApp；含 0000→未注册）；真实 Wupp 不变。\n- 5554 proto 运行时实测：New chat→StartChatSheet 手机号输入 15551234567→查询→真实节点 15551234567 · 在 WhatsApp · Demo on WhatsApp + 查询结果标题；无 FATAL；截图 screenshots/v144-demo-phone-query.png；测后卸载 proto，release 保持 v1.14.4。\n- 单测 40/40；aapt2 code85；保留 v1.14.3 Demo 出站媒体/文件运行时验收、v1.14.2 Demo 群资料等全部既有能力；不新增 ui-motion。\n- 边界：Demo-only；真实 verifyNumbersOnWhatsApp/联系人同步、真实出站/回执、语音播放、真实 OTA 仍待 release 重新扫码；本轮 release 安装 v1.14.4 成功。\n- 版本 1.14.4-compose · code85；69,522,046 bytes；SHA-256 3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b。",
+    "publishedAt":  "2026-12-21T07:09:13.564Z"
 }

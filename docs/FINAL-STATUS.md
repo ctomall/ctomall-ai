@@ -1,4 +1,4 @@
-# Ctomall AI · 当前状态 / 已发布（v1.14.3-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.14.4-compose，2026-12-21）
 
 > 当前 latest：**v1.13.0-compose (code 79)**：/ui-motion 第三期——底部 Tab 内容切换过渡（AnimatedContent fadeIn/scaleIn + fadeOut，reduced-motion 瞬时；37/37 单测）；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V1130.md](QA-WHATSAPP-V1130.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
@@ -13,6 +13,12 @@
 Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤180、最长 Davey ≤3000ms、warm median ≤2500ms；长列表 FPS ≥18、Janky ≤65%、p95 ≤100ms、p99 ≤200ms、滚动后 PSS ≤90,000KB。**这是防回归门槛，不是流畅目标**。详见 [PERF-BASELINE-V081.md](PERF-BASELINE-V081.md) 与 `docs/perf/` 原始 JSON/gfxinfo/meminfo。
 
 ## 当前最新发布
+
+- **v1.14.4-compose (code 85)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.14.4-compose.apk` · **69,522,046 bytes** · SHA-256 `3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b`
+- GitHub Release：`v1.14.4-compose`（非 pre-release，latest）；`update.json` = versionCode 85 / versionName 1.14.4-compose / size 69522046 / SHA `3aac3291…784b`。
+- 改动：DemoWhatsAppBridge.verifyPhoneNumbers 确定性结果；proto 运行时实测 StartChatSheet 号码查询结果 `15551234567 · 在 WhatsApp · Demo on WhatsApp`、无 FATAL，截图 screenshots/v144-demo-phone-query.png；单测 40/40；不新增 ui-motion。
+- 待验证：真实 Wupp 号码查询/联系人同步、真实出站/回执、语音播放、真实 OTA 仍待 5554 重新扫码；本轮 release 安装 v1.14.4 成功。
 
 - **v1.14.3-compose (code 84)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.14.3-compose.apk` · **69,522,046 bytes** · SHA-256 `3601c1c4f6aff39e1d34017ce7e451d0a602a4abe1fce569845632262d74e163`

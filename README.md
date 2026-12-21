@@ -2,17 +2,17 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.14.3-compose**：**Demo 出站媒体事件 + 选图/caption 运行时验收**——`DemoWhatsAppBridge.sendMedia` 接受后异步发 Sent→Delivered→Read；proto 在 5554 实测附件面板→系统 Photopicker→选测试 PNG→气泡显示 caption+图片、草稿清空、状态 ticks 变 `Read`、无 FATAL（[QA-WHATSAPP-V1143.md](docs/QA-WHATSAPP-V1143.md)，截图 `screenshots/v143-demo-outgoing-image.png`）。保留 v1.14.2 Demo 群资料、v1.14.1 caption/回显去重等全部既有能力。
+> Android 原生聊天客户端 **v1.14.4-compose**：**Demo 号码查询 + 新建聊天查询运行时验收**——`DemoWhatsAppBridge.verifyPhoneNumbers` 对测试号码返回确定性结果；proto 在 5554 实测 `New chat` → StartChatSheet 输入 `15551234567` → 查询结果真实显示 `15551234567 · 在 WhatsApp · Demo on WhatsApp`，无 FATAL（[QA-WHATSAPP-V1144.md](docs/QA-WHATSAPP-V1144.md)，截图 `screenshots/v144-demo-phone-query.png`）。保留 v1.14.3 Demo 出站媒体/选图与文件运行时验收、v1.14.2 Demo 群资料等全部既有能力。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.14.3-compose · Demo 出站媒体事件 + 运行时验收）
+## Android APK（v1.14.4-compose · Demo 号码查询 + 运行时验收）
 
-**下载**：[CtomallAI-v1.14.3-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.14.3-compose/CtomallAI-v1.14.3-compose.apk)（本地副本在 `release/CtomallAI-v1.14.3-compose.apk`；GitHub Release `v1.14.3-compose`，latest）
-**上一版**：[v1.14.2-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.14.2-compose) · [CtomallAI-v1.14.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.14.2-compose/CtomallAI-v1.14.2-compose.apk)
+**下载**：[CtomallAI-v1.14.4-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.14.4-compose/CtomallAI-v1.14.4-compose.apk)（本地副本在 `release/CtomallAI-v1.14.4-compose.apk`；GitHub Release `v1.14.4-compose`，latest）
+**上一版**：[v1.14.3-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.14.3-compose) · [CtomallAI-v1.14.3-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.14.3-compose/CtomallAI-v1.14.3-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.14.3-compose (84)` · Android 8.0+ · 69,522,046 bytes · SHA-256 `3601c1c4f6aff39e1d34017ce7e451d0a602a4abe1fce569845632262d74e163` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.14.2/v1.14.1/v1.14.0/v1.13.1/v1.13.0/v1.12.1/v1.12.0/v1.11.1/v1.11.0/v1.10.0/v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.14.4-compose (85)` · Android 8.0+ · 69,522,046 bytes · SHA-256 `3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.14.3/v1.14.2/v1.14.1/v1.14.0/v1.13.1/v1.13.0/v1.12.1/v1.12.0/v1.11.1/v1.11.0/v1.10.0/v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
 > **v1.7.0-compose**：①数据模型：`MessageReaction`、`WebMessage.isRevoked/reactions`、`MessageChanged.revoked/reactions`；cache 加密持久化 edited/isRevoked/reactions。②桥：`WhatsAppBridge.revokeMessage/editMessage/sendReaction`；Wupp 解析 serverId/senderJid/fromMe 调 `Whatsbridge.sendReaction/revokeMessage/editMessage`，本地回写+emit（echo 幂等）；消费原生 `MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION`（targetId 映射、chat 解析、摘要/持久化/emit）。③UI：长按菜单 `👍 表情反应/取消 👍`、仅自己 `撤回/编辑`、`删除（仅本地）`；编辑 AlertDialog；气泡显示 `此消息已撤回` 斜体与 reactions 聚合。单测 **27/27**（WebClientStoreTest 新增消息操作链路）。发布后 OTA/真实 QA 群操作/重启持久化结果见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)。限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 待用户真机；环境项如实保留。
 
@@ -44,7 +44,11 @@
 
 > **v1.14.3-compose（code84，最新）**：DemoWhatsAppBridge.sendMedia 接受并异步 Sent→Delivered→Read；proto 运行时实测 Maya Chen 会话 输入 caption→Attach→Photos & videos→系统 Photopicker 选测试 PNG→气泡显示 `Runtime caption sixteen,` + 图片、EditText 清空、ticks content-desc `Read`、无 FATAL（截图 screenshots/v143-demo-outgoing-image.png）。单测 40/40；真实 Wupp/OTA 仍待重配；详见 [QA-WHATSAPP-V1143.md](docs/QA-WHATSAPP-V1143.md)。
 
-**v1.14.3-compose：Demo 出站媒体事件 + 运行时验收（最新）**
+> **v1.14.4-compose（code85，最新）**：DemoWhatsAppBridge.verifyPhoneNumbers 返回确定性结果；proto 在 5554 实测 StartChatSheet：手机号 EditText 输入 `15551234567` → 结果 `15551234567 · 在 WhatsApp · Demo on WhatsApp`、无 FATAL（截图 screenshots/v144-demo-phone-query.png）；单测 40/40；真实 Wupp/OTA 仍待重配；详见 [QA-WHATSAPP-V1144.md](docs/QA-WHATSAPP-V1144.md)。
+
+**v1.14.4-compose：Demo 号码查询 + 运行时验收（最新）**
+
+**v1.14.3-compose：Demo 出站媒体事件 + 运行时验收（上一版）**
 
 **v1.14.2-compose：Demo 群资料 + 面板运行时验收（上一版）**
 

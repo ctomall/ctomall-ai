@@ -213,7 +213,21 @@ class DemoWhatsAppBridge(
         return true
     }
 
-    override suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult> = emptyList()
+    override suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult> {
+        val queries = phonesCsv.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        return queries.map { query ->
+            if (query.contains("0000")) {
+                PhoneLookupResult(query = query, jid = "unregistered@demo.local", isIn = false)
+            } else {
+                PhoneLookupResult(
+                    query = query,
+                    jid = "member1@demo.local",
+                    isIn = true,
+                    businessName = "Demo on WhatsApp",
+                )
+            }
+        }
+    }
     override suspend fun syncContacts(): Boolean = linked
     override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? {
         val chat = DemoFixtures.chats().firstOrNull { it.id == groupJid && it.isGroup } ?: return null

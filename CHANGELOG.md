@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.14.4-compose · 2026-12-21 · Demo 号码查询 + 运行时验收
+
+### Added / Verified
+- DemoWhatsAppBridge.verifyPhoneNumbers：非空查询返回确定性 PhoneLookupResult（普通号码→member1@demo.local, isIn=true, businessName=Demo on WhatsApp；含 0000→未注册）；真实 Wupp 不变。
+- 5554 proto 运行时：New chat→StartChatSheet（Start a chat / 手机号 EditText / 查询按钮）→输入 15551234567→查询→真实节点 `15551234567 · 在 WhatsApp · Demo on WhatsApp` + `查询结果…`；无 FATAL；截图 `screenshots/v144-demo-phone-query.png`；测后卸载 proto、release 保持 v1.14.4。
+- 单测 40/40；`versionCode 85 / 1.14.4-compose`；APK 69,522,046 bytes / SHA-256 `3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b`；不新增 ui-motion。边界：Demo-only，真实 verifyNumbersOnWhatsApp/OTA 待扫码。
+
 ## v1.14.3-compose · 2026-12-21 · Demo 出站媒体事件 + 选图/caption 运行时验收
 
 ### Added / Verified
