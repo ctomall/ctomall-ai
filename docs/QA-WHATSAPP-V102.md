@@ -40,3 +40,11 @@
 - 隔离 5564（glassx-smoke，fresh）安装官方 `CtomallAI-v0.8.17-compose.apk` → 旧 OTA 页 `发现新版本 1.0.2-compose / 当前 0.8.17-compose · code 51` → 一键升级 → 系统安装器 Update → 安装 code54 → Open。
 - 新 app `Ctomall AI` 真实 QR 关联页（`Scan this QR code with WhatsApp → Linked devices`），日志 `ENGINE_READY`、`QR len=250`；无旧真实数据故为 fresh QR（预期）。截图 `screenshots/v102-ota-after-upgrade.png`。
 - 5554 已装 code54 同版本开发/最终包（保留数据，cache 6/44、CONNECTED）；检查更新→已是最新已验。新更新器的可用版本下载/安装分支需用 mock manifest 或下一版本实测。
+
+## 更新器 Available → 下载 → 校验 → 系统安装器实测（5554，mock manifest）
+
+- 本机 mock 服务 `http://127.0.0.1:8799` 提供 `update.json`（versionCode **55**，versionName `1.0.3-mock`，APK 指向真实 v1.0.2 code54 包，size 69,423,654 / SHA `bc96acee…b6790`）；通过 `adb reverse tcp:8799 tcp:8799` 给 5554；root 临时写入 app prefs `compose_preview_ota.xml → manifestUrl=http://127.0.0.1:8799/update.json`（cleartext localhost 允许）。
+- 5554 真实 UI → More options → 检查更新：显示 `发现新版本 1.0.3-mock` + notes + `下载并安装 1.0.3-mock`（截图 `screenshots/v102-updater-available-mock.png`）。
+- 点下载安装：下载到 app-private `filesDir/ota/update-55.apk`（**69,423,654 bytes**），大小/SHA 校验通过；自动打开系统安装器 `com.google.android.packageinstaller.PackageInstallerActivity`，界面 `Ctomall AI | Do you want to update this app? | Cancel | Update`（截图 `screenshots/v102-updater-installer-mock.png`）；未点击 Update（mock manifest 的 APK 实际仍是 code54，避免无意义覆盖）。
+- 测试后已取消安装器、删除 override prefs 与 mock 服务/reverse、删除 `update-55.apk`，恢复默认 GitHub 更新源并重启 app。
+- 结论：新更新器的检查→Available→下载→size/SHA 校验→系统安装器路径实测通过；真实新版本“安装完成并升级到新 code”将在下一版发布时再实测。
