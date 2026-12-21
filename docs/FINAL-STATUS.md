@@ -1,4 +1,4 @@
-# Ctomall AI · 当前状态 / 已发布（v1.15.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.15.1-compose，2026-12-21）
 
 > 当前 latest：**v1.13.0-compose (code 79)**：/ui-motion 第三期——底部 Tab 内容切换过渡（AnimatedContent fadeIn/scaleIn + fadeOut，reduced-motion 瞬时；37/37 单测）；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V1130.md](QA-WHATSAPP-V1130.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
@@ -13,6 +13,12 @@
 Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤180、最长 Davey ≤3000ms、warm median ≤2500ms；长列表 FPS ≥18、Janky ≤65%、p95 ≤100ms、p99 ≤200ms、滚动后 PSS ≤90,000KB。**这是防回归门槛，不是流畅目标**。详见 [PERF-BASELINE-V081.md](PERF-BASELINE-V081.md) 与 `docs/perf/` 原始 JSON/gfxinfo/meminfo。
 
 ## 当前最新发布
+
+- **v1.15.1-compose (code 87)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.15.1-compose.apk` · **69,522,042 bytes** · SHA-256 `7f2815306701616620070d847c329da337e4a653e911738b4c461c574f22cbb2`
+- GitHub Release：`v1.15.1-compose`（非 pre-release，latest）；`update.json` = versionCode 87 / versionName 1.15.1-compose / size 69522042 / SHA `7f281530…cbb2`。
+- 改动：Demo WAV 语音 fixture（DemoVoiceNote 纯 Kotlin 生成 + DemoVoiceNoteTest）；proto 运行时实测播放/正在播放…/完成自动恢复、无 FATAL；单测 41/41；不新增 ui-motion。
+- 待验证：真实 Wupp 语音下载/播放、真实出站/回执、真实群资料/号码查询、已登录 release 发起 OTA 仍待 5554 重新扫码；本轮 release 安装 v1.15.1 成功。
 
 - **v1.15.0-compose (code 86)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.15.0-compose.apk` · **69,522,042 bytes** · SHA-256 `77ad524b8c6e1f23439cc43a39fc0b72f59445c9e70dbaa205c7b0cb8d77f51d`

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.15.1-compose · 2026-12-21 · Demo 语音 fixture + 语音播放运行时验收
+
+### Added / Verified
+- `DemoVoiceNote.kt` 纯 Kotlin 生成 1.6s 16-bit mono 8kHz PCM WAV（440Hz 软包络）；DemoVoiceNoteTest 校验 RIFF/WAVE/data size/PCM → 总 41/41。
+- DemoWhatsAppBridge 构造可选 voiceNoteFile，init 写入 cache；DemoFixtures.messages 追加 Maya PTT fixture（msgType PTT、durationSec=2、localPath、mediaState=DOWNLOADED）；WebViewModel 传 cache 文件。真实 Wupp 逻辑不变。
+- 5554 proto 运行时：Maya 会话播放前 `播放语音 · 2s`（desc 播放语音）→ 点击 +0.6s `正在播放…`（desc 暂停语音）→ +3.6s 自动恢复 `播放语音 · 2s`（desc 播放语音），无 FATAL；测后卸载 proto，release 保持 v1.15.1。
+- `versionCode 87 / 1.15.1-compose`；APK 69,522,042 bytes / SHA-256 `7f2815306701616620070d847c329da337e4a653e911738b4c461c574f22cbb2`；不新增 ui-motion。边界：Demo WAV；真实语音下载/格式/切会话释放未单独验；真实 Wupp/OTA 待重配。
+
 ## v1.15.0-compose · 2026-12-21 · 出站文件保留并显示原始文件名
 
 ### Added / Verified

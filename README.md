@@ -2,17 +2,17 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.15.0-compose**：**出站文件保留并显示原始文件名**——ChatScreen 用 `OpenableColumns.DISPLAY_NAME` 取原名 → `Store.sendMedia(..., fileName)` → 乐观消息 `fileName` → MessageBubble 对 DOCUMENT 显示 `📎 <文件名>`；proto 在 5554 实测选 `runtime-note.txt` 后气泡真实显示 `📎 runtime-note.txt` + `📄 文件` + ticks `Read`、无 FATAL（[QA-WHATSAPP-V1150.md](docs/QA-WHATSAPP-V1150.md)，截图 `screenshots/v150-demo-doc-name.png`）。保留 v1.14.x Demo 号码查询/出站媒体/群资料等全部既有能力。
+> Android 原生聊天客户端 **v1.15.1-compose**：**Demo 语音 fixture + 语音播放运行时验收**——纯 Kotlin 生成 1.6s WAV，Demo Maya 会话注入 PTT 消息；proto 在 5554 实测点击后 `正在播放…`/暂停图标、完成后自动恢复 `播放语音 · 2s`、无 FATAL（[QA-WHATSAPP-V1151.md](docs/QA-WHATSAPP-V1151.md)）。保留 v1.15.0 出站文件名、OTA 跨版本实测等全部既有能力。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.15.0-compose · 出站文件原始文件名 + 运行时验收）
+## Android APK（v1.15.1-compose · Demo 语音播放运行时验收）
 
-**下载**：[CtomallAI-v1.15.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.15.0-compose/CtomallAI-v1.15.0-compose.apk)（本地副本在 `release/CtomallAI-v1.15.0-compose.apk`；GitHub Release `v1.15.0-compose`，latest）
-**上一版**：[v1.14.4-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.14.4-compose) · [CtomallAI-v1.14.4-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.14.4-compose/CtomallAI-v1.14.4-compose.apk)
+**下载**：[CtomallAI-v1.15.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.15.1-compose/CtomallAI-v1.15.1-compose.apk)（本地副本在 `release/CtomallAI-v1.15.1-compose.apk`；GitHub Release `v1.15.1-compose`，latest）
+**上一版**：[v1.15.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.15.0-compose) · [CtomallAI-v1.15.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.15.0-compose/CtomallAI-v1.15.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.15.0-compose (86)` · Android 8.0+ · 69,522,042 bytes · SHA-256 `77ad524b8c6e1f23439cc43a39fc0b72f59445c9e70dbaa205c7b0cb8d77f51d` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.14.4/v1.14.3/v1.14.2/v1.14.1/v1.14.0/v1.13.1/v1.13.0/v1.12.1/v1.12.0/v1.11.1/v1.11.0/v1.10.0/v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.15.1-compose (87)` · Android 8.0+ · 69,522,042 bytes · SHA-256 `7f2815306701616620070d847c329da337e4a653e911738b4c461c574f22cbb2` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.15.0/v1.14.4/v1.14.3/v1.14.2/v1.14.1/v1.14.0/v1.13.1/v1.13.0/v1.12.1/v1.12.0/v1.11.1/v1.11.0/v1.10.0/v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
 > **v1.7.0-compose**：①数据模型：`MessageReaction`、`WebMessage.isRevoked/reactions`、`MessageChanged.revoked/reactions`；cache 加密持久化 edited/isRevoked/reactions。②桥：`WhatsAppBridge.revokeMessage/editMessage/sendReaction`；Wupp 解析 serverId/senderJid/fromMe 调 `Whatsbridge.sendReaction/revokeMessage/editMessage`，本地回写+emit（echo 幂等）；消费原生 `MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION`（targetId 映射、chat 解析、摘要/持久化/emit）。③UI：长按菜单 `👍 表情反应/取消 👍`、仅自己 `撤回/编辑`、`删除（仅本地）`；编辑 AlertDialog；气泡显示 `此消息已撤回` 斜体与 reactions 聚合。单测 **27/27**（WebClientStoreTest 新增消息操作链路）。发布后 OTA/真实 QA 群操作/重启持久化结果见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)。限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 待用户真机；环境项如实保留。
 
@@ -48,7 +48,11 @@
 
 > **v1.15.0-compose（code86，最新）**：出站文件保留原始文件名——OpenableColumns.DISPLAY_NAME→Store.sendMedia(fileName)→MessageBubble DOCUMENT 显示 `📎 runtime-note.txt`；proto 运行时实测 + ticks `Read`、无 FATAL（截图 screenshots/v150-demo-doc-name.png）；单测 40/40；真实 Wupp/OTA 仍待重配；详见 [QA-WHATSAPP-V1150.md](docs/QA-WHATSAPP-V1150.md)。
 
-**v1.15.0-compose：出站文件原始文件名 + 运行时验收（最新）**
+> **v1.15.1-compose（code87，最新）**：Demo 生成的 1.6s WAV 语音 fixture；proto 运行时实测 Maya 会话点击播放 → 正在播放…/暂停语音 → 完成后自动恢复 `播放语音 · 2s`、无 FATAL；`DemoVoiceNoteTest` → 41/41；真实 Wupp/OTA 仍待重配；详见 [QA-WHATSAPP-V1151.md](docs/QA-WHATSAPP-V1151.md)。
+
+**v1.15.1-compose：Demo 语音播放运行时验收（最新）**
+
+**v1.15.0-compose：出站文件原始文件名 + 运行时验收（上一版）**
 
 **v1.14.4-compose：Demo 号码查询 + 运行时验收（上一版）**
 

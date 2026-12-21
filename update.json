@@ -1,9 +1,9 @@
 {
-    "versionCode":  86,
-    "versionName":  "1.15.0-compose",
+    "versionCode":  87,
+    "versionName":  "1.15.1-compose",
     "size":  69522042,
-    "sha256":  "77ad524b8c6e1f23439cc43a39fc0b72f59445c9e70dbaa205c7b0cb8d77f51d",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.15.0-compose/CtomallAI-v1.15.0-compose.apk",
-    "notes":  "# Ctomall AI v1.15.0-compose · 出站文件保留并显示原始文件名\n- ChatScreen 选图/文件后用 OpenableColumns.DISPLAY_NAME 取原始文件名（失败回退 cache 名）→ Store.sendMedia(...,fileName) → 乐观消息 fileName（默认路径名）；Wupp 本地媒体消息 fileName=file.name；MessageBubble 对 DOCUMENT 显示 📎 \u003c文件名\u003e。\n- 单测 40/40；aapt2 code86；proto 在 5554 运行时实测 DocumentsUI 选 runtime-note.txt → 气泡真实显示 📎 runtime-note.txt + 📄 文件 + Read ticks、无 FATAL；截图 screenshots/v150-demo-doc-name.png；测后卸载 proto/删测试文件，release 保持 v1.15.0。\n- 保留 v1.14.4 Demo 号码查询/更新联网检查运行时验收、v1.14.3 选图/文件发送运行时验收等全部既有能力；不新增 ui-motion。\n- 边界：Demo 桥运行时验证；真实 Wupp 附件发送/服务端回执、语音播放、真实 OTA 仍待 release 重新扫码；release 安装 v1.15.0 成功保持 fresh QR。\n- 版本 1.15.0-compose · code86；69,522,042 bytes；SHA-256 77ad524b8c6e1f23439cc43a39fc0b72f59445c9e70dbaa205c7b0cb8d77f51d。",
-    "publishedAt":  "2026-12-21T07:15:51.905Z"
+    "sha256":  "7f2815306701616620070d847c329da337e4a653e911738b4c461c574f22cbb2",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.15.1-compose/CtomallAI-v1.15.1-compose.apk",
+    "notes":  "# Ctomall AI v1.15.1-compose · Demo 语音 fixture + 语音播放运行时验收\n- 纯 Kotlin 生成 1.6s 16-bit mono 8kHz PCM WAV（DemoVoiceNote.kt）；DemoVoiceNoteTest 校验 RIFF/WAVE/data size/PCM；总单测 41/41。\n- DemoWhatsAppBridge 构造可选 voiceNoteFile，init 写 cache；DemoFixtures 在 Maya 会话追加 PTT fixture（durationSec=2、localPath、mediaState=DOWNLOADED）；WebViewModel 传 cache 路径；真实 Wupp 逻辑不变。\n- 5554 proto 运行时实测：Maya 会话显示 播放语音 · 2s → 点击后约 0.6s 正在播放…/暂停语音 → 约 3.6s 自动恢复 播放语音 · 2s（onCompletion 释放生效），无 FATAL；测后卸载 proto，release 保持 v1.15.1。不新增 ui-motion。\n- 边界：Demo 生成的 WAV；验证了本地 PTT 气泡播放按钮、MediaPlayer 播放/完成释放/UI 复原/无崩溃；真实 Wupp 语音下载/格式、切会话释放/失败快照、真实 OTA 仍待 release 重新扫码；保留 v1.15.0 出站文件名、OTA 跨版本实测等全部既有能力。\n- 版本 1.15.1-compose · code87；69,522,042 bytes；SHA-256 7f2815306701616620070d847c329da337e4a653e911738b4c461c574f22cbb2。",
+    "publishedAt":  "2026-12-21T07:45:14.781Z"
 }

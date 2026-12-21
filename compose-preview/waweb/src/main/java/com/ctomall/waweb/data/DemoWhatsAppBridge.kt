@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import java.io.File
 
 /**
  * Deterministic, local-only bridge used by the prototype. It emits exactly the
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
  */
 class DemoWhatsAppBridge(
     private val scope: CoroutineScope,
+    private val voiceNoteFile: File? = null,
 ) : WhatsAppBridge {
     override val isDemo: Boolean = true
 
@@ -29,6 +31,11 @@ class DemoWhatsAppBridge(
     private var nonce = 0
     private var incomingCounter = 0
     private var demoChats: List<WebChat> = emptyList()
+    init {
+        voiceNoteFile?.let { file ->
+            runCatching { if (!file.exists()) file.writeBytes(demoVoiceNoteWavBytes()) }
+        }
+    }
 
     override suspend fun start() {
         if (started) return
@@ -75,7 +82,8 @@ class DemoWhatsAppBridge(
         )
         demoChats = DemoFixtures.chats()
         _events.emit(BridgeEvent.ChatsReplaced(demoChats))
-        DemoFixtures.messages().forEach { (chatId, messages) ->
+        val voicePath = voiceNoteFile?.takeIf { it.exists() }?.absolutePath
+        DemoFixtures.messages(voicePath = voicePath).forEach { (chatId, messages) ->
             _events.emit(BridgeEvent.MessagesReplaced(chatId, messages))
         }
     }

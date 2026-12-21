@@ -17,7 +17,7 @@ class WebViewModel(application: Application) : AndroidViewModel(application) {
         ) {
             WuppWhatsAppBridge(application)
         } else {
-            DemoWhatsAppBridge(viewModelScope)
+            DemoWhatsAppBridge(viewModelScope, File(application.cacheDir, "demo_voice_note.wav"))
         }
     val store = WebClientStore(bridge, viewModelScope)
 
