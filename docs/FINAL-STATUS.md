@@ -17,7 +17,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **v1.3.2-compose (code 65)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.3.2-compose.apk` · **69,440,126 bytes** · SHA-256 `6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864`
 - GitHub Release：`v1.3.2-compose`（非 pre-release，latest）；`update.json` = versionCode 65 / versionName 1.3.2-compose / size 69440126 / SHA `6c63bd6b…c864`。
-- 已验证：v1.3.1 两文件 `CTENC1:` 密文（cache14907B/映射255B）、重启解密 10 chats/55、mapping=1、CONNECTED、FGS；性能对比显示 v1.3.1 冷启 4693–6424ms/PSS 62,793KB/gfxinfo25帧23janky。v1.3.2 单测22/22、release构建；OTA/性能复测结果追加。
+- 已验证：v1.3.1 两文件 `CTENC1:` 密文（cache14907B/映射255B）、重启解密 10 chats/55、mapping=1、CONNECTED、FGS；v1.3.1 冷启4693–6424ms/PSS62,793KB/gfxinfo25帧23janky。**v1.3.2 OTA通过**（首次发现、code65、cache10 chats/57、mapping=1、CONNECTED、FGS、密文保持）；**性能复测**冷启2880/3211/3162ms、PSS61,725KB、gfxinfo31帧/31janky p50 109/p90 300/p95 750/p99 800ms——冷启/分位改善，仍高于v1.0.3基线且jank比例高（软件GPU+uiautomator，不当作真机性能）。单测22/22。
 - 剩余未验：旧 seed/协议 DB/ring log 未加密；真实媒体占位待真实事件；用户真机 server-verdict 日志未取得；通知被拒/force-stop 恢复；arm64 真机/TalkBack 音频/真机性能；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）

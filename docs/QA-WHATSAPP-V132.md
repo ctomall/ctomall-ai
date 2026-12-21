@@ -13,7 +13,12 @@
 ## 验证
 
 - release 构建；`:waweb:testDebugUnitTest` 通过（22 项）；aapt2 code65 确认。
-- 待测：v1.3.1→v1.3.2 真实 OTA；相同方法复测冷启/内存/gfxinfo，对比 v1.3.1 与 v1.0.3 基线；密文文件仍加载 10 chats/55、mapping=1、CONNECTED。
+- **v1.3.1→v1.3.2 真实应用内 OTA**：v1.3.1 含 cb，首次检查即发现 `1.3.2-compose`（iterations=0）→ 安装器 Update → **code65**；启动后 `server id map loaded mappings=1`、`cache loaded 10 chats/57`、CONNECTED、FGS `isForeground=true foregroundId=41`；两文件仍 `CTENC1:` 密文（cache `CTENC1:dAkJysg…`、mapping `CTENC1:fRmsmtl…`）。截图 `screenshots/v132-updater-available-real.png`。
+- **v1.3.2 性能复测（相同方法）**：
+  - 冷启 TotalTime **2880 / 3211 / 3162 ms**（v1.3.1 4693–6424ms；v1.0.3 基线 2153–2529ms）——较 v1.3.1 明显改善（约 −35~50%），但仍未回 v1.0.3 基线（真实 cache 10 chats/57、FGS、通知、加密等差异）。
+  - TOTAL PSS **61,725 KB**（v1.3.1 62,793KB；基线 61,552KB）；Native 12,924 / Java 6,308；RSS 173,308KB。
+  - gfxinfo：**31 帧 / 31 janky(100%)**、p50 **109ms**、p90 **300ms**、p95 750ms、p99 800ms（v1.3.1 25帧/23 janky、p50 133ms、p90 1100ms；基线 p50 77/p90 550/p95 700/p99 950）——分位数改善，但 jank 比例仍高；uiautomator dump 阻塞 + 软件 GPU + 小样本，不当作真机流畅度。
+- 结论：off-main 启动优化在冷启与帧分位上取得实测改善；未声称已达真机性能/完全消除 jank。
 
 ## 已知限制（沿用）
 

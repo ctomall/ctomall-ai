@@ -14,7 +14,7 @@
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`1.3.2-compose (65)` · Android 8.0+ · 69,440,126 bytes · SHA-256 `6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.3.2-compose（冷启动优化维护版）**：v1.3.1 实测两个本地文件均 `CTENC1:` 密文（cache 14907B、映射 255B）且重启解密加载 10 chats/55、mapping=1、CONNECTED；性能对比显示 v1.3.1 冷启 4693–6424ms（v1.0.3 基线 2153–2529ms）、PSS 62,793KB、gfxinfo 25帧/23 janky。本版将 `start()` 中 Keystore 解密/cache+映射加载/迁移/FGS 启动移到 `Dispatchers.IO`，不阻塞首帧；其余保持 v1.3.1。单测 22/22；发布后 OTA/复测结果追加于 [QA-WHATSAPP-V132.md](docs/QA-WHATSAPP-V132.md)。未加密保留：旧 seed/协议 DB/ring log；环境项 arm64 真机/TalkBack 音频/真机性能仍未验。
+> **v1.3.2-compose（冷启动优化维护版）**：v1.3.1 实测两文件均 `CTENC1:` 密文（cache14907B/映射255B）且重启解密 10 chats/55、mapping=1、CONNECTED；本版将 `start()` 中 Keystore 解密/cache+映射加载/迁移/FGS 启动移到 `Dispatchers.IO`。**v1.3.1→v1.3.2 真实 OTA 通过**（首次发现 1.3.2、code65、cache 10/57、mapping=1、CONNECTED、FGS、密文保持）。**性能复测**：冷启 **2880/3211/3162ms**（v1.3.1 4693–6424ms；v1.0.3 基线 2153–2529ms）；PSS 61,725KB（v1.3.1 62,793；基线 61,552）；gfxinfo p50 109/p90 300/p95 750/p99 800ms（v1.3.1 p50 133/p90 1100；基线 p50 77/p90 550）——冷启/分位改善，jank 仍高（软件GPU+uiautomator）。单测 22/22。详见 [QA-WHATSAPP-V132.md](docs/QA-WHATSAPP-V132.md)。未加密保留：旧 seed/协议 DB/ring log；环境项 arm64 真机/TalkBack 音频/真机性能仍未验。
 
 **v1.3.2-compose：冷启动优化维护版**
 

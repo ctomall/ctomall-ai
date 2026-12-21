@@ -8,7 +8,7 @@
 - `versionCode 65 / 1.3.2-compose`；APK 69,440,126 bytes / SHA-256 `6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864`，同签名。
 
 ### Verification
-- release 构建、单测 22/22、aapt2 code65 确认；v1.3.1→v1.3.2 真实 OTA 及相同方法性能复测（冷启/内存/gfxinfo）与最终状态结果发布后追加/记录于 QA-V132。
+- release 构建、单测 22/22、aapt2 code65 确认；v1.3.1→v1.3.2 真实 OTA 通过（首次发现 1.3.2、code65、cache 10 chats/57、mapping=1、CONNECTED、FGS、两文件 CTENC1 密文）。性能复测：冷启 2880/3211/3162ms（v1.3.1 4693–6424ms；v1.0.3 基线 2153–2529ms）；PSS 61,725KB（v1.3.1 62,793KB；基线 61,552KB）；gfxinfo 31帧/31 janky、p50 109/p90 300/p95 750/p99 800ms（v1.3.1 p50 133/p90 1100；基线 p50 77/p90 550）——冷启/分位改善，jank 比例仍高不声称达真机性能。详见 QA-V132。
 
 ## v1.3.1-compose · 2026-12-21 · 加密迁移修复（server-id 映射回写加密）
 
