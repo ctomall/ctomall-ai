@@ -27,8 +27,8 @@
 ## 验证
 
 - release 构建成功；`:waweb:testDebugUnitTest` **18/18**（OtaUrlTest 3 + BridgeRecoveryTest 2 + MediaPlaceholderTest 4 + ReceiptRulesTest 4 + WebClientStoreTest 5）；aapt2 确认 code62 / 1.2.2-compose。
-- 5554 v1.2.1（含 cache-bust）→ v1.2.2 真实应用内 OTA、FGS/通知回归、code62 结果发布后追加。
-- 真实媒体消息在 5554 尚未再次到达；本版占位逻辑由单测覆盖；后续真实 IMAGE/PTT 到达时检查 UI 占位与后台通知。
+- **5554 v1.2.1（含 cb）→ v1.2.2 真实应用内 OTA 通过**：发布后第一次检查更新即发现 `1.2.2-compose`（iterations=0）→ 下载/校验 → 安装器 Update → Open → `versionName=1.2.2-compose`（code62）。安装后：`POST_NOTIFICATIONS: granted=true`；`BridgeKeepAliveService isForeground=true foregroundId=41`；`server id map loaded mappings=1` → `cache loaded … chats=10 messages=55`；`CONNECTED loggedIn=true deviceSlot=35`。账号面板（More options）显示 `Ctomall AI | v1.2.2-compose | 真实协议桥：MIT whatsbridge_rs（whatsapp-rust）· x86_64 + arm64 | 检查更新 | 关闭`。截图 `screenshots/v122-updater-available-real.png`、`screenshots/v122-account-after-ota.png`（只含版本/许可，无真实联系人内容）。
+- 真实媒体消息在 5554 尚未再次到达；本版占位逻辑由单测覆盖；后续真实 IMAGE/PTT 到达时检查 UI 占位与后台通知。5554 当前真实 cache 10 chats/55 msgs（真实账号数据不公开）。
 
 ## 已知限制
 

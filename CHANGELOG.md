@@ -9,7 +9,7 @@
 
 ### Verification
 - release 构建成功；`:waweb:testDebugUnitTest` **18/18**（OtaUrlTest 3 + BridgeRecoveryTest 2 + MediaPlaceholderTest 4 + ReceiptRulesTest 4 + WebClientStoreTest 5）；aapt2 code62 确认。
-- 5554 v1.2.1→v1.2.2 真实 OTA（发布后追加）；媒体真实到达尚未复测（单测覆盖占位）；用户真机 server verdict 根因日志未取得、本机 5554 未复现；若为 ClientOutdated 405 仍需更新 appVersion/桥。
+- 5554 v1.2.1（含 cb）→v1.2.2 真实 OTA 通过（首次检查即发现 1.2.2、code62；POST_NOTIFICATIONS granted；FGS isForeground=true foregroundId=41；映射 loaded=1；cache 10 chats/55、CONNECTED）；截图 `v122-updater-available-real.png`、`v122-account-after-ota.png`。媒体真实到达尚未复测（单测覆盖占位）；用户真机 server verdict 根因日志未取得、本机 5554 未复现；若为 ClientOutdated 405 仍需更新 appVersion/桥。
 
 ## v1.2.1-compose · 2026-12-21 · 后台保活 + 入站/READ 通知
 

@@ -17,7 +17,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **v1.2.2-compose (code 62)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.2.2-compose.apk` · **69,423,738 bytes** · SHA-256 `19e5226a10e30ac22fa6d9fc2e6a1b03e4c39ea2cbaf35fbc735cf9885ba806d`
 - GitHub Release：`v1.2.2-compose`（非 pre-release，latest）；`update.json` = versionCode 62 / versionName 1.2.2-compose / size 69423738 / SHA `19e5226a…806d`。
-- 已验证：v1.2.1 后台保活/通知实测保持有效；v1.2.2 单测 **18/18**（MediaPlaceholderTest 4/BridgeRecoveryTest 2 新增）、release 构建；v1.2.2 发布后 OTA 结果追加。
+- 已验证：v1.2.1 后台保活/通知实测保持有效；v1.2.2 单测 **18/18**（MediaPlaceholderTest 4/BridgeRecoveryTest 2 新增）、release 构建；**v1.2.1→v1.2.2 真实 OTA 通过**（首次检查即发现 1.2.2、code62、POST_NOTIFICATIONS granted、FGS isForeground=true、映射 loaded=1、cache 10 chats/55、CONNECTED）。
 - 剩余未验：真实媒体消息的 UI 占位（单测已覆盖；待真实 IMAGE/PTT 到达）；用户真机 server-verdict 根因日志未取到（本机 5554 未复现；ClientOutdated 405 可能需升级 appVersion/桥）；通知权限被拒/force-stop 恢复；arm64 真机、TalkBack 实际音频、真机性能；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
