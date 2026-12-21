@@ -14,7 +14,7 @@
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`1.1.1-compose (57)` · Android 8.0+ · 69,423,650 bytes · SHA-256 `afbb3b3e76dba43300cee926dca293aaf016ee202e53213a6257f7516d105931` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.1.1-compose**：5554 的 `bridge_events_ring.log` 真实捕获两条 `READ_SELF`（本账号主设备已读同步）；对照 MIT `events.rs` 确认 `READ_SELF/PLAYED_SELF` 是 `isPrimaryActive`，不是对方已读。修复 `onReceipt`：仅 `READ` 升 Read，`READ_SELF` 忽略；回执会话解析支持 `chatJid/altChatJid/chatForAlt/pending/全会话消息搜索`；ring log 增 altChat/isPrimaryActive。**仍未验证**：真实对方 READ/新入站、QR 实际扫码、TalkBack 实际音频、arm64 真机；详见 [QA-WHATSAPP-V111.md](docs/QA-WHATSAPP-V111.md)。
+> **v1.1.1-compose**：5554 的 `bridge_events_ring.log` 真实捕获两条 `READ_SELF`（本账号主设备已读同步）；对照 MIT `events.rs` 确认 `READ_SELF/PLAYED_SELF` 是 `isPrimaryActive`，不是对方已读。修复 `onReceipt`：仅 `READ` 升 Read，`READ_SELF` 忽略；回执会话解析支持 `chatJid/altChatJid/chatForAlt/pending/全会话消息搜索`；ring log 增 altChat/isPrimaryActive。**用户真实手机已扫码 fresh v1.1.1 QR 配对成功（5564，deviceSlot=37）；fresh 历史同步 11 chats/225 msgs，其中 108 条真实对方入站已映射进 cache/UI；跳过根因确认为 empty body（非字段错误）**。剩余：实时对方 READ 事件、arm64 真机、TalkBack 实际音频、真机性能。详见 [QA-WHATSAPP-V111-FRESH-PAIR.md](docs/QA-WHATSAPP-V111-FRESH-PAIR.md) 与 [QA-WHATSAPP-V111.md](docs/QA-WHATSAPP-V111.md)。
 
 **v1.1.1-compose：READ_SELF 回执语义修复**
 

@@ -1,5 +1,7 @@
 # Ctomall AI v1.1.1-compose QA（READ_SELF 回执语义修复）
 
+> 后续用户真实手机扫描 fresh QR 的配对验证、108 条真实入站与跳过根因确认见 [QA-WHATSAPP-V111-FRESH-PAIR.md](QA-WHATSAPP-V111-FRESH-PAIR.md)（本文件为 READ_SELF 修复发布记录）。
+
 - 包：`com.ctomall.ai` · code **57** · `1.1.1-compose` · label Ctomall AI
 - APK：`release/CtomallAI-v1.1.1-compose.apk` · **69,423,650 bytes** · SHA-256 `afbb3b3e76dba43300cee926dca293aaf016ee202e53213a6257f7516d105931`
 - 签名：与 v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同 release 证书 `f6163de8…d6a78a3`
