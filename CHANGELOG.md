@@ -9,7 +9,7 @@
 - 单测 34/34（无新增纯函数）；`versionCode 75 / 1.11.0-compose`；APK 69,505,658 bytes / SHA-256 `bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e`，同签名。
 
 ### Verification
-- release 构建成功、单测 34/34、aapt2 code75 确认；5554 未重新扫码（fresh QR）→ 底部导航/更新页/设置页/Bottom Tab Pop 运行时未实测；仅 adb install -r 验证版本/QR/FGS 无回归；应用内 OTA 未测。
+- release 构建成功、单测 34/34、aapt2 code75 确认；5554 `adb install -r` Success→versionName=1.11.0-compose、Link 页 fresh QR ImageView、FGS isForeground=true；5554 未重新扫码（fresh QR）→ 底部导航/更新页/设置页/Bottom Tab Pop 运行时未实测；应用内 OTA 未测。
 - 限制：底栏仅 compact 手机；宽屏仍 Rail；无页面切换动效（一次一个动效）；UpdatesPane 与 RealAccountSheet 逻辑重复；真实协议未验项延续。
 
 ## v1.10.0-compose · 2026-12-21 · /ui-motion 第一期：Reaction Pop

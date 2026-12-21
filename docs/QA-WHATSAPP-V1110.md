@@ -25,7 +25,7 @@
 ## 测试/构建
 
 - 单测仍 **34/34**（未新增纯函数；`MotionTokens` 复用、无行为单测）；release 构建成功；aapt2 确认 code75 / 1.11.0-compose。
-- 5554 仍停在 fresh QR（未重新扫码）→ **底部导航/更新页/设置页/Bottom Tab Pop 运行时未实机验证**；本轮 `adb install -r` 安装 v1.11.0 验证版本/QR/FGS 无回归；**应用内 OTA 未测**。
+- 5554 仍停在 fresh QR（未重新扫码）→ **底部导航/更新页/设置页/Bottom Tab Pop 运行时未实机验证**；本轮 `adb install -r` v1.11.0 → `Success`，启动后 `versionName=1.11.0-compose`、UI `Link Ctomall AI` + fresh QR ImageView、FGS `isForeground=true`；**应用内 OTA 未测**。
 - 未验：底栏在真实会话列表上的布局/安全区/手势、聊天打开隐藏底栏、更新/设置页滚动与操作、reduced-motion 切换实时性、真实 OTA。
 
 ## 已知限制

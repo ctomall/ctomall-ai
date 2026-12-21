@@ -18,7 +18,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - APK：`release/CtomallAI-v1.11.0-compose.apk` · **69,505,658 bytes** · SHA-256 `bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e`
 - GitHub Release：`v1.11.0-compose`（非 pre-release，latest）；`update.json` = versionCode 75 / versionName 1.11.0-compose / size 69505658 / SHA `bee18c19…046e`。
 - 改动：HomeTab/WaBottomNav（聊天/更新/设置）；compact Column+底栏（聊天打开隐藏）；UpdatesPane 检查/下载/安装；SettingsPane 版本/桥/同步联系人/自动更新/隐私/关于；宽屏 Rail 不变；MotionTokens NAV_* + Bottom Tab Pop（scale .92→1 spring 500/0.62 + alpha 200ms，LocalReduceMotion）；单测 34/34。
-- 待验证：5554 未重配停 fresh QR → 底栏/更新页/设置页/Bottom Tab Pop 运行时、应用内 OTA 及此前 v1.7–v1.10 真实协议/动画均待重配后补测；本轮仅 release/单测/aapt2/adb install -r 验证版本与 QR。
+- 待验证：5554 未重配停 fresh QR → 底栏/更新页/设置页/Bottom Tab Pop 运行时、应用内 OTA 及此前 v1.7–v1.10 真实协议/动画均待重配后补测；本轮 adb install -r 验证 v1.11.0 → versionName=1.11.0-compose、Link 页 fresh QR ImageView、FGS isForeground=true。
 - 剩余未实现/限制：底栏仅 compact；无页面切换动效；群资料 UI/新号码建会话/媒体出站发送/语音播放仍缺；旧数据未加密；环境项如实保留。
 
 - **v1.10.0-compose (code 74)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
