@@ -22,9 +22,17 @@
 - 未新增纯函数（UI/Intent wiring 由实机/模拟器验证）；单测仍 **25/25**（OtaUrlTest 3 + BridgeRecoveryTest 2 + LocalSecretCodecTest 4 + MediaPlaceholderTest 4 + ReceiptRulesTest 4 + WebClientStoreTest 5 + AutoUpdatePolicyTest 3）。
 - release 构建成功；aapt2 确认 code67 / 1.5.0-compose。
 
-## 验证（发布后追加）
+## 验证
 
-- 待测：5554 v1.4.0→v1.5.0 真实 OTA；`am start --es com.ctomall.waweb.OPEN_CHAT <chatId>` 直达 QA 会话；`--ez OPEN_UPDATES true` 打开更新面板并自动检查；mock auto update（1.4.1-mock/code67）→ 通知出现 + 横幅出现 → 点击更新通知打开更新面板且显示“发现新版本 1.4.1-mock / 下载并安装” → 清理 mock 后默认源 Latest、横幅消失；FGS/密文/cache 回归。
+- **5554 v1.4.0→v1.5.0 真实应用内 OTA 通过**：v1.4.0 含 cb，首次检查即发现 `1.5.0-compose`（iterations=0）→ 安装器 Update → **code67**；`server id map loaded mappings=1`、`cache loaded 10 chats/57`、CONNECTED、FGS `isForeground=true foregroundId=41`。截图 `screenshots/v150-updater-available-real.png`。
+- **通知深链 `OPEN_CHAT` 实测**：`am start -n com.ctomall.ai/com.ctomall.waweb.MainActivity --es com.ctomall.waweb.OPEN_CHAT 120363432714286222@g.us`（与通知 PendingIntent 相同 extras）→ 直接把当前 top 实例带到前台并打开 QA 群会话；UI 文本 `Ctomall | Group chat | … | Phase 0 real group message test… | 测试 | 安排`。截图 `screenshots/v150-deeplink-chat.png`（仅 QA 测试群；不是从真实入站通知点击，而是等价 Intent extras）。
+- **`OPEN_UPDATES` 更新面板实测**：`--ez com.ctomall.waweb.OPEN_UPDATES true` → 打开 RealAccountSheet 并自动检查默认 GitHub 源：`Ctomall AI | v1.5.0-compose | … | 检查更新 | 已是最新版本（当前 1.5.0-compose） | 关闭`。截图 `screenshots/v150-update-panel-latest.png`。
+- **mock 自动更新端到端（code68 / 1.5.1-mock；本地 Node HTTP + adb reverse + override + 清 auto prefs）**：
+  - 启动 16s 内 `AutoUpdate: auto check result=Available`；prefs `availableVersionName=1.5.1-mock`、`availableVersionCode=68`、`lastCheckAt=1797827770467`；NotificationRecord id9001 channel app_updates；**App 内横幅真实显示**：`发现新版本 1.5.1-mock · 查看更新`（bounds [144,498][1053,550]）。
+  - 点击横幅 → 更新面板自动检查并显示：`v1.5.0-compose | 检查更新 | 发现新版本 1.5.1-mock | Auto-update mock only (no real release) - v1.5.0 UI test. | 下载并安装 1.5.1-mock`。截图 `screenshots/v150-update-panel-mock.png`（含背景会话列表，未提交公开仓库）。
+  - 关闭面板 → 展开通知栏点击更新通知（文本 `发现新版本 1.5.1-mock，点击检查更新`）→ `mCurrentFocus=MainActivity`，面板自动显示 `发现新版本 1.5.1-mock … 下载并安装 1.5.1-mock`；通知 AUTO_CANCEL 消失（仅余 keepalive id41）。截图 `screenshots/v150-update-panel-from-notification.png`（同上，未提交）。
+- **清理与默认源回归**：删除 `compose_preview_ota.xml`/`ctomall_auto_update.xml`、移除 adb reverse、关闭 mock server；强停重启后 `AutoUpdate: auto check result=Latest`、prefs 仅 `lastCheckAt=1797827847370`、**横幅消失**、无更新通知（仅 keepalive）、无 adb reverse；cache 10 chats/57、mapping=1、CONNECTED、FGS、两文件 `CTENC1:dAkJysg…`/`CTENC1:fRmsmtl…` 密文保持；app 回 HOME/FGS。
+- 结论：通知/Intent 深链、App 内更新横幅、点击横幅/更新通知→更新面板自动检查→下载并安装入口、Latest 无横幅/无通知清理路径均实测通过。未真实执行 mock APK 下载/安装（避免安装假版本；下载/安装沿用 v1.2.0+ 已实测的 PreviewUpdater 路径）。
 
 ## 已知限制
 

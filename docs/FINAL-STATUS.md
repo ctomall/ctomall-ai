@@ -18,7 +18,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - APK：`release/CtomallAI-v1.5.0-compose.apk` · **69,440,126 bytes** · SHA-256 `d5029eb98bb2cf06ad37cad23143e0997ef8060b328c80bc547b65a43ae40dc6`
 - GitHub Release：`v1.5.0-compose`（非 pre-release，latest）；`update.json` = versionCode 67 / versionName 1.5.0-compose / size 69440126 / SHA `d5029eb9…0dc6`。
 - 改动：AppIntents 通知深链（OPEN_CHAT/OPEN_UPDATES）+ MainActivity onCreate/onNewIntent + WaWebApp 打开会话/更新面板；AutoUpdateScheduler.availableVersion + UpdateAvailableBanner 横幅 + RealAccountSheet autoCheckToken 自动检查/下载安装。
-- 已验证：release 构建、单测 25/25、aapt2 code67。v1.5.0 发布后 OTA/深链/mock 通知→更新面板/横幅/清理回归结果追加。
+- 已验证：release 构建、单测 25/25、aapt2 code67；**v1.4.0→v1.5.0 真实 OTA 通过**（首次发现、code67、cache10 chats/57、mapping=1、CONNECTED、FGS）；`OPEN_CHAT` 直达 QA 群会话；`OPEN_UPDATES` 面板自动检查 `已是最新版本（当前 1.5.0-compose）`；mock 1.5.1-mock/code68：`result=Available`、横幅显示、点横幅→面板 `发现新版本 1.5.1-mock/下载并安装`、点更新通知→直达面板并消失；清理后默认源 Latest、横幅消失、prefs 仅 lastCheckAt、密文/FGS 保持。
 - 剩余未验/限制：QR terminal 重置需用户真机复测；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）

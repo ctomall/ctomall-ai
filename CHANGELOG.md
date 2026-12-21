@@ -13,7 +13,7 @@
 
 ### Verification
 - release 构建成功；单测 25/25；aapt2 code67 确认。
-- 待测/待追加：5554 v1.4.0→v1.5.0 真实 OTA；OPEN_CHAT 深链打开 QA 会话；OPEN_UPDATES 打开更新面板并自动检查；mock 1.4.1-mock 自动更新通知 + 横幅 → 点击更新通知直达面板显示发现新版本；清理后默认 Latest/横幅消失；FGS/密文回归。
+- **5554 v1.4.0→v1.5.0 真实 OTA 通过**（首次发现、code67、cache 10 chats/57、mapping=1、CONNECTED、FGS）。**OPEN_CHAT 深链实测**：显式 Intent（与通知相同 extras）直达 QA 群会话（截图 v150-deeplink-chat.png）。**OPEN_UPDATES 实测**：打开更新面板自动检查 `已是最新版本（当前 1.5.0-compose）`。**mock end-to-end（code68 / 1.5.1-mock）**：`result=Available`、prefs 68、通知 id9001、App 横幅 `发现新版本 1.5.1-mock · 查看更新` 实际显示；点横幅→面板自动检查显示 `发现新版本 1.5.1-mock`/`下载并安装 1.5.1-mock`；关闭后点更新通知→同样直达面板并 AUTO_CANCEL；清理后默认源 `Latest`、prefs 仅 lastCheckAt、横幅消失、无更新通知、无 reverse；cache/映射密文/FGS 回归通过。未真实下载/安装 mock APK（沿用既有 PreviewUpdater 下载安装路径）。
 - 未验/限制：QR terminal 重置仍需用户真机复测；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；媒体仅占位；arm64 真机/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 
 ## v1.4.0-compose · 2026-12-21 · 不出二维码修复（失效会话重置）+ 自动检查更新
