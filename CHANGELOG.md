@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.0.0-compose · 2026-12-21 · 新原生 WA Web 界面 + 真实 MIT whatsbridge 桥
+
+### Changed / Added
+- 全新 Kotlin+Jetpack Compose 原生 WA Web 风格客户端：会话列表、搜索、全部/未读/收藏/群组筛选、线程、回复、发送状态、删除、暗色、中英文；release 包沿用 `com.ctomall.ai`、code52/`1.0.0-compose`、Ctomall AI 标题、与 v0.8.17 相同 release 签名（证书 SHA-256 `f6163de8…d6a78a3`）。
+- 真实协议桥切到 MIT 时期 whatsbridge_rs（Wupp `731dc646…` 快照；whatsapp-rust rev `d1e0791…`；MIT 许可与补丁在 `third_party/wupp-rustbridge-MIT/`；不使用 Wupp 名称/logo）。x86_64（19,410,552B）+ arm64（16,797,040B）双 ABI；release APK **50,237,527 bytes** / SHA-256 `b4027295e120b7fd1a204d6f2dafa0bae446e41d5172efc619d2e3bcf6e9f2ea`。
+- `WuppWhatsAppBridge`：QR/CONNECTION_STATE/CHAT_META_UPDATE/MESSAGE_UPSERT/HISTORY_SYNC_BATCH/RECEIPT → `BridgeEvent`；发送 `clientId↔serverId`；Sent/Delivered/Read 状态；`ctomall_cache_v1.json` 重启持久化；空白协议 stub 过滤；companion 模式 `isConnected=false` 不再阻断发送；`markRead/deleteLocal/reply`。
+- 同包升级迁移：旧 v0.8.17 `wa_mobile.db`+`phone_id` 自动复制为 `wa_rust.db` 并生成 `android_companion_mode.json`；旧数据保留无需重新扫码。全新安装自动创建 companion config 并生成真实 QR。`-Pproto=true` 保留原 `com.ctomall.waweb` 0.1.0-webproto 原型路径。
+- 品牌/文案清理：app 名/首页/关联页/空态改 Ctomall AI；QR 生成/扫码提示与 MIT notice 中英文更新；真实模式隐藏 Demo banner。
+
+### Verification
+- 单元测试 `:waweb:testDebugUnitTest` **5/5**；最终 release fresh install：companion config → `ENGINE_READY` → `native event QR len=250` → 真实二维码与 “Scan this QR code with WhatsApp → Linked devices”（截图 `v100-release-final-qr.png`）。
+- Release 旧 DB 自动迁移：`migrated legacy…` → `cache loaded chats=7 messages=43` → `ENGINE_READY`，UI 显示 `ctomall-well` 等真实会话（`v100-release-migrated.png`）。
+- 真实测试群 `120363432714286222@g.us` 发送 `Ctomall bridge test 08-12` → cache `status=delivered`、绿色双勾（`waweb-group-test-sent-round35.png`）；未观察到 READ。
+- 持久化：重启后 cache 加载 7 会话/44 消息，首页摘要保留 `Persist test 08-02 · 07:54`（`waweb-persisted-round33.png`）。
+- OTA/5554 升级见 QA 文档末尾更新。
+
+### Known limitations
+- 真实对方实时入站文本进 UI、READ 回执未完成端到端验证；新用户实际扫码走完配对未验证；部分原型 demo 文案/控件仍可能存在；媒体/语音/通话等原型未实现；arm64 仅构建/ELF 校验，未真机运行；未重跑旧 iOS 风格 UI 的 36 项 QA/矩阵/性能/TalkBack；独立第三方客户端，非 WhatsApp 官方产品。
+
 ## v0.8.17-compose · 2026-12-21 · UI Motion NAV-03 · 再点回顶 / 回到顶部圆钮
 
 ### Added

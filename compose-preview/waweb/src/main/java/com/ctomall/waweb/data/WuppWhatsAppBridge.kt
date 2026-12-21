@@ -214,13 +214,15 @@ class WuppWhatsAppBridge(
         val target = File(dir, "wa_rust.db")
         if (target.exists() && target.length() > 0L) return
         val legacy = File(dir, "wa_mobile.db")
-        if (!legacy.exists() || legacy.length() == 0L) return
+        val migrating = legacy.exists() && legacy.length() > 0L
         runCatching {
-            legacy.copyTo(target, overwrite = true)
-            File(dir, "wa_rust.db-wal").delete()
-            File(dir, "wa_rust.db-shm").delete()
+            if (migrating) {
+                legacy.copyTo(target, overwrite = true)
+                File(dir, "wa_rust.db-wal").delete()
+                File(dir, "wa_rust.db-shm").delete()
+            }
             val cfg = File(dir, "android_companion_mode.json")
-            if (!cfg.exists()) {
+            if (!cfg.exists() || cfg.length() == 0L) {
                 val phoneId = File(dir, "phone_id").takeIf { it.exists() }
                     ?.readText()?.trim()?.takeIf { it.isNotBlank() }
                     ?: UUID.randomUUID().toString().replace("-", "")
@@ -240,7 +242,14 @@ class WuppWhatsAppBridge(
                     .put("mnc", "260")
                 cfg.writeText(json.toString())
             }
-            Log.d(TAG, "migrated legacy wa_mobile.db to wa_rust.db + companion config")
+            if (migrating) {
+                Log.d(TAG, "migrated legacy wa_mobile.db to wa_rust.db + companion config")
+            } else if (target.exists() && target.length() == 0L) {
+                target.delete()
+                Log.d(TAG, "fresh install: companion config created for QR pairing")
+            } else {
+                Log.d(TAG, "fresh install: companion config created for QR pairing")
+            }
         }.onFailure { Log.w(TAG, "session migration failed: ${it.message}") }
     }
 

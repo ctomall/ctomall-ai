@@ -23,6 +23,7 @@
     <string name="link_step4">将手机对准此屏幕以扫描二维码</string>
     <string name="qr_demo_label">演示二维码 · 不可用于登录</string>
     <string name="qr_waiting">正在等待真实协议桥二维码…</string>
+    <string name="qr_ready_label">用 WhatsApp 扫描二维码（设置 → 已关联的设备）</string>
     <string name="qr_loading">正在准备二维码…</string>
     <string name="qr_generating">正在生成新的二维码…</string>
     <string name="explore_demo">浏览演示聊天</string>

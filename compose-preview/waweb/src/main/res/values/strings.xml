@@ -23,6 +23,7 @@
     <string name="link_step4">Point your phone at this screen to scan the QR code</string>
     <string name="qr_demo_label">Demo QR · not a login code</string>
     <string name="qr_waiting">Waiting for the real bridge QR code…</string>
+    <string name="qr_ready_label">Scan this QR code with WhatsApp → Linked devices</string>
     <string name="qr_loading">Preparing QR code…</string>
     <string name="qr_generating">Generating a new QR code…</string>
     <string name="explore_demo">Explore demo chats</string>

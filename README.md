@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> 基于 `whatsapp-rust` 0.9.0 协议桥的 Android 原生聊天客户端；v0.8.17 按 `ui-motion` NAV-03 做**再点回顶**：滚动离顶后 Dock 右上方出现黑色 ↑ 回到顶部圆钮，点圆钮或再点“聊天”tab 平滑回顶，`animator=0` 瞬时；保留 v0.8.16 滚动性能修复、v0.8.15 线程视觉与 Dock 落槽动效。
+> Android 原生聊天客户端 **v1.0.0-compose**：切换为全新 WA Web 风格原生 Compose 界面，真实协议桥改用 MIT 时期 `whatsbridge_rs`（whatsapp-rust，x86_64+arm64）；从 v0.8.17 同包签名覆盖升级，保留数据并自动迁移旧会话，无需重新扫码。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
-![Ctomall AI v0.8.17 iOS Liquid Glass 聊天首页](screenshots/770-apk-v0817-ios-inbox.png)
+![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v0.8.17-compose · UI Motion 再点回顶）
+## Android APK（v1.0.0-compose · 新原生 WA Web 界面 + 真实发送桥）
 
-**下载**：[CtomallAI-v0.8.17-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.17-compose/CtomallAI-v0.8.17-compose.apk)（本地副本在 `release/CtomallAI-v0.8.17-compose.apk`；已发布 GitHub Release `v0.8.17-compose`，latest）
-**上一版**：[v0.8.16-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.16-compose) · [CtomallAI-v0.8.16-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.16-compose/CtomallAI-v0.8.16-compose.apk)
+**下载**：[CtomallAI-v1.0.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.0-compose/CtomallAI-v1.0.0-compose.apk)（本地副本在 `release/CtomallAI-v1.0.0-compose.apk`；GitHub Release `v1.0.0-compose`，latest）
+**上一版**：[v0.8.17-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.17-compose) · [CtomallAI-v0.8.17-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.17-compose/CtomallAI-v0.8.17-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`0.8.17-compose (51)` · Android 8.0+ · 33,703,136 bytes · SHA-256 `d93ca6be18c70f5133555fd057131b65ba57eeb191733de662f9825536f3e51b` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名
+**版本**：`1.0.0-compose (52)` · Android 8.0+ · 50,237,527 bytes · SHA-256 `b4027295e120b7fd1a204d6f2dafa0bae446e41d5172efc619d2e3bcf6e9f2ea` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v0.8.17 相同）
 
-> **v1.0.0 暂缓发布**：用户已明确授权并在 5554 linked 实例上完成真实账号回归（保留数据升级 v0.5.0→v0.8.7、历史/重连通过）。回归发现原生桥 `/api/send` 返回 `{"ok":true}` 后不回写 `/api/messages`、无 ACK，真实发送阻塞；Round 11 进一步发现内嵌 UI 调用的 `/api/session/send` 在当前 `.so` 为 404、`/api/quote` 也只回 ok，需原生源码/新 `.so`。客户端已在 v0.8.7 把“ok 无回写”标为“未确认送达”，不把 ok 当已送达。详见 [REAL-ACCOUNT-REGRESSION-2026-12-20.md](docs/REAL-ACCOUNT-REGRESSION-2026-12-20.md)、[BRIDGE-SEND-INVESTIGATION-2026-12-20.md](docs/BRIDGE-SEND-INVESTIGATION-2026-12-20.md) 与 [V1.0.0-READINESS.md](docs/V1.0.0-READINESS.md)。
+> **v1.0.0-compose**：新原生 WA Web 界面（会话/筛选/搜索/线程/回复/发送与 Delivered 状态/暗色/中英文）；真实桥为 MIT 旧 `whatsbridge_rs`（不使用 Wupp 名称/logo；许可/补丁在 `third_party/wupp-rustbridge-MIT/`）。同包同签名升级自动迁移旧 `wa_mobile.db`；全新安装使用 Android Companion 模式生成真实 QR。实测真实测试群发送达到 **Delivered 双勾**；旧数据迁移、重启持久化、fresh QR 已验证。**已知限制**：真实对方实时入站文本与 READ 回执尚未完成端到端验证，新用户实际扫码配对未走完；少量原型 demo 控件/文案仍可能存在。独立第三方客户端，非 WhatsApp 官方产品。详见 [QA-WHATSAPP-V100.md](docs/QA-WHATSAPP-V100.md) 与 [V1.0.0-READINESS.md](docs/V1.0.0-READINESS.md)。
+
+**v1.0.0-compose：新原生 WA Web 界面 + 真实 MIT whatsbridge 桥**
+
+- v1.0.0 = 并行 `waweb` 原生 Compose 界面（`com.ctomall.waweb` 原型）接入真实 MIT whatsbridge；release 采用 `com.ctomall.ai` code52/`1.0.0-compose`、Ctomall AI 品牌、x86_64+arm64 双 ABI、与 v0.8.17 相同 release 签名。
+- 真实桥：`CONNECTION_STATE/QR/CHAT_META_UPDATE/HISTORY_SYNC_BATCH/MESSAGE_UPSERT/RECEIPT` → `BridgeEvent`；发送 clientId↔serverId；SENDER/DELIVERED/READ 推进；`ctomall_cache_v1.json` 持久化；旧 `wa_mobile.db`+`phone_id` 自动迁移；fresh install 自动创建 companion config 并生成真实 QR。
+- 验证：`WebClientStoreTest` 5/5；最终 release fresh QR 截图 `screenshots/v100-release-final-qr.png`；release 迁移首页 `screenshots/v100-release-migrated.png`；真实测试群 Delivered 双勾 `screenshots/waweb-group-test-sent-round35.png`；重启持久化 `screenshots/waweb-persisted-round33.png`。
 
 **v0.8.17-compose：UI Motion NAV-03 · 再点回顶 / 回到顶部圆钮**
 
