@@ -24,3 +24,8 @@
 - 重装 proto → 更新页 → 点 `检查更新` → 真实结果 `发现新版本 1.15.0-compose` / notes / `下载并安装 1.15.0-compose`。
 - 点击 `下载并安装 1.15.0-compose`：按钮立即进入禁用态并显示 `正在下载并校验…`，顶部检查按钮显示 `正在下载更新…`；焦点保持在 proto MainActivity；轮询到约 **155s**（26s + 5×8s + 25s）仍显示 `正在下载更新… / 正在下载并校验…`，未出现失败文案、未出现未知来源权限页/系统安装器、logcat 无 FATAL。因等待窗口内下载未完成，已停止等待并卸载 proto（release 仍为 v1.15.0，fresh QR 未动）。
 - 结论：**真实下载已启动且下载中 UI 状态/按钮禁用生效，但下载耗时/完成、SHA-256 校验结果、未知来源权限、系统安装器、覆盖安装与应用内 OTA 全链路仍未验证**（可能为当前网络下载较慢；不计为通过）。
+
+### 追加：Round 22 重试，下载/校验完成并进入未知来源权限页
+- 重装 proto，更新页检查到 1.15.0-compose → 点 `下载并安装 1.15.0-compose`；按钮禁用并显示 `正在下载更新…`。
+- 约 **105–120s** 后：焦点从 proto 切到系统 Settings（`com.android.settings.spa.SpaActivity`），界面真实显示 `Install unknown apps`、`Allow from this source` 及风险说明（uiautomator 实际节点）。按 UpdatesPane 代码路径，该设置页只在 `download(...).ok == true`（下载完成且大小/SHA-256 校验通过）且 `canInstall(context)==false` 时由 `PreviewUpdater.openInstallPermission` 打开。
+- 未点击 `Allow from this source`、未进入 PackageInstaller/覆盖安装；测后按 Back、卸载 proto、恢复 release。截图 `screenshots/v150-proto-unknown-sources.png`。结论：真实 APK 下载 + 校验 + 未知来源权限跳转已运行验证；授权后系统安装器/覆盖安装/应用内 OTA 完整闭环仍未验证。

@@ -23,6 +23,9 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 ### v1.15.0 追加：更新下载尝试（Round 21，未完成）
 - proto 更新页真实检查到 `1.15.0-compose` → 点 `下载并安装 1.15.0-compose` → 按钮显示 `正在下载更新… / 正在下载并校验…` 并禁用；约 155s 后仍未完成，无失败文案/无 FATAL、未出现安装器或权限页；停止等待并卸载 proto。**下载完成/校验/安装器/OTA 仍未验**，如实记录不声称通过。
 
+### v1.15.0 追加：更新下载重试（Round 22，下载+校验+权限页已验）
+- proto 点 `下载并安装 1.15.0-compose` → `正在下载更新…`；约 105–120s 后真实进入系统 `com.android.settings.spa.SpaActivity` 的 `Install unknown apps / Allow from this source` 页面（代码路径推断：下载完成且大小/SHA-256 校验通过、canInstall=false 才会跳转）。未授权、未进入 PackageInstaller；测后卸载 proto，release 保持 v1.15.0。截图 `screenshots/v150-proto-unknown-sources.png`。**系统安装器/覆盖安装/应用内 OTA 完整闭环仍未验**。
+
 - **v1.14.4-compose (code 85)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.14.4-compose.apk` · **69,522,046 bytes** · SHA-256 `3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b`
 - GitHub Release：`v1.14.4-compose`（非 pre-release，latest）；`update.json` = versionCode 85 / versionName 1.14.4-compose / size 69522046 / SHA `3aac3291…784b`。
