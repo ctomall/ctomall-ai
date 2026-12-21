@@ -1,6 +1,7 @@
 package com.ctomall.waweb.ui
 
 import android.graphics.BitmapFactory
+import android.media.MediaPlayer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
@@ -55,7 +56,9 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.Photo
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Reply
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Videocam
@@ -72,6 +75,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,6 +112,7 @@ import com.ctomall.waweb.data.MessageReaction
 import com.ctomall.waweb.data.WebChat
 import com.ctomall.waweb.data.WebMessage
 import com.ctomall.waweb.data.isImageMediaType
+import com.ctomall.waweb.data.isAudioMediaType
 import com.ctomall.waweb.data.isMediaMessageType
 import java.time.Instant
 import java.time.ZoneId
@@ -148,6 +153,8 @@ fun ChatScreen(
     var editDraft by remember(chat.id) { mutableStateOf("") }
     var showAttachments by remember(chat.id) { mutableStateOf(false) }
     var showGroupInfo by remember(chat.id) { mutableStateOf(false) }
+    var playingVoiceId by remember(chat.id) { mutableStateOf<String?>(null) }
+    var voicePlayer by remember(chat.id) { mutableStateOf<MediaPlayer?>(null) }
     val listState = rememberLazyListState()
     val context = LocalContext.current
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -166,6 +173,44 @@ fun ChatScreen(
                 } != null
             }.getOrDefault(false)
             if (copied) onSendImage(file.absolutePath, mime) else onNotify("读取所选图片失败")
+        }
+    }
+    fun stopVoice() {
+        runCatching { voicePlayer?.stop() }
+        runCatching { voicePlayer?.release() }
+        voicePlayer = null
+        playingVoiceId = null
+    }
+    fun toggleVoice(message: WebMessage) {
+        if (playingVoiceId == message.id) {
+            stopVoice()
+            return
+        }
+        stopVoice()
+        val path = message.localPath ?: return
+        runCatching {
+            val mp = MediaPlayer()
+            mp.setDataSource(path)
+            mp.prepare()
+            mp.setOnCompletionListener { finished ->
+                runCatching { finished.release() }
+                if (voicePlayer === finished) {
+                    voicePlayer = null
+                    playingVoiceId = null
+                }
+            }
+            mp.start()
+            voicePlayer = mp
+            playingVoiceId = message.id
+        }.onFailure { error ->
+            stopVoice()
+            onNotify("无法播放语音：${error.message ?: "文件不可用"}")
+        }
+    }
+    DisposableEffect(chat.id) {
+        onDispose {
+            runCatching { voicePlayer?.release() }
+            voicePlayer = null
         }
     }
     val rows = remember(messages, chat.isGroup) { buildThreadRows(messages, chat.isGroup) }
@@ -257,6 +302,8 @@ fun ChatScreen(
                                 onReactMessage(row.message.id, emoji)
                             },
                             onDownloadMedia = { onDownloadMedia(row.message.id) },
+                            isVoicePlaying = playingVoiceId == row.message.id,
+                            onToggleVoice = { toggleVoice(row.message) },
                             onNotify = onNotify,
                         )
                     }
@@ -670,6 +717,8 @@ private fun ThreadMessageRow(
     onEdit: () -> Unit,
     onReact: (String) -> Unit,
     onDownloadMedia: () -> Unit,
+    isVoicePlaying: Boolean = false,
+    onToggleVoice: () -> Unit = {},
     onNotify: (String) -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
@@ -687,6 +736,8 @@ private fun ThreadMessageRow(
                 message = message,
                 chat = chat,
                 showSender = showSender,
+                isVoicePlaying = isVoicePlaying,
+                onToggleVoice = onToggleVoice,
                 modifier = Modifier
                     .widthIn(max = maxBubbleWidth)
                     .clip(
@@ -776,6 +827,8 @@ private fun MessageBubble(
     message: WebMessage,
     chat: WebChat,
     showSender: Boolean,
+    isVoicePlaying: Boolean = false,
+    onToggleVoice: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalWaPalette.current
@@ -835,6 +888,31 @@ private fun MessageBubble(
                 color = if (message.mediaState == "FAILED") palette.danger else palette.bubbleMeta,
             )
             Spacer(Modifier.height(2.dp))
+        }
+        if (isAudioMediaType(message.msgType) && message.localPath != null) {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(palette.bubbleText.copy(alpha = 0.08f))
+                    .clickable(role = Role.Button, onClick = onToggleVoice)
+                    .padding(horizontal = 9.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = if (isVoicePlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                    contentDescription = if (isVoicePlaying) "暂停语音" else "播放语音",
+                    tint = palette.bubbleText,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    text = if (isVoicePlaying) "正在播放…" else
+                        "播放语音" + if (message.durationSec > 0) " · ${message.durationSec}s" else "",
+                    style = WaType.bubbleMeta,
+                    color = palette.bubbleText,
+                )
+            }
+            Spacer(Modifier.height(3.dp))
         }
         val hideImagePlaceholder = imageBitmap != null && message.text.startsWith("📷")
         if (message.isRevoked) {

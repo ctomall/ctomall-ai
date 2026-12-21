@@ -11,3 +11,7 @@ internal fun isMediaMessageType(msgType: String): Boolean =
 /** Types rendered as a local bitmap when MEDIA_DOWNLOADED provides a readable localPath. */
 internal fun isImageMediaType(msgType: String): Boolean =
     msgType.uppercase(Locale.ROOT) in setOf("IMAGE", "GIF", "STICKER")
+
+/** Voice notes / audio messages playable with Android MediaPlayer once downloaded. */
+internal fun isAudioMediaType(msgType: String): Boolean =
+    msgType.uppercase(Locale.ROOT) in setOf("PTT", "AUDIO")

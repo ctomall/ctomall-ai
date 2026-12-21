@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.12.1-compose · 2026-12-21 · 已下载语音消息本地播放
+
+### Added
+- `MediaRules.isAudioMediaType`（PTT/AUDIO）。
+- ChatScreen：MediaPlayer 语音播放状态/stopVoice/toggleVoice（重复点停止；完成释放；失败 Snackbar）；DisposableEffect(chat.id) 释放；ThreadMessageRow/MessageBubble 传 isVoicePlaying/onToggleVoice；已下载 PTT/AUDIO 显示可点击 `播放语音[ · Ns]`⇄`正在播放…`（PlayArrow/Pause + contentDescription）。
+- MediaPlaceholderTest 增补音频类型断言；总 **36/36**；`versionCode 78 / 1.12.1-compose`；APK 69,505,654 bytes / SHA-256 `ce67ec744fd8720f9f7a7592e89aa0e4d919d89171ef26bb72978349b713ee46`，同签名；本版不新增 ui-motion 动效。
+
+### Verification
+- release 构建成功、单测 36/36、aapt2 code78 确认；5554 未重配停 fresh QR → 真实语音播放/完成回调/切会话释放未实测；adb install -r 验证版本/QR/FGS；应用内 OTA 未测。
+- 限制：仅已下载 PTT/AUDIO；无进度/拖动/波形/倍速；无语音录制/发送；既有未验项延续。
+
 ## v1.12.0-compose · 2026-12-21 · 出站媒体第一项：系统选图发送图片
 
 ### Added

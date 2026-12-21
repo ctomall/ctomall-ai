@@ -44,5 +44,8 @@ class MediaPlaceholderTest {
         assertTrue(isImageMediaType("IMAGE"))
         assertTrue(isImageMediaType("sticker"))
         assertFalse(isImageMediaType("PTT"))
+        assertTrue(isAudioMediaType("PTT"))
+        assertTrue(isAudioMediaType("audio"))
+        assertFalse(isAudioMediaType("IMAGE"))
     }
 }

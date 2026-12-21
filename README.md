@@ -2,17 +2,17 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.12.0-compose**：**出站媒体第一项——发送图片**——附件面板“照片”打开系统选图→复制到 app cache→`Store.sendMedia` 乐观本地缩略图气泡→`WhatsAppBridge.sendMedia`→Wupp `Whatsbridge.sendMediaMessage`（messageId/serverId↔localId 映射、加密持久化、Sent 事件）；相机/语音/文件仍不可用。保留 v1.11.1 群资料、v1.11.0 底部导航+Bottom Tab Pop、v1.10.0 Reaction Pop 及全部既有能力。
+> Android 原生聊天客户端 **v1.12.1-compose**：**已下载语音消息本地播放**——PTT/AUDIO 下载后气泡内显示 播放语音/正在播放… 控件（MediaPlayer，完成/切换会话释放，失败提示）；新增 `isAudioMediaType` 规则。保留 v1.12.0 出站图片、v1.11.1 群资料、v1.11.0 底部导航+Bottom Tab Pop、v1.10.0 Reaction Pop 等全部既有能力。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.12.0-compose · 出站媒体：系统选图发送图片）
+## Android APK（v1.12.1-compose · 已下载语音本地播放）
 
-**下载**：[CtomallAI-v1.12.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.12.0-compose/CtomallAI-v1.12.0-compose.apk)（本地副本在 `release/CtomallAI-v1.12.0-compose.apk`；GitHub Release `v1.12.0-compose`，latest）
-**上一版**：[v1.11.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.11.1-compose) · [CtomallAI-v1.11.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.11.1-compose/CtomallAI-v1.11.1-compose.apk)
+**下载**：[CtomallAI-v1.12.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.12.1-compose/CtomallAI-v1.12.1-compose.apk)（本地副本在 `release/CtomallAI-v1.12.1-compose.apk`；GitHub Release `v1.12.1-compose`，latest）
+**上一版**：[v1.12.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.12.0-compose) · [CtomallAI-v1.12.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.12.0-compose/CtomallAI-v1.12.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.12.0-compose (77)` · Android 8.0+ · 69,505,658 bytes · SHA-256 `94453e51de99397dbd92d8ca9fb4b873f2612d2d0bc8b2354ecbc07a36209f36` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.11.1/v1.11.0/v1.10.0/v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.12.1-compose (78)` · Android 8.0+ · 69,505,654 bytes · SHA-256 `ce67ec744fd8720f9f7a7592e89aa0e4d919d89171ef26bb72978349b713ee46` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.12.0/v1.11.1/v1.11.0/v1.10.0/v1.9.0/v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
 > **v1.7.0-compose**：①数据模型：`MessageReaction`、`WebMessage.isRevoked/reactions`、`MessageChanged.revoked/reactions`；cache 加密持久化 edited/isRevoked/reactions。②桥：`WhatsAppBridge.revokeMessage/editMessage/sendReaction`；Wupp 解析 serverId/senderJid/fromMe 调 `Whatsbridge.sendReaction/revokeMessage/editMessage`，本地回写+emit（echo 幂等）；消费原生 `MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION`（targetId 映射、chat 解析、摘要/持久化/emit）。③UI：长按菜单 `👍 表情反应/取消 👍`、仅自己 `撤回/编辑`、`删除（仅本地）`；编辑 AlertDialog；气泡显示 `此消息已撤回` 斜体与 reactions 聚合。单测 **27/27**（WebClientStoreTest 新增消息操作链路）。发布后 OTA/真实 QA 群操作/重启持久化结果见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)。限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 待用户真机；环境项如实保留。
 
@@ -30,7 +30,11 @@
 
 > **v1.12.0-compose（code77，最新）**：出站图片——附件“照片”→系统选图→复制 cache→`Store.sendMedia` 乐观本地缩略图气泡→`WhatsAppBridge.sendMedia`→Wupp `Whatsbridge.sendMediaMessage`（messageId、serverId↔localId 映射、加密持久化、MessageChanged Sent；失败 Failed）；`outgoingImageIsOptimisticAndAdvancesOnlyByEvents`→总 **36/36**。真实选图/发送因 5554 未重配未实测；详见 [QA-WHATSAPP-V1120.md](docs/QA-WHATSAPP-V1120.md)。
 
-**v1.12.0-compose：出站媒体 · 系统选图发送图片（最新）**
+> **v1.12.1-compose（code78，最新）**：已下载语音本地播放——`isAudioMediaType(PTT/AUDIO)`；ChatScreen 内 MediaPlayer play/stop（同消息再点停止、完成自动释放、DisposableEffect 切聊天释放、失败 Snackbar）；气泡显示 `播放语音[ · Ns]`⇄`正在播放…`（Play/Pause 图标、可访问描述）；总 36/36；真实音频播放因 5554 未重配未实测；详见 [QA-WHATSAPP-V1121.md](docs/QA-WHATSAPP-V1121.md)。
+
+**v1.12.1-compose：已下载语音本地播放（最新）**
+
+**v1.12.0-compose：出站媒体 · 系统选图发送图片（上一版）**
 
 **v1.11.1-compose：群资料 UI 接桥闭环（上一版）**
 

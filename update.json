@@ -1,9 +1,9 @@
 {
-    "versionCode":  77,
-    "versionName":  "1.12.0-compose",
-    "size":  69505658,
-    "sha256":  "94453e51de99397dbd92d8ca9fb4b873f2612d2d0bc8b2354ecbc07a36209f36",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.12.0-compose/CtomallAI-v1.12.0-compose.apk",
-    "notes":  "# Ctomall AI v1.12.0-compose · 出站媒体第一项：系统选图发送图片\n\n- 附件面板“照片”改为系统选图（GetContent image/*）→读取 MIME→复制到 app cacheDir/outgoing_*→Store.sendMedia 乐观媒体气泡（本地缩略图、IMG/VIDEO/AUDIO按MIME、caption或📷图片、Sending）→WhatsAppBridge.sendMedia→Wupp Whatsbridge.sendMediaMessage（messageId、serverId↔localId 映射持久化、本地媒体消息、加密持久化、emit Sent；失败/空返回 ack false→气泡 Failed）。accepted 不直接升 Sent，仍由事件驱动。\n- 单测 36/36（新增出站图片测试）；release 构建、aapt2 code77 确认；保留 v1.11.1 群资料、v1.11.0 底部导航/Bottom Tab Pop、v1.10 Reaction Pop、v1.7-v1.9 全部既有能力。\n- 限制：仅图片；无压缩/质量/预览/取消/caption UI；相机/语音/文件/位置/联系人仍不可用；5554 仍未重配停在 fresh QR → 系统选图/真实 sendMediaMessage、应用内 OTA 及此前真实协议/动画/底栏/群资料运行时均待重配后补测；本轮仅 adb install -r 验证版本/QR/FGS；本版不新增 ui-motion 动效；其余未验/环境项如实保留。\n- 版本 1.12.0-compose · code77；APK 69,505,658 bytes；SHA-256 94453e51de99397dbd92d8ca9fb4b873f2612d2d0bc8b2354ecbc07a36209f36。",
-    "publishedAt":  "2026-12-21T05:48:01.181Z"
+    "versionCode":  78,
+    "versionName":  "1.12.1-compose",
+    "size":  69505654,
+    "sha256":  "ce67ec744fd8720f9f7a7592e89aa0e4d919d89171ef26bb72978349b713ee46",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.12.1-compose/CtomallAI-v1.12.1-compose.apk",
+    "notes":  "# Ctomall AI v1.12.1-compose · 已下载语音消息本地播放\n\n- MediaRules.isAudioMediaType(PTT/AUDIO)；ChatScreen MediaPlayer 播放/停止：同消息再点停止，完成自动释放，DisposableEffect(chat.id) 切会话释放，异常 Snackbar；已下载 PTT/AUDIO 气泡内显示 播放语音[ · Ns] ⇄ 正在播放…（Play/Pause 图标+可访问描述）。\n- MediaPlaceholderTest 增补音频类型断言；总单测 36/36；release 构建、aapt2 code78 确认；保留 v1.12.0 出站图片、v1.11.1 群资料、v1.11.0 底栏/Bottom Tab Pop、v1.10 Reaction Pop、v1.7-v1.9 全部既有能力；本版不新增 ui-motion 动效。\n- 限制：仅本地已下载 PTT/AUDIO；无进度/拖动/波形/倍速；无语音录制/发送；5554 仍未重配停 fresh QR → 真实音频播放/应用内 OTA 及此前真实协议/动画/UI 运行时均待重配后补测；本轮仅 adb install -r 验证版本/QR/FGS；其余未验/环境项如实保留。\n- 版本 1.12.1-compose · code78；APK 69,505,654 bytes；SHA-256 ce67ec744fd8720f9f7a7592e89aa0e4d919d89171ef26bb72978349b713ee46。",
+    "publishedAt":  "2026-12-21T05:50:20.396Z"
 }
