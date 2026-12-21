@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.2.1-compose**：新增**后台保活 + 入站/READ 通知**（前台服务常驻连接、POST_NOTIFICATIONS 运行时请求、HIGH 入站通知/静默 READ 通知、点击回通知回会话；历史同步不刷屏）；保留 v1.2.0 READ-after-restart 闭环与 manifest cache-bust、v1.1.3 真实 READ/入站、fresh QR 实际扫码/108 条真实入站、自动旧历史迁移、内置更新器、无障碍/性能/arm64 静态等效。
+> Android 原生聊天客户端 **v1.2.2-compose**：**媒体占位 MVP**（图片/视频/语音/贴纸/文件空正文显示为占位气泡并进入 UI/通知，不再 empty_body skip）+ **server-verdict 恢复**（刷新二维码遇 terminal_stop 时重初始化桥取新 QR；处理 TEMPORARY_BAN/CLIENT_OUTDATED）。保留 v1.2.1 后台保活 FGS/真实入站与 READ 通知、v1.2.0 READ-after-restart 闭环与 manifest cache-bust、真实 QR 配对/自动旧史迁移、内置更新器。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.2.1-compose · 后台保活 + 入站/READ 通知）
+## Android APK（v1.2.2-compose · 媒体占位 MVP + server-verdict 恢复）
 
-**下载**：[CtomallAI-v1.2.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.2.1-compose/CtomallAI-v1.2.1-compose.apk)（本地副本在 `release/CtomallAI-v1.2.1-compose.apk`；GitHub Release `v1.2.1-compose`，latest）
-**上一版**：[v1.2.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.2.0-compose) · [CtomallAI-v1.2.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.2.0-compose/CtomallAI-v1.2.0-compose.apk)
+**下载**：[CtomallAI-v1.2.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.2.2-compose/CtomallAI-v1.2.2-compose.apk)（本地副本在 `release/CtomallAI-v1.2.2-compose.apk`；GitHub Release `v1.2.2-compose`，latest）
+**上一版**：[v1.2.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.2.1-compose) · [CtomallAI-v1.2.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.2.1-compose/CtomallAI-v1.2.1-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.2.1-compose (61)` · Android 8.0+ · 69,423,738 bytes · SHA-256 `504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.2.2-compose (62)` · Android 8.0+ · 69,423,738 bytes · SHA-256 `19e5226a10e30ac22fa6d9fc2e6a1b03e4c39ea2cbaf35fbc735cf9885ba806d` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.2.1-compose**：新增 `BridgeKeepAliveService` 前台服务保活 + `BridgeNotifier`/`AppVisibility`：后台 live 入站发 HIGH 通知、真实 READ 状态推进发静默通知，历史同步不刷屏；Android 13+ 请求 POST_NOTIFICATIONS；点击通知回 MainActivity。**5554 实测**：v1.2.0（含 cb）→1.2.1 首次检查即发现并 OTA 成功；通知权限弹窗 Allow→granted；FGS isForeground=true；退后台后真实入站触发 **incoming_messages ×2**、真实 READ 触发 **read_receipts ×1** 静默通知；点击通知回 MainActivity；再回后台 FGS 仍运行。保留 v1.2.0 READ-after-restart 闭环、manifest cache-bust（cb 请求日志验证）、真实 QR 配对/108 入站、自动迁移与既有回执修复。剩余：通知被拒/划掉恢复未验；arm64 真机、TalkBack 实际音频、真机性能环境项。详见 [QA-WHATSAPP-V121.md](docs/QA-WHATSAPP-V121.md)。
+> **v1.2.2-compose**：媒体占位 MVP（`mediaPlaceholderFor`：IMAGE/GIF/VIDEO/PTT/AUDIO/STICKER/DOCUMENT → 占位文本；onMessage 空 body 媒体不再 skip，UNKNOWN/TEXT 空仍 skip；占位可进 UI/通知；未下载/播放真实媒体）。**server-verdict 恢复**：`isTerminalBridgeConnectError` + `requestQr` 遇 session halted/runner exited/not initialized 时重新 `initClient` 复位 terminal_stop 再取新 QR；CONNECTION_STATE 增加 TEMPORARY_BAN/CLIENT_OUTDATED。单测 **18/18**（新增 MediaPlaceholderTest 4、BridgeRecoveryTest 2）。保留 v1.2.1 后台保活/通知实测与全部既有能力。用户真机报错根因需其日志确认（ClientOutdated 405 可能需升级 appVersion）；本次 5554 未复现。详见 [QA-WHATSAPP-V122.md](docs/QA-WHATSAPP-V122.md)。
+
+**v1.2.2-compose：媒体占位 MVP + server-verdict 恢复**
+
+- 详细见 [QA-WHATSAPP-V122.md](docs/QA-WHATSAPP-V122.md)；v1.2.1 见 [QA-WHATSAPP-V121.md](docs/QA-WHATSAPP-V121.md)。
+
+**v1.2.1-compose：后台保活 + 入站/READ 通知（上一版）**
 
 **v1.2.1-compose：后台保活 + 入站/READ 通知**
 

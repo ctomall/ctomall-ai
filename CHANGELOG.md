@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.2.2-compose · 2026-12-21 · 媒体占位 MVP + server-verdict 恢复
+
+### Added / Fixed
+- 媒体占位 MVP：新增 `mediaPlaceholderFor(msgType,fileName,durationSec)`（IMAGE/GIF→📷、VIDEO→🎥、PTT/AUDIO→🎤[·Ns]、STICKER→📌、DOCUMENT→📄[·文件名]；UNKNOWN/TEXT/其他 null）；onMessage 空 body 媒体用占位文本正常映射进入 cache/UI/通知，不再 empty_body skip；UNKNOWN 协议 stub 与空 TEXT 仍 skip。未下载/渲染/播放真实媒体，不支持发送附件。
+- server-verdict 恢复（用户真机截图 `session halted by server verdict — re-link or update client`）：新增 `BridgeRecovery.kt isTerminalBridgeConnectError`；`requestQr()` 遇 terminal 错误重新 `initClient`（重置 terminal_stop）再 `connectClient()` 取新 QR；非 terminal 仍仅报错；CONNECTION_STATE 新增 TEMPORARY_BAN/CLIENT_OUTDATED → linked=false + Error(temporary-ban/client-outdated)。
+- `versionCode 62 / 1.2.2-compose`；APK 69,423,738 bytes / SHA-256 `19e5226a10e30ac22fa6d9fc2e6a1b03e4c39ea2cbaf35fbc735cf9885ba806d`，同签名。
+
+### Verification
+- release 构建成功；`:waweb:testDebugUnitTest` **18/18**（OtaUrlTest 3 + BridgeRecoveryTest 2 + MediaPlaceholderTest 4 + ReceiptRulesTest 4 + WebClientStoreTest 5）；aapt2 code62 确认。
+- 5554 v1.2.1→v1.2.2 真实 OTA（发布后追加）；媒体真实到达尚未复测（单测覆盖占位）；用户真机 server verdict 根因日志未取得、本机 5554 未复现；若为 ClientOutdated 405 仍需更新 appVersion/桥。
+
 ## v1.2.1-compose · 2026-12-21 · 后台保活 + 入站/READ 通知
 
 ### Added

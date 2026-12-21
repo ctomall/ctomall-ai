@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.2.1-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.2.2-compose，2026-12-21）
 
-> 当前 latest：**v1.2.1-compose (code 61)**：新增后台保活 FGS + 入站/READ 通知；保留 v1.2.0 READ-after-restart 闭环与 manifest cache-bust；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V121.md](QA-WHATSAPP-V121.md)。
+> 当前 latest：**v1.2.2-compose (code 62)**：媒体占位 MVP + server-verdict 刷新/重初始化恢复；保留 v1.2.1 后台保活/通知、v1.2.0 READ-after-restart/cache-bust；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V122.md](QA-WHATSAPP-V122.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,11 +14,11 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.2.1-compose (code 61)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.2.1-compose.apk` · **69,423,738 bytes** · SHA-256 `504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4`
-- GitHub Release：`v1.2.1-compose`（非 pre-release，latest）；`update.json` = versionCode 61 / versionName 1.2.1-compose / size 69423738 / SHA `504d0e30…77e4`。
-- 已验证：v1.2.0 真实 READ-after-restart/cache-bust/OTA 保持有效；v1.2.1 单测 12/12、release 构建；**v1.2.0→v1.2.1 首次检查即发现并 OTA 成功（code61）**；POST_NOTIFICATIONS 弹窗 Allow→granted；FGS `isForeground=true foregroundId=41` + bridge_keepalive；**退后台后真实入站触发 incoming_messages ×2（HIGH/BigTextStyle）+ 真实 READ 触发 read_receipts ×1（静默 `对方已读你在「…」发送的消息`）**；点击通知回 MainActivity，再 HOME 后 FGS 仍运行。5554 cache 10 chats/55 msgs（真实账号数据不公开）。
-- 剩余未验：通知权限被拒分支、force-stop/划掉后的恢复；arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
+- **v1.2.2-compose (code 62)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.2.2-compose.apk` · **69,423,738 bytes** · SHA-256 `19e5226a10e30ac22fa6d9fc2e6a1b03e4c39ea2cbaf35fbc735cf9885ba806d`
+- GitHub Release：`v1.2.2-compose`（非 pre-release，latest）；`update.json` = versionCode 62 / versionName 1.2.2-compose / size 69423738 / SHA `19e5226a…806d`。
+- 已验证：v1.2.1 后台保活/通知实测保持有效；v1.2.2 单测 **18/18**（MediaPlaceholderTest 4/BridgeRecoveryTest 2 新增）、release 构建；v1.2.2 发布后 OTA 结果追加。
+- 剩余未验：真实媒体消息的 UI 占位（单测已覆盖；待真实 IMAGE/PTT 到达）；用户真机 server-verdict 根因日志未取到（本机 5554 未复现；ClientOutdated 405 可能需升级 appVersion/桥）；通知权限被拒/force-stop 恢复；arm64 真机、TalkBack 实际音频、真机性能；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

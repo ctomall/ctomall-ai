@@ -95,8 +95,25 @@ class WuppWhatsAppBridge(
     override suspend fun requestQr() {
         if (linked) return
         withContext(Dispatchers.IO) {
-            runCatching { Whatsbridge.connectClient() }
-                .onFailure { emit(BridgeEvent.Error(it.message ?: "connect failed")) }
+            val first = runCatching { Whatsbridge.connectClient() }
+            val error = first.exceptionOrNull()?.message ?: return@withContext
+            if (!isTerminalBridgeConnectError(error)) {
+                emit(BridgeEvent.Error(error))
+                return@withContext
+            }
+            // Fresh QR after a terminal server verdict/restart: reset bridge runtime
+            // (initClient resets terminal_stop/runner_alive) and reconnect for a new QR.
+            Log.d(TAG, "reinitializing native bridge for fresh QR after: $error")
+            runCatching {
+                Whatsbridge.initClient(context.filesDir.absolutePath) { eventType, payload ->
+                    try {
+                        onNativeEvent(eventType, payload)
+                    } catch (t: Throwable) {
+                        Log.e(TAG, "native event mapping failed: $eventType", t)
+                    }
+                }
+                Whatsbridge.connectClient()
+            }.onFailure { emit(BridgeEvent.Error(it.message ?: error)) }
         }
     }
 
@@ -572,6 +589,14 @@ class WuppWhatsAppBridge(
                             ),
                         )
                     }
+                    "TEMPORARY_BAN" -> {
+                        linked = false
+                        emit(BridgeEvent.ConnectionChanged(ConnectionState.Error, selfJid = selfJid, error = "temporary-ban"))
+                    }
+                    "CLIENT_OUTDATED" -> {
+                        linked = false
+                        emit(BridgeEvent.ConnectionChanged(ConnectionState.Error, selfJid = selfJid, error = "client-outdated"))
+                    }
                     "QR_EXPIRED" -> {
                         linked = false
                         emit(BridgeEvent.QrChanged(null))
@@ -681,9 +706,14 @@ class WuppWhatsAppBridge(
         val altChat = json.optString("altChatJid")
         val fromMe = json.optBoolean("isFromMe")
         val ts = json.optLong("timestamp", System.currentTimeMillis())
+        val msgType = json.optString("msgType")
         val body = json.optString("body").ifBlank { json.optString("caption") }
-        // Text-only MVP: ignore empty-body protocol stubs / non-text messages for now.
-        if (body.isBlank()) {
+        // v1.2.2 media MVP: empty-body images/voice/stickers/files become placeholders;
+        // empty UNKNOWN protocol stubs and empty TEXT still skip.
+        val text = body.ifBlank {
+            mediaPlaceholderFor(msgType, json.optString("fileName"), json.optInt("durationSec")) ?: ""
+        }
+        if (text.isBlank()) {
             Log.d(TAG, "skip message: empty body id=$id chat=$chatId type=${json.optString("msgType")} fromMe=$fromMe keys=${json.keys().asSequence().toList()}")
             appendBridgeRing("SKIP_MESSAGE empty_body id=$id chat=$chatId msgType=${json.optString("msgType")} fromMe=$fromMe")
             return
@@ -746,7 +776,7 @@ class WuppWhatsAppBridge(
                 id = id,
                 chatId = chatId,
                 fromMe = fromMe,
-                text = body,
+                text = text,
                 timestamp = ts,
                 senderName = if (fromMe) null else senderName,
                 status = status,
@@ -759,7 +789,7 @@ class WuppWhatsAppBridge(
                 list.sortBy { it.timestamp }
                 inserted = true
                 notifyChatName = chat.name
-                Log.d(TAG, "new message chat=$chatId id=$id fromMe=$fromMe body=${body.take(50)}")
+                Log.d(TAG, "new message chat=$chatId id=$id fromMe=$fromMe body=${text.take(50)}")
             } else {
                 return
             }

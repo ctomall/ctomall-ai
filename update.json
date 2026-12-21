@@ -1,9 +1,9 @@
 {
-    "versionCode":  61,
-    "versionName":  "1.2.1-compose",
+    "versionCode":  62,
+    "versionName":  "1.2.2-compose",
     "size":  69423738,
-    "sha256":  "504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.2.1-compose/CtomallAI-v1.2.1-compose.apk",
-    "notes":  "# Ctomall AI v1.2.1-compose · 后台保活 + 入站/READ 通知\n\n- 后台保活：新增 BridgeKeepAliveService 前台服务（dataSync，START_STICKY，常驻低重要通知“正在保持 WhatsApp 连接”，点击回 MainActivity），WuppWhatsAppBridge.start() 启动；App HOME/锁屏后台时保持进程与连接。\n- 通知：BridgeNotifier + AppVisibility（MainActivity onResume/onPause 跟踪）。live 入站文本在后台发 HIGH 通知（会话名标题、sender: text、BigTextStyle、点击回 MainActivity）；真实 READ 状态推进在后台发静默通知“对方已读你在「会话」发送的消息”；历史同步不允许通知刷屏；READ_SELF/DELIVERED/peer_msg 不发已读通知。\n- Android 13+ POST_NOTIFICATIONS 权限声明与运行时请求；manifest 注册 BridgeKeepAliveService；MainActivity singleTop。\n- 单测 12/12；release 构建、aapt2 code61/1.2.1-compose 与权限确认；保留 v1.2.0 READ-after-restart 闭环、manifest cache-bust、v1.1.3 真实 READ/入站与全部既有能力。\n- 版本 1.2.1-compose · code61；APK 69,423,738 bytes，SHA-256 504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4。",
-    "publishedAt":  "2026-12-21T03:24:34.594Z"
+    "sha256":  "19e5226a10e30ac22fa6d9fc2e6a1b03e4c39ea2cbaf35fbc735cf9885ba806d",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.2.2-compose/CtomallAI-v1.2.2-compose.apk",
+    "notes":  "# Ctomall AI v1.2.2-compose · 媒体占位 MVP + server-verdict 恢复\n\n- 媒体占位 MVP：空正文的 IMAGE/GIF/VIDEO/PTT/AUDIO/STICKER/DOCUMENT 不再 empty_body skip，生成占位文本（📷/🎥/🎤[·Ns]/📌/📄[·文件名]）进入会话 UI/缓存与通知；UNKNOWN 协议 stub/空 TEXT 仍跳过。暂不下载/渲染/播放真实媒体，不支持发送附件。\n- server-verdict 恢复：用户真机截图 session halted by server verdict — re-link or update client（terminal_stop=true 由 LoggedOut/TemporaryBan/ClientOutdated405/不可重连 ConnectFailure 触发，只能 initClient 复位）。新增 isTerminalBridgeConnectError；requestQr 遇 terminal 错误时重新 initClient 再 connectClient 生成新 QR；CONNECTION_STATE 处理 TEMPORARY_BAN/CLIENT_OUTDATED。若根因为 ClientOutdated 405，仍需 appVersion/桥升级（未取得用户日志，未盲改）。\n- 单测 18/18（新增 MediaPlaceholderTest 4、BridgeRecoveryTest 2）；release 构建、aapt2 code62 确认；保留 v1.2.1 FGS/通知、v1.2.0 READ-after-restart/cache-bust 与全部既有能力。\n- 版本 1.2.2-compose · code62；APK 69,423,738 bytes，SHA-256 19e5226a10e30ac22fa6d9fc2e6a1b03e4c39ea2cbaf35fbc735cf9885ba806d。",
+    "publishedAt":  "2026-12-21T03:38:19.265Z"
 }
