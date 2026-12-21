@@ -37,7 +37,7 @@
 
 ## 验证
 - release 构建成功；单测 **34/34**（新增 MotionTest 2；其余 32）；aapt2 确认 code74 / 1.10.0-compose。
-- 5554 仍未重新扫码（fresh QR）；**Reaction Pop 的运行时视觉/真实桥 reactions 触发未实测**；本轮 adb install -r 安装 v1.10.0 验证版本与 fresh QR 无回归（结果追加/见 FINAL-STATUS）。未实现原库其他动效（顶部消息横幅/撤销提示条/加载失败重试等）——按技能规则一次只做一个动效，其余后续逐个验收。
+- 5554 仍未重新扫码（fresh QR）；**Reaction Pop 的运行时视觉/真实桥 reactions 触发未实测**。本轮 `adb install -r` v1.10.0 → `Success`；启动后 `versionName=1.10.0-compose`、UI 仍为 `Link Ctomall AI` + fresh QR ImageView、FGS `isForeground=true`；应用内 OTA 未测。未实现原库其他动效（顶部消息横幅/撤销提示条/加载失败重试等）——按技能规则一次只做一个动效，其余后续逐个验收。
 
 ## 限制/未验
 - Reaction Pop 运行时视觉/手感/60fps 未实测；动画触发依赖已存在的真实桥 MESSAGE_REACTION 路径（对方入站事件仍未由第二客户端实测；本地乐观回写会触发动画）。

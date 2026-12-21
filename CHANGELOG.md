@@ -10,7 +10,7 @@
 - `MotionTest` 2 项；总单测 **34/34**；`versionCode 74 / 1.10.0-compose`；APK 69,489,274 bytes / SHA-256 `fa8a141a05a66447113249206a8d02fc928b9c3d54cfbc22affb84079e373b7b`，同签名。
 
 ### Verification
-- release 构建成功、单测 34/34、aapt2 code74 确认；5554 未重新扫码（fresh QR），Reaction Pop 运行时视觉/手感/真实 reactions 触发未实测；仅 adb install -r 验证版本/QR 无回归。验收清单逐条状态见 QA-V1100（代码项通过、运行时项未验）。
+- release 构建成功、单测 34/34、aapt2 code74 确认；5554 `adb install -r` Success→versionName=1.10.0-compose、Link 页 fresh QR ImageView 正常、FGS isForeground=true；5554 未重新扫码，Reaction Pop 运行时视觉/手感/真实 reactions 触发未实测（待重配补测）；应用内 OTA 未测。验收清单逐条状态见 QA-V1100（代码项通过、运行时项未验）。
 
 ## v1.9.0-compose · 2026-12-21 · 前端↔协议桥第 4 阶段：联系人/新建聊天/群资料
 

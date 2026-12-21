@@ -18,7 +18,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - APK：`release/CtomallAI-v1.10.0-compose.apk` · **69,489,274 bytes** · SHA-256 `fa8a141a05a66447113249206a8d02fc928b9c3d54cfbc22affb84079e373b7b`
 - GitHub Release：`v1.10.0-compose`（非 pre-release，latest）；`update.json` = versionCode 74 / versionName 1.10.0-compose / size 69489274 / SHA `fa8a141a…3b7b`。
 - 改动：/ui-motion Reaction Pop（选型 CMT-01 推导，非原版提示词）；MotionTokens 外置；ReactionSummary 仅 graphicsLayer scale/alpha（180ms ease-out + spring 500/0.55）；LocalReduceMotion（animator scale 0→瞬时终态）；MotionTest 2 项→34/34。
-- 待验证：5554 仍未重新扫码停 fresh QR → Reaction Pop 运行时视觉/连点/60fps、真实 reactions 触发、v1.10.0 应用内 OTA、v1.9.0 真实联系人调用、v1.8.0 真实媒体下载、v1.7.0 真实消息操作 E2E 均待重配后补测；本轮仅 release/单测/aapt2/adb install -r 验证版本与 QR。
+- 待验证：5554 仍未重新扫码停 fresh QR → Reaction Pop 运行时视觉/连点/60fps、真实 reactions 触发、v1.10.0 应用内 OTA、v1.9.0 真实联系人调用、v1.8.0 真实媒体下载、v1.7.0 真实消息操作 E2E 均待重配后补测；本轮 adb install -r 验证 v1.10.0 → versionName=1.10.0-compose、Link 页 fresh QR ImageView、FGS isForeground=true。
 - 剩余未实现/限制：原库其他动效（顶部消息横幅/撤销提示条/加载失败重试等）后续逐个验收；群资料 UI/新号建会话/媒体出站发送/语音播放仍缺；旧数据未加密；环境项如实保留。
 
 - **v1.9.0-compose (code 73)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
