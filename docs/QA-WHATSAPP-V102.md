@@ -33,3 +33,10 @@
 - 自动旧历史导出仅从含 glass.db+旧 Keystore 的旧 app 升级有效；包含旧 QA seed；helper 失败 marker 不重试。
 - 少量 demo 文案/控件仍存在于 proto 构建/字符串资源，但真实模式已不可达；arm64 未真机运行；未重跑旧 iOS 风格 QA/矩阵/性能/TalkBack；独立第三方客户端。
 - v1.0.0/v1.0.1 无内置更新页；本版起有 `检查更新`。旧 v0.8.17 的 OTA 页可升级 latest（v1.0.2 发布后补测）。
+
+## 发布后 OTA 实测（5564，2026-12-21）
+
+- GitHub latest：`v1.0.2-compose`（code54，69,423,654 bytes，SHA `bc96aceebccc470ffdd6a417655ba5566d8c66c692e3b861efd2e5b2d87b6790`）；线上 update.json 已核对一致。
+- 隔离 5564（glassx-smoke，fresh）安装官方 `CtomallAI-v0.8.17-compose.apk` → 旧 OTA 页 `发现新版本 1.0.2-compose / 当前 0.8.17-compose · code 51` → 一键升级 → 系统安装器 Update → 安装 code54 → Open。
+- 新 app `Ctomall AI` 真实 QR 关联页（`Scan this QR code with WhatsApp → Linked devices`），日志 `ENGINE_READY`、`QR len=250`；无旧真实数据故为 fresh QR（预期）。截图 `screenshots/v102-ota-after-upgrade.png`。
+- 5554 已装 code54 同版本开发/最终包（保留数据，cache 6/44、CONNECTED）；检查更新→已是最新已验。新更新器的可用版本下载/安装分支需用 mock manifest 或下一版本实测。
