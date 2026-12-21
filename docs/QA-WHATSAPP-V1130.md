@@ -14,5 +14,5 @@
 
 ## 验证
 - release 构建成功；单测 **37/37**；aapt2 确认 code79 / 1.13.0-compose。
-- 5554 仍停 fresh QR（未重配）→ Bottom Tab 内容过渡运行时未实测；本轮 adb install -r 安装 v1.13.0 验证版本/QR/FGS 无回归；应用内 OTA 未测。
+- 5554 仍停 fresh QR（未重配）→ Bottom Tab 内容过渡运行时未实测；本轮 `adb install -r` v1.13.0 → `Success`，`versionName=1.13.0-compose`、UI `Link Ctomall AI` + fresh QR ImageView、FGS `isForeground=true`；应用内 OTA 未测。
 - 限制/未验：运行时动效视觉/60fps/连续点击；真实协议/媒体/动画/UI 运行时与应用内 OTA 仍待重配补测；既有环境项如实保留。
