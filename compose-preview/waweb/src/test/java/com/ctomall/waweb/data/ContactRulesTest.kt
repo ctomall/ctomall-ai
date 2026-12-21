@@ -44,4 +44,16 @@ class ContactRulesTest {
         assertNull(parseGroupInfoJson("not-json"))
         assertNull(parseGroupInfoJson("{}"))
     }
+
+    @Test
+    fun participantNamesMapUsesDisplayNameAndSkipsBlanks() {
+        val raw = """{"111@s.whatsapp.net":{"name":"Alice","savedName":"Alice Saved","pushName":"ali","altJid":"","phone":"111","avatarPath":"","isSelf":false},
+            "222@lid":{"name":"","savedName":"","pushName":"Bob Push","altJid":"","phone":"","avatarPath":"","isSelf":false},
+            "333@lid":{"name":"","savedName":"","pushName":"","altJid":"","phone":"","avatarPath":"","isSelf":false}}"""
+        val names = parseParticipantNamesJson(raw)
+        assertEquals("Alice", names["111@s.whatsapp.net"])
+        assertEquals("Bob Push", names["222@lid"])
+        assertFalse(names.containsKey("333@lid"))
+        assertTrue(parseParticipantNamesJson("not-json").isEmpty())
+    }
 }

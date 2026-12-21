@@ -268,7 +268,21 @@ class WebClientStore(
         _state.update { it.copy(groupSummary = null, groupSummaryLoading = true, groupSummaryError = null) }
         scope.launch {
             val result = runCatching { bridge.fetchGroupSummary(groupJid) }
-            val summary = result.getOrNull()
+            val rawSummary = result.getOrNull()
+            val summary = if (rawSummary != null && rawSummary.participants.isNotEmpty()) {
+                val names = runCatching {
+                    bridge.resolveParticipantNames(rawSummary.participants.map { it.jid })
+                }.getOrDefault(emptyMap())
+                rawSummary.copy(
+                    participants = rawSummary.participants.map { p ->
+                        p.copy(
+                            name = p.name ?: names[p.jid] ?: p.phoneJid?.let { names[it] },
+                        )
+                    },
+                )
+            } else {
+                rawSummary
+            }
             val error = when {
                 result.isFailure -> "加载群资料失败：${result.exceptionOrNull()?.message ?: "未连接协议桥"}"
                 summary == null -> "无法获取群资料（未连接协议桥或该会话不是群聊）"

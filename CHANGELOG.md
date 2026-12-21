@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.13.1-compose · 2026-12-21 · 群成员名称解析接桥
+
+### Added
+- `GroupParticipant.name`；`parseGroupInfoJson` 读可选 name；`parseParticipantNamesJson` 解析 resolveParticipantNamesJson（name→savedName→pushName，空白跳过）。
+- `WhatsAppBridge.resolveParticipantNames(jids)`；Demo 空；Wupp 调 `Whatsbridge.resolveParticipantNamesJson(csv)`（去重前100 JID、IO、容错）。
+- Store.loadGroupSummary 成功后按 jid/phoneJid 富化成员名（失败回退 JID）；GroupInfoSheet 主行姓名+次行小号 JID。
+- ContactRulesTest 新测试 + WebClientStoreTest 群资料测试增断言；总 **38/38**；`versionCode 80 / 1.13.1-compose`；APK 69,505,658 bytes / SHA-256 `51c49289b1f38cde9408ff1c84a5737aa14b90825ec35e4e95a031ad9c7386c9`；不新增 ui-motion。
+
+### Verification
+- release 构建成功、单测 38/38、aapt2 code80 确认；5554 未重配停 fresh QR → 真实姓名解析/显示未实测；adb install -r 验证版本/QR/FGS；应用内 OTA 未测。头像未接、最多前100 JID；既有未验项延续。
+
 ## v1.13.0-compose · 2026-12-21 · /ui-motion 第三期：底部 Tab 内容切换过渡
 
 ### Added

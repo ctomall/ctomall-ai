@@ -344,12 +344,14 @@ class WebClientStoreTest {
             ),
         )
         harness.bridge.groupSummaryResult = summary
+        harness.bridge.participantNamesResult = mapOf("111@s.whatsapp.net" to "Alice")
         harness.store.loadGroupSummary("1203@g.us")
         harness.runCurrent()
         val state = harness.store.state.value
         assertEquals("Ctomall QA", state.groupSummary?.subject)
         assertEquals(2, state.groupSummary?.participantCount)
         assertTrue(state.groupSummary?.participants?.first()?.isAdmin == true)
+        assertEquals("Alice", state.groupSummary?.participants?.first()?.name)
         assertFalse(state.groupSummaryLoading)
         assertNull(state.groupSummaryError)
 
@@ -432,6 +434,7 @@ class WebClientStoreTest {
         val reactionCalls = mutableListOf<Triple<String, String, String>>()
         val mediaCalls = mutableListOf<Pair<String, String>>()
         var groupSummaryResult: GroupSummary? = null
+        var participantNamesResult: Map<String, String> = emptyMap()
         val mediaSendCalls = mutableListOf<Triple<String, String, String>>()
 
         override suspend fun sendText(
@@ -490,6 +493,8 @@ class WebClientStoreTest {
             mediaSendCalls += Triple(chatId, filePath, mimeType)
             return ack.copy(accepted = ack.accepted, remoteId = clientId)
         }
+        override suspend fun resolveParticipantNames(jids: List<String>): Map<String, String> =
+            participantNamesResult.filterKeys { it in jids }
         override suspend fun stop() = Unit
 
         suspend fun emit(event: BridgeEvent) {

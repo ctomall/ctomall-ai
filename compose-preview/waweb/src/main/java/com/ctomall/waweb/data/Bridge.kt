@@ -101,5 +101,7 @@ interface WhatsAppBridge {
         caption: String,
         clientId: String,
     ): BridgeSendAck
+    /** v1.13.1: resolve display names for group participant JIDs (whatsbridge resolve_participant_names_json). */
+    suspend fun resolveParticipantNames(jids: List<String>): Map<String, String>
     suspend fun stop()
 }

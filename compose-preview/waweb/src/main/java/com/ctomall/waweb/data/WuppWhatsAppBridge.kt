@@ -529,6 +529,16 @@ class WuppWhatsAppBridge(
         return BridgeSendAck(accepted = true, remoteId = returned)
     }
 
+    override suspend fun resolveParticipantNames(jids: List<String>): Map<String, String> =
+        withContext(Dispatchers.IO) {
+            val csv = jids.filter { it.isNotBlank() }.distinct().take(100).joinToString(",")
+            if (csv.isBlank()) return@withContext emptyMap<String, String>()
+            runCatching {
+                parseParticipantNamesJson(Whatsbridge.resolveParticipantNamesJson(csv))
+            }.onFailure { Log.w(TAG, "resolveParticipantNames failed: ${it.message}") }
+                .getOrDefault(emptyMap())
+        }
+
     override suspend fun stop() {
         withContext(Dispatchers.IO) {
             runCatching { Whatsbridge.disconnectClient() }

@@ -11,6 +11,7 @@ data class GroupParticipant(
     val jid: String,
     val phoneJid: String? = null,
     val isAdmin: Boolean = false,
+    val name: String? = null,
 )
 
 data class GroupSummary(
@@ -71,6 +72,7 @@ internal fun parseGroupInfoJson(raw: String): GroupSummary? {
                     jid = pj,
                     phoneJid = strField(obj, "phoneJid")?.takeIf { it.isNotBlank() },
                     isAdmin = boolField(obj, "isAdmin") || boolField(obj, "isSuperAdmin"),
+                    name = strField(obj, "name")?.takeIf { it.isNotBlank() },
                 ),
             )
         }
@@ -82,4 +84,23 @@ internal fun parseGroupInfoJson(raw: String): GroupSummary? {
         participantCount = intField(trimmed, "participantCount") ?: participants.size,
         participants = participants,
     )
+}
+
+/**
+ * Parses whatsbridge resolve_participant_names_json map:
+ * {"jid":{"name":"...","savedName":"...","pushName":"...","altJid":"...","phone":"...","avatarPath":"...","isSelf":false}}
+ * Returns only non-blank display names keyed by the requested JID.
+ */
+internal fun parseParticipantNamesJson(raw: String): Map<String, String> {
+    val out = linkedMapOf<String, String>()
+    val objectPattern = Regex("\"([^\"]+)\"\\s*:\\s*\\{([^{}]*)\\}")
+    for (m in objectPattern.findAll(raw)) {
+        val key = m.groupValues[1]
+        val inner = m.groupValues[2]
+        val name = strField(inner, "name")?.takeIf { it.isNotBlank() }
+            ?: strField(inner, "savedName")?.takeIf { it.isNotBlank() }
+            ?: strField(inner, "pushName")?.takeIf { it.isNotBlank() }
+        if (!name.isNullOrBlank()) out[key] = name
+    }
+    return out
 }

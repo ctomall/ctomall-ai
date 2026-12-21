@@ -497,14 +497,25 @@ private fun GroupInfoSheet(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                text = participant.jid,
-                                style = WaType.bodySmall,
-                                color = palette.textPrimary,
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            val displayName = participant.name?.takeIf { it.isNotBlank() } ?: participant.jid
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = displayName,
+                                    style = WaType.bodySmall,
+                                    color = palette.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (displayName != participant.jid) {
+                                    Text(
+                                        text = participant.jid,
+                                        style = WaType.bodySmall.copy(fontSize = 10.sp),
+                                        color = palette.textSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
                             if (participant.isAdmin) PillBadge("管理员")
                         }
                     }

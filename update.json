@@ -1,9 +1,9 @@
 {
-    "versionCode":  79,
-    "versionName":  "1.13.0-compose",
+    "versionCode":  80,
+    "versionName":  "1.13.1-compose",
     "size":  69505658,
-    "sha256":  "0f4a842eb017e55503770908a7d159072f96b19f187077e3db814a45c5a92671",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.13.0-compose/CtomallAI-v1.13.0-compose.apk",
-    "notes":  "# Ctomall AI v1.13.0-compose · /ui-motion 第三期：底部 Tab 内容切换过渡\n\n- 参考 NAV-01，库外推导（非原版提示词）：compact 底栏切换 聊天/更新/设置 时，AnimatedContent 新页 fadeIn 220ms + scaleIn 0.985→1，旧页 fadeOut 120ms；仅 transform/opacity；LocalReduceMotion 时 tween(0) 瞬时。参数外置 MotionTokens PAGE_FADE_MS=220 / PAGE_FADE_OUT_MS=120 / PAGE_SCALE_FROM=0.985f。\n- MotionTest 新增参数预算断言；总单测 37/37；release 构建、aapt2 code79 确认；保留 v1.12.1 语音播放、v1.12.0 出站图片、v1.11.1 群资料、v1.11.0 底栏/Bottom Tab Pop、v1.10 Reaction Pop 与全部既有能力；不新增桥功能。\n- 限制：5554 仍未重配停 fresh QR → 内容切换动效运行时/60fps/连续切换、应用内 OTA 及此前真实协议/媒体/动画/UI 运行时均待重配后补测；本轮仅 adb install -r 验证版本/QR/FGS；其余未验/环境项如实保留。\n- 版本 1.13.0-compose · code79；APK 69,505,658 bytes；SHA-256 0f4a842eb017e55503770908a7d159072f96b19f187077e3db814a45c5a92671。",
-    "publishedAt":  "2026-12-21T06:40:09.562Z"
+    "sha256":  "51c49289b1f38cde9408ff1c84a5737aa14b90825ec35e4e95a031ad9c7386c9",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.13.1-compose/CtomallAI-v1.13.1-compose.apk",
+    "notes":  "# Ctomall AI v1.13.1-compose · 群成员名称解析接桥\n- parseParticipantNamesJson（name/savedName/pushName）；GroupParticipant.name；Bridge.resolveParticipantNames→Wupp resolveParticipantNamesJson（前100 JID、IO、容错）；Store.loadGroupSummary 富化成员姓名；GroupInfoSheet 姓名+小号 JID。\n- 单测 38/38；aapt2 code80；保留 v1.13.0 底栏内容切换、v1.12.x 发图/语音、v1.11.x 底栏/群资料与全部既有能力；不新增 ui-motion。\n- 限制：头像未接；成员名依赖联系人缓存；5554 仍未重配停 fresh QR → 真实姓名解析/显示与应用内 OTA 及此前真实协议/媒体/动画/UI 运行时均待重配后补测；本轮仅 adb install -r 验证版本/QR/FGS；其余未验/环境项如实保留。\n- 版本 1.13.1-compose · code80；69,505,658 bytes；SHA-256 51c49289b1f38cde9408ff1c84a5737aa14b90825ec35e4e95a031ad9c7386c9。",
+    "publishedAt":  "2026-12-21T06:42:42.180Z"
 }

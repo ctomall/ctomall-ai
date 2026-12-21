@@ -223,6 +223,7 @@ class DemoWhatsAppBridge(
         caption: String,
         clientId: String,
     ): BridgeSendAck = BridgeSendAck(false, error = "demo-no-media-send")
+    override suspend fun resolveParticipantNames(jids: List<String>): Map<String, String> = emptyMap()
 
     /**
      * Demo-only control: show a typing indicator, then add a local incoming
