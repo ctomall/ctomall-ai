@@ -54,3 +54,14 @@
 - 实测（隔离 5564，全新安装）：只注入 `wa_mobile.db` + `phone_id` + `ctomall_seed_v1.json`（不提供 wa_rust.db/config）→ 日志 `migrated legacy wa_mobile.db to wa_rust.db + companion config`、`cache loaded from=ctomall_seed_v1.json chats=7 messages=43`、`ENGINE_READY`；真实 UI 显示 `ctomall-well` 等会话。生成的 companion config 294 bytes。
 - 该路径为后续以同包 `com.ctomall.ai` 升级/OTA 打基础：旧客户端数据无需重新扫码即可被新桥读取（仍需最终处理包名/签名/版本与 UI 清理）。
 - 5554 全程未变（v0.8.17 linked/open、6 会话/43 条消息）；5564 已关。arm64 构建仍在进行；最新发布仍 v0.8.17。
+
+## Round35：arm64 双 ABI + 真实测试群 DELIVERED 回执
+
+- **arm64 构建完成**：`aarch64-linux-android` 的 `libwhatsbridge_rs.so` **16,797,040 bytes**，SHA-256 `9e486b164d556d74eebd4e722f2b8611e4a7e31b931f7baa48d0a83a3750996a`（9m21s）；拷入 `compose-preview/waweb/src/main/jniLibs/arm64-v8a/`。ELF 检查：x86_64 e_machine=`0x3e`/19,410,552 bytes，arm64 e_machine=`0xb7`/16,797,040 bytes。双 ABI debug APK **57,191,809 bytes**，SHA-256 `11fe270db315404dc0b1a218ed83f65f7eb3456aa05b3f58874d2474db156e21`，zip 内 `lib/arm64-v8a/…` 与 `lib/x86_64/…` 均存在（仅 debug 签名的原型 APK，尚未发布）。
+- **发送 gate 修复**：android companion 模式下旧桥 `isConnected()` 可能在已可收消息时仍为 false（本会话 logcat 有实时 RECEIPT、无 CONNECTION_STATE）。`sendText` 改为在 `isLoggedIn()` 后最多等 8s `isConnected()`，若仍 false 则记录并**继续尝试** `sendTextMessage`（native 返回/异常为准）；失败时写日志。
+- **真实测试群发送成功**：在隔离 5564 用旧 `wa_mobile.db` 自动迁移后的 real UI 打开已有测试群 `120363432714286222@g.us`（seed 仅把显示名改为“Ctomall 测试群”以便点击；真实该群历史有 “Phase 0 real group message test 2026-12-20” 和 “1111”），输入并发送 `Ctomall bridge test 08-12`：
+  - 首次测试时因 5554 glassbridge 与新桥同账号抢占/`isConnected` gate 失败为 Not sent（未落盘）；临时 **force-stop 5554 的 `com.ctomall.ai`**（不清数据）让 5564 连接，随后发送成功。
+  - 发送后 cache 43→44，消息 `chat=120363432714286222@g.us`，**status=delivered**（`RECEIPT` 驱动 Sent→Delivered）；截图 `screenshots/waweb-group-test-sent-round35.png` 显示绿色气泡双勾。**READ 未观察到**。
+  - 测试后重新启动 5554，14 秒恢复 `linked=true/status=open/net=tcp ok`、6 会话/43 消息、v0.8.17；5564 已关闭，避免双桥在线。
+  - 原生日志仍有 `Decryption failed ... BadMac. Sending retry receipt`（来自 14d…:33@lid 的旧 slot/消息），未观察到可进 UI 的新真实入站文本；真实对方**入站**仍未验证。
+- 仍未完成：真实对方实时入站、READ、真实新用户 QR 配对全流程、正式 UI 清理/包名签名版本/QA/OTA；latest 仍 v0.8.17。

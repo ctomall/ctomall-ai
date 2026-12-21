@@ -95,7 +95,19 @@ class WuppWhatsAppBridge(
         clientId: String,
     ): BridgeSendAck {
         if (text.isBlank()) return BridgeSendAck(false, error = "empty-text")
-        if (!Whatsbridge.isConnected()) return BridgeSendAck(false, error = "bridge-not-connected")
+        if (!Whatsbridge.isLoggedIn()) return BridgeSendAck(false, error = "bridge-not-logged-in")
+        val connected = withContext(Dispatchers.IO) {
+            val deadline = System.currentTimeMillis() + 8_000
+            while (!Whatsbridge.isConnected() && System.currentTimeMillis() < deadline) {
+                Thread.sleep(250)
+            }
+            Whatsbridge.isConnected()
+        }
+        if (!connected) {
+            // The MIT companion bridge can receive/send while its isConnected flag stays false
+            // (no CONNECTION_STATE observed); do not reject a logged-in session on that flag.
+            Log.w(TAG, "isConnected=false after wait; attempting send anyway chat=$chatId")
+        }
         val generated = Whatsbridge.generateMessageId().ifBlank { UUID.randomUUID().toString() }
         val quote = synchronized(lock) {
             replyToMessageId?.let { id ->
@@ -122,7 +134,10 @@ class WuppWhatsAppBridge(
                 ""
             }
         }
-        if (returned.isBlank()) return BridgeSendAck(false, error = "native-send-failed")
+        if (returned.isBlank()) {
+            Log.w(TAG, "native send returned blank chat=$chatId generated=$generated")
+            return BridgeSendAck(false, error = "native-send-failed")
+        }
         synchronized(lock) {
             pendingServerToLocal[returned] = clientId
             pendingChatForServer[returned] = chatId
@@ -373,7 +388,17 @@ class WuppWhatsAppBridge(
     }
 
     private fun onNativeEvent(type: String, payload: String) {
-        if (type == "BRIDGE_LOG") return
+        if (type == "BRIDGE_LOG") {
+            val o = runCatching { JSONObject(payload) }.getOrNull()
+            val level = o?.optString("level").orEmpty()
+            val msg = o?.optString("msg").orEmpty()
+            if (level != "INFO" || msg.contains("fail", true) ||
+                msg.contains("stream", true) || msg.contains("connect", true)
+            ) {
+                Log.d(TAG, "nativeLog level=$level msg=${msg.take(260)}")
+            }
+            return
+        }
         val json = runCatching { JSONObject(payload) }.getOrDefault(JSONObject())
         if (type == "CHAT_META_UPDATE") {
             contactEventCount += 1
