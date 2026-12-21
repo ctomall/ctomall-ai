@@ -18,7 +18,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - APK：`release/CtomallAI-v1.9.0-compose.apk` · **69,489,274 bytes** · SHA-256 `f3f8551943aec62fe9fc4bedc1d308486b1ed6d57b46cfe482df4ce8c0f7eb88`
 - GitHub Release：`v1.9.0-compose`（非 pre-release，latest）；`update.json` = versionCode 73 / versionName 1.9.0-compose / size 69489274 / SHA `f3f85519…eb88`。
 - 改动：ContactRules 纯 Kotlin 解析号码查询/群资料；WhatsAppBridge.verifyPhoneNumbers/syncContacts/fetchGroupSummary→Wupp verifyNumbersOnWhatsApp/syncContactsAndAvatars/getGroupInfoJson；Store contactLookup/contactSyncing；StartChatSheet 手机号输入/查询结果/同步联系人；单测 32/32。
-- 待验证：5554 未重新扫码仍停 fresh QR → 真实号码查询/同步/群资料、v1.9.0 应用内 OTA、v1.8.0 真实媒体下载、v1.7.0 真实消息操作 E2E 均待重配补测；本轮仅 release/单测/aapt2/adb install -r 验证版本与 QR 无回归。
+- 待验证：5554 未重新扫码仍停 fresh QR → 真实号码查询/同步/群资料、v1.9.0 应用内 OTA、v1.8.0 真实媒体下载、v1.7.0 真实消息操作 E2E 均待重配补测；本轮 adb install -r 验证 v1.9.0 → versionName=1.9.0-compose、Link 页 fresh QR ImageView、FGS isForeground=true。
 - 剩余未实现/限制：群资料 UI 面板、新号码建会话、联系人同步 UI 刷新/30s 倒计时未做；媒体出站发送/语音播放未实现；旧协议 DB/seed/ring 未加密；通知权限/无定时唤醒/arm64 等环境项如实保留。
 
 - **v1.8.0-compose (code 72)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`

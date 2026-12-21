@@ -11,7 +11,7 @@
 - 总单测 **32/32**；`versionCode 73 / 1.9.0-compose`；APK 69,489,274 bytes / SHA-256 `f3f8551943aec62fe9fc4bedc1d308486b1ed6d57b46cfe482df4ce8c0f7eb88`，同签名。
 
 ### Verification
-- release 构建成功、单测 32/32、aapt2 code73 确认；5554 未重新扫码仍停在 fresh QR，无已登录会话：真实号码查询/同步联系人/群资料与 v1.9.0 应用内 OTA 未实测；仅 adb install -r 验证版本/QR 无回归。
+- release 构建成功、单测 32/32、aapt2 code73 确认；5554 `adb install -r` Success→versionName=1.9.0-compose、Link 页 fresh QR ImageView 正常、FGS isForeground=true；5554 未重新扫码，无已登录会话：真实号码查询/同步联系人/群资料与 v1.9.0 应用内 OTA 未实测（待重配补测）。
 - 限制：群资料桥/解析已实现但尚无群聊 UI 面板；新号码不能建立新会话；联系人同步事件 UI 刷新/30s 倒计时未做；媒体出站发送/语音播放未实现；真实消息/媒体 E2E 待重配；既有环境项如实保留。
 
 ## v1.8.0-compose · 2026-12-21 · 前端↔协议桥第 3 阶段：真实媒体下载/展示 MVP
