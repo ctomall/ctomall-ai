@@ -5,6 +5,8 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import com.ctomall.ai.LegacyExportService
+import com.ctomall.waweb.BridgeKeepAliveService
+import com.ctomall.waweb.BridgeNotifier
 import com.wa.bridge.whatsbridge.Whatsbridge
 import java.io.File
 import java.util.Locale
@@ -60,6 +62,7 @@ class WuppWhatsAppBridge(
             started = true
             loadServerIdsLocked()
         }
+        BridgeKeepAliveService.start(context)
         emit(BridgeEvent.ConnectionChanged(ConnectionState.Starting))
         ensureSessionMigration()
         withContext(Dispatchers.IO) { ensureLegacyExportAndWait() }
@@ -658,11 +661,11 @@ class WuppWhatsAppBridge(
         val messages = json.optJSONArray("messages") ?: JSONArray()
         Log.d(TAG, "history batch messages=${messages.length()} chats=${json.optJSONArray("chats")?.length() ?: 0}")
         for (i in 0 until messages.length()) {
-            messages.optJSONObject(i)?.let { onMessage(it) }
+            messages.optJSONObject(i)?.let { onMessage(it, allowNotify = false) }
         }
     }
 
-    private fun onMessage(json: JSONObject) {
+    private fun onMessage(json: JSONObject, allowNotify: Boolean = true) {
         val id = json.optString("id").ifBlank { json.optString("messageId") }
         if (id.isBlank()) {
             Log.w(TAG, "skip message: no id keys=${json.keys().asSequence().toList()}")
@@ -710,6 +713,7 @@ class WuppWhatsAppBridge(
         }
         var chatAdded = false
         var inserted = false
+        var notifyChatName = ""
         val message: WebMessage
         synchronized(lock) {
             if (!seenIds.add(id)) {
@@ -754,6 +758,7 @@ class WuppWhatsAppBridge(
                 list.add(message)
                 list.sortBy { it.timestamp }
                 inserted = true
+                notifyChatName = chat.name
                 Log.d(TAG, "new message chat=$chatId id=$id fromMe=$fromMe body=${body.take(50)}")
             } else {
                 return
@@ -764,6 +769,18 @@ class WuppWhatsAppBridge(
         }
         if (chatAdded) emit(BridgeEvent.ChatsReplaced(chatsSnapshot()))
         if (inserted) emit(BridgeEvent.MessageAdded(message))
+        if (inserted && allowNotify && !fromMe) {
+            runCatching {
+                BridgeNotifier.notifyIncoming(
+                    context,
+                    chatId = chatId,
+                    chatName = notifyChatName,
+                    messageId = message.id,
+                    senderName = message.senderName,
+                    text = message.text,
+                )
+            }
+        }
     }
 
     private fun chatsSnapshot(): List<WebChat> = synchronized(lock) { chats.values.toList() }
@@ -777,6 +794,7 @@ class WuppWhatsAppBridge(
         val ids = json.optJSONArray("messageIds") ?: return
         val updates = mutableListOf<Pair<String, String>>()
         var changed = false
+        val readChats = mutableSetOf<String>()
         synchronized(lock) {
             for (i in 0 until ids.length()) {
                 val serverOrRemoteId = ids.optString(i)
@@ -805,6 +823,7 @@ class WuppWhatsAppBridge(
                         list[index] = previous.copy(status = next)
                         refreshChatSummaryLocked(chatId)
                         changed = true
+                        if (next == MessageStatus.Read) readChats.add(chatId)
                     }
                 }
                 updates.add(chatId to localId)
@@ -813,6 +832,12 @@ class WuppWhatsAppBridge(
         }
         updates.forEach { (chatId, localId) ->
             emit(BridgeEvent.MessageChanged(chatId, localId, status = status))
+        }
+        if (readChats.isNotEmpty()) {
+            val names = synchronized(lock) { readChats.associateWith { chats[it]?.name ?: it } }
+            names.forEach { (chatId, chatName) ->
+                runCatching { BridgeNotifier.notifyRead(context, chatId, chatName) }
+            }
         }
     }
 

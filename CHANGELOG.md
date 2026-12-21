@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.2.1-compose · 2026-12-21 · 后台保活 + 入站/READ 通知
+
+### Added
+- `BridgeKeepAliveService`（FGS dataSync，START_STICKY，低重要常驻通知「正在保持 WhatsApp 连接」，点击回 MainActivity）；`WuppWhatsAppBridge.start()` 启动。
+- `BridgeNotifier`/`AppVisibility`：通知渠道 bridge_keepalive/incoming_messages/read_receipts；live 入站文本（非 history、!fromMe）在 App 不可见时发 HIGH 通知（BigTextStyle、会话名标题、点击回 MainActivity）；真实 READ 状态推进时在后台发静默通知；onHistoryBatch 传 allowNotify=false 防历史刷屏；READ_SELF/DELIVERED/peer_msg 不发已读通知。
+- Manifest：POST_NOTIFICATIONS、`.BridgeKeepAliveService`、MainActivity launchMode=singleTop；MainActivity onResume/onPause 维护 AppVisibility，Android 13+ 请求 POST_NOTIFICATIONS。
+- `versionCode 61 / 1.2.1-compose`；APK 69,423,738 bytes / SHA-256 `504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4`，同签名。
+
+### Verification
+- release 构建成功；`:waweb:testDebugUnitTest` 12/12；aapt2 确认 code61/1.2.1-compose 与 POST_NOTIFICATIONS/FOREGROUND_SERVICE 权限。
+- 发布后：v1.2.0（含 cb）→v1.2.1 真实应用内 OTA、FGS/通知权限/后台连接/通知验证结果发布后追加。
+
+### Known limitations
+- 通知权限被拒时 FGS 可运行但通知不可见；force-stop/划掉应用会停止 FGS/桥（本次验证 HOME/锁屏后台）；环境项（arm64 真机/TalkBack 音频/真机性能）仍受限。
+
 ## v1.2.0-compose · 2026-12-21 · READ-after-restart 闭环 + manifest CDN cache-bust
 
 ### Added / Fixed

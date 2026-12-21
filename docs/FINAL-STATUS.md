@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.2.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.2.1-compose，2026-12-21）
 
-> 当前 latest：**v1.2.0-compose (code 60)**：READ-after-restart 最终闭环成功（新消息重启后经持久化映射收到真实 READ→本地消息升 read）；修复更新检查 GitHub latest CDN 短时旧缓存（每次 `cb=<timestamp>`）；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V120.md](QA-WHATSAPP-V120.md)。
+> 当前 latest：**v1.2.1-compose (code 61)**：新增后台保活 FGS + 入站/READ 通知；保留 v1.2.0 READ-after-restart 闭环与 manifest cache-bust；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V121.md](QA-WHATSAPP-V121.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,11 +14,11 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.2.0-compose (code 60)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.2.0-compose.apk` · **69,423,654 bytes** · SHA-256 `744785cb1fa1b7a0ea7517fd3a0aeecfe481214336de3189f96b3d5e78f51a7d`
-- GitHub Release：`v1.2.0-compose`（非 pre-release，latest）；`update.json` = versionCode 60 / versionName 1.2.0-compose / size 69423654 / SHA `744785cb…1a7d`。
-- 已验证：真实 READ-after-restart（`v1.1.3 read-after-restart 1110` → cache read；ring READ 3EB09C21… sender peer）、真实 READ（测试）、live 入站（安排）、v1.1.3 OTA、v1.2.0 单测 12/12、**v1.1.3→v1.2.0 真实 OTA 通过**（旧二进制首次仍遇 CDN 旧缓存，重试成功；code60、cache 6/48、read、CONNECTED）；**v1.2.0 logging mock 验证实际 cache-bust 请求 `/update.json?cb=1797823339763`**。
-- 剩余未验：arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
+- **v1.2.1-compose (code 61)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.2.1-compose.apk` · **69,423,738 bytes** · SHA-256 `504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4`
+- GitHub Release：`v1.2.1-compose`（非 pre-release，latest）；`update.json` = versionCode 61 / versionName 1.2.1-compose / size 69423738 / SHA `504d0e30…77e4`。
+- 已验证：v1.2.0 真实 READ-after-restart/cache-bust/OTA 保持有效；v1.2.1 单测 12/12、release 构建；v1.2.1 发布后 OTA 与 FGS/权限/通知验证结果追加。
+- 剩余未验：后台/锁屏真实入站通知与 READ 通知的实机触发（本次验证计划）、arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

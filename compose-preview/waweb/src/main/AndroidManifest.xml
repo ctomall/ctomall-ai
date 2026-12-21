@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="false"
@@ -16,6 +17,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -29,6 +31,10 @@
             android:name="com.ctomall.ai.LegacyExportService"
             android:exported="false"
             android:process=":legacyexport"
+            android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".BridgeKeepAliveService"
+            android:exported="false"
             android:foregroundServiceType="dataSync" />
         <provider
             android:name="com.ctomall.ai.compose.PreviewApkProvider"

@@ -1,9 +1,9 @@
 {
-    "versionCode":  60,
-    "versionName":  "1.2.0-compose",
-    "size":  69423654,
-    "sha256":  "744785cb1fa1b7a0ea7517fd3a0aeecfe481214336de3189f96b3d5e78f51a7d",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.2.0-compose/CtomallAI-v1.2.0-compose.apk",
-    "notes":  "# Ctomall AI v1.2.0-compose · READ-after-restart 闭环 + manifest CDN cache-bust\n\n- READ-after-restart 最终闭环成功：v1.1.3 新消息 v1.1.3 read-after-restart 1110（local-233a… ↔ serverId 3EB09C216E6C680E1D9998）重启后收到真实对方 READ（RECEIPT type=READ，isPrimaryActive=false，sender=8613370968882），cache 中本地 id 消息由 delivered 升 read（6 chats/48）。\n- manifest CDN 旧缓存修复：新增 withManifestCacheBust，PreviewUpdater.check 每次给 update.json 追加 cb=\u003ctimestamp\u003e（已有查询用 \u0026、保留 fragment），绕过 GitHub releases/latest/download 发布后短时旧缓存导致的“已是最新”误报；新增 OtaUrlTest 3 项。\n- 单测 12/12（OtaUrlTest 3 + ReceiptRulesTest 4 + WebClientStoreTest 5）；release 构建、aapt2 code60 确认；保留 v1.1.3 映射持久化、v1.1.2 回执规则、v1.1.1 READ_SELF 修复与全部既有能力。\n- 仍未验证/环境限制：arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.2.0-compose · code60；APK 69,423,654 bytes，SHA-256 744785cb1fa1b7a0ea7517fd3a0aeecfe481214336de3189f96b3d5e78f51a7d。",
-    "publishedAt":  "2026-12-21T03:18:30.493Z"
+    "versionCode":  61,
+    "versionName":  "1.2.1-compose",
+    "size":  69423738,
+    "sha256":  "504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.2.1-compose/CtomallAI-v1.2.1-compose.apk",
+    "notes":  "# Ctomall AI v1.2.1-compose · 后台保活 + 入站/READ 通知\n\n- 后台保活：新增 BridgeKeepAliveService 前台服务（dataSync，START_STICKY，常驻低重要通知“正在保持 WhatsApp 连接”，点击回 MainActivity），WuppWhatsAppBridge.start() 启动；App HOME/锁屏后台时保持进程与连接。\n- 通知：BridgeNotifier + AppVisibility（MainActivity onResume/onPause 跟踪）。live 入站文本在后台发 HIGH 通知（会话名标题、sender: text、BigTextStyle、点击回 MainActivity）；真实 READ 状态推进在后台发静默通知“对方已读你在「会话」发送的消息”；历史同步不允许通知刷屏；READ_SELF/DELIVERED/peer_msg 不发已读通知。\n- Android 13+ POST_NOTIFICATIONS 权限声明与运行时请求；manifest 注册 BridgeKeepAliveService；MainActivity singleTop。\n- 单测 12/12；release 构建、aapt2 code61/1.2.1-compose 与权限确认；保留 v1.2.0 READ-after-restart 闭环、manifest cache-bust、v1.1.3 真实 READ/入站与全部既有能力。\n- 版本 1.2.1-compose · code61；APK 69,423,738 bytes，SHA-256 504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4。",
+    "publishedAt":  "2026-12-21T03:24:34.594Z"
 }
