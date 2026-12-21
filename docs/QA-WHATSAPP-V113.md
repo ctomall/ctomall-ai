@@ -1,0 +1,40 @@
+# Ctomall AI v1.1.3-compose QA（READ 回执后本地消息匹配修复：服务端↔本地 id 映射持久化）
+
+- 包：`com.ctomall.ai` · code **59** · `1.1.3-compose` · label Ctomall AI
+- APK：`release/CtomallAI-v1.1.3-compose.apk` · **69,423,654 bytes** · SHA-256 `bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3`
+- 签名：与 v1.1.2/v1.1.1/v1.1.0/v1.0.x/v0.8.17 相同 release 证书 `f6163de8…d6a78a3`
+- 上一版 latest：v1.1.2-compose（code58）。
+
+## 本轮真实世界证据（v1.1.2 OTA 后 5554）
+
+- **真实对方 READ 回执（首次！）** 2026-12-21 11:00:47（epoch 1797822047331）：
+  - `RECEIPT type=READ chat=120363432714286222@g.us altChat= isPrimaryActive=false ids=["3EB0A979605DBB4B265849","3EB0F44B72D3380AE5D147","3EB0CB2A9F91A119A9D7FF","3EB0A316E07E792090164F","3AFA8BC593BDF9823EF0"] sender=8613370968882@s.whatsapp.net`
+  - `测试`（id `3AFA8BC593BDF9823EF0`）cache 状态由 delivered → **read**；UI 聊天页 desc 出现 `Read`。
+- **真实 live 对方入站文本** 11:00:53：
+  - `MESSAGE_UPSERT id=A57103A268426AC80E0B011F9B925A12 chat=120363432714286222@g.us fromMe=false isGroup=true bodyLen=2 msgType=TEXT status=DELIVERED`
+  - 日志 `new message … fromMe=false body=安排`；重复投递第二次被正确 `SKIP_MESSAGE already_seen`。
+  - cache 6 chats/47 msgs，其中 `安排` fromMe=false status=sent；UI 群聊显示 `测试 10:47 / 安排 11:00`（截图 `screenshots/v112-live-read-incoming-5554.png`）。
+- **v1.1.2 OTA**：5554 v1.1.1 code57 → 检查更新 → 发现 1.1.2-compose+notes → 下载/校验 → 安装器 Update → Open → code58、cache 6 chats/47、CONNECTED；截图 `screenshots/v112-updater-available-real.png`、`screenshots/v112-ota-after-upgrade.png`。
+- 由此：**实时对方 READ 回执、真实 live 对方入站文本、v1.1.2 应用内 OTA 均已实测通过**。
+
+## 新发现的问题（真实 READ 回执暴露）
+
+同一条 READ 回执还包含 `3EB0A979605DBB4B265849` —— 这是 `v1.0.1 test 0925` 的服务器 id（fresh 5564 同步历史中可对照），但 5554 cache 中该消息仍是本地 id `local-7059279d-…`、状态仍 `delivered`。原因：`pendingServerToLocal` / `pendingChatForServer` 只存在内存中，**重启/OTA 后丢失**；本地发送的消息（本地 id）在重启后收到 READ/DELIVERED 回执时无法映射回 cache 消息。`测试` 能升 read 是因为它是另一设备发来的，id 本身就是服务器 id。
+
+## v1.1.3 修复
+
+- 新增 app-private `ctomall_server_ids_v1.json`，持久化 `serverToLocal` 与 `chatForServer` 两个映射：
+  - `persistServerIdsLocked()`：在 send 映射写入后立即落盘（tmp + rename）。
+  - `loadServerIdsLocked()`：`start()` 锁内启动时加载恢复。
+- `onReceipt` 的 `pendingServerToLocal[serverId]` 与 `pendingChatForServer[serverId]` 回退因此跨重启继续可用；altChatJid/chatForAlt/全聊天搜索逻辑保持。
+- `versionCode 59 / versionName 1.1.3-compose`；其余保持 v1.1.2（ReceiptRulesTest/8 项单测、ring log、fresh-pair 能力等）。
+
+## 验证
+
+- `:waweb:assembleRelease` 成功；`:waweb:testDebugUnitTest` **8/8**；`aapt2` 确认 code59 / 1.1.3-compose。
+- 发布后：5554 v1.1.2→v1.1.3 真实应用内 OTA；随后发送新消息→force-stop 重启→对方 READ，验证持久化映射使本地 id 消息能升 read（结果发布后追加）。
+
+## 遗留（环境限制，不声称完成）
+
+- arm64 真机、TalkBack 实际音频朗读、真机性能基准；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
+- 历史遗留：v1.0.1 test 0925 在修复前已错过映射，无法追溯升级为 read（保留 delivered；之后新发送消息映射已持久化）。

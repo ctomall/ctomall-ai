@@ -1,9 +1,9 @@
 {
-    "versionCode":  58,
-    "versionName":  "1.1.2-compose",
-    "size":  69423650,
-    "sha256":  "6d65d47b2b0e5bc8d10dc76ef8884d3b33cb6bab1f6e945d5ad123f8fdb2b9f5",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.1.2-compose/CtomallAI-v1.1.2-compose.apk",
-    "notes":  "# Ctomall AI v1.1.2-compose · 回执规则/回归测试维护版\n\n- 无用户可见行为变化：将 v1.1.1 的 READ_SELF 修复固化为纯规则 receiptStatusFor（READ→Read、DELIVERED→Delivered、SENDER→Sent、READ_SELF/PLAYED_SELF/peer_msg/未知→null）；onReceipt 使用该规则。\n- 新增 ReceiptRulesTest 3 项；连同 WebClientStoreTest 5 项共 8/8 通过。目的：源码与发行二进制一致，锁定真实事件发现的 READ_SELF 语义 bug。\n- 保留全部已验证能力：fresh QR 实际扫码配对（用户协助，deviceSlot=37）、108 条真实入站、empty_body 跳过根因确认、live 文本/实时 DELIVERED、v1.0.1 自动旧历史迁移、v1.0.2 内置检查更新、v1.0.3 无障碍/性能基线/arm64 静态等效、逐版真实应用内 OTA。\n- 仍未验证：实时对方 RECEIPT type=READ（历史同步有 outgoing read 状态，但实时事件尚未看到；需对方手机实际读取测试消息）；arm64 真机、TalkBack 实际音频、真机性能；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.1.2-compose · code58；APK 69,423,650 bytes，SHA-256 6d65d47b2b0e5bc8d10dc76ef8884d3b33cb6bab1f6e945d5ad123f8fdb2b9f5。",
-    "publishedAt":  "2026-12-21T03:01:38.221Z"
+    "versionCode":  59,
+    "versionName":  "1.1.3-compose",
+    "size":  69423654,
+    "sha256":  "bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.1.3-compose/CtomallAI-v1.1.3-compose.apk",
+    "notes":  "# Ctomall AI v1.1.3-compose · READ 回执/映射持久化修复\n\n- 真实世界首次收到对方 READ 回执（5554，sender=8613370968882，isPrimaryActive=false，含群消息 测试）：测试状态由 delivered 升 read，UI 显示 Read；同时收到真实 live 入站 安排（fromMe=false），cache 6 chats/47，UI 显示 测试 10:47 / 安排 11:00。\n- 发现：pendingServerToLocal 仅内存，重启/OTA 后本地发送消息的本地 id 无法与 READ/DELIVERED 回执的服务器 id 匹配（v1.0.1 test 0925 仍 local…/delivered）。\n- 修复：新增 ctomall_server_ids_v1.json 持久化 serverToLocal/chatForServer，发送落盘、启动恢复；onReceipt 继续支持 chatJid/altChatJid/chatForAlt/全聊天搜索。新发送消息在重启后收到 READ 能正确升 read。\n- 保留 v1.1.2 回执规则/8 项回归测试（ReceiptRulesTest 3 + WebClientStoreTest 5）；v1.1.1 READ_SELF 修复；v1.1.0 ring log；v1.0.1 自动旧历史迁移；v1.0.2 内置更新器；v1.0.3 无障碍/性能基线/arm64 静态等效。\n- 仍未验证：arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.1.3-compose · code59；APK 69,423,654 bytes，SHA-256 bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3。",
+    "publishedAt":  "2026-12-21T03:06:32.765Z"
 }

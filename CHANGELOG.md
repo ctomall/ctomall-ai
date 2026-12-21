@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.1.3-compose · 2026-12-21 · READ 回执/服务端↔本地 id 映射持久化修复
+
+### Added / Fixed
+- 真实世界首次收到对方 READ 回执（5554，11:00:47，sender=8613370968882, isPrimaryActive=false, 含 `测试` id 3AFA8BC5…）；`测试` cache/UI 由 delivered→read；同时收到真实 live 入站 `安排`（fromMe=false）→ cache 6 chats/47，UI 群聊显示 `测试 10:47 / 安排 11:00`（截图 `screenshots/v112-live-read-incoming-5554.png`）。
+- 发现并修复：`pendingServerToLocal`/`pendingChatForServer` 仅内存，重启/OTA 后本地发送 id 无法被 READ/DELIVERED 回执匹配（`v1.0.1 test 0925` 仍 local…/delivered，尽管 READ ids 含其服务器 id 3EB0A979…）。
+- 新增 `ctomall_server_ids_v1.json`：`persistServerIdsLocked()` 在 send 映射后落盘、`loadServerIdsLocked()` 在 start() 恢复；onReceipt 继续使用 altChat/chatForAlt/搜索逻辑。
+- `versionCode 59 / 1.1.3-compose`；APK 69,423,654 bytes / SHA-256 `bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3`，同签名。
+
+### Verification
+- release 构建成功；`:waweb:testDebugUnitTest` 8/8；aapt2 确认 code59 / 1.1.3-compose。
+- v1.1.2 OTA 已在 5554 实测（v1.1.1→1.1.2，cache 6/47、CONNECTED）；v1.1.3 发布后 v1.1.2→v1.1.3 真实 OTA 及“发送→重启→对方 READ”映射验证见 QA-V113（发布后追加）。
+
+### Known limitations
+- arm64 真机、TalkBack 实际音频、真机性能未验；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。修复前的 v1.0.1 test 0925 已错过映射，保留 delivered。
+
 ## v1.1.2-compose · 2026-12-21 · 回执规则/回归测试维护版（无用户可见行为变化）
 
 ### Changed

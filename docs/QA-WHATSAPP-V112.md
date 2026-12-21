@@ -23,3 +23,9 @@
 - 实时对方 READ 事件（需 ctomall-well 对方手机实际读取测试消息）。
 - arm64 真机、TalkBack 实际音频、真机性能基准（环境限制）。
 - 自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。
+
+## 发布后真实应用内 OTA（5554，v1.1.1 code57 → v1.1.2 code58）
+
+- 5554 真实 UI More options → 检查更新（真实 GitHub latest）→ 发现 `1.1.2-compose` + release notes → 下载并安装 → SHA/大小校验 → 系统安装器 Update → Open → `versionName=1.1.2-compose`（code58）。
+- 启动后 cache 6 chats/47 msgs（已包含随后到达的真实 live 入站 `安排`）、native CONNECTED；OTA 同时印证真实 READ/入站证据，详见 [QA-WHATSAPP-V113.md](QA-WHATSAPP-V113.md)。
+- 截图 `screenshots/v112-updater-available-real.png`、`screenshots/v112-ota-after-upgrade.png`。

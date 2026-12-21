@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.1.2-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.1.3-compose，2026-12-21）
 
-> 当前 latest：**v1.1.2-compose (code 58)** 维护版：把 v1.1.1 的 READ_SELF 语义修复固化为 `receiptStatusFor` 纯规则并纳入 ReceiptRulesTest（总 8/8），源码与发行二进制同步；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md)、v1.1.1 [QA-WHATSAPP-V111.md](QA-WHATSAPP-V111.md)、v1.1.2 [QA-WHATSAPP-V112.md](QA-WHATSAPP-V112.md)。
+> 当前 latest：**v1.1.3-compose (code 59)**：真实对方 READ 回执已实测（`测试` 升 read）；修复 READ 后本地消息匹配——serverId↔localId 映射持久化到 `ctomall_server_ids_v1.json`，重启后本地发送消息仍可被回执更新；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md)、[QA-V111](QA-WHATSAPP-V111.md)、[QA-V112](QA-WHATSAPP-V112.md)、[QA-V113](QA-WHATSAPP-V113.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,11 +14,11 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.1.2-compose (code 58)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.1.2-compose.apk` · **69,423,650 bytes** · SHA-256 `6d65d47b2b0e5bc8d10dc76ef8884d3b33cb6bab1f6e945d5ad123f8fdb2b9f5`
-- GitHub Release：`v1.1.2-compose`（非 pre-release，latest）；`update.json` = versionCode 58 / versionName 1.1.2-compose / size 69423650 / SHA `6d65d47b…79f5`。
-- 验证：release 构建 + 单测 **8/8**（ReceiptRulesTest 3 + WebClientStoreTest 5）；v1.1.1 后的源码规则抽取/测试正式进入发行；v1.1.1 真实扫码配对（5564 deviceSlot=37）、108 条真实入站、empty_body 根因、live 文本/实时 DELIVERED、逐版真实 OTA 均保留有效。v1.1.2 发布后的真实 OTA 结果追加。
-- 剩余未验：实时 `RECEIPT type=READ` 事件（历史同步有 113 条 outgoing read 状态，但无实时 READ 事件；需对方手机读取）；TalkBack 实际音频；arm64 真机；真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
+- **v1.1.3-compose (code 59)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.1.3-compose.apk` · **69,423,654 bytes** · SHA-256 `bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3`
+- GitHub Release：`v1.1.3-compose`（非 pre-release，latest）；`update.json` = versionCode 59 / versionName 1.1.3-compose / size 69423654 / SHA `bd6e594e…b4a3`。
+- 已验证：真实对方 READ 回执（`测试` read，UI Read）、真实 live 入站 `安排`（6 chats/47）；v1.1.2 真实 OTA 通过；v1.1.3 单测 8/8；v1.1.3 发布后 OTA 及 READ-after-restart 结果追加。
+- 剩余未验：arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

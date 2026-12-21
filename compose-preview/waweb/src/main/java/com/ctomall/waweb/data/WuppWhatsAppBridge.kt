@@ -58,6 +58,7 @@ class WuppWhatsAppBridge(
         synchronized(lock) {
             if (started) return
             started = true
+            loadServerIdsLocked()
         }
         emit(BridgeEvent.ConnectionChanged(ConnectionState.Starting))
         ensureSessionMigration()
@@ -149,6 +150,7 @@ class WuppWhatsAppBridge(
         synchronized(lock) {
             pendingServerToLocal[returned] = clientId
             pendingChatForServer[returned] = chatId
+            persistServerIdsLocked()
             val list = messagesByChat.getOrPut(chatId) { mutableListOf() }
             if (list.none { it.id == clientId }) {
                 list.add(
@@ -382,6 +384,48 @@ class WuppWhatsAppBridge(
             if (cache.exists()) cache.delete()
             if (!tmp.renameTo(cache)) tmp.copyTo(cache, overwrite = true)
         }.onFailure { Log.w(TAG, "persist cache failed: ${it.message}") }
+    }
+
+    /**
+     * v1.1.3: receipts for locally sent messages reference the server message id,
+     * while the cache/UI stores the local client id. Keep that mapping across
+     * restarts/OTAs so a later DELIVERED/READ receipt can still find the bubble.
+     */
+    private fun persistServerIdsLocked() {
+        val file = java.io.File(context.filesDir, "ctomall_server_ids_v1.json")
+        val root = JSONObject()
+        val serverToLocal = JSONObject()
+        pendingServerToLocal.forEach { (server, local) -> serverToLocal.put(server, local) }
+        val chatForServer = JSONObject()
+        pendingChatForServer.forEach { (server, chat) -> chatForServer.put(server, chat) }
+        root.put("serverToLocal", serverToLocal).put("chatForServer", chatForServer)
+        runCatching {
+            val tmp = java.io.File(context.filesDir, "ctomall_server_ids_v1.json.tmp")
+            tmp.writeText(root.toString())
+            if (file.exists()) file.delete()
+            if (!tmp.renameTo(file)) tmp.copyTo(file, overwrite = true)
+        }.onFailure { Log.w(TAG, "persist server ids failed: ${it.message}") }
+    }
+
+    private fun loadServerIdsLocked() {
+        val file = java.io.File(context.filesDir, "ctomall_server_ids_v1.json")
+        if (!file.exists()) return
+        runCatching {
+            val root = JSONObject(file.readText())
+            root.optJSONObject("serverToLocal")?.let { map ->
+                map.keys().forEach { server ->
+                    val local = map.optString(server)
+                    if (server.isNotBlank() && local.isNotBlank()) pendingServerToLocal[server] = local
+                }
+            }
+            root.optJSONObject("chatForServer")?.let { map ->
+                map.keys().forEach { server ->
+                    val chat = map.optString(server)
+                    if (server.isNotBlank() && chat.isNotBlank()) pendingChatForServer[server] = chat
+                }
+            }
+            Log.d(TAG, "server id map loaded mappings=${pendingServerToLocal.size}")
+        }.onFailure { Log.w(TAG, "load server ids failed: ${it.message}") }
     }
 
     /**
