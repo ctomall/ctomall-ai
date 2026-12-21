@@ -1,7 +1,9 @@
 package com.ctomall.waweb.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MediaPlaceholderTest {
@@ -30,5 +32,17 @@ class MediaPlaceholderTest {
         assertNull(mediaPlaceholderFor("UNKNOWN"))
         assertNull(mediaPlaceholderFor("TEXT"))
         assertNull(mediaPlaceholderFor(""))
+    }
+
+    @Test
+    fun mediaRulesDistinguishDownloadableAndImageTypes() {
+        assertTrue(isMediaMessageType("IMAGE"))
+        assertTrue(isMediaMessageType("ptt"))
+        assertTrue(isMediaMessageType("DOCUMENT"))
+        assertFalse(isMediaMessageType("TEXT"))
+        assertFalse(isMediaMessageType("UNKNOWN"))
+        assertTrue(isImageMediaType("IMAGE"))
+        assertTrue(isImageMediaType("sticker"))
+        assertFalse(isImageMediaType("PTT"))
     }
 }

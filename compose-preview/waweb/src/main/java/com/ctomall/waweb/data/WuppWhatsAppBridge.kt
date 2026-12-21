@@ -398,6 +398,43 @@ class WuppWhatsAppBridge(
         return true
     }
 
+    override suspend fun requestMediaDownload(chatId: String, messageId: String): Boolean {
+        val info = synchronized(lock) {
+            val msg = messagesByChat[chatId]?.firstOrNull { it.id == messageId } ?: return false
+            val serverId = serverIdForLocked(messageId)
+            val senderJid = if (msg.fromMe) {
+                senderByMessage[messageId]?.takeIf { it.isNotBlank() }
+                    ?: selfJid
+                    ?: runCatching { Whatsbridge.getOwnJID() }.getOrDefault("")
+            } else {
+                senderByMessage[messageId].orEmpty()
+            }
+            Triple(serverId, senderJid, msg.timestamp)
+        }
+        val accepted = withContext(Dispatchers.IO) {
+            runCatching {
+                Whatsbridge.requestMediaDownload(chatId, info.second, info.first, info.third)
+                true
+            }.onFailure { Log.w(TAG, "requestMediaDownload failed: ${it.message}") }.getOrDefault(false)
+        }
+        if (!accepted) return false
+        var changed = false
+        synchronized(lock) {
+            val list = messagesByChat[chatId] ?: return@synchronized
+            val index = list.indexOfFirst { it.id == messageId }
+            if (index >= 0) {
+                val previous = list[index]
+                if (previous.mediaState != "DOWNLOADING" && previous.mediaState != "DOWNLOADED") {
+                    list[index] = previous.copy(mediaState = "DOWNLOADING", mediaError = null)
+                    persistLocked()
+                    changed = true
+                }
+            }
+        }
+        if (changed) emit(BridgeEvent.MessageChanged(chatId, messageId, mediaState = "DOWNLOADING", mediaError = null))
+        return true
+    }
+
     override suspend fun stop() {
         withContext(Dispatchers.IO) {
             runCatching { Whatsbridge.disconnectClient() }
@@ -581,6 +618,12 @@ class WuppWhatsAppBridge(
                         .put("senderName", m.senderName ?: JSONObject.NULL)
                         .put("edited", m.edited)
                         .put("isRevoked", m.isRevoked)
+                        .put("msgType", m.msgType)
+                        .put("mimeType", m.mimeType ?: JSONObject.NULL)
+                        .put("fileName", m.fileName ?: JSONObject.NULL)
+                        .put("durationSec", m.durationSec)
+                        .put("localPath", m.localPath ?: JSONObject.NULL)
+                        .put("mediaState", m.mediaState ?: JSONObject.NULL)
                         .put(
                             "reactions",
                             JSONArray().also { arr ->
@@ -747,6 +790,12 @@ class WuppWhatsAppBridge(
                         edited = o.optBoolean("edited", false),
                         isRevoked = o.optBoolean("isRevoked", false),
                         reactions = reactions,
+                        msgType = o.optString("msgType").ifBlank { "TEXT" },
+                        mimeType = o.optString("mimeType").takeIf { it.isNotBlank() && it != "null" },
+                        fileName = o.optString("fileName").takeIf { it.isNotBlank() && it != "null" },
+                        durationSec = o.optInt("durationSec", 0),
+                        localPath = o.optString("localPath").takeIf { it.isNotBlank() && it != "null" },
+                        mediaState = o.optString("mediaState").takeIf { it.isNotBlank() && it != "null" },
                     ),
                 )
             }
@@ -888,6 +937,8 @@ class WuppWhatsAppBridge(
             "MESSAGE_EDIT" -> onMessageEdit(json)
             "MESSAGE_REVOKE" -> onMessageRevoke(json)
             "MESSAGE_REACTION" -> onMessageReaction(json)
+            "MEDIA_DOWNLOAD_STATUS" -> onMediaDownloadStatus(json)
+            "MEDIA_DOWNLOADED" -> onMediaDownloaded(json)
             "ERROR" -> emit(BridgeEvent.Error(json.optString("message", "bridge error")))
         }
     }
@@ -1051,6 +1102,97 @@ class WuppWhatsAppBridge(
         }
     }
 
+    private fun onMediaDownloadStatus(json: JSONObject) {
+        val remoteId = json.optString("messageId")
+        val status = json.optString("status")
+        if (remoteId.isBlank() || status.isBlank()) return
+        val rawChat = json.optString("chatJid")
+        val reason = json.optString("reason").takeIf { it.isNotBlank() }
+        var changedChat = ""
+        var changedId = ""
+        synchronized(lock) {
+            val mapped = resolveReceiptLocalId(remoteId, pendingServerToLocal)
+            val chatId = findEventChatLocked(rawChat, "", mapped, remoteId)
+            if (chatId.isBlank()) return
+            val localId = resolveTargetLocalIdLocked(chatId, remoteId)
+            if (localId.isBlank()) {
+                appendBridgeRing("MEDIA_STATUS_MISS target=$remoteId status=$status")
+                return
+            }
+            val list = messagesByChat[chatId] ?: return
+            val index = list.indexOfFirst { it.id == localId }
+            if (index < 0) return
+            val previous = list[index]
+            val next = previous.copy(
+                mediaState = status,
+                mediaError = if (status == "FAILED") reason else null,
+            )
+            if (next != previous) {
+                list[index] = next
+                persistLocked()
+                changedChat = chatId
+                changedId = localId
+            }
+        }
+        if (changedChat.isNotBlank()) {
+            emit(
+                BridgeEvent.MessageChanged(
+                    changedChat,
+                    changedId,
+                    mediaState = status,
+                    mediaError = if (status == "FAILED") reason else null,
+                ),
+            )
+        }
+    }
+
+    private fun onMediaDownloaded(json: JSONObject) {
+        val remoteId = json.optString("messageId")
+        val localPath = json.optString("localPath")
+        if (remoteId.isBlank() || localPath.isBlank()) return
+        val rawChat = json.optString("chatJid")
+        val mime = json.optString("mimeType").takeIf { it.isNotBlank() && it != "null" }
+        var changedChat = ""
+        var changedId = ""
+        synchronized(lock) {
+            val mapped = resolveReceiptLocalId(remoteId, pendingServerToLocal)
+            val chatId = findEventChatLocked(rawChat, "", mapped, remoteId)
+            if (chatId.isBlank()) return
+            val localId = resolveTargetLocalIdLocked(chatId, remoteId)
+            if (localId.isBlank()) {
+                appendBridgeRing("MEDIA_DONE_MISS target=$remoteId")
+                return
+            }
+            val list = messagesByChat[chatId] ?: return
+            val index = list.indexOfFirst { it.id == localId }
+            if (index < 0) return
+            val previous = list[index]
+            val next = previous.copy(
+                localPath = localPath,
+                mimeType = mime ?: previous.mimeType,
+                mediaState = "DOWNLOADED",
+                mediaError = null,
+            )
+            if (next != previous) {
+                list[index] = next
+                persistLocked()
+                changedChat = chatId
+                changedId = localId
+            }
+        }
+        if (changedChat.isNotBlank()) {
+            emit(
+                BridgeEvent.MessageChanged(
+                    changedChat,
+                    changedId,
+                    mediaState = "DOWNLOADED",
+                    mediaLocalPath = localPath,
+                    mediaError = null,
+                ),
+            )
+        }
+    }
+
     private fun onChatMeta(json: JSONObject) {
         val kind = json.optString("kind")
         val jid = json.optString("jid").ifBlank { json.optString("altJid") }
@@ -1140,6 +1282,10 @@ class WuppWhatsAppBridge(
         val fromMe = json.optBoolean("isFromMe")
         val ts = json.optLong("timestamp", System.currentTimeMillis())
         val msgType = json.optString("msgType")
+        val mimeType = json.optString("mimeType").takeIf { it.isNotBlank() && it != "null" }
+        val fileName = json.optString("fileName").takeIf { it.isNotBlank() && it != "null" }
+        val durationSec = json.optInt("durationSec", 0)
+        val mediaPath = json.optString("mediaPath").takeIf { it.isNotBlank() && it != "null" }
         val body = json.optString("body").ifBlank { json.optString("caption") }
         // v1.2.2 media MVP: empty-body images/voice/stickers/files become placeholders;
         // empty UNKNOWN protocol stubs and empty TEXT still skip.
@@ -1214,6 +1360,12 @@ class WuppWhatsAppBridge(
                 senderName = if (fromMe) null else senderName,
                 status = status,
                 replyTo = reply,
+                msgType = msgType.ifBlank { "TEXT" },
+                mimeType = mimeType,
+                fileName = fileName,
+                durationSec = durationSec,
+                localPath = mediaPath,
+                mediaState = if (mediaPath != null) "DOWNLOADED" else null,
             )
             val list = messagesByChat.getOrPut(chatId) { mutableListOf() }
             val existingIndex = list.indexOfFirst { it.id == id }

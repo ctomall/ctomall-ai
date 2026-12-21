@@ -1,6 +1,8 @@
 package com.ctomall.waweb.ui
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -72,6 +74,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -92,6 +96,8 @@ import com.ctomall.waweb.R
 import com.ctomall.waweb.data.MessageStatus
 import com.ctomall.waweb.data.WebChat
 import com.ctomall.waweb.data.WebMessage
+import com.ctomall.waweb.data.isImageMediaType
+import com.ctomall.waweb.data.isMediaMessageType
 import java.time.Instant
 import java.time.ZoneId
 
@@ -107,6 +113,7 @@ fun ChatScreen(
     onRevokeMessage: (String) -> Unit = {},
     onEditMessage: (String, String) -> Unit = { _, _ -> },
     onReactMessage: (String, String) -> Unit = { _, _ -> },
+    onDownloadMedia: (String) -> Unit = {},
     onTogglePinned: (Boolean) -> Unit = {},
     onToggleMuted: (Boolean) -> Unit = {},
     onToggleArchived: (Boolean) -> Unit = {},
@@ -204,6 +211,7 @@ fun ChatScreen(
                                 actionMessageId = null
                                 onReactMessage(row.message.id, emoji)
                             },
+                            onDownloadMedia = { onDownloadMedia(row.message.id) },
                             onNotify = onNotify,
                         )
                     }
@@ -478,10 +486,13 @@ private fun ThreadMessageRow(
     onRevoke: () -> Unit,
     onEdit: () -> Unit,
     onReact: (String) -> Unit,
+    onDownloadMedia: () -> Unit,
     onNotify: (String) -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
     val copiedLabel = stringResource(R.string.copied)
+    val canDownload = isMediaMessageType(message.msgType) &&
+        message.localPath == null && message.mediaState != "DOWNLOADING"
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -505,7 +516,7 @@ private fun ThreadMessageRow(
                     )
                     .combinedClickable(
                         role = Role.Button,
-                        onClick = {},
+                        onClick = { if (canDownload) onDownloadMedia() },
                         onLongClick = onOpenActions,
                     ),
             )
@@ -550,6 +561,12 @@ private fun ThreadMessageRow(
                         onClick = onEdit,
                     )
                 }
+                if (canDownload) {
+                    DropdownMenuItem(
+                        text = { Text(if (message.mediaState == "FAILED") "重试下载媒体" else "下载媒体") },
+                        onClick = onDownloadMedia,
+                    )
+                }
                 DropdownMenuItem(
                     text = {
                         Text(
@@ -580,6 +597,18 @@ private fun MessageBubble(
 ) {
     val palette = LocalWaPalette.current
     val bubbleColor = if (message.fromMe) palette.outgoingBubble else palette.incomingBubble
+    val isImageMedia = isImageMediaType(message.msgType)
+    val imageBitmap = remember(message.localPath) {
+        message.localPath?.takeIf { isImageMedia }?.let { decodeMediaThumbnail(it) }
+    }
+    val mediaStatus = when {
+        !isMediaMessageType(message.msgType) -> ""
+        message.mediaState == "DOWNLOADING" -> "正在下载…"
+        message.mediaState == "FAILED" -> "下载失败" +
+            (message.mediaError?.let { "：$it" } ?: "") + " · 点按重试"
+        message.localPath != null -> if (isImageMedia) "" else "媒体已下载"
+        else -> "点按下载媒体"
+    }
     Column(
         modifier = modifier
             .background(bubbleColor)
@@ -604,13 +633,34 @@ private fun MessageBubble(
                 modifier = Modifier.padding(bottom = 5.dp),
             )
         }
+        if (imageBitmap != null) {
+            Image(
+                bitmap = imageBitmap.asImageBitmap(),
+                contentDescription = "图片消息",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .widthIn(max = 220.dp)
+                    .heightIn(max = 240.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+        if (mediaStatus.isNotBlank()) {
+            Text(
+                text = mediaStatus,
+                style = WaType.bubbleMeta,
+                color = if (message.mediaState == "FAILED") palette.danger else palette.bubbleMeta,
+            )
+            Spacer(Modifier.height(2.dp))
+        }
+        val hideImagePlaceholder = imageBitmap != null && message.text.startsWith("📷")
         if (message.isRevoked) {
             Text(
                 text = "此消息已撤回",
                 style = WaType.bubble.copy(fontStyle = FontStyle.Italic),
                 color = palette.bubbleMeta,
             )
-        } else {
+        } else if (!hideImagePlaceholder) {
             Text(
                 text = message.text,
                 style = WaType.bubble,
@@ -666,6 +716,16 @@ private fun MessageBubble(
         }
     }
 }
+
+private fun decodeMediaThumbnail(path: String): android.graphics.Bitmap? = runCatching {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+    var sample = 1
+    val maxDim = maxOf(bounds.outWidth, bounds.outHeight)
+    while (maxDim / sample > 720) sample *= 2
+    BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
+}.getOrNull()
 
 @Composable
 private fun ReplyQuote(

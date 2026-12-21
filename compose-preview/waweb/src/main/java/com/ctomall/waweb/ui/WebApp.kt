@@ -287,6 +287,11 @@ private fun HomeSurface(
                                 )
                             }
                         },
+                        onDownloadMedia = { messageId ->
+                            store.requestMediaDownload(activeChat.id, messageId) { ok ->
+                                onNotify(if (ok) "已请求下载媒体" else "下载失败：未连接到协议桥")
+                            }
+                        },
                         onTogglePinned = { next ->
                             store.setPinned(activeChat.id, next) { ok ->
                                 onNotify(
@@ -365,6 +370,11 @@ private fun HomeSurface(
                                     else -> "已添加 👍"
                                 },
                             )
+                        }
+                    },
+                    onDownloadMedia = { messageId ->
+                        store.requestMediaDownload(activeChat.id, messageId) { ok ->
+                            onNotify(if (ok) "已请求下载媒体" else "下载失败：未连接到协议桥")
                         }
                     },
                     onTogglePinned = { next ->

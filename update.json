@@ -1,9 +1,9 @@
 {
-    "versionCode":  71,
-    "versionName":  "1.7.1-compose",
+    "versionCode":  72,
+    "versionName":  "1.8.0-compose",
     "size":  69472890,
-    "sha256":  "6f4fa01ba30a5ee591dbdbb08949d9229c37726d3aa3277d352824d7f0bc430e",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.7.1-compose/CtomallAI-v1.7.1-compose.apk",
-    "notes":  "# Ctomall AI v1.7.1-compose · 真实 LoggedOut(401) 自动切回 fresh QR\n\n- 修复真实 5554 实测问题：服务端 LoggedOut connect failure 401 只以 BRIDGE_LOG 文本上报（Got LoggedOut connect failure / Bot runner exited ... ConnectFailure(LoggedOut)），未发 CONNECTION_STATE，导致 linked 仍 true、UI 停旧首页不出二维码。\n- v1.7.1：BRIDGE_LOG 命中 LoggedOut/Bot runner exited → linked=false；原 linked 时 emit Error(\"session-logged-out\")+ConnectionChanged(Disconnected,error=\"session-logged-out\") 切 LinkDeviceScreen；对 LoggedOut 自动一次 requestQr() 走 terminal 重置（logoutClient→shutdownClient→删失效 wa_rust.db*/config→writeCompanionConfig→initClient→connectClient）生成 fresh QR；保留本地 cache/seed/映射/ring；普通 runner exited 不自动重置；CONNECTED 重置标志。\n- 包含 v1.7.0 消息操作：长按菜单 👍 表情反应/取消 👍、仅自己 撤回/编辑（弹窗）、删除（仅本地）；WhatsAppBridge.revokeMessage/editMessage/sendReaction→Wupp native；消费 MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION；加密持久化 edited/isRevoked/reactions；单测 27/27。\n- 注意：5554 会话于 13:23 被 WhatsApp 服务端注销，需用户重新扫码配对才能恢复真实出站；v1.7.0 真实消息操作端到端待重配后复测（当前 27 单测 + Demo/UI 逻辑覆盖）。\n- 限制：若 405 ClientOutdated/TemporaryBan 仍可能被拒；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留；独立第三方客户端。\n- 版本 1.7.1-compose · code71；APK 69,472,890 bytes；SHA-256 6f4fa01ba30a5ee591dbdbb08949d9229c37726d3aa3277d352824d7f0bc430e。",
-    "publishedAt":  "2026-12-21T05:25:35.446Z"
+    "sha256":  "b890370d5da48ee9b9284797f1b4b27e646ac0b98c5e63e3034b5bbe694c35fc",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.8.0-compose/CtomallAI-v1.8.0-compose.apk",
+    "notes":  "# Ctomall AI v1.8.0-compose · 前端↔协议桥第 3 阶段：真实媒体下载/展示 MVP\n\n- 媒体真实下载：WhatsAppBridge.requestMediaDownload(chatId,messageId) → Wupp 解析 serverId/senderJid/timestamp 调 Whatsbridge.requestMediaDownload；本地 DOWNLOADING+emit。消费原生 MEDIA_DOWNLOAD_STATUS（DOWNLOADING/FAILED+reason）与 MEDIA_DOWNLOADED（localPath/mimeType→DOWNLOADED），更新 WebMessage.mediaState/localPath/mediaError 并加密持久化。\n- 媒体展示：ChatScreen 气泡显示 正在下载…/下载失败：原因 · 点按重试/点按下载媒体/媒体已下载；点击媒体气泡或长按菜单 下载媒体/重试下载媒体 触发；IMAGE/GIF/STICKER 本地路径用 BitmapFactory 采样≤720px 渲染缩略图（最大220×240dp），失败降级占位。\n- MESSAGE_UPSERT 读取 msgType/mimeType/fileName/durationSec/mediaPath；cache 加密持久化媒体字段。\n- 单测 29/29（新增媒体下载事件状态测试、媒体类型规则测试）；release 构建、aapt2 code72 确认；保留 v1.7.x 消息操作与 LoggedOut 401 自动 fresh QR、v1.6.x 会话操作、通知/更新、加密缓存等全部既有能力。\n- 限制：出站媒体发送/语音录制/播放未实现（sendMediaMessage 未接 UI）；非图片无查看器；5554 仍停在 fresh QR 等待重新扫码，真实媒体下载/缩略图、v1.8.0 应用内 OTA、v1.7.0 真实消息操作 E2E 待重配后补测（当前单测+构建+aapt2+adb install -r 验证）；既有环境项如实保留；独立第三方客户端。\n- 版本 1.8.0-compose · code72；APK 69,472,890 bytes；SHA-256 b890370d5da48ee9b9284797f1b4b27e646ac0b98c5e63e3034b5bbe694c35fc。",
+    "publishedAt":  "2026-12-21T05:31:55.705Z"
 }

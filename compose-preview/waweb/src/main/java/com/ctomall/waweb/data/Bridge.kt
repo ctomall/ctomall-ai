@@ -32,6 +32,9 @@ sealed interface BridgeEvent {
         val edited: Boolean? = null,
         val revoked: Boolean? = null,
         val reactions: List<MessageReaction>? = null,
+        val mediaState: String? = null,
+        val mediaLocalPath: String? = null,
+        val mediaError: String? = null,
     ) : BridgeEvent
 
     data class MessageRemoved(
@@ -84,5 +87,7 @@ interface WhatsAppBridge {
     suspend fun revokeMessage(chatId: String, messageId: String): Boolean
     suspend fun editMessage(chatId: String, messageId: String, newText: String): Boolean
     suspend fun sendReaction(chatId: String, messageId: String, emoji: String): Boolean
+    /** v1.8.0 requests the real bridge to download a message's media; progress arrives via MessageChanged. */
+    suspend fun requestMediaDownload(chatId: String, messageId: String): Boolean
     suspend fun stop()
 }

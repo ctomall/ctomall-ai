@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.8.0-compose · 2026-12-21 · 前端↔协议桥第 3 阶段：真实媒体下载/展示 MVP
+
+### Added
+- 媒体模型：`WebMessage` 增 `msgType/mimeType/fileName/durationSec/localPath/mediaState/mediaError`；`MessageChanged` 增 mediaState/mediaLocalPath/mediaError；cache 加密持久化媒体字段。
+- `WhatsAppBridge.requestMediaDownload(chatId,messageId)`；Demo 返回失败 demo-no-real-media；Wupp 解析 serverId/senderJid/timestamp 调 `Whatsbridge.requestMediaDownload`，本地 DOWNLOADING+emit。
+- Wupp：MESSAGE_UPSERT 读取媒体元数据（mediaPath→DOWNLOADED）；消费 `MEDIA_DOWNLOAD_STATUS`（DOWNLOADING/FAILED+reason）与 `MEDIA_DOWNLOADED`（localPath/mimeType→DOWNLOADED）→持久化+emit MessageChanged。
+- Store `requestMediaDownload` 与 MessageChanged 媒体字段应用。
+- ChatScreen：点击媒体气泡/长按菜单 `下载媒体`/`重试下载媒体`；状态文案 正在下载…/下载失败：reason · 点按重试/点按下载媒体/媒体已下载；IMAGE/GIF/STICKER 本地路径用 BitmapFactory 采样（≤720px）→ Compose Image 缩略图（220×240dp max），失败降级占位；WebApp Snackbar。
+- 单测新增 mediaDownloadCallsBridgeAndEventsUpdateStateAndLocalPath、mediaRulesDistinguishDownloadableAndImageTypes；总 **29/29**。
+- `versionCode 72 / 1.8.0-compose`；APK 69,472,890 bytes / SHA-256 `b890370d5da48ee9b9284797f1b4b27e646ac0b98c5e63e3034b5bbe694c35fc`，同签名。
+
+### Verification
+- release 构建成功、单测 29/29、aapt2 code72 确认；5554 仍停在 fresh QR（未重新扫码），无已登录会话，真实媒体下载/缩略图与 v1.8.0 应用内 OTA 未实测；仅 adb install -r 验证版本/QR 无回归（详见 QA-V180 与提交）。
+- 限制：出站媒体发送/语音播放未实现；非图片无查看器；真实 MEDIA_* 路径/大图性能未实测；v1.7.0 真实消息操作 E2E 待重配；既有 QR 401 自动恢复已实测；其余环境项如实保留。
+
 ## v1.7.1-compose · 2026-12-21 · 真实 LoggedOut(401) 自动切回 fresh QR
 
 ### Fixed

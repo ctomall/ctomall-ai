@@ -292,6 +292,44 @@ class WebClientStoreTest {
     }
 
     @Test
+    fun mediaDownloadCallsBridgeAndEventsUpdateStateAndLocalPath() = runTest {
+        val harness = StoreHarness(this)
+        harness.emit(BridgeEvent.ChatsReplaced(listOf(chat())))
+        val image = incoming("img-1", text = "📷 图片", timestamp = 2_000L).copy(
+            msgType = "IMAGE",
+            fileName = "photo.jpg",
+            mediaState = null,
+        )
+        harness.emit(BridgeEvent.MessagesReplaced("maya", listOf(image)))
+
+        var result: Boolean? = null
+        harness.store.requestMediaDownload("maya", "img-1") { result = it }
+        harness.runCurrent()
+        assertEquals(listOf("maya" to "img-1"), harness.bridge.mediaCalls)
+        assertTrue(result == true)
+
+        harness.emit(BridgeEvent.MessageChanged("maya", "img-1", mediaState = "DOWNLOADING"))
+        assertEquals("DOWNLOADING", harness.lastMessage().mediaState)
+        harness.emit(
+            BridgeEvent.MessageChanged("maya", "img-1", mediaState = "FAILED", mediaError = "404"),
+        )
+        assertEquals("FAILED", harness.lastMessage().mediaState)
+        assertEquals("404", harness.lastMessage().mediaError)
+        harness.emit(
+            BridgeEvent.MessageChanged(
+                "maya",
+                "img-1",
+                mediaState = "DOWNLOADED",
+                mediaLocalPath = "/data/user/0/com.ctomall.ai/media/img-1.jpg",
+            ),
+        )
+        assertEquals("DOWNLOADED", harness.lastMessage().mediaState)
+        assertEquals("/data/user/0/com.ctomall.ai/media/img-1.jpg", harness.lastMessage().localPath)
+        assertEquals("IMAGE", harness.lastMessage().msgType)
+        assertEquals("photo.jpg", harness.lastMessage().fileName)
+    }
+
+    @Test
     fun qrAndConnectionEventsAreExposedToTheUiState() = runTest {
         val harness = StoreHarness(this)
         harness.emit(BridgeEvent.QrChanged("waweb-demo://test"))
@@ -340,6 +378,7 @@ class WebClientStoreTest {
         val editCalls = mutableListOf<Triple<String, String, String>>()
         val revokeCalls = mutableListOf<Pair<String, String>>()
         val reactionCalls = mutableListOf<Triple<String, String, String>>()
+        val mediaCalls = mutableListOf<Pair<String, String>>()
 
         override suspend fun sendText(
             chatId: String,
@@ -378,6 +417,10 @@ class WebClientStoreTest {
         }
         override suspend fun sendReaction(chatId: String, messageId: String, emoji: String): Boolean {
             reactionCalls += Triple(chatId, messageId, emoji)
+            return true
+        }
+        override suspend fun requestMediaDownload(chatId: String, messageId: String): Boolean {
+            mediaCalls += chatId to messageId
             return true
         }
         override suspend fun stop() = Unit

@@ -177,6 +177,11 @@ class WebClientStore(
         applyChatFlag(onResult) { bridge.sendReaction(chatId, messageId, emoji) }
     }
 
+    /** v1.8.0: request real media download; progress/path arrive via MessageChanged. */
+    fun requestMediaDownload(chatId: String, messageId: String, onResult: (Boolean) -> Unit = {}) {
+        applyChatFlag(onResult) { bridge.requestMediaDownload(chatId, messageId) }
+    }
+
     private fun applyChatFlag(onResult: (Boolean) -> Unit, action: suspend () -> Boolean) {
         scope.launch {
             val ok = runCatching { action() }.getOrDefault(false)
@@ -270,6 +275,9 @@ class WebClientStore(
                     edited = event.edited ?: previous.edited,
                     isRevoked = event.revoked ?: previous.isRevoked,
                     reactions = event.reactions ?: previous.reactions,
+                    mediaState = event.mediaState ?: previous.mediaState,
+                    localPath = event.mediaLocalPath ?: previous.localPath,
+                    mediaError = if (event.mediaState != null) event.mediaError else previous.mediaError,
                 )
                 val updatedMessages = messages.toMutableList().also { it[index] = changed }
                 val isLast = updatedMessages.lastOrNull()?.id == changed.id

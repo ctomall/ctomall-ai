@@ -200,6 +200,19 @@ class DemoWhatsAppBridge(
         return true
     }
 
+    override suspend fun requestMediaDownload(chatId: String, messageId: String): Boolean {
+        if (!linked) return false
+        _events.emit(
+            BridgeEvent.MessageChanged(
+                chatId = chatId,
+                messageId = messageId,
+                mediaState = "FAILED",
+                mediaError = "demo-no-real-media",
+            ),
+        )
+        return true
+    }
+
     /**
      * Demo-only control: show a typing indicator, then add a local incoming
      * message. Real adapters never call this helper.

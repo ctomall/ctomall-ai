@@ -86,6 +86,13 @@ data class WebMessage(
     val edited: Boolean = false,
     val isRevoked: Boolean = false,
     val reactions: List<MessageReaction> = emptyList(),
+    val msgType: String = "TEXT",
+    val mimeType: String? = null,
+    val fileName: String? = null,
+    val durationSec: Int = 0,
+    val localPath: String? = null,
+    val mediaState: String? = null,
+    val mediaError: String? = null,
 )
 
 fun WebChat.matches(query: String, filter: ChatFilter): Boolean {
