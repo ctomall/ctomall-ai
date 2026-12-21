@@ -29,10 +29,25 @@
 - `onReceipt` 的 `pendingServerToLocal[serverId]` 与 `pendingChatForServer[serverId]` 回退因此跨重启继续可用；altChatJid/chatForAlt/全聊天搜索逻辑保持。
 - `versionCode 59 / versionName 1.1.3-compose`；其余保持 v1.1.2（ReceiptRulesTest/8 项单测、ring log、fresh-pair 能力等）。
 
+## v1.1.3 发布后实测（5554）
+
+### 真实应用内 OTA（v1.1.2 code58 → v1.1.3 code59）
+
+- 5554 More options → 检查更新（真实 GitHub latest）→ `发现新版本 1.1.3-compose` → 下载并安装 → SHA/大小校验 → 系统安装器 Update → Open → `versionName=1.1.3-compose`；`cache loaded chats=6 messages=47`；native `CONNECTED loggedIn=true deviceSlot=35`。截图 `screenshots/v113-updater-available-real.png`、`screenshots/v113-ota-after-upgrade.png`。
+
+### 映射持久化与 READ-after-restart 验证
+
+- 11:10 从 5554 在测试群发送 `v1.1.3 read-after-restart 1110`：
+  - cache 消息本地 id `local-233a2941-3552-4994-8166-f430d7365bf3`；native send 返回服务器 id `3EB09C216E6C680E1D9998`；cache 48 条，状态 delivered（收到真实 DELIVERED 回执）。
+  - `ctomall_server_ids_v1.json` 落盘 158B：`{"serverToLocal":{"3EB09C216E6C680E1D9998":"local-233a…"},"chatForServer":{"3EB09C216E6C680E1D9998":"120363432714286222@g.us"}}`。
+- **force-stop 重启**：日志 `WuppBridge: server id map loaded mappings=1` → `cache loaded … chats=6 messages=48` → `CONNECTED loggedIn=true deviceSlot=35`。说明映射跨重启恢复成功；新消息仍为 delivered（等待对方读取）。
+- 轮询约 90 秒：对方尚未 READ 新消息（ring 31 行，无针对 `3EB09C216E6C680E1D9998` 的 `RECEIPT type=READ`；cache 仍 delivered）。此前 11:00:47 的真实 READ（针对 `测试`，服务器 id=3AFA8BC5…）已在 UI/cache 验证为 read；本次为验证“重启后本地 id 消息 READ 映射”的最终步骤，仍待对方实际读取。
+- 说明：v1.0.1 test 0925 是修复前发送，映射未持久化；修复后新发送的消息已有映射文件，后续 READ 会经 `pendingServerToLocal` 找到本地消息并升 read。
+
 ## 验证
 
 - `:waweb:assembleRelease` 成功；`:waweb:testDebugUnitTest` **8/8**；`aapt2` 确认 code59 / 1.1.3-compose。
-- 发布后：5554 v1.1.2→v1.1.3 真实应用内 OTA；随后发送新消息→force-stop 重启→对方 READ，验证持久化映射使本地 id 消息能升 read（结果发布后追加）。
+- 发布后：v1.1.2→v1.1.3 真实应用内 OTA 通过；发新消息→force-stop 重启后 `server id map loaded mappings=1`；对方对新消息的 READ 尚待观察（见上）。
 
 ## 遗留（环境限制，不声称完成）
 

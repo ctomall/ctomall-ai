@@ -17,8 +17,8 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **v1.1.3-compose (code 59)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.1.3-compose.apk` · **69,423,654 bytes** · SHA-256 `bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3`
 - GitHub Release：`v1.1.3-compose`（非 pre-release，latest）；`update.json` = versionCode 59 / versionName 1.1.3-compose / size 69423654 / SHA `bd6e594e…b4a3`。
-- 已验证：真实对方 READ 回执（`测试` read，UI Read）、真实 live 入站 `安排`（6 chats/47）；v1.1.2 真实 OTA 通过；v1.1.3 单测 8/8；v1.1.3 发布后 OTA 及 READ-after-restart 结果追加。
-- 剩余未验：arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
+- 已验证：真实对方 READ 回执（`测试` read，UI Read）、真实 live 入站 `安排`（6 chats/47）；v1.1.2 真实 OTA 通过；v1.1.3 单测 8/8；v1.1.2→v1.1.3 真实 OTA 通过；新消息映射落盘 158B、重启 `server id map loaded mappings=1`、cache 6/48、CONNECTED。
+- 剩余未验：v1.1.3 新消息（local-233a… ↔ 3EB09C21…）重启后对方 READ 的最终确认（等待 90s 仍 delivered）；arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

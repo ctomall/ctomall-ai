@@ -10,7 +10,7 @@
 
 ### Verification
 - release 构建成功；`:waweb:testDebugUnitTest` 8/8；aapt2 确认 code59 / 1.1.3-compose。
-- v1.1.2 OTA 已在 5554 实测（v1.1.1→1.1.2，cache 6/47、CONNECTED）；v1.1.3 发布后 v1.1.2→v1.1.3 真实 OTA 及“发送→重启→对方 READ”映射验证见 QA-V113（发布后追加）。
+- v1.1.2 OTA 已在 5554 实测（v1.1.1→1.1.2，cache 6/47、CONNECTED）；v1.1.2→v1.1.3 真实 OTA 也通过（code59、cache 6/47、CONNECTED）。v1.1.3 发送新消息 `v1.1.3 read-after-restart 1110` → 映射文件 `ctomall_server_ids_v1.json` 落盘（local-233a… ↔ 3EB09C21…）→ force-stop 重启日志 `server id map loaded mappings=1`、cache 6/48、CONNECTED；等待 90s 对方尚未 READ 该新消息（仍 delivered），最终 READ-after-restart 待对方读取。
 
 ### Known limitations
 - arm64 真机、TalkBack 实际音频、真机性能未验；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。修复前的 v1.0.1 test 0925 已错过映射，保留 delivered。

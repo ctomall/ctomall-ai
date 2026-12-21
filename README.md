@@ -14,7 +14,7 @@
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`1.1.3-compose (59)` · Android 8.0+ · 69,423,654 bytes · SHA-256 `bd6e594e076ff896aa51d9112a09836a8d9221b0eae63252fe4dc525a7fbb4a3` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.1.3-compose**：v1.1.2 后真实世界首次收到对方 READ 回执（sender=8613370968882, isPrimaryActive=false, 含 `测试`）并升 read；同时暴露本地发送消息在重启后收 READ 无法匹配（serverId↔localId 映射仅内存）。本版新增 `ctomall_server_ids_v1.json` 持久化映射，启动恢复/发送落盘；并验证真实 live 入站文本 `安排`（fromMe=false）进入 cache/UI。保留 v1.1.2 回执规则/8 项单测、fresh QR 实际扫码（deviceSlot=37）、108 条真实入站、empty_body 根因。剩余：arm64 真机、TalkBack 实际音频、真机性能。详见 [QA-WHATSAPP-V113.md](docs/QA-WHATSAPP-V113.md)。
+> **v1.1.3-compose**：v1.1.2 后真实世界首次收到对方 READ 回执（sender=8613370968882, isPrimaryActive=false, 含 `测试`）并升 read；同时暴露本地发送消息在重启后收 READ 无法匹配（serverId↔localId 映射仅内存）。本版新增 `ctomall_server_ids_v1.json` 持久化映射，启动恢复/发送落盘；并验证真实 live 入站文本 `安排`（fromMe=false）进入 cache/UI。**v1.1.3 真实 OTA 已通过（v1.1.2→v1.1.3，cache 6/47→48、CONNECTED）；新消息映射落盘 158B，force-stop 重启日志 `server id map loaded mappings=1`**；重启后对方 READ 该新消息的最终验证待观察。保留 v1.1.2 回执规则/8 项单测、fresh QR 实际扫码（deviceSlot=37）、108 条真实入站、empty_body 根因。剩余：v1.1.3 新消息 READ-after-restart、arm64 真机、TalkBack 实际音频、真机性能。详见 [QA-WHATSAPP-V113.md](docs/QA-WHATSAPP-V113.md)。
 
 **v1.1.3-compose：READ 回执/映射持久化修复**
 
