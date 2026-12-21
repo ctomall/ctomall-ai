@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.0.2-compose · 2026-12-21 · 真实模式 UI 清理 + 内置更新入口
+
+### Added / Changed
+- 真实模式隐藏 `DemoControlsSheet`（仅 `state.isDemoTransport` 可打开）；新增 `RealAccountSheet`（Ctomall AI、版本 chip、MIT `whatsbridge_rs` 信息、检查更新、关闭）。
+- 移植旧 app `PreviewUpdater`/`PreviewApkProvider` 到 `com.ctomall.ai.compose`：检查 GitHub latest `update.json`（HTTPS 重定向、清单解析、大小/SHA-256 校验）、下载到 `filesDir/ota`、`REQUEST_INSTALL_PACKAGES`/未知应用权限、content:// provider + 系统安装器。
+- 新增 `bridge_events_ring.log`（app-private，≤256KB 轮转）：只记 `MESSAGE_UPSERT`/`RECEIPT` 摘要（id/chat/fromMe/bodyLen/msgType/status/type/ids），为真实入站/跳过根因提供持久化线索；BridgeProbeActivity 加 `olderChatJid/olderMsgId/olderFromMe/olderTimestampMs/olderCount` 诊断 extras。
+- `versionCode 54 / 1.0.2-compose`；APK 69,423,654 bytes / SHA-256 `bc96aceebccc470ffdd6a417655ba5566d8c66c692e3b861efd2e5b2d87b6790`，同签名；
+
+### Verification
+- `:waweb:testDebugUnitTest` 5/5；release 构建成功。
+- 5554 code53→code54 保留数据安装，`cache loaded 6 chats/44 msgs`、native CONNECTED、UI 正常。
+- 5554 真实模式 More options 弹 RealAccountSheet：`Ctomall AI | v1.0.2-compose | 真实协议桥… | 检查更新 | 关闭 | MIT notice`（无 Demo controls）；点击检查更新 → 读取 GitHub latest（当时 v1.0.1 code53 < dev code54）→ `已是最新版本（当前 1.0.2-compose）`；截图 `screenshots/v102-account-update-sheet.png`。
+- `bridge_events_ring.log` 尚无入站/回执事件，文件未创建（预期）；有事件即写。
+
+### Known limitations
+- 更新器 `Available→下载→校验→安装器` 完整分支未实测（需下一版发布后触发）；本轮只验证检查→最新。
+- 真实对方新入站文本与 READ 仍未验；15 条跳过 MESSAGE_UPSERT 根因未取到；QR 实际扫码未验；自动历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；arm64 未真机；旧 iOS QA/矩阵/性能/TalkBack 未重跑；独立第三方客户端。
+
 ## v1.0.1-compose · 2026-12-21 · 旧聊天历史自动迁移
 
 ### Added / Changed

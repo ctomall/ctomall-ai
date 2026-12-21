@@ -2,19 +2,27 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.0.1-compose**：从 v0.8.17 升级时自动导出旧 app 的解密聊天历史（内嵌旧桥在独立进程只读导出一次，随后杀进程启动新 MIT 桥），**无需 root/手工 seed**；保留 v1.0.0 新 WA Web 原生界面、MIT `whatsbridge_rs` 真实桥与 x86_64+arm64 双 ABI。
+> Android 原生聊天客户端 **v1.0.2-compose**：真实模式清理 Demo controls，改为 **Ctomall AI 关于/在线更新**面板（检查 GitHub latest update.json → 下载/SHA 校验 → 系统安装器）；并准备持久化原始事件环形日志用于继续抓取真实入站。保留 v1.0.1 的**自动旧聊天历史迁移**、v1.0.0 新 WA Web 原生界面与 MIT `whatsbridge_rs` 真实桥。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.0.1-compose · 自动旧历史迁移）
+## Android APK（v1.0.2-compose · UI 清理 + 内置更新入口）
 
-**下载**：[CtomallAI-v1.0.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.1-compose/CtomallAI-v1.0.1-compose.apk)（本地副本在 `release/CtomallAI-v1.0.1-compose.apk`；GitHub Release `v1.0.1-compose`，latest）
-**上一版**：[v1.0.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.0.0-compose) · [CtomallAI-v1.0.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.0-compose/CtomallAI-v1.0.0-compose.apk)
+**下载**：[CtomallAI-v1.0.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.2-compose/CtomallAI-v1.0.2-compose.apk)（本地副本在 `release/CtomallAI-v1.0.2-compose.apk`；GitHub Release `v1.0.2-compose`，latest）
+**上一版**：[v1.0.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.0.1-compose) · [CtomallAI-v1.0.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.1-compose/CtomallAI-v1.0.1-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.0.1-compose (53)` · Android 8.0+ · 69,407,154 bytes · SHA-256 `21bbb4038d061cc7c9c9202ef0301b8abdee6b17297cede71794ae841e052ab2` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.0.0/v0.8.17 相同）
+**版本**：`1.0.2-compose (54)` · Android 8.0+ · 69,423,654 bytes · SHA-256 `bc96aceebccc470ffdd6a417655ba5566d8c66c692e3b861efd2e5b2d87b6790` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.0.1-compose（自动旧历史迁移）**：APK 内嵌旧 `libglassbridge.so`+`LegacyExportService`（独立 `:legacyexport` 进程），首次升级无 seed/cache 时用旧 Keystore/旧桥本机 API 自动导出 `ctomall_seed_v1.json` 后杀 helper；主 MIT 桥异步 watcher 发现 seed 后自动合并进 UI（不阻塞首启）。**已在 5554 实测**：删除 seed/cache 保留 glass.db/Keystore 后首启自动导出 `chats=6 messages=43` 并显示 6 会话；发送 `v1.0.1 test 0925`→Delivered；重启后保留/重连。单元测试 5/5。**已知限制**：真实对方新入站文本与 READ 仍未验；自动导出只适用于从旧 app 直接升级（含旧 glass.db+Keystore）；导出含旧 QA seed 会话；少量原型 demo 控件/文案；v1.0.0 无内置更新页（旧 v0.8.17 OTA 页升级 latest 可测）。详见 [QA-WHATSAPP-V101.md](docs/QA-WHATSAPP-V101.md)。
+> **v1.0.2-compose**：真实模式点击 More options/我 不再出现 Demo controls，而是 Ctomall AI 关于面板（版本、MIT bridge 信息、**检查更新**）；检查更新读取 GitHub latest update.json，有新版则下载到 filesDir/ota、校验 size/SHA-256 后通过 FileProvider 触发系统安装器（REQUEST_INSTALL_PACKAGES/未知应用权限路径）。新增 `bridge_events_ring.log` 原始 MESSAGE_UPSERT/RECEIPT 摘要环形日志，供真实入站抓取。**已知限制**：检查更新→最新已实测；可用新版的下载/安装分支需下一版本发布后实测；真实对方入站/READ 仍未验；QR 实际扫码未验；少量 demo 仅 proto 可达。详见 [QA-WHATSAPP-V102.md](docs/QA-WHATSAPP-V102.md)。
+
+**v1.0.2-compose：真实模式 UI 清理 + 内置更新入口**
+
+- 详细见 [QA-WHATSAPP-V102.md](docs/QA-WHATSAPP-V102.md)；v1.0.1 自动迁移见 [QA-WHATSAPP-V101.md](docs/QA-WHATSAPP-V101.md)。
+
+**v1.0.1-compose：旧聊天历史自动迁移（上一版）**
+
+- APK 内嵌旧 `libglassbridge.so`+`LegacyExportService`（独立 `:legacyexport` 进程），首次升级无 seed/cache 时用旧 Keystore/旧桥本机 API 自动导出 `ctomall_seed_v1.json` 后杀 helper；主 MIT 桥异步 watcher 发现 seed 后自动合并进 UI（不阻塞首启）。5554 实测自动导出 `chats=6 messages=43`、发送 Delivered、重启保留/重连。自动导出只适用于从旧 app 直接升级；导出含旧 QA seed 会话。
 
 **v1.0.1-compose：旧聊天历史自动迁移**
 

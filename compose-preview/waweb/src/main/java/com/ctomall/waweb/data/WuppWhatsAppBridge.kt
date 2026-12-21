@@ -212,6 +212,14 @@ class WuppWhatsAppBridge(
         eventChannel.trySend(event)
     }
 
+    private fun appendBridgeRing(line: String) {
+        runCatching {
+            val file = File(context.filesDir, "bridge_events_ring.log")
+            if (file.exists() && file.length() > 256 * 1024L) file.delete()
+            file.appendText("${System.currentTimeMillis()} $line\n")
+        }
+    }
+
     /**
      * v1.0.1: if upgrading from the old glassbridge client and no migration
      * seed/cache exists yet, let the embedded legacy native bridge (in a
@@ -462,6 +470,20 @@ class WuppWhatsAppBridge(
             return
         }
         val json = runCatching { JSONObject(payload) }.getOrDefault(JSONObject())
+        if (type == "MESSAGE_UPSERT" || type == "RECEIPT") {
+            appendBridgeRing(
+                if (type == "MESSAGE_UPSERT") {
+                    "MESSAGE_UPSERT id=${json.optString("id")} chat=${json.optString("chatJid")} " +
+                        "altChat=${json.optString("altChatJid")} fromMe=${json.optBoolean("isFromMe")} " +
+                        "isGroup=${json.optBoolean("isGroup")} bodyLen=${(json.optString("body").ifBlank { json.optString("caption") }).length} " +
+                        "msgType=${json.optString("msgType")} status=${json.optString("deliveryStatus")} " +
+                        "keys=${json.keys().asSequence().toList()}"
+                } else {
+                    "RECEIPT type=${json.optString("receiptType")} chat=${json.optString("chatJid")} " +
+                        "ids=${json.optJSONArray("messageIds")} sender=${json.optString("senderJid")}"
+                },
+            )
+        }
         if (type == "CHAT_META_UPDATE") {
             contactEventCount += 1
             if (contactEventCount <= 2) Log.d(TAG, "native event $type kind=${json.optString("kind")}")

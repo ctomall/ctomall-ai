@@ -1,9 +1,9 @@
 {
-    "versionCode":  53,
-    "versionName":  "1.0.1-compose",
-    "size":  69407154,
-    "sha256":  "21bbb4038d061cc7c9c9202ef0301b8abdee6b17297cede71794ae841e052ab2",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.0.1-compose/CtomallAI-v1.0.1-compose.apk",
-    "notes":  "# Ctomall AI v1.0.1-compose · 旧聊天历史自动迁移\n\n- 从 v0.8.17 旧客户端直接升级时，首次启动自动导出旧聊天历史并显示在 UI：APK 内嵌旧 libglassbridge 与 LegacyExportService（独立 :legacyexport 进程，仅导出一次后自杀），用旧 Keystore 读取旧 glass.db 解密数据；主 MIT 桥异步 watcher 发现 ctomall_seed_v1.json 后自动合并。无需 root、无需手工 seed。\n- 实测（5554）：删除旧 seed/cache 后首启自动导出 chats=6 messages=43 并显示 6 个会话；发送 v1.0.1 test 0925 到既有测试群达到 Delivered（双勾）；force-stop 重启后消息保留、桥再次 CONNECTED；:waweb:testDebugUnitTest 5/5。\n- 保留 v1.0.0：新 WA Web 原生 Compose 界面、MIT 时期 whatsbridge_rs 真实桥（x86_64+arm64 双 ABI）、同包 com.ctomall.ai / 同 release 签名（code53）。\n- 已知限制：真实对方新入站文本与 READ 仍未完成端到端验证；自动历史导出仅对含旧 glass.db+Keystore 的旧 app 升级有效（v1.0.0 用户无旧桥，不触发；沿用已有 seed/cache）；导出包含旧 app 的 QA seed 会话；helper 失败后需清 marker 重试；少量原型 demo 控件/文案可能存在；arm64 未真机运行、未重跑旧 iOS 风格 QA/矩阵/性能/TalkBack；独立第三方客户端，非 WhatsApp 官方产品。\n- 上一版 v1.0.0 起无内置 OTA 更新页：旧 v0.8.17 的更新页可获取 latest（v1.0.1）；v1.0.0 用户需手动安装新 APK。\n- 版本 1.0.1-compose · code 53；APK 69,407,154 bytes。",
-    "publishedAt":  "2026-12-21T01:25:16.442Z"
+    "versionCode":  54,
+    "versionName":  "1.0.2-compose",
+    "size":  69423654,
+    "sha256":  "bc96aceebccc470ffdd6a417655ba5566d8c66c692e3b861efd2e5b2d87b6790",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.0.2-compose/CtomallAI-v1.0.2-compose.apk",
+    "notes":  "# Ctomall AI v1.0.2-compose · 真实模式 UI 清理 + 内置更新入口\n\n- 真实模式 More options/我 不再显示 Demo controls；改为 Ctomall AI 关于面板（版本 v1.0.2-compose、MIT whatsbridge_rs 信息、检查更新、关闭）。\n- 新增检查更新：读取 GitHub latest update.json（HTTPS/重定向），有新版则下载到 filesDir/ota、校验大小/SHA-256 后通过 FileProvider 触发系统安装器（REQUEST_INSTALL_PACKAGES / 未知应用权限）。\n- 新增 app-private bridge_events_ring.log（≤256KB 轮转），记录 MESSAGE_UPSERT/RECEIPT 摘要，供继续定位真实入站/READ/跳过事件。\n- 保留 v1.0.1 自动旧历史迁移（旧 app glass.db 经独立 :legacyexport 进程自动导出 seed 后自杀）、v1.0.0 新 WA Web 原生界面与双 ABI MIT 真实桥；同包 com.ctomall.ai / 同签名 code54。\n- 验证：5554 code53→code54 保留数据安装，cache 6 chats/44 msgs、CONNECTED、UI 正常；真实模式关于面板与“检查更新→已是最新”实测（当时 latest 1.0.1 code53 \u003c dev code54）；:waweb:testDebugUnitTest 5/5。\n- 已知限制：更新器 Available→下载→校验→系统安装器完整分支需下一版发布后实测；真实对方新入站/READ 仍未验证；新用户实际扫码配对未验证；自动历史导出仅从含旧 glass.db+Keystore 的旧 app 升级有效且包含旧 QA seed；少量 demo 仅 proto 可达；arm64 未真机运行；未重跑旧 iOS 风格 QA/矩阵/性能/TalkBack；独立第三方客户端，非 WhatsApp 官方产品。\n- APK 69,423,654 bytes。",
+    "publishedAt":  "2026-12-21T01:35:38.418Z"
 }

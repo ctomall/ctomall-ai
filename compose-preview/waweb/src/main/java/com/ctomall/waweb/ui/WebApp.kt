@@ -1,0 +1,632 @@
+package com.ctomall.waweb.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ctomall.waweb.R
+import com.ctomall.waweb.BuildConfig
+import com.ctomall.ai.compose.PreviewOtaConfig
+import com.ctomall.ai.compose.PreviewUpdater
+import com.ctomall.ai.compose.PreviewUpdateCheck
+import com.ctomall.waweb.data.ChatFilter
+import com.ctomall.waweb.data.WebChat
+import com.ctomall.waweb.data.WebClientStore
+import com.ctomall.waweb.data.WebUiState
+import com.ctomall.waweb.data.inboxOrder
+import kotlinx.coroutines.launch
+
+@Composable
+fun WaWebApp(store: WebClientStore) {
+    val state by store.state.collectAsStateWithLifecycle()
+    val palette = LocalWaPalette.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val notify: (String) -> Unit = { message ->
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    BackHandler(enabled = state.activeChatId != null) {
+        store.closeChat()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.appBackground),
+    ) {
+        val pageModifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .imePadding()
+        if (!state.isLinked) {
+            LinkDeviceScreen(
+                state = state,
+                onRefreshQr = store::requestQr,
+                onEnterDemo = store::enterDemo,
+                onNotify = notify,
+                modifier = pageModifier,
+            )
+        } else {
+            HomeSurface(
+                state = state,
+                store = store,
+                onNotify = notify,
+                modifier = pageModifier,
+            )
+        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(12.dp),
+        ) { data ->
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(palette.textPrimary)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = data.visuals.message,
+                    style = WaType.bodySmall,
+                    color = palette.panel,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeSurface(
+    state: WebUiState,
+    store: WebClientStore,
+    onNotify: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalWaPalette.current
+    var filterName by rememberSaveable { mutableStateOf(ChatFilter.All.name) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var showArchived by rememberSaveable { mutableStateOf(false) }
+    var showDemoControls by rememberSaveable { mutableStateOf(false) }
+    var showNewChat by rememberSaveable { mutableStateOf(false) }
+    val filter = remember(filterName) {
+        runCatching { ChatFilter.valueOf(filterName) }.getOrDefault(ChatFilter.All)
+    }
+    val railUnavailable = stringResource(R.string.rail_unavailable)
+    val deletionNotice = stringResource(R.string.message_deleted_notice)
+    val demoNoActiveChat = stringResource(R.string.demo_no_active_chat)
+    val demoModeChip = stringResource(R.string.demo_mode_chip)
+
+    fun selectFilter(next: ChatFilter) {
+        filterName = next.name
+    }
+
+    BoxWithConstraints(modifier = modifier) {
+        val expanded = maxWidth >= 800.dp
+        val listModifier = if (expanded) {
+            Modifier
+                .width(if (maxWidth >= 1080.dp) 388.dp else 338.dp)
+                .fillMaxHeight()
+        } else {
+            Modifier.fillMaxSize()
+        }
+        val chatList: @Composable () -> Unit = {
+            ChatListPane(
+                state = state,
+                query = query,
+                onQueryChange = { query = it },
+                filter = filter,
+                onFilterChange = ::selectFilter,
+                showArchived = showArchived,
+                onShowArchived = { archived ->
+                    showArchived = archived
+                    filterName = ChatFilter.All.name
+                    query = ""
+                },
+                onOpenChat = store::openChat,
+                onNewChat = { showNewChat = true },
+                onOpenDemoControls = { showDemoControls = true },
+                modifier = listModifier,
+            )
+        }
+        if (expanded) {
+            Row(Modifier.fillMaxSize().background(palette.appBackground)) {
+                WaRail(
+                    selected = RailDestination.Chats,
+                    onSelect = { destination ->
+                        if (destination != RailDestination.Chats) onNotify(railUnavailable)
+                    },
+                    onOpenAccount = { showDemoControls = true },
+                )
+                chatList()
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .background(palette.divider),
+                )
+                val activeChat = state.activeChat
+                if (activeChat == null) {
+                    ConversationPlaceholder(modifier = Modifier.weight(1f))
+                } else {
+                    ChatScreen(
+                        chat = activeChat,
+                        messages = state.messagesByChat[activeChat.id].orEmpty(),
+                        typingName = state.typingByChat[activeChat.id],
+                        compact = false,
+                        onBack = store::closeChat,
+                        onSend = { text, replyToId ->
+                            store.sendMessage(activeChat.id, text, replyToId)
+                        },
+                        onDeleteMessage = { messageId ->
+                            store.deleteMessage(activeChat.id, messageId)
+                            onNotify(deletionNotice)
+                        },
+                        onOpenDemoControls = { showDemoControls = true },
+                        onNotify = onNotify,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                    )
+                }
+            }
+        } else {
+            val activeChat = state.activeChat
+            if (activeChat == null) {
+                chatList()
+            } else {
+                ChatScreen(
+                    chat = activeChat,
+                    messages = state.messagesByChat[activeChat.id].orEmpty(),
+                    typingName = state.typingByChat[activeChat.id],
+                    compact = true,
+                    onBack = store::closeChat,
+                    onSend = { text, replyToId ->
+                        store.sendMessage(activeChat.id, text, replyToId)
+                    },
+                    onDeleteMessage = { messageId ->
+                        store.deleteMessage(activeChat.id, messageId)
+                        onNotify(deletionNotice)
+                    },
+                    onOpenDemoControls = { showDemoControls = true },
+                    onNotify = onNotify,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+
+    if (showDemoControls) {
+        if (state.isDemoTransport) {
+            DemoControlsSheet(
+            demoModeChip = demoModeChip,
+            onDismiss = { showDemoControls = false },
+            onSimulate = {
+                val target = state.activeChatId
+                    ?: state.chats
+                        .filterNot { it.isArchived }
+                        .maxByOrNull { it.lastTimestamp }
+                        ?.id
+                if (target == null) {
+                    onNotify(demoNoActiveChat)
+                } else {
+                    showDemoControls = false
+                    store.simulateIncoming(target)
+                }
+            },
+                onLeave = {
+                    showDemoControls = false
+                    showArchived = false
+                    query = ""
+                    filterName = ChatFilter.All.name
+                    store.leaveDemo()
+                },
+            )
+        } else {
+            RealAccountSheet(
+                onDismiss = { showDemoControls = false },
+                onNotify = onNotify,
+            )
+        }
+    }
+
+    if (showNewChat) {
+        StartChatSheet(
+            state = state,
+            onDismiss = { showNewChat = false },
+            onPick = { chatId ->
+                showNewChat = false
+                showArchived = false
+                store.openChat(chatId)
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DemoControlsSheet(
+    demoModeChip: String,
+    onDismiss: () -> Unit,
+    onSimulate: () -> Unit,
+    onLeave: () -> Unit,
+) {
+    val palette = LocalWaPalette.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = palette.dialogSurface,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.demo_controls_title),
+                    style = WaType.section.copy(fontSize = 18.sp),
+                    color = palette.textPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                PillBadge(demoModeChip)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.device_linked_demo),
+                style = WaType.bodySmall,
+                color = palette.textSecondary,
+            )
+            Spacer(Modifier.height(16.dp))
+            DemoControlRow(
+                icon = Icons.Outlined.ChatBubbleOutline,
+                label = stringResource(R.string.demo_incoming),
+                onClick = onSimulate,
+            )
+            Spacer(Modifier.height(8.dp))
+            DemoControlRow(
+                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                label = stringResource(R.string.unlink),
+                onClick = onLeave,
+            )
+            Spacer(Modifier.height(16.dp))
+            HorizontalDivider(color = palette.divider, thickness = 1.dp)
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.demo_auto),
+                style = WaType.bodySmall.copy(fontSize = 12.sp),
+                color = palette.textSecondary,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.wupp_notice),
+                style = WaType.bodySmall.copy(fontSize = 12.sp),
+                color = palette.textMuted,
+            )
+        }
+    }
+}
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun RealAccountSheet(
+    onDismiss: () -> Unit,
+    onNotify: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val palette = LocalWaPalette.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var checking by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<PreviewUpdateCheck?>(null) }
+    var downloading by remember { mutableStateOf(false) }
+    var statusText by remember { mutableStateOf<String?>(null) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = palette.dialogSurface,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Ctomall AI",
+                    style = WaType.section.copy(fontSize = 18.sp),
+                    color = palette.textPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                PillBadge("v${BuildConfig.VERSION_NAME}")
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "真实协议桥：MIT whatsbridge_rs（whatsapp-rust）· x86_64 + arm64",
+                style = WaType.bodySmall,
+                color = palette.textSecondary,
+            )
+            Spacer(Modifier.height(16.dp))
+            DemoControlRow(
+                icon = Icons.Outlined.Refresh,
+                label = when {
+                    checking -> "正在检查更新…"
+                    downloading -> "正在下载更新…"
+                    else -> "检查更新"
+                },
+                onClick = {
+                    if (!checking && !downloading) {
+                        checking = true
+                        result = null
+                        statusText = null
+                        scope.launch {
+                            result = PreviewUpdater.check(context, PreviewOtaConfig.manifestUrl(context))
+                            checking = false
+                        }
+                    }
+                },
+            )
+            when (val r = result) {
+                is PreviewUpdateCheck.Available -> {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "发现新版本 ${r.manifest.versionName}",
+                        style = WaType.body.copy(fontWeight = FontWeight.Medium),
+                        color = palette.textPrimary,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = r.manifest.notes.take(700),
+                        style = WaType.bodySmall,
+                        color = palette.textSecondary,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    DemoControlRow(
+                        icon = Icons.Outlined.Download,
+                        label = if (downloading) "正在下载并校验…" else "下载并安装 ${r.manifest.versionName}",
+                        onClick = {
+                            if (!downloading) {
+                                downloading = true
+                                statusText = null
+                                scope.launch {
+                                    val downloaded = PreviewUpdater.download(context, r.manifest)
+                                    downloading = false
+                                    if (!downloaded.ok) {
+                                        statusText = "下载失败：${downloaded.error}"
+                                    } else if (!PreviewUpdater.canInstall(context)) {
+                                        PreviewUpdater.openInstallPermission(context)
+                                        statusText = "请允许本应用安装未知应用；返回后再次检查更新并安装。"
+                                    } else {
+                                        PreviewUpdater.install(context, java.io.File(downloaded.path))
+                                        statusText = "已打开系统安装器；请在安装器确认更新。"
+                                    }
+                                }
+                            }
+                        },
+                    )
+                }
+                is PreviewUpdateCheck.Latest -> {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "已是最新版本（当前 ${BuildConfig.VERSION_NAME}）",
+                        style = WaType.bodySmall,
+                        color = palette.textSecondary,
+                    )
+                }
+                is PreviewUpdateCheck.Failed -> {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "检查失败：${r.error}",
+                        style = WaType.bodySmall,
+                        color = palette.danger,
+                    )
+                }
+                null -> {}
+            }
+            statusText?.let { message ->
+                Spacer(Modifier.height(8.dp))
+                Text(text = message, style = WaType.bodySmall, color = palette.textSecondary)
+            }
+            Spacer(Modifier.height(16.dp))
+            HorizontalDivider(color = palette.divider, thickness = 1.dp)
+            Spacer(Modifier.height(10.dp))
+            DemoControlRow(
+                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                label = "关闭",
+                onClick = onDismiss,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.wupp_notice),
+                style = WaType.bodySmall.copy(fontSize = 12.sp),
+                color = palette.textMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DemoControlRow(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val palette = LocalWaPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(palette.searchField)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = palette.accent,
+            modifier = Modifier.size(21.dp),
+        )
+        Spacer(Modifier.width(11.dp))
+        Text(
+            text = label,
+            style = WaType.body.copy(fontWeight = FontWeight.Medium),
+            color = palette.textPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.Outlined.ChevronRight,
+            contentDescription = null,
+            tint = palette.textMuted,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StartChatSheet(
+    state: WebUiState,
+    onDismiss: () -> Unit,
+    onPick: (String) -> Unit,
+) {
+    val palette = LocalWaPalette.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val contacts = remember(state.chats) {
+        state.chats.filterNot { it.isArchived }.inboxOrder()
+    }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = palette.dialogSurface,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.start_chat_title),
+                style = WaType.section.copy(fontSize = 18.sp),
+                color = palette.textPrimary,
+            )
+            Spacer(Modifier.height(5.dp))
+            Text(
+                text = stringResource(R.string.start_chat_body),
+                style = WaType.bodySmall,
+                color = palette.textSecondary,
+            )
+            Spacer(Modifier.height(10.dp))
+            LazyColumn(modifier = Modifier.heightIn(max = 430.dp)) {
+                items(contacts, key = { it.id }) { chat ->
+                    StartChatRow(chat = chat, onClick = { onPick(chat.id) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StartChatRow(chat: WebChat, onClick: () -> Unit) {
+    val palette = LocalWaPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AvatarPreviewForChat(chat, size = 43.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = chat.name,
+                style = WaType.chatName,
+                color = palette.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = chat.lastText,
+                style = WaType.preview,
+                color = palette.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}

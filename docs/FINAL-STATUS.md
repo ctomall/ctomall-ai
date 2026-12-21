@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.0.1-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.0.2-compose，2026-12-21）
 
-> 当前 latest：**v1.0.1-compose (code 53)**。在 v1.0.0 新 WA Web 原生界面+MIT `whatsbridge_rs` 真实桥基础上，新增**旧聊天历史自动迁移**：内嵌旧 glassbridge 在 `:legacyexport` 独立进程只读导出一次 seed 后自杀，主桥异步 watcher 合并到 UI（无需 root/手工 seed）。详见 [QA-WHATSAPP-V101.md](QA-WHATSAPP-V101.md)、[QA-WHATSAPP-V100.md](QA-WHATSAPP-V100.md)。
+> 当前 latest：**v1.0.2-compose (code 54)**。在 v1.0.1 自动旧历史迁移基础上，真实模式移除 Demo controls 并加入 **Ctomall AI 关于/检查更新**面板（GitHub latest update.json→下载/SHA校验/系统安装器）；新增 `bridge_events_ring.log` 便于继续抓取真实入站/READ 根因。详见 [QA-WHATSAPP-V102.md](QA-WHATSAPP-V102.md)、[QA-WHATSAPP-V101.md](QA-WHATSAPP-V101.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,11 +14,11 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.0.1-compose (code 53)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`（与 v1.0.0/v0.8.17 相同）
-- APK：`release/CtomallAI-v1.0.1-compose.apk` · **69,407,154 bytes** · SHA-256 `21bbb4038d061cc7c9c9202ef0301b8abdee6b17297cede71794ae841e052ab2`
-- GitHub Release：`v1.0.1-compose`（非 pre-release，latest）；`update.json` = versionCode 53 / versionName 1.0.1-compose / size 69407154 / SHA `21bbb403…2ab2`。
-- 验证（5554）：删除 seed/cache/marker 后首启自动导出旧历史 `chats=6 messages=43` → UI 自动显示；发送 `v1.0.1 test 0925`→Delivered；重启后保留/重连；单元测试 5/5；截图 `screenshots/v101-5554-after-autoexport.png`。
-- 已知限制：真实对方实时入站文本/READ 仍未验；自动导出仅从旧 app 直接升级有效、含旧 QA seed 会话；v1.0.0 无内置更新页；少量 demo 文案/控件；arm64 未真机；未重跑旧 iOS QA/矩阵/性能/TalkBack；独立第三方客户端。
+- **v1.0.2-compose (code 54)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.0.2-compose.apk` · **69,423,654 bytes** · SHA-256 `bc96aceebccc470ffdd6a417655ba5566d8c66c692e3b861efd2e5b2d87b6790`
+- GitHub Release：`v1.0.2-compose`（非 pre-release，latest）；`update.json` = versionCode 54 / versionName 1.0.2-compose / size 69423654 / SHA `bc96acee…b6790`。
+- 验证（5554）：code53→54 保留数据安装，cache 6/44、CONNECTED、UI 正常；真实模式 More options 打开 RealAccountSheet（无 Demo controls）；检查更新→已是最新（dev code54 vs 当时 latest code53）；unit 5/5；截图 `screenshots/v102-account-update-sheet.png`。
+- 已知限制：更新器 Available→下载→安装完整分支未实测；真实对方入站/READ 未验；QR 实际扫码未验；自动导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；arm64 未真机；旧 iOS QA/矩阵/性能/TalkBack 未重跑；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 
