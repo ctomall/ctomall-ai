@@ -18,3 +18,9 @@
 - 约 3.6s 后：`content-desc=[播放语音]`、text `播放语音 · 2s` → onCompletionListener 自动 release/清状态生效，UI 复原
 - logcat 无 FATAL；测后卸载 proto、恢复 release v1.15.1。
 - 边界：语音文件是 Demo 生成的 440Hz WAV；验证了本地 PTT/AUDIO 气泡播放按钮、MediaPlayer 播放/完成释放/UI 复原/无崩溃。真实 WhatsApp 语音下载（MEDIA_DOWNLOADED 写入 localPath）、真实音频格式与 OTA/协议 E2E 仍待 release 重新扫码；切会话释放/失败快照未单独运行验证。
+
+### 追加：表情反应取消 + 删除（仅本地）运行时验收（同 v1.15.1，Round 27；不改代码）
+- proto Demo Maya 会话，长按自己消息 `Absolutely. Same place as last time?`（bounds [420,954][1116,1005]，中心 768,980）：菜单真实显示 `Reply / Copy / 👍 表情反应 / 撤回 / 编辑 / 删除（仅本地）`。
+- 点 `👍 表情反应` → 消息气泡底部出现 `👍`（bounds [420,948][477,1005]）；再次长按同一消息 → 菜单真实显示 **`取消 👍` / `撤回` / `编辑` / `删除（仅本地）`**（再次点按切换为取消）。
+- 点 `取消 👍` → `👍` 节点消失（afterCancel=False）；再次长按 → 点 `删除（仅本地）` → 目标消息节点从列表消失（targetVisibleAfterDelete=False），无 FATAL。
+- 测后卸载 proto、恢复 release v1.15.1。结论：Demo 桥下表情添加/取消切换、本地删除语义及 UI 刷新真实运行通过；真实 Wupp MESSAGE_REACTION 入站/出站、真实远端语义仍待重新扫码验证。

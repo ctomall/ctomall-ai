@@ -20,6 +20,9 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - 改动：Demo WAV 语音 fixture（DemoVoiceNote 纯 Kotlin 生成 + DemoVoiceNoteTest）；proto 运行时实测播放/正在播放…/完成自动恢复、无 FATAL；单测 41/41；不新增 ui-motion。
 - 待验证：真实 Wupp 语音下载/播放、真实出站/回执、真实群资料/号码查询、已登录 release 发起 OTA 仍待 5554 重新扫码；本轮 release 安装 v1.15.1 成功。
 
+### v1.15.1 追加运行时验收（Round 27）
+- proto Demo：长按自己消息 👍 表情反应 → 气泡出现 `👍`；再次长按菜单显示 `取消 👍 / 撤回 / 编辑 / 删除（仅本地）` → 点取消后 👍 消失；点 `删除（仅本地）` 后该消息从列表消失；无 FATAL；测后卸载 proto，release 保持 v1.15.1。真实 Wupp 反应/撤回事件与远端语义仍待重新扫码。
+
 - **v1.15.0-compose (code 86)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.15.0-compose.apk` · **69,522,042 bytes** · SHA-256 `77ad524b8c6e1f23439cc43a39fc0b72f59445c9e70dbaa205c7b0cb8d77f51d`
 - GitHub Release：`v1.15.0-compose`（非 pre-release，latest）；`update.json` = versionCode 86 / versionName 1.15.0-compose / size 69522042 / SHA `77ad524b…f51d`。
