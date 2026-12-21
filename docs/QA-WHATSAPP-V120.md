@@ -26,7 +26,17 @@
 - 结论：**真实 READ 回执 + 重启后本地消息 READ 映射已端到端验证完成**。
 
 ### 真实应用内 OTA（5554，v1.1.3 code59 → v1.2.0 code60）
-- 结果发布后追加（本轮预期走真实 GitHub latest：发现 1.2.0-compose → 下载/校验 → 安装器 Update → Open → code60、cache 6/48、CONNECTED）。
+
+- **注意**：v1.1.3 是修复前二进制（无 cb 参数）。发布后立刻在 v1.1.3 上第一次检查更新，仍命中 GitHub latest 短时旧缓存，显示“已是最新（当前 1.1.3）”；等待约 1 分钟后重试（同一面板再点检查更新）成功显示 `发现新版本 1.2.0-compose` + notes → `下载并安装 1.2.0-compose` → SHA/大小校验 → 系统安装器 `Update` → `App installed / Open`。
+- 启动后：**`versionName=1.2.0-compose`（code60）**；`server id map loaded mappings=1` → `cache loaded … chats=6 messages=48` → `CONNECTED loggedIn=true deviceSlot=35`；本地 id 新消息 `local-233a…` 仍为 **read**；首页顶部 `Ctomall 11:10 v1.1.3 read-after-restart 1110`。截图 `screenshots/v120-updater-available-real.png`、`screenshots/v120-ota-after-upgrade.png`。
+- 结论：v1.1.3→v1.2.0 真实 OTA 通过；cache-bust 修复不能帮助旧 v1.1.3 二进制首次检查（需重试），从 v1.2.0+ 起生效。
+
+### cache-bust 行为实测（v1.2.0 + logging mock manifest）
+
+- 本地 mock 服务返回 versionCode 61 / `1.2.1-mock`（apkUrl 指向当前包，仅用于检查；未下载安装）；通过临时 prefs `manifestUrl=http://127.0.0.1:8799/update.json` + adb reverse 让 v1.2.0 检查。
+- 服务端 `requests.log`：**`/update.json?cb=1797823339763`**（确认 v1.2.0 发出带时间戳的 cache-bust 查询）。
+- 5554 真实 UI：检查更新 → `发现新版本 1.2.1-mock` + notes（`OtaUrlTest` 与真实请求一致）。
+- 测后已 force-stop、删除 override prefs、取消 reverse、停止 mock，并重启回默认 GitHub 更新源（v1.2.0、cache 6/48、CONNECTED）。
 
 ## 遗留（环境限制，不声称完成）
 

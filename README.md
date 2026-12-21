@@ -14,7 +14,7 @@
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`1.2.0-compose (60)` · Android 8.0+ · 69,423,654 bytes · SHA-256 `744785cb1fa1b7a0ea7517fd3a0aeecfe481214336de3189f96b3d5e78f51a7d` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.2.0-compose**：READ-after-restart 最终闭环成功——`v1.1.3 read-after-restart 1110`（local-233a… ↔ 3EB09C21…）在重启后经持久化映射收到真实 READ（ring `RECEIPT type=READ … isPrimaryActive=false sender=8613370968882`），cache 本地消息 delivered→**read**。新增 `withManifestCacheBust`：`PreviewUpdater.check` 每次带 `cb=<timestamp>` 绕过 GitHub latest CDN 短时旧缓存；单测 **12/12**（OtaUrlTest 3 + ReceiptRulesTest 4 + WebClientStoreTest 5）。保留全部既有能力。剩余环境项：arm64 真机、TalkBack 实际音频、真机性能。详见 [QA-WHATSAPP-V120.md](docs/QA-WHATSAPP-V120.md)。
+> **v1.2.0-compose**：READ-after-restart 最终闭环成功——`v1.1.3 read-after-restart 1110`（local-233a… ↔ 3EB09C21…）在重启后经持久化映射收到真实 READ（ring `RECEIPT type=READ … isPrimaryActive=false sender=8613370968882`），cache 本地消息 delivered→**read**。新增 `withManifestCacheBust`：`PreviewUpdater.check` 每次带 `cb=<timestamp>` 绕过 GitHub latest CDN 短时旧缓存；单测 **12/12**（OtaUrlTest 3 + ReceiptRulesTest 4 + WebClientStoreTest 5）。**v1.2.0 真实 OTA 已通过**（旧 v1.1.3 首次检查仍遇 CDN 旧缓存，重试后升级 code60；cache 6/48/read 保留、CONNECTED）；**v1.2.0 实际请求日志 `/update.json?cb=1797823339763`，mock code61 显示可用**。剩余环境项：arm64 真机、TalkBack 实际音频、真机性能。详见 [QA-WHATSAPP-V120.md](docs/QA-WHATSAPP-V120.md)。
 
 **v1.2.0-compose：READ-after-restart 闭环 + manifest cache-bust**
 

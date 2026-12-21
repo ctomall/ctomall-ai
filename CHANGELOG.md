@@ -9,7 +9,7 @@
 
 ### Verification
 - release 构建成功；`:waweb:testDebugUnitTest` **12/12**（OtaUrlTest 3 + ReceiptRulesTest 4 + WebClientStoreTest 5）；aapt2 确认 code60 / 1.2.0-compose。
-- 真实 READ-after-restart/cache 状态/ring 证据见 [QA-WHATSAPP-V113.md](docs/QA-WHATSAPP-V113.md)；v1.2.0 发布后 v1.1.3→v1.2.0 真实应用内 OTA 结果发布后追加。
+- 真实 READ-after-restart/cache 状态/ring 证据见 [QA-WHATSAPP-V113.md](docs/QA-WHATSAPP-V113.md)；v1.1.3→v1.2.0 真实应用内 OTA 通过（旧 v1.1.3 二进制首次检查仍命中 CDN 旧缓存，重试后升级；重启 `server id map loaded mappings=1`、cache 6/48、新消息 read、CONNECTED）；v1.2.0 logging mock 验证实际请求 `/update.json?cb=1797823339763`、显示 `发现新版本 1.2.1-mock`。截图 `v120-updater-available-real.png`、`v120-ota-after-upgrade.png`。
 
 ### Known limitations
 - arm64 真机、TalkBack 实际音频朗读、真机性能基准（环境限制）；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。修复前 v1.0.1 test 0925 保留 delivered。
