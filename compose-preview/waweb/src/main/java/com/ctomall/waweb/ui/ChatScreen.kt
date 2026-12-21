@@ -3,6 +3,7 @@ package com.ctomall.waweb.ui
 import android.graphics.BitmapFactory
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.media.MediaPlayer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -135,7 +136,7 @@ fun ChatScreen(
     onEditMessage: (String, String) -> Unit = { _, _ -> },
     onReactMessage: (String, String) -> Unit = { _, _ -> },
     onDownloadMedia: (String) -> Unit = {},
-    onSendImage: (String, String, String) -> Unit = { _, _, _ -> },
+    onSendImage: (String, String, String, String) -> Unit = { _, _, _, _ -> },
     groupSummary: GroupSummary? = null,
     groupSummaryLoading: Boolean = false,
     groupSummaryError: String? = null,
@@ -164,7 +165,7 @@ fun ChatScreen(
             val picked = copyPickedFileToCache(context, uri, isImage = true)
             if (picked != null) {
                 val caption = draft.trim()
-                onSendImage(picked.first, picked.second, caption)
+                onSendImage(picked.first, picked.second, caption, picked.third)
                 if (caption.isNotEmpty()) draft = ""
             } else onNotify("读取所选图片失败")
         }
@@ -174,7 +175,7 @@ fun ChatScreen(
             val picked = copyPickedFileToCache(context, uri, isImage = false)
             if (picked != null) {
                 val caption = draft.trim()
-                onSendImage(picked.first, picked.second, caption)
+                onSendImage(picked.first, picked.second, caption, picked.third)
                 if (caption.isNotEmpty()) draft = ""
             } else onNotify("读取所选文件失败")
         }
@@ -907,6 +908,16 @@ private fun MessageBubble(
             )
             Spacer(Modifier.height(2.dp))
         }
+        if (message.msgType == "DOCUMENT" && !message.fileName.isNullOrBlank()) {
+            Text(
+                text = "📎 ${message.fileName}",
+                style = WaType.bubbleMeta,
+                color = palette.bubbleText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(bottom = 2.dp),
+            )
+        }
         if (isAudioMediaType(message.msgType) && message.localPath != null) {
             Row(
                 modifier = Modifier
@@ -1049,7 +1060,7 @@ private fun ReactionSummary(
 }
 
 /** Copies a picked content URI into app cache; returns (absolutePath, mimeType) or null on failure. */
-private fun copyPickedFileToCache(context: Context, uri: Uri, isImage: Boolean): Pair<String, String>? {
+private fun copyPickedFileToCache(context: Context, uri: Uri, isImage: Boolean): Triple<String, String, String>? {
     val mime = context.contentResolver.getType(uri)
         ?: if (isImage) "image/jpeg" else "application/octet-stream"
     val ext = when {
@@ -1072,7 +1083,12 @@ private fun copyPickedFileToCache(context: Context, uri: Uri, isImage: Boolean):
             file.outputStream().use { output -> input.copyTo(output) }
         } != null
     }.getOrDefault(false)
-    return if (copied) file.absolutePath to mime else null
+    val displayName = runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    }.getOrNull()?.takeIf { it.isNotBlank() } ?: file.name
+    return if (copied) Triple(file.absolutePath, mime, displayName) else null
 }
 
 private fun decodeMediaThumbnail(path: String): android.graphics.Bitmap? = runCatching {

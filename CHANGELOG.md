@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.15.0-compose · 2026-12-21 · 出站文件保留并显示原始文件名
+
+### Added / Verified
+- Store.sendMedia 增 fileName（空白回退路径文件名）→ 乐观 WebMessage.fileName；Wupp 本地媒体消息 fileName=file.name。
+- ChatScreen onSendImage(path,mime,caption,fileName)；copyPickedFileToCache 返回 Triple，用 OpenableColumns.DISPLAY_NAME 取原名（失败回退 cache 名）；WebApp 两处传 fileName；MessageBubble 对 DOCUMENT 显示 `📎 <fileName>`。
+- 新断言 fileName=="report.pdf"；总 40/40；`versionCode 86 / 1.15.0-compose`；APK 69,522,042 bytes / SHA-256 `77ad524b8c6e1f23439cc43a39fc0b72f59445c9e70dbaa205c7b0cb8d77f51d`；不新增 ui-motion。
+- proto 运行时：DocumentsUI 选 runtime-note.txt → 气泡真实显示 `📎 runtime-note.txt` + `📄 文件` + Read ticks、无 FATAL；截图 screenshots/v150-demo-doc-name.png；测后卸载 proto，release 保持 v1.15.0。边界：Demo-only，真实 Wupp/OTA 待重新扫码。
+
 ## v1.14.4-compose · 2026-12-21 · Demo 号码查询 + 运行时验收
 
 ### Added / Verified

@@ -522,6 +522,7 @@ class WuppWhatsAppBridge(
                         status = MessageStatus.Sent,
                         msgType = kind,
                         mimeType = mimeType,
+                        fileName = file.name,
                         localPath = filePath,
                         mediaState = "DOWNLOADED",
                     ),

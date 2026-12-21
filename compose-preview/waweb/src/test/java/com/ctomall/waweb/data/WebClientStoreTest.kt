@@ -406,6 +406,7 @@ class WebClientStoreTest {
         assertEquals("DOCUMENT", optimistic.msgType)
         assertEquals("application/pdf", optimistic.mimeType)
         assertEquals("📄 文件", optimistic.text)
+        assertEquals("report.pdf", optimistic.fileName)
         assertEquals("/tmp/report.pdf", optimistic.localPath)
         harness.runCurrent()
         assertEquals(

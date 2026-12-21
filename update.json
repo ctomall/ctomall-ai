@@ -1,9 +1,9 @@
 {
-    "versionCode":  85,
-    "versionName":  "1.14.4-compose",
-    "size":  69522046,
-    "sha256":  "3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.14.4-compose/CtomallAI-v1.14.4-compose.apk",
-    "notes":  "# Ctomall AI v1.14.4-compose · Demo 号码查询 + 运行时验收\n- DemoWhatsAppBridge.verifyPhoneNumbers：非空查询返回确定性结果（普通号码→在 WhatsApp/Demo on WhatsApp；含 0000→未注册）；真实 Wupp 不变。\n- 5554 proto 运行时实测：New chat→StartChatSheet 手机号输入 15551234567→查询→真实节点 15551234567 · 在 WhatsApp · Demo on WhatsApp + 查询结果标题；无 FATAL；截图 screenshots/v144-demo-phone-query.png；测后卸载 proto，release 保持 v1.14.4。\n- 单测 40/40；aapt2 code85；保留 v1.14.3 Demo 出站媒体/文件运行时验收、v1.14.2 Demo 群资料等全部既有能力；不新增 ui-motion。\n- 边界：Demo-only；真实 verifyNumbersOnWhatsApp/联系人同步、真实出站/回执、语音播放、真实 OTA 仍待 release 重新扫码；本轮 release 安装 v1.14.4 成功。\n- 版本 1.14.4-compose · code85；69,522,046 bytes；SHA-256 3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b。",
-    "publishedAt":  "2026-12-21T07:09:13.564Z"
+    "versionCode":  86,
+    "versionName":  "1.15.0-compose",
+    "size":  69522042,
+    "sha256":  "77ad524b8c6e1f23439cc43a39fc0b72f59445c9e70dbaa205c7b0cb8d77f51d",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.15.0-compose/CtomallAI-v1.15.0-compose.apk",
+    "notes":  "# Ctomall AI v1.15.0-compose · 出站文件保留并显示原始文件名\n- ChatScreen 选图/文件后用 OpenableColumns.DISPLAY_NAME 取原始文件名（失败回退 cache 名）→ Store.sendMedia(...,fileName) → 乐观消息 fileName（默认路径名）；Wupp 本地媒体消息 fileName=file.name；MessageBubble 对 DOCUMENT 显示 📎 \u003c文件名\u003e。\n- 单测 40/40；aapt2 code86；proto 在 5554 运行时实测 DocumentsUI 选 runtime-note.txt → 气泡真实显示 📎 runtime-note.txt + 📄 文件 + Read ticks、无 FATAL；截图 screenshots/v150-demo-doc-name.png；测后卸载 proto/删测试文件，release 保持 v1.15.0。\n- 保留 v1.14.4 Demo 号码查询/更新联网检查运行时验收、v1.14.3 选图/文件发送运行时验收等全部既有能力；不新增 ui-motion。\n- 边界：Demo 桥运行时验证；真实 Wupp 附件发送/服务端回执、语音播放、真实 OTA 仍待 release 重新扫码；release 安装 v1.15.0 成功保持 fresh QR。\n- 版本 1.15.0-compose · code86；69,522,042 bytes；SHA-256 77ad524b8c6e1f23439cc43a39fc0b72f59445c9e70dbaa205c7b0cb8d77f51d。",
+    "publishedAt":  "2026-12-21T07:15:51.905Z"
 }

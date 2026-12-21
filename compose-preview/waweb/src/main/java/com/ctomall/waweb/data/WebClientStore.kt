@@ -159,6 +159,7 @@ class WebClientStore(
         filePath: String,
         mimeType: String,
         caption: String = "",
+        fileName: String? = null,
     ) {
         val current = _state.value
         if (current.chats.none { it.id == chatId }) return
@@ -185,6 +186,7 @@ class WebClientStore(
             status = MessageStatus.Sending,
             msgType = kind,
             mimeType = mimeType,
+            fileName = fileName?.takeIf { it.isNotBlank() } ?: filePath.substringAfterLast('/').takeIf { it.isNotBlank() },
             localPath = filePath,
             mediaState = "DOWNLOADED",
         )
