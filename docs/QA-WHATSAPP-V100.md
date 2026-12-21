@@ -1,7 +1,7 @@
 # Ctomall AI v1.0.0-compose QA 与已知限制（2026-12-21）
 
 - 包：`com.ctomall.ai` · `versionCode 52` · `versionName 1.0.0-compose` · label `Ctomall AI`
-- APK：`release/CtomallAI-v1.0.0-compose.apk` · **50,237,527 bytes** · SHA-256 `b4027295e120b7fd1a204d6f2dafa0bae446e41d5172efc619d2e3bcf6e9f2ea`
+- APK：`release/CtomallAI-v1.0.0-compose.apk` · **50,237,527 bytes** · SHA-256 `d56b36025ec8cdc873cbd87d8e9a25a5f418678e707a8c864fbd334e5366cdcb`
 - 签名：与 v0.8.17-compose 相同 release 证书 SHA-256 `f6163de8add6e07da70f95dd6f187d0ad96a2a81285f1825fb6cc1c91d6a78a3`（同包覆盖升级前提）
 - 双 ABI：zip 内含 `lib/x86_64/libwhatsbridge_rs.so`（19,410,552B）与 `lib/arm64-v8a/libwhatsbridge_rs.so`（16,797,040B）；MIT whatsbridge_rs（Wupp `731dc646…` 快照）+ whatsapp-rust rev `d1e0791…`，许可/补丁见 `third_party/wupp-rustbridge-MIT/`。
 - 设备：隔离 AVD `glassx-smoke`（emulator-5564，x86_64，1080×2400/420dpi/Android 16）。5554 真实账号在发布后升级；测试期间未清 5554 数据。

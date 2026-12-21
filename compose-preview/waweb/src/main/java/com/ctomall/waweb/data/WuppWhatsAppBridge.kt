@@ -218,8 +218,17 @@ class WuppWhatsAppBridge(
         runCatching {
             if (migrating) {
                 legacy.copyTo(target, overwrite = true)
-                File(dir, "wa_rust.db-wal").delete()
-                File(dir, "wa_rust.db-shm").delete()
+                // The old client may keep almost all state in the SQLite WAL;
+                // copying only the 4KB main file loses the linked session.
+                listOf("-wal", "-shm").forEach { suffix ->
+                    val source = File(dir, "wa_mobile.db$suffix")
+                    val dest = File(dir, "wa_rust.db$suffix")
+                    if (source.exists()) {
+                        source.copyTo(dest, overwrite = true)
+                    } else {
+                        dest.delete()
+                    }
+                }
             }
             val cfg = File(dir, "android_companion_mode.json")
             if (!cfg.exists() || cfg.length() == 0L) {
