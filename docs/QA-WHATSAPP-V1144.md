@@ -17,3 +17,9 @@
   - logcat 无 FATAL；截图 `screenshots/v144-demo-phone-query.png`（Demo 固定数据 + 测试号码）
 - 清理：卸载 proto；release `com.ctomall.ai` 保持 v1.14.4-compose。
 - 边界：本次验证的是 DemoWhatsAppBridge → Store.lookupPhoneNumbers → StartChatSheet 结果渲染；真实 `verifyNumbersOnWhatsApp`、真实联系人同步、真实应用内 OTA 仍待 release 重新扫码。号码为测试号，非真实联系人。
+
+### 追加：更新页真实联网检查运行时验收（同 v1.14.4 code85，Round 19；不改代码）
+- 重装 proto 0.1.0-webproto；Allow → Explore demo chats → 点底栏 `更新`（text bounds [552,2388][618,2436]）→ UpdatesPane 显示 `更新`、`Ctomall AI · v0.1.0-webproto（code 1）`、`自动检查发现新版本 1.14.4-compose`（HTTP auto-check 已生效）、`检查更新`。
+- 点 `检查更新` → **真实联网请求 GitHub latest update.json**（PreviewUpdater.check）→ 约 7s 后 UI 真实显示：`发现新版本 1.14.4-compose`、release notes（`# Ctomall AI v1.14.4-compose · Demo 号码查询 + 运行时验收 …`）、`下载并安装 1.14.4-compose` 按钮；logcat 无 FATAL。
+- 截图 `screenshots/v144-demo-update-check.png`（Demo 数据 + 线上公开 release notes）。未点击下载/安装（避免在 proto 演示包上安装 release APK），**真实下载安装/应用内 OTA 仍未测**。
+- 清理：卸载 proto；release `com.ctomall.ai` 保持 v1.14.4-compose。边界：验证了 UpdatesPane 的检查更新网络/结果渲染（线上真实 manifest），不代表 OTA 全链路已验证。

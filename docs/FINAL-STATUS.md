@@ -20,6 +20,10 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - 改动：DemoWhatsAppBridge.verifyPhoneNumbers 确定性结果；proto 运行时实测 StartChatSheet 号码查询结果 `15551234567 · 在 WhatsApp · Demo on WhatsApp`、无 FATAL，截图 screenshots/v144-demo-phone-query.png；单测 40/40；不新增 ui-motion。
 - 待验证：真实 Wupp 号码查询/联系人同步、真实出站/回执、语音播放、真实 OTA 仍待 5554 重新扫码；本轮 release 安装 v1.14.4 成功。
 
+### v1.14.4 追加运行时验收（更新页真实联网检查，Round 19）
+- proto Demo → 底栏 `更新` → UpdatesPane 显示自动检查发现 `1.14.4-compose` → 点 `检查更新`（真实请求 GitHub latest update.json）→ UI 真实显示 `发现新版本 1.14.4-compose`、线上 release notes、`下载并安装 1.14.4-compose`，无 FATAL；截图 `screenshots/v144-demo-update-check.png`。
+- 未点击下载/安装；真实下载校验/系统安装器/应用内 OTA 全链路仍未实测；测后卸载 proto，release 保持 v1.14.4。
+
 - **v1.14.3-compose (code 84)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.14.3-compose.apk` · **69,522,046 bytes** · SHA-256 `3601c1c4f6aff39e1d34017ce7e451d0a602a4abe1fce569845632262d74e163`
 - GitHub Release：`v1.14.3-compose`（非 pre-release，latest）；`update.json` = versionCode 84 / versionName 1.14.3-compose / size 69522046 / SHA `3601c1c4…e163`。
