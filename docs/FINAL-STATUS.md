@@ -18,7 +18,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - APK：`release/CtomallAI-v1.12.0-compose.apk` · **69,505,658 bytes** · SHA-256 `94453e51de99397dbd92d8ca9fb4b873f2612d2d0bc8b2354ecbc07a36209f36`
 - GitHub Release：`v1.12.0-compose`（非 pre-release，latest）；`update.json` = versionCode 77 / versionName 1.12.0-compose / size 69505658 / SHA `94453e51…9f36`。
 - 改动：出站图片发送：附件“照片”→系统 GetContent 选图→复制 cache→Store.sendMedia 乐观缩略图气泡→Bridge.sendMedia→Wupp Whatsbridge.sendMediaMessage + serverId↔localId 映射持久化 + Sent 事件；失败 Failed；总单测 36/36。
-- 待验证：5554 仍未重配停 fresh QR → 系统选图/真实 sendMediaMessage、应用内 OTA、v1.11.x 底栏/群资料运行时、v1.10 Reaction Pop、v1.7-v1.9 真实协议均待重配后补测；本轮仅 release/单测/aapt2/adb install -r。
+- 待验证：5554 仍未重配停 fresh QR → 系统选图/真实 sendMediaMessage、应用内 OTA、v1.11.x 底栏/群资料运行时、v1.10 Reaction Pop、v1.7-v1.9 真实协议均待重配后补测；本轮 adb install -r 验证 v1.12.0 → versionName=1.12.0-compose、Link 页 fresh QR ImageView、FGS isForeground=true。
 - 限制：仅图片；无压缩/质量/预览/caption UI；相机/语音/文件等未实现；旧数据未加密/环境项如实保留。
 
 - **v1.11.1-compose (code 76)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`

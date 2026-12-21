@@ -23,5 +23,5 @@
 ## 验证
 
 - release 构建成功；单测 **36/36**；aapt2 确认 code77 / 1.12.0-compose。
-- 5554 仍停 fresh QR（未重配）→ 系统选图/复制/真实 `sendMediaMessage`/气泡回执未实机验证；本轮 adb install -r 安装 v1.12.0 验证版本/QR/FGS 无回归；应用内 OTA 未测。
+- 5554 仍停 fresh QR（未重配）→ 系统选图/复制/真实 `sendMediaMessage`/气泡回执未实机验证；本轮 `adb install -r` v1.12.0 → `Success`，`versionName=1.12.0-compose`、UI `Link Ctomall AI` + fresh QR ImageView、FGS `isForeground=true`；应用内 OTA 未测。
 - 限制/未验：仅图片（按 MIME 归类还允许 VIDEO/AUDIO，但 UI 仅 GetContent image/*；无压缩/分辨率缩放/质量选择；发送前无预览/取消；caption 输入未接入 UI（默认空）；相机/语音/文件/位置/联系人未实现；真实协议出站图片未实测；既有未验项延续。
