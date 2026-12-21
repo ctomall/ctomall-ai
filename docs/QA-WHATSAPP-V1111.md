@@ -18,5 +18,5 @@
 
 ## 验证
 - release 构建成功；单测 **35/35**；aapt2 确认 code76 / 1.11.1-compose。
-- 5554 仍停 fresh QR（未重配）→ 群资料 chip/sheet 运行时与真实 `getGroupInfoJson` 调用未实测；本轮 `adb install -r` 安装 v1.11.1 验证版本/QR/FGS 无回归；应用内 OTA 未测。
+- 5554 仍停 fresh QR（未重配）→ 群资料 chip/sheet 运行时与真实 `getGroupInfoJson` 调用未实测；本轮 `adb install -r` v1.11.1 → `Success`，`versionName=1.11.1-compose`、UI `Link Ctomall AI` + fresh QR ImageView、FGS `isForeground=true`；应用内 OTA 未测。
 - 限制：群成员仅显示 JID，未解析联系人名/头像；最多显示 60 位；仅群聊显示 chip；真实 bridge 调用因未登录未验证；v1.7–v1.10 未验项延续。

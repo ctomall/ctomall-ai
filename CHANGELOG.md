@@ -9,7 +9,7 @@
 - `WebClientStoreTest.groupSummaryLoadsThroughBridgeAndClearResetsState`；总单测 **35/35**；`versionCode 76 / 1.11.1-compose`；APK 69,505,658 bytes / SHA-256 `c03917cd017a7553f385df79e5e261f34adc6b3839fa801188fa0c6356ddc94e`，同签名。
 
 ### Verification
-- release 构建成功、单测 35/35、aapt2 code76 确认；5554 未重配 fresh QR → 群资料 chip/sheet 运行时与真实 getGroupInfoJson 未实测；adb install -r 验证版本/QR/FGS；应用内 OTA 未测。ui-motion 本版不新增动效。
+- release 构建成功、单测 35/35、aapt2 code76 确认；5554 `adb install -r` Success→versionName=1.11.1-compose、Link 页 fresh QR ImageView、FGS isForeground=true；5554 未重配 fresh QR → 群资料 chip/sheet 运行时与真实 getGroupInfoJson 未实测；应用内 OTA 未测。ui-motion 本版不新增动效。
 
 ## v1.11.0-compose · 2026-12-21 · 底部导航（聊天/更新/设置）+ /ui-motion Bottom Tab Pop
 
