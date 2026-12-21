@@ -247,7 +247,40 @@ class DemoWhatsAppBridge(
         mimeType: String,
         caption: String,
         clientId: String,
-    ): BridgeSendAck = BridgeSendAck(false, error = "demo-no-media-send")
+    ): BridgeSendAck {
+        if (!linked) return BridgeSendAck(false, error = "demo-not-linked")
+        val session = generation
+        scope.launch {
+            delay(350)
+            if (session != generation || !linked) return@launch
+            _events.emit(
+                BridgeEvent.MessageChanged(
+                    chatId = chatId,
+                    messageId = clientId,
+                    status = MessageStatus.Sent,
+                ),
+            )
+            delay(700)
+            if (session != generation || !linked) return@launch
+            _events.emit(
+                BridgeEvent.MessageChanged(
+                    chatId = chatId,
+                    messageId = clientId,
+                    status = MessageStatus.Delivered,
+                ),
+            )
+            delay(900)
+            if (session != generation || !linked) return@launch
+            _events.emit(
+                BridgeEvent.MessageChanged(
+                    chatId = chatId,
+                    messageId = clientId,
+                    status = MessageStatus.Read,
+                ),
+            )
+        }
+        return BridgeSendAck(accepted = true, remoteId = clientId)
+    }
     override suspend fun resolveParticipantNames(jids: List<String>): Map<String, String> = emptyMap()
 
     /**

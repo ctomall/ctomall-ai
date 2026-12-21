@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.14.3-compose · 2026-12-21 · Demo 出站媒体事件 + 选图/caption 运行时验收
+
+### Added / Verified
+- DemoWhatsAppBridge.sendMedia：linked 时接受并异步 emit MessageChanged Sent(350ms)→Delivered(+700ms)→Read(+900ms)；未 linked 返回 demo-not-linked；真实 Wupp.sendMedia 未改。
+- 5554 proto 运行时：Maya Chen 会话输入 caption `Runtime caption sixteen`→Attach 面板（Photos & videos/Camera/Document/Location/Contact）→Photopicker 选测试 PNG→气泡显示 `Runtime caption sixteen,` + 图片、EditText 清空、状态 ticks content-desc `Read`、无 FATAL；截图 `screenshots/v143-demo-outgoing-image.png`；测后卸载 proto、删测试图、release 保持 v1.14.3。
+- 单测 40/40；`versionCode 84 / 1.14.3-compose`；APK 69,522,046 bytes / SHA-256 `3601c1c4f6aff39e1d34017ce7e451d0a602a4abe1fce569845632262d74e163`；不新增 ui-motion。
+
+### Boundary
+- 运行时为 DemoWhatsAppBridge（本地 fixtures + 测试 PNG），不等于真实 WhatsApp 协议；真实 Wupp sendMediaMessage/own_echo/服务端回执、文档选择器、语音播放、OTA 仍待 release 重新扫码。
+
 ## v1.14.2-compose · 2026-12-21 · Demo 群资料 + 群资料面板运行时验收
 
 ### Added

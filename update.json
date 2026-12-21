@@ -1,9 +1,9 @@
 {
-    "versionCode":  83,
-    "versionName":  "1.14.2-compose",
+    "versionCode":  84,
+    "versionName":  "1.14.3-compose",
     "size":  69522046,
-    "sha256":  "6c5963013ac594143b4cf15f75434bcb65a62cd9b056d3d29f3042f1e401eb14",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.14.2-compose/CtomallAI-v1.14.2-compose.apk",
-    "notes":  "# Ctomall AI v1.14.2-compose · Demo 群资料 + 群资料面板运行时验收\n- DemoWhatsAppBridge.fetchGroupSummary 为 Demo 群 fixtures（design/weekend/book-club/old-projects）返回确定性 GroupSummary（Me (demo) 管理员 + 固定成员姓名/管理员/JID）；真实 Wupp 逻辑未改。\n- 5554 运行时验收（proto 包与 release 并存）：Design Crew 群 → chips 免打扰/归档/群资料 → 群资料面板真实显示 5 位成员 · 2 位管理员、简介、Me/Aisha/Maya/Luca/Elena 姓名+JID+管理员 badge、关闭；无 FATAL；测后卸载 proto。截图 screenshots/v142-demo-group-info.png。\n- 单测 40/40；aapt2 code83；保留 v1.14.1 caption/回显去重、v1.14.0 文件附件、v1.13.1 群成员名称等全部既有能力；不新增 ui-motion。\n- 边界：群资料运行时为 Demo bridge，真实 Wupp getGroupInfoJson/resolveParticipantNamesJson、真实出站/媒体/语音/附件/OTA 仍待 5554 重新扫码后验证；release 安装 v1.14.2 成功，保持 fresh QR。\n- 版本 1.14.2-compose · code83；69,522,046 bytes；SHA-256 6c5963013ac594143b4cf15f75434bcb65a62cd9b056d3d29f3042f1e401eb14。",
-    "publishedAt":  "2026-12-21T06:55:52.244Z"
+    "sha256":  "3601c1c4f6aff39e1d34017ce7e451d0a602a4abe1fce569845632262d74e163",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.14.3-compose/CtomallAI-v1.14.3-compose.apk",
+    "notes":  "# Ctomall AI v1.14.3-compose · Demo 出站媒体事件 + 选图/caption 运行时验收\n- DemoWhatsAppBridge.sendMedia：linked 时接受并异步发 Sent→Delivered→Read；未 linked 返回 demo-not-linked；真实 Wupp 实现不变。\n- 5554 proto 运行时实测：Maya Chen 会话输入 caption→Attach 面板（Photos \u0026 videos/Camera/Document/Location/Contact）→系统 Photopicker 选测试 PNG→气泡显示 Runtime caption sixteen, + 图片、EditText 清空、状态 ticks content-desc Read、无 FATAL；测后卸载 proto/删测试图，release 保持 v1.14.3。截图 screenshots/v143-demo-outgoing-image.png。\n- 单测 40/40；aapt2 code84；保留 v1.14.2 Demo 群资料、v1.14.1 caption/回显去重等；不新增 ui-motion。\n- 边界：运行时为 DemoWhatsAppBridge（fixtures + 测试 PNG），真实 Wupp sendMediaMessage/own_echo/服务端回执、文档选择器、语音播放、真实 OTA 仍待 release 重新扫码；release 安装 v1.14.3 成功保持 fresh QR。\n- 版本 1.14.3-compose · code84；69,522,046 bytes；SHA-256 3601c1c4f6aff39e1d34017ce7e451d0a602a4abe1fce569845632262d74e163。",
+    "publishedAt":  "2026-12-21T07:02:07.777Z"
 }
