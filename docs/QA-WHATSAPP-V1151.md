@@ -24,3 +24,8 @@
 - 点 `👍 表情反应` → 消息气泡底部出现 `👍`（bounds [420,948][477,1005]）；再次长按同一消息 → 菜单真实显示 **`取消 👍` / `撤回` / `编辑` / `删除（仅本地）`**（再次点按切换为取消）。
 - 点 `取消 👍` → `👍` 节点消失（afterCancel=False）；再次长按 → 点 `删除（仅本地）` → 目标消息节点从列表消失（targetVisibleAfterDelete=False），无 FATAL。
 - 测后卸载 proto、恢复 release v1.15.1。结论：Demo 桥下表情添加/取消切换、本地删除语义及 UI 刷新真实运行通过；真实 Wupp MESSAGE_REACTION 入站/出站、真实远端语义仍待重新扫码验证。
+
+### 追加：编辑消息并保存运行时验收（同 v1.15.1，Round 28；不改代码）
+- proto Demo Maya 会话，长按自己消息 `Absolutely. Same place as last time?` → 点 `编辑` → 弹窗 EditText 预填原文（bounds [177,1182][993,1350]）；聚焦后光标移末尾追加 ` edit at runtime saved` → EditText 文本变为 `Absolutely. Same place as last time? edit at runtime saved` → 点 `保存`。
+- 保存后 uiautomator：气泡文本真实更新为 `Absolutely. Same place as last time? edit at runtime saved` bounds [208,894][1116,1005]；logcat 无 FATAL。（未观察到独立“已编辑”文案；仅验证文本更新/弹窗关闭无崩溃。）
+- 测后卸载 proto、恢复 release v1.15.1。边界：Demo 桥下编辑保存/UI 刷新通过；真实 Wupp `editMessage`/MESSAGE_EDIT 对端语义仍待重新扫码。
