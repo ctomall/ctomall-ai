@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -330,6 +331,34 @@ class WebClientStoreTest {
     }
 
     @Test
+    fun groupSummaryLoadsThroughBridgeAndClearResetsState() = runTest {
+        val harness = StoreHarness(this)
+        val summary = GroupSummary(
+            jid = "1203@g.us",
+            subject = "Ctomall QA",
+            description = "test group",
+            participantCount = 2,
+            participants = listOf(
+                GroupParticipant("111@s.whatsapp.net", isAdmin = true),
+                GroupParticipant("222@lid"),
+            ),
+        )
+        harness.bridge.groupSummaryResult = summary
+        harness.store.loadGroupSummary("1203@g.us")
+        harness.runCurrent()
+        val state = harness.store.state.value
+        assertEquals("Ctomall QA", state.groupSummary?.subject)
+        assertEquals(2, state.groupSummary?.participantCount)
+        assertTrue(state.groupSummary?.participants?.first()?.isAdmin == true)
+        assertFalse(state.groupSummaryLoading)
+        assertNull(state.groupSummaryError)
+
+        harness.store.clearGroupSummary()
+        assertNull(harness.store.state.value.groupSummary)
+        assertNull(harness.store.state.value.groupSummaryError)
+    }
+
+    @Test
     fun qrAndConnectionEventsAreExposedToTheUiState() = runTest {
         val harness = StoreHarness(this)
         harness.emit(BridgeEvent.QrChanged("waweb-demo://test"))
@@ -379,6 +408,7 @@ class WebClientStoreTest {
         val revokeCalls = mutableListOf<Pair<String, String>>()
         val reactionCalls = mutableListOf<Triple<String, String, String>>()
         val mediaCalls = mutableListOf<Pair<String, String>>()
+        var groupSummaryResult: GroupSummary? = null
 
         override suspend fun sendText(
             chatId: String,
@@ -425,7 +455,7 @@ class WebClientStoreTest {
         }
         override suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult> = emptyList()
         override suspend fun syncContacts(): Boolean = true
-        override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? = null
+        override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? = groupSummaryResult
         override suspend fun stop() = Unit
 
         suspend fun emit(event: BridgeEvent) {

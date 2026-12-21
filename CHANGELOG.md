@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.11.1-compose · 2026-12-21 · 群资料 UI 接桥闭环
+
+### Added
+- Store：`groupSummary/groupSummaryLoading/groupSummaryError`；`loadGroupSummary(groupJid)`（防重入、失败/空结果错误提示）、`clearGroupSummary()`。
+- ChatScreen：群聊 `ChatActionStrip` 新增 `群资料` chip（selected=面板打开）→ `GroupInfoSheet`（ModalBottomSheet+滚动）：加载中、群名/成员数/管理员数/简介、成员 JID（前60，管理员 PillBadge）、超过60提示、错误+重试、关闭。
+- WebApp 两处 ChatScreen 接 Store 状态与加载/清除回调。
+- `WebClientStoreTest.groupSummaryLoadsThroughBridgeAndClearResetsState`；总单测 **35/35**；`versionCode 76 / 1.11.1-compose`；APK 69,505,658 bytes / SHA-256 `c03917cd017a7553f385df79e5e261f34adc6b3839fa801188fa0c6356ddc94e`，同签名。
+
+### Verification
+- release 构建成功、单测 35/35、aapt2 code76 确认；5554 未重配 fresh QR → 群资料 chip/sheet 运行时与真实 getGroupInfoJson 未实测；adb install -r 验证版本/QR/FGS；应用内 OTA 未测。ui-motion 本版不新增动效。
+
 ## v1.11.0-compose · 2026-12-21 · 底部导航（聊天/更新/设置）+ /ui-motion Bottom Tab Pop
 
 ### Added

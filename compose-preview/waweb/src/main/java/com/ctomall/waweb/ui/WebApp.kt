@@ -298,6 +298,11 @@ private fun HomeSurface(
                                 onNotify(if (ok) "已请求下载媒体" else "下载失败：未连接到协议桥")
                             }
                         },
+                        groupSummary = state.groupSummary,
+                        groupSummaryLoading = state.groupSummaryLoading,
+                        groupSummaryError = state.groupSummaryError,
+                        onLoadGroupInfo = { store.loadGroupSummary(activeChat.id) },
+                        onCloseGroupInfo = store::clearGroupSummary,
                         onTogglePinned = { next ->
                             store.setPinned(activeChat.id, next) { ok ->
                                 onNotify(
@@ -395,6 +400,11 @@ private fun HomeSurface(
                             onNotify(if (ok) "已请求下载媒体" else "下载失败：未连接到协议桥")
                         }
                     },
+                    groupSummary = state.groupSummary,
+                    groupSummaryLoading = state.groupSummaryLoading,
+                    groupSummaryError = state.groupSummaryError,
+                    onLoadGroupInfo = { store.loadGroupSummary(activeChat.id) },
+                    onCloseGroupInfo = store::clearGroupSummary,
                     onTogglePinned = { next ->
                         store.setPinned(activeChat.id, next) { ok ->
                             onNotify(

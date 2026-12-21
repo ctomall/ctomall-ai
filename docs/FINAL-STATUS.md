@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.11.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.11.1-compose，2026-12-21）
 
-> 当前 latest：**v1.11.0-compose (code 75)**：手机底部导航（聊天/更新/设置）+ /ui-motion Bottom Tab Pop + UpdatesPane/SettingsPane；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V1110.md](QA-WHATSAPP-V1110.md)。
+> 当前 latest：**v1.11.1-compose (code 76)**：群资料 UI 接桥闭环（群聊 chip→Store.fetchGroupSummary→GroupInfoSheet）；保留底部导航/Bottom Tab Pop/Reaction Pop 等；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V1111.md](QA-WHATSAPP-V1111.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -13,6 +13,13 @@
 Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤180、最长 Davey ≤3000ms、warm median ≤2500ms；长列表 FPS ≥18、Janky ≤65%、p95 ≤100ms、p99 ≤200ms、滚动后 PSS ≤90,000KB。**这是防回归门槛，不是流畅目标**。详见 [PERF-BASELINE-V081.md](PERF-BASELINE-V081.md) 与 `docs/perf/` 原始 JSON/gfxinfo/meminfo。
 
 ## 当前最新发布
+
+- **v1.11.1-compose (code 76)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.11.1-compose.apk` · **69,505,658 bytes** · SHA-256 `c03917cd017a7553f385df79e5e261f34adc6b3839fa801188fa0c6356ddc94e`
+- GitHub Release：`v1.11.1-compose`（非 pre-release，latest）；`update.json` = versionCode 76 / versionName 1.11.1-compose / size 69505658 / SHA `c03917cd…c94e`。
+- 改动：Store groupSummary/loading/error + load/clear；ChatActionStrip 群聊“群资料” chip → GroupInfoSheet（群名/成员数/管理员数/简介/成员JID前60/错误重试/关闭）；WebClientStoreTest 群资料测试→35/35。
+- 待验证：5554 仍未重配停 fresh QR → 群资料运行时/真实 getGroupInfoJson、底部导航/更新设置页/Bottom Tab Pop、Reaction Pop、应用内 OTA、此前真实协议/媒体/联系人/消息操作均待重配后补测；本轮仅 release/单测/aapt2/adb install -r。
+- 剩余限制：成员仅显示 JID 前60位；真实协议未验；媒体出站发送/语音播放未做；旧数据未加密；环境项如实保留。
 
 - **v1.11.0-compose (code 75)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.11.0-compose.apk` · **69,505,658 bytes** · SHA-256 `bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e`

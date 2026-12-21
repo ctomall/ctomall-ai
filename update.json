@@ -1,9 +1,9 @@
 {
-    "versionCode":  75,
-    "versionName":  "1.11.0-compose",
+    "versionCode":  76,
+    "versionName":  "1.11.1-compose",
     "size":  69505658,
-    "sha256":  "bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.11.0-compose/CtomallAI-v1.11.0-compose.apk",
-    "notes":  "# Ctomall AI v1.11.0-compose · 底部导航（聊天/更新/设置）+ /ui-motion Bottom Tab Pop\n\n- 手机底部导航栏：HomeTab Chats/Updates/Settings；聊天列表显示，会话打开时隐藏；宽屏仍左侧 Rail。\n- 更新页 UpdatesPane：当前版本/code、自动检查说明与已发现版本提示、手动检查更新、发现新版本及说明、下载并校验/安装权限/系统安装器/已是最新/失败。\n- 设置页 SettingsPane：版本与协议桥说明、同步联系人、自动更新说明、通知与隐私说明、独立第三方声明。原 ⋮ RealAccountSheet 保留。\n- /ui-motion 第二期 Bottom Tab Pop（参考 NAV-01/NAV-03，参数为库外推导非原版提示词）：MotionTokens NAV scaleFrom .92、spring 500/0.62、indicator alpha 200ms；animateFloatAsState + graphicsLayer/背景 alpha 仅 transform/opacity；LocalReduceMotion 时瞬时终态。\n- 单测 34/34；release 构建、aapt2 code75 确认；保留 v1.10.0 Reaction Pop（LocalReduceMotion）、v1.9.0 联系人/新聊天、v1.8.0 媒体下载、v1.7.x 消息操作/401 自动 fresh QR、v1.6.x 会话操作。\n- 限制：5554 仍未重新扫码（fresh QR），底部导航/更新页/设置页/Bottom Tab Pop 运行时未实机验证；应用内 OTA 未测；本轮仅 adb install -r 验证版本/QR 无回归。底栏仅 compact；无页面切换动效；真实协议未验项/媒体出站发送/语音/群资料 UI 等如实保留。\n- 版本 1.11.0-compose · code75；APK 69,505,658 bytes；SHA-256 bee18c1992ab66b18fb222440be99428d89a37de6f66533f5262145c187e046e。",
-    "publishedAt":  "2026-12-21T05:42:32.614Z"
+    "sha256":  "c03917cd017a7553f385df79e5e261f34adc6b3839fa801188fa0c6356ddc94e",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.11.1-compose/CtomallAI-v1.11.1-compose.apk",
+    "notes":  "# Ctomall AI v1.11.1-compose · 群资料 UI 接桥闭环\n\n- 群聊会话 ChatActionStrip 新增「群资料」chip → Store.loadGroupSummary → WhatsAppBridge.fetchGroupSummary → Wupp getGroupInfoJson（v1.9.0 已接）→ GroupInfoSheet 显示群名、成员数、管理员数、简介、成员 JID（前60位，管理员 badge）、错误重试/关闭；Store 新增 groupSummary/groupSummaryLoading/groupSummaryError 与 clearGroupSummary。\n- WebClientStoreTest 新增群资料加载/清除测试；总单测 35/35；release 构建、aapt2 code76 确认；保留底部导航/Bottom Tab Pop、Reaction Pop、联系人与新聊天、媒体下载、消息/会话操作、401 自动 fresh QR 等全部既有能力。\n- 限制：成员仅显示 JID，最多前 60 位；本版不新增 ui-motion 动效（一次一个）；5554 仍未重配停在 fresh QR → 群资料运行时与真实 getGroupInfoJson、应用内 OTA 及此前 v1.7-v1.10 真实协议/动画验证待重配后补测；本轮仅 adb install -r 验证版本/QR/FGS；其余未验/环境项如实保留。\n- 版本 1.11.1-compose · code76；APK 69,505,658 bytes；SHA-256 c03917cd017a7553f385df79e5e261f34adc6b3839fa801188fa0c6356ddc94e。",
+    "publishedAt":  "2026-12-21T05:45:08.421Z"
 }

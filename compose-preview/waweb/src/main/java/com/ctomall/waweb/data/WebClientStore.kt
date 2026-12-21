@@ -23,6 +23,9 @@ data class WebUiState(
     val contactLookup: List<PhoneLookupResult> = emptyList(),
     val contactLookupError: String? = null,
     val contactSyncing: Boolean = false,
+    val groupSummary: GroupSummary? = null,
+    val groupSummaryLoading: Boolean = false,
+    val groupSummaryError: String? = null,
 ) {
     val isLinked: Boolean get() = connection == ConnectionState.Connected
     val isDemoSession: Boolean get() = isLinked && isDemoTransport
@@ -210,6 +213,28 @@ class WebClientStore(
             _state.update { it.copy(contactSyncing = false) }
             onResult(ok)
         }
+    }
+
+    /** v1.11.1: load real group info through the protocol bridge for the group-info sheet. */
+    fun loadGroupSummary(groupJid: String) {
+        if (_state.value.groupSummaryLoading) return
+        _state.update { it.copy(groupSummary = null, groupSummaryLoading = true, groupSummaryError = null) }
+        scope.launch {
+            val result = runCatching { bridge.fetchGroupSummary(groupJid) }
+            val summary = result.getOrNull()
+            val error = when {
+                result.isFailure -> "加载群资料失败：${result.exceptionOrNull()?.message ?: "未连接协议桥"}"
+                summary == null -> "无法获取群资料（未连接协议桥或该会话不是群聊）"
+                else -> null
+            }
+            _state.update {
+                it.copy(groupSummary = summary, groupSummaryLoading = false, groupSummaryError = error)
+            }
+        }
+    }
+
+    fun clearGroupSummary() {
+        _state.update { it.copy(groupSummary = null, groupSummaryError = null, groupSummaryLoading = false) }
     }
 
     private fun applyChatFlag(onResult: (Boolean) -> Unit, action: suspend () -> Boolean) {

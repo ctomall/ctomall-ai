@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -99,6 +100,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ctomall.waweb.R
 import com.ctomall.waweb.data.MessageStatus
+import com.ctomall.waweb.data.GroupSummary
 import com.ctomall.waweb.data.MessageReaction
 import com.ctomall.waweb.data.WebChat
 import com.ctomall.waweb.data.WebMessage
@@ -122,6 +124,11 @@ fun ChatScreen(
     onEditMessage: (String, String) -> Unit = { _, _ -> },
     onReactMessage: (String, String) -> Unit = { _, _ -> },
     onDownloadMedia: (String) -> Unit = {},
+    groupSummary: GroupSummary? = null,
+    groupSummaryLoading: Boolean = false,
+    groupSummaryError: String? = null,
+    onLoadGroupInfo: () -> Unit = {},
+    onCloseGroupInfo: () -> Unit = {},
     onTogglePinned: (Boolean) -> Unit = {},
     onToggleMuted: (Boolean) -> Unit = {},
     onToggleArchived: (Boolean) -> Unit = {},
@@ -135,6 +142,7 @@ fun ChatScreen(
     var editMessageId by remember(chat.id) { mutableStateOf<String?>(null) }
     var editDraft by remember(chat.id) { mutableStateOf("") }
     var showAttachments by remember(chat.id) { mutableStateOf(false) }
+    var showGroupInfo by remember(chat.id) { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val rows = remember(messages, chat.isGroup) { buildThreadRows(messages, chat.isGroup) }
     val messagesById = remember(messages) { messages.associateBy { it.id } }
@@ -170,6 +178,11 @@ fun ChatScreen(
             onTogglePinned = onTogglePinned,
             onToggleMuted = onToggleMuted,
             onToggleArchived = onToggleArchived,
+            groupInfoOpen = showGroupInfo,
+            onOpenGroupInfo = {
+                showGroupInfo = true
+                onLoadGroupInfo()
+            },
         )
         BoxWithConstraints(
             modifier = Modifier
@@ -259,6 +272,19 @@ fun ChatScreen(
             onNotify = onNotify,
         )
     }
+    if (showGroupInfo) {
+        GroupInfoSheet(
+            chat = chat,
+            summary = groupSummary,
+            loading = groupSummaryLoading,
+            error = groupSummaryError,
+            onRetry = onLoadGroupInfo,
+            onDismiss = {
+                showGroupInfo = false
+                onCloseGroupInfo()
+            },
+        )
+    }
 
     val editingMessage = editMessageId?.let { id -> messagesById[id] }
     if (editingMessage != null) {
@@ -296,6 +322,8 @@ private fun ChatActionStrip(
     onTogglePinned: (Boolean) -> Unit,
     onToggleMuted: (Boolean) -> Unit,
     onToggleArchived: (Boolean) -> Unit,
+    groupInfoOpen: Boolean = false,
+    onOpenGroupInfo: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
@@ -321,6 +349,126 @@ private fun ChatActionStrip(
             selected = chat.isArchived,
             onClick = { onToggleArchived(!chat.isArchived) },
         )
+        if (chat.isGroup && onOpenGroupInfo != null) {
+            WaFilterChip(
+                label = "群资料",
+                selected = groupInfoOpen,
+                onClick = onOpenGroupInfo,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GroupInfoSheet(
+    chat: WebChat,
+    summary: GroupSummary?,
+    loading: Boolean,
+    error: String?,
+    onRetry: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val palette = LocalWaPalette.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = palette.dialogSurface,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+        ) {
+            Text(
+                text = "群资料",
+                style = WaType.section.copy(fontSize = 18.sp),
+                color = palette.textPrimary,
+            )
+            Spacer(Modifier.height(6.dp))
+            when {
+                loading && summary == null -> Text(
+                    text = "正在通过协议桥加载群资料…",
+                    style = WaType.bodySmall,
+                    color = palette.textSecondary,
+                )
+                summary != null -> {
+                    Text(
+                        text = summary.subject.ifBlank { chat.name },
+                        style = WaType.section.copy(fontSize = 17.sp),
+                        color = palette.textPrimary,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "${summary.participantCount} 位成员 · ${summary.participants.count { it.isAdmin }} 位管理员",
+                        style = WaType.bodySmall,
+                        color = palette.textSecondary,
+                    )
+                    if (summary.description.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = summary.description.take(600),
+                            style = WaType.bodySmall,
+                            color = palette.textSecondary,
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    HorizontalDivider(color = palette.divider, thickness = 1.dp)
+                    Spacer(Modifier.height(6.dp))
+                    summary.participants.take(60).forEach { participant ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = participant.jid,
+                                style = WaType.bodySmall,
+                                color = palette.textPrimary,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (participant.isAdmin) PillBadge("管理员")
+                        }
+                    }
+                    if (summary.participants.size > 60) {
+                        Text(
+                            text = "仅显示前 60 位成员（共 ${summary.participants.size} 位）",
+                            style = WaType.bodySmall,
+                            color = palette.textSecondary,
+                        )
+                    }
+                }
+                error != null -> {
+                    Text(text = error, style = WaType.bodySmall, color = palette.danger)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "重试",
+                        style = WaType.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = palette.accent,
+                        modifier = Modifier.clickable(role = Role.Button, onClick = onRetry).padding(vertical = 4.dp),
+                    )
+                }
+                else -> Text(
+                    text = "暂无群资料，点按重试加载。",
+                    style = WaType.bodySmall,
+                    color = palette.textSecondary,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = "关闭",
+                style = WaType.body.copy(fontWeight = FontWeight.Medium),
+                color = palette.accent,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .clickable(role = Role.Button, onClick = onDismiss)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+        }
     }
 }
 
