@@ -423,6 +423,9 @@ class WebClientStoreTest {
             mediaCalls += chatId to messageId
             return true
         }
+        override suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult> = emptyList()
+        override suspend fun syncContacts(): Boolean = true
+        override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? = null
         override suspend fun stop() = Unit
 
         suspend fun emit(event: BridgeEvent) {

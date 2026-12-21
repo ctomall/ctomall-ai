@@ -31,11 +31,13 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -457,6 +459,12 @@ private fun HomeSurface(
         StartChatSheet(
             state = state,
             onDismiss = { showNewChat = false },
+            onLookup = { store.lookupPhoneNumbers(it) },
+            onSyncContacts = {
+                store.syncContacts { ok ->
+                    onNotify(if (ok) "已请求同步联系人" else "同步失败：未连接到协议桥")
+                }
+            },
             onPick = { chatId ->
                 showNewChat = false
                 showArchived = false
@@ -732,10 +740,13 @@ private fun DemoControlRow(
 private fun StartChatSheet(
     state: WebUiState,
     onDismiss: () -> Unit,
+    onLookup: (String) -> Unit,
+    onSyncContacts: () -> Unit,
     onPick: (String) -> Unit,
 ) {
     val palette = LocalWaPalette.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var phoneInput by rememberSaveable { mutableStateOf("") }
     val contacts = remember(state.chats) {
         state.chats.filterNot { it.isArchived }.inboxOrder()
     }
@@ -762,6 +773,65 @@ private fun StartChatSheet(
                 color = palette.textSecondary,
             )
             Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = phoneInput,
+                onValueChange = { phoneInput = it },
+                singleLine = true,
+                label = { Text("手机号（逗号分隔，带国家码）") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(6.dp))
+            DemoControlRow(
+                icon = Icons.Outlined.Search,
+                label = "查询号码是否在 WhatsApp",
+                onClick = { onLookup(phoneInput) },
+            )
+            DemoControlRow(
+                icon = Icons.Outlined.Refresh,
+                label = if (state.contactSyncing) "正在同步联系人…" else "同步联系人",
+                onClick = onSyncContacts,
+            )
+            state.contactLookupError?.let { error ->
+                Text(
+                    text = error,
+                    style = WaType.bodySmall,
+                    color = palette.textSecondary,
+                    modifier = Modifier.padding(vertical = 4.dp),
+                )
+            }
+            if (state.contactLookup.isNotEmpty()) {
+                Text(
+                    text = "查询结果 · 点按已存在的会话可打开",
+                    style = WaType.bodySmall,
+                    color = palette.textSecondary,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                )
+                LazyColumn(modifier = Modifier.heightIn(max = 140.dp)) {
+                    items(state.contactLookup, key = { it.jid }) { result ->
+                        val existing = state.chats.any { it.id == result.jid }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    if (existing) onPick(result.jid)
+                                }
+                                .padding(vertical = 5.dp, horizontal = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "${result.query.ifBlank { result.jid }} · " +
+                                    (if (result.isIn) "在 WhatsApp" else "未注册") +
+                                    (result.businessName?.let { " · $it" } ?: "") +
+                                    (if (existing) " · 点按打开" else ""),
+                                style = WaType.bodySmall,
+                                color = palette.textPrimary,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             LazyColumn(modifier = Modifier.heightIn(max = 430.dp)) {
                 items(contacts, key = { it.id }) { chat ->
                     StartChatRow(chat = chat, onClick = { onPick(chat.id) })

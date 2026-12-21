@@ -1,9 +1,9 @@
 {
-    "versionCode":  72,
-    "versionName":  "1.8.0-compose",
-    "size":  69472890,
-    "sha256":  "b890370d5da48ee9b9284797f1b4b27e646ac0b98c5e63e3034b5bbe694c35fc",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.8.0-compose/CtomallAI-v1.8.0-compose.apk",
-    "notes":  "# Ctomall AI v1.8.0-compose · 前端↔协议桥第 3 阶段：真实媒体下载/展示 MVP\n\n- 媒体真实下载：WhatsAppBridge.requestMediaDownload(chatId,messageId) → Wupp 解析 serverId/senderJid/timestamp 调 Whatsbridge.requestMediaDownload；本地 DOWNLOADING+emit。消费原生 MEDIA_DOWNLOAD_STATUS（DOWNLOADING/FAILED+reason）与 MEDIA_DOWNLOADED（localPath/mimeType→DOWNLOADED），更新 WebMessage.mediaState/localPath/mediaError 并加密持久化。\n- 媒体展示：ChatScreen 气泡显示 正在下载…/下载失败：原因 · 点按重试/点按下载媒体/媒体已下载；点击媒体气泡或长按菜单 下载媒体/重试下载媒体 触发；IMAGE/GIF/STICKER 本地路径用 BitmapFactory 采样≤720px 渲染缩略图（最大220×240dp），失败降级占位。\n- MESSAGE_UPSERT 读取 msgType/mimeType/fileName/durationSec/mediaPath；cache 加密持久化媒体字段。\n- 单测 29/29（新增媒体下载事件状态测试、媒体类型规则测试）；release 构建、aapt2 code72 确认；保留 v1.7.x 消息操作与 LoggedOut 401 自动 fresh QR、v1.6.x 会话操作、通知/更新、加密缓存等全部既有能力。\n- 限制：出站媒体发送/语音录制/播放未实现（sendMediaMessage 未接 UI）；非图片无查看器；5554 仍停在 fresh QR 等待重新扫码，真实媒体下载/缩略图、v1.8.0 应用内 OTA、v1.7.0 真实消息操作 E2E 待重配后补测（当前单测+构建+aapt2+adb install -r 验证）；既有环境项如实保留；独立第三方客户端。\n- 版本 1.8.0-compose · code72；APK 69,472,890 bytes；SHA-256 b890370d5da48ee9b9284797f1b4b27e646ac0b98c5e63e3034b5bbe694c35fc。",
-    "publishedAt":  "2026-12-21T05:31:55.705Z"
+    "versionCode":  73,
+    "versionName":  "1.9.0-compose",
+    "size":  69489274,
+    "sha256":  "f3f8551943aec62fe9fc4bedc1d308486b1ed6d57b46cfe482df4ce8c0f7eb88",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.9.0-compose/CtomallAI-v1.9.0-compose.apk",
+    "notes":  "# Ctomall AI v1.9.0-compose · 前端↔协议桥第 4 阶段：联系人/新建聊天/群资料\n\n- ContactRules 纯 Kotlin 解析（JVM 单测覆盖）：PhoneLookupResult、GroupSummary/GroupParticipant；parsePhoneLookupJson（verifyNumbersOnWhatsApp）、parseGroupInfoJson（subject/description/participantCount/participants/isAdmin）；畸形 soft-fail。\n- WhatsAppBridge.verifyPhoneNumbers/syncContacts/fetchGroupSummary → Wupp 调 Whatsbridge.verifyNumbersOnWhatsApp/syncContactsAndAvatars/getGroupInfoJson（IO+容错）；Demo 空实现；Store contactLookup/contactLookupError/contactSyncing 与 lookupPhoneNumbers/syncContacts。\n- StartChatSheet 新增手机号 OutlinedTextField、查询号码是否在 WhatsApp、同步联系人、错误/结果列表（在 WhatsApp/未注册/商业名；本地已有会话可点按打开；全新号码仅显示 JID，不创建会话）。\n- ContactRulesTest 3 项；总单测 32/32；release 构建、aapt2 code73 确认；保留 v1.8.0 媒体下载/缩略图、v1.7.x 消息操作+LoggedOut 自动 fresh QR、v1.6.x 会话操作与既有能力。\n- 限制：群资料尚无群聊 UI 面板；新号码不能建立新会话；联系人同步 UI 刷新/30s 倒计时未做；媒体出站发送/语音播放未实现；5554 未重新扫码仍停 fresh QR → 真实号码查询/同步/群资料、v1.9.0 应用内 OTA、v1.8.0 真实媒体下载、v1.7.0 真实消息操作 E2E 待重配后补测；既有环境项如实保留。\n- 版本 1.9.0-compose · code73；APK 69,489,274 bytes；SHA-256 f3f8551943aec62fe9fc4bedc1d308486b1ed6d57b46cfe482df4ce8c0f7eb88。",
+    "publishedAt":  "2026-12-21T05:35:52.922Z"
 }

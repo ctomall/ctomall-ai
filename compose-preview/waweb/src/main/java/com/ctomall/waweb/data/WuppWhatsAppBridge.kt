@@ -435,6 +435,28 @@ class WuppWhatsAppBridge(
         return true
     }
 
+    override suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                parsePhoneLookupJson(Whatsbridge.verifyNumbersOnWhatsApp(phonesCsv))
+            }.onFailure { Log.w(TAG, "verifyPhoneNumbers failed: ${it.message}") }
+                .getOrDefault(emptyList())
+        }
+
+    override suspend fun syncContacts(): Boolean = withContext(Dispatchers.IO) {
+        runCatching { Whatsbridge.syncContactsAndAvatars(""); true }
+            .onFailure { Log.w(TAG, "syncContacts failed: ${it.message}") }
+            .getOrDefault(false)
+    }
+
+    override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                parseGroupInfoJson(Whatsbridge.getGroupInfoJson(groupJid))
+            }.onFailure { Log.w(TAG, "fetchGroupSummary failed: ${it.message}") }
+                .getOrNull()
+        }
+
     override suspend fun stop() {
         withContext(Dispatchers.IO) {
             runCatching { Whatsbridge.disconnectClient() }

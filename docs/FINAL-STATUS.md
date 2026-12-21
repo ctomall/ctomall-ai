@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.8.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.9.0-compose，2026-12-21）
 
-> 当前 latest：**v1.8.0-compose (code 72)**：前端↔协议桥第 3 阶段——真实媒体下载/展示 MVP（requestMediaDownload、MEDIA_DOWNLOAD_STATUS/DOWNLOADED、图片缩略图、状态/重试）；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V180.md](QA-WHATSAPP-V180.md)。
+> 当前 latest：**v1.9.0-compose (code 73)**：前端↔协议桥第 4 阶段——联系人/新建聊天/群资料桥与解析（verifyNumbersOnWhatsApp、syncContactsAndAvatars、getGroupInfoJson、ContactRules、StartChatSheet 查询/同步）；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V190.md](QA-WHATSAPP-V190.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -13,6 +13,13 @@
 Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤180、最长 Davey ≤3000ms、warm median ≤2500ms；长列表 FPS ≥18、Janky ≤65%、p95 ≤100ms、p99 ≤200ms、滚动后 PSS ≤90,000KB。**这是防回归门槛，不是流畅目标**。详见 [PERF-BASELINE-V081.md](PERF-BASELINE-V081.md) 与 `docs/perf/` 原始 JSON/gfxinfo/meminfo。
 
 ## 当前最新发布
+
+- **v1.9.0-compose (code 73)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.9.0-compose.apk` · **69,489,274 bytes** · SHA-256 `f3f8551943aec62fe9fc4bedc1d308486b1ed6d57b46cfe482df4ce8c0f7eb88`
+- GitHub Release：`v1.9.0-compose`（非 pre-release，latest）；`update.json` = versionCode 73 / versionName 1.9.0-compose / size 69489274 / SHA `f3f85519…eb88`。
+- 改动：ContactRules 纯 Kotlin 解析号码查询/群资料；WhatsAppBridge.verifyPhoneNumbers/syncContacts/fetchGroupSummary→Wupp verifyNumbersOnWhatsApp/syncContactsAndAvatars/getGroupInfoJson；Store contactLookup/contactSyncing；StartChatSheet 手机号输入/查询结果/同步联系人；单测 32/32。
+- 待验证：5554 未重新扫码仍停 fresh QR → 真实号码查询/同步/群资料、v1.9.0 应用内 OTA、v1.8.0 真实媒体下载、v1.7.0 真实消息操作 E2E 均待重配补测；本轮仅 release/单测/aapt2/adb install -r 验证版本与 QR 无回归。
+- 剩余未实现/限制：群资料 UI 面板、新号码建会话、联系人同步 UI 刷新/30s 倒计时未做；媒体出站发送/语音播放未实现；旧协议 DB/seed/ring 未加密；通知权限/无定时唤醒/arm64 等环境项如实保留。
 
 - **v1.8.0-compose (code 72)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.8.0-compose.apk` · **69,472,890 bytes** · SHA-256 `b890370d5da48ee9b9284797f1b4b27e646ac0b98c5e63e3034b5bbe694c35fc`

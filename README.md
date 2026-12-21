@@ -2,17 +2,17 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.8.0-compose**（前端↔协议桥第 3 阶段）：**真实媒体下载/展示 MVP**——`WhatsAppBridge.requestMediaDownload`→Wupp 调原生 `requestMediaDownload`；消费 `MEDIA_DOWNLOAD_STATUS/MEDIA_DOWNLOADED`；气泡显示正在下载/失败原因/点按重试或点按下载，IMAGE/GIF/STICKER 下载后用本地 `localPath` 渲染缩略图；媒体元数据与路径加密持久化。保留 v1.7.x 消息操作/原生事件、LoggedOut 401 自动 fresh QR、v1.6.x 会话操作与既有能力。
+> Android 原生聊天客户端 **v1.9.0-compose**（前端↔协议桥第 4 阶段）：**联系人与新建聊天接桥**——`WhatsAppBridge.verifyPhoneNumbers/syncContacts/fetchGroupSummary` → Wupp 调 `verifyNumbersOnWhatsApp`/`syncContactsAndAvatars`/`getGroupInfoJson`；纯 Kotlin 解析号码查询与群资料；Store 的 contactLookup/同步状态；StartChatSheet 新增手机号输入、查询结果列表、同步联系人；保留 v1.8.0 媒体下载/缩略图、v1.7.x 消息操作与 LoggedOut 401 自动 fresh QR、v1.6.x 会话操作与全部既有能力。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.8.0-compose · 媒体真实下载/缩略图 + 状态/重试）
+## Android APK（v1.9.0-compose · 联系人与新建聊天接桥）
 
-**下载**：[CtomallAI-v1.8.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.8.0-compose/CtomallAI-v1.8.0-compose.apk)（本地副本在 `release/CtomallAI-v1.8.0-compose.apk`；GitHub Release `v1.8.0-compose`，latest）
-**上一版**：[v1.7.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.7.1-compose) · [CtomallAI-v1.7.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.7.1-compose/CtomallAI-v1.7.1-compose.apk)
+**下载**：[CtomallAI-v1.9.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.9.0-compose/CtomallAI-v1.9.0-compose.apk)（本地副本在 `release/CtomallAI-v1.9.0-compose.apk`；GitHub Release `v1.9.0-compose`，latest）
+**上一版**：[v1.8.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.8.0-compose) · [CtomallAI-v1.8.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.8.0-compose/CtomallAI-v1.8.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.8.0-compose (72)` · Android 8.0+ · 69,472,890 bytes · SHA-256 `b890370d5da48ee9b9284797f1b4b27e646ac0b98c5e63e3034b5bbe694c35fc` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.9.0-compose (73)` · Android 8.0+ · 69,489,274 bytes · SHA-256 `f3f8551943aec62fe9fc4bedc1d308486b1ed6d57b46cfe482df4ce8c0f7eb88` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.8.0/v1.7.1/v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
 > **v1.7.0-compose**：①数据模型：`MessageReaction`、`WebMessage.isRevoked/reactions`、`MessageChanged.revoked/reactions`；cache 加密持久化 edited/isRevoked/reactions。②桥：`WhatsAppBridge.revokeMessage/editMessage/sendReaction`；Wupp 解析 serverId/senderJid/fromMe 调 `Whatsbridge.sendReaction/revokeMessage/editMessage`，本地回写+emit（echo 幂等）；消费原生 `MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION`（targetId 映射、chat 解析、摘要/持久化/emit）。③UI：长按菜单 `👍 表情反应/取消 👍`、仅自己 `撤回/编辑`、`删除（仅本地）`；编辑 AlertDialog；气泡显示 `此消息已撤回` 斜体与 reactions 聚合。单测 **27/27**（WebClientStoreTest 新增消息操作链路）。发布后 OTA/真实 QA 群操作/重启持久化结果见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)。限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 待用户真机；环境项如实保留。
 
@@ -20,7 +20,11 @@
 
 > **v1.8.0-compose（code72，最新）**：媒体真实下载/展示 MVP——`WhatsAppBridge.requestMediaDownload`→Wupp `Whatsbridge.requestMediaDownload(chatId,senderJid,serverId,ts)`；消费 `MEDIA_DOWNLOAD_STATUS/MEDIA_DOWNLOADED` 更新 `mediaState/localPath/mediaError` 并加密持久化；气泡显示 `正在下载…/下载失败…点按重试/点按下载媒体`，IMAGE/GIF/STICKER 本地缩略图（≤720px 采样）；长按菜单下载/重试；单测 **29/29**。未实现出站媒体发送/语音播放；真实媒体下载因 5554 未重新扫码未实测；详见 [QA-WHATSAPP-V180.md](docs/QA-WHATSAPP-V180.md)。
 
-**v1.8.0-compose：前端↔协议桥第 3 阶段 · 媒体真实下载/展示 MVP（最新）**
+> **v1.9.0-compose（code73，最新）**：联系人/新建聊天接桥——`WhatsAppBridge.verifyPhoneNumbers/syncContacts/fetchGroupSummary`；Wupp 调 `verifyNumbersOnWhatsApp/syncContactsAndAvatars/getGroupInfoJson`；`ContactRules` 纯 Kotlin 解析（JVM 单测）；Store contactLookup/contactSyncing；StartChatSheet 手机号输入、查询结果、同步联系人按钮；`ContactRulesTest` 3 项，总 **32/32**。真实号码查询/同步/群资料及 OTA 因 5554 未重新扫码未实测；群资料 UI/新号码建会话未做；详见 [QA-WHATSAPP-V190.md](docs/QA-WHATSAPP-V190.md)。
+
+**v1.9.0-compose：前端↔协议桥第 4 阶段 · 联系人与新建聊天（最新）**
+
+**v1.8.0-compose：前端↔协议桥第 3 阶段 · 媒体真实下载/展示 MVP（上一版）**
 
 - 详细见 [QA-WHATSAPP-V180.md](docs/QA-WHATSAPP-V180.md)。
 

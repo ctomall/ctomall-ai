@@ -20,6 +20,9 @@ data class WebUiState(
     val activeChatId: String? = null,
     val typingByChat: Map<String, String> = emptyMap(),
     val linkError: String? = null,
+    val contactLookup: List<PhoneLookupResult> = emptyList(),
+    val contactLookupError: String? = null,
+    val contactSyncing: Boolean = false,
 ) {
     val isLinked: Boolean get() = connection == ConnectionState.Connected
     val isDemoSession: Boolean get() = isLinked && isDemoTransport
@@ -180,6 +183,33 @@ class WebClientStore(
     /** v1.8.0: request real media download; progress/path arrive via MessageChanged. */
     fun requestMediaDownload(chatId: String, messageId: String, onResult: (Boolean) -> Unit = {}) {
         applyChatFlag(onResult) { bridge.requestMediaDownload(chatId, messageId) }
+    }
+
+    /** v1.9.0: check phone numbers on WhatsApp (comma separated, server limit 25 per 30s). */
+    fun lookupPhoneNumbers(rawCsv: String) {
+        val csv = rawCsv.trim()
+        if (csv.isEmpty()) return
+        _state.update { it.copy(contactLookupError = null) }
+        scope.launch {
+            val result = runCatching { bridge.verifyPhoneNumbers(csv) }
+            val list = result.getOrNull()
+            val error = when {
+                result.isFailure -> "查询失败：${result.exceptionOrNull()?.message ?: "未连接协议桥"}"
+                list.isNullOrEmpty() -> "未查询到结果（请检查号码格式或 30 秒内不要重复查询）"
+                else -> null
+            }
+            _state.update { it.copy(contactLookup = list.orEmpty(), contactLookupError = error) }
+        }
+    }
+
+    fun syncContacts(onResult: (Boolean) -> Unit = {}) {
+        if (_state.value.contactSyncing) return
+        _state.update { it.copy(contactSyncing = true) }
+        scope.launch {
+            val ok = runCatching { bridge.syncContacts() }.getOrDefault(false)
+            _state.update { it.copy(contactSyncing = false) }
+            onResult(ok)
+        }
     }
 
     private fun applyChatFlag(onResult: (Boolean) -> Unit, action: suspend () -> Boolean) {

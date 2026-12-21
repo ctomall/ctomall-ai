@@ -89,5 +89,9 @@ interface WhatsAppBridge {
     suspend fun sendReaction(chatId: String, messageId: String, emoji: String): Boolean
     /** v1.8.0 requests the real bridge to download a message's media; progress arrives via MessageChanged. */
     suspend fun requestMediaDownload(chatId: String, messageId: String): Boolean
+    /** v1.9.0 contacts/new-chat/group info wired to the protocol bridge. */
+    suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult>
+    suspend fun syncContacts(): Boolean
+    suspend fun fetchGroupSummary(groupJid: String): GroupSummary?
     suspend fun stop()
 }

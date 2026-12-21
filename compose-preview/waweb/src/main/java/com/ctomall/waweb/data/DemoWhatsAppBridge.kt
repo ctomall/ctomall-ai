@@ -213,6 +213,10 @@ class DemoWhatsAppBridge(
         return true
     }
 
+    override suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult> = emptyList()
+    override suspend fun syncContacts(): Boolean = linked
+    override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? = null
+
     /**
      * Demo-only control: show a typing indicator, then add a local incoming
      * message. Real adapters never call this helper.
