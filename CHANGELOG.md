@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.10.0-compose · 2026-12-21 · /ui-motion 第一期：Reaction Pop
+
+### Added
+- 依据 `/ui-motion`：选型 CMT-01「长按表情回应」（具体参数为库外推导，原版提示词未公开）；六段式提示词、选型理由、验收清单见 [QA-WHATSAPP-V1100.md](docs/QA-WHATSAPP-V1100.md)。
+- `ui/Motion.kt`：`MotionTokens`（REACTION_SCALE_FROM=0.72、STIFFNESS=500、DAMPING=0.55、FADE_MS=180、ease-out 0.22/1/0.36/1）；`reactionSummaryLabel` 聚合。
+- `ui/Theme.kt`：`LocalReduceMotion`（读取 `Settings.Global.ANIMATOR_DURATION_SCALE == 0`，remember）；`WaWebTheme` 通过 CompositionLocalProvider 提供。
+- `ui/ChatScreen.kt`：`ReactionSummary`（Animatable scale/alpha；LaunchedEffect(key,reduceMotion)；并行 tween 淡入 + spring 缩放；仅 `graphicsLayer`）；MessageBubble reactions 使用该组件；reduced-motion 直接 snap 终态。
+- `MotionTest` 2 项；总单测 **34/34**；`versionCode 74 / 1.10.0-compose`；APK 69,489,274 bytes / SHA-256 `fa8a141a05a66447113249206a8d02fc928b9c3d54cfbc22affb84079e373b7b`，同签名。
+
+### Verification
+- release 构建成功、单测 34/34、aapt2 code74 确认；5554 未重新扫码（fresh QR），Reaction Pop 运行时视觉/手感/真实 reactions 触发未实测；仅 adb install -r 验证版本/QR 无回归。验收清单逐条状态见 QA-V1100（代码项通过、运行时项未验）。
+
 ## v1.9.0-compose · 2026-12-21 · 前端↔协议桥第 4 阶段：联系人/新建聊天/群资料
 
 ### Added

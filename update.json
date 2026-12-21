@@ -1,9 +1,9 @@
 {
-    "versionCode":  73,
-    "versionName":  "1.9.0-compose",
+    "versionCode":  74,
+    "versionName":  "1.10.0-compose",
     "size":  69489274,
-    "sha256":  "f3f8551943aec62fe9fc4bedc1d308486b1ed6d57b46cfe482df4ce8c0f7eb88",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.9.0-compose/CtomallAI-v1.9.0-compose.apk",
-    "notes":  "# Ctomall AI v1.9.0-compose · 前端↔协议桥第 4 阶段：联系人/新建聊天/群资料\n\n- ContactRules 纯 Kotlin 解析（JVM 单测覆盖）：PhoneLookupResult、GroupSummary/GroupParticipant；parsePhoneLookupJson（verifyNumbersOnWhatsApp）、parseGroupInfoJson（subject/description/participantCount/participants/isAdmin）；畸形 soft-fail。\n- WhatsAppBridge.verifyPhoneNumbers/syncContacts/fetchGroupSummary → Wupp 调 Whatsbridge.verifyNumbersOnWhatsApp/syncContactsAndAvatars/getGroupInfoJson（IO+容错）；Demo 空实现；Store contactLookup/contactLookupError/contactSyncing 与 lookupPhoneNumbers/syncContacts。\n- StartChatSheet 新增手机号 OutlinedTextField、查询号码是否在 WhatsApp、同步联系人、错误/结果列表（在 WhatsApp/未注册/商业名；本地已有会话可点按打开；全新号码仅显示 JID，不创建会话）。\n- ContactRulesTest 3 项；总单测 32/32；release 构建、aapt2 code73 确认；保留 v1.8.0 媒体下载/缩略图、v1.7.x 消息操作+LoggedOut 自动 fresh QR、v1.6.x 会话操作与既有能力。\n- 限制：群资料尚无群聊 UI 面板；新号码不能建立新会话；联系人同步 UI 刷新/30s 倒计时未做；媒体出站发送/语音播放未实现；5554 未重新扫码仍停 fresh QR → 真实号码查询/同步/群资料、v1.9.0 应用内 OTA、v1.8.0 真实媒体下载、v1.7.0 真实消息操作 E2E 待重配后补测；既有环境项如实保留。\n- 版本 1.9.0-compose · code73；APK 69,489,274 bytes；SHA-256 f3f8551943aec62fe9fc4bedc1d308486b1ed6d57b46cfe482df4ce8c0f7eb88。",
-    "publishedAt":  "2026-12-21T05:35:52.922Z"
+    "sha256":  "fa8a141a05a66447113249206a8d02fc928b9c3d54cfbc22affb84079e373b7b",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.10.0-compose/CtomallAI-v1.10.0-compose.apk",
+    "notes":  "# Ctomall AI v1.10.0-compose · /ui-motion 第一期：Reaction Pop\n\n- 本期仅做一个动效（ui-motion 规则）：Reaction Pop。参考 CMT-01「长按表情回应」；参数与过程为库外推导（原版提示词未公开）。证据：真实桥 MESSAGE_REACTION/sendReaction 回写后的消息 reactions 聚合条。\n- 参数外置 MotionTokens：scale 0.72→1（spring stiffness 500, damping 0.55）、alpha 0→1（180ms cubic-bezier(0.22,1,0.36,1)）；仅 graphicsLayer scaleX/scaleY/alpha，不改布局；Animatable 取消旧动画可重入。\n- LocalReduceMotion 读取 Settings.Global.ANIMATOR_DURATION_SCALE；为 0 时直接显示终态（无动画）。\n- MotionTest 2 项聚合标签；总单测 34/34；release 构建、aapt2 code74 确认；保留 v1.9.0 联系人/新聊天、v1.8.0 媒体下载、v1.7.x 消息操作/401 自动 fresh QR、v1.6.x 会话操作与全部既有能力。\n- 限制：5554 仍未重新扫码（fresh QR），Reaction Pop 运行时视觉/手感/60fps、真实 reactions 触发、v1.10.0 应用内 OTA 待重配后补测；本轮仅 adb install -r 验证版本与 QR；原库其他动效后续逐个验收；其他既有未验/环境项如实保留。\n- 版本 1.10.0-compose · code74；APK 69,489,274 bytes；SHA-256 fa8a141a05a66447113249206a8d02fc928b9c3d54cfbc22affb84079e373b7b。",
+    "publishedAt":  "2026-12-21T05:38:49.362Z"
 }

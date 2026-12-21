@@ -1,6 +1,10 @@
 package com.ctomall.waweb.ui
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -75,6 +79,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -94,12 +99,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ctomall.waweb.R
 import com.ctomall.waweb.data.MessageStatus
+import com.ctomall.waweb.data.MessageReaction
 import com.ctomall.waweb.data.WebChat
 import com.ctomall.waweb.data.WebMessage
 import com.ctomall.waweb.data.isImageMediaType
 import com.ctomall.waweb.data.isMediaMessageType
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 @Composable
 fun ChatScreen(
@@ -668,17 +676,10 @@ private fun MessageBubble(
             )
         }
         if (message.reactions.isNotEmpty()) {
-            val summary = message.reactions
-                .groupingBy { it.emoji }
-                .eachCount()
-                .entries
-                .joinToString("  ") { (emoji, count) -> if (count > 1) "$emoji $count" else emoji }
             Spacer(Modifier.height(3.dp))
-            Text(
-                text = summary,
+            ReactionSummary(
+                reactions = message.reactions,
                 color = palette.bubbleText,
-                fontSize = 15.sp,
-                lineHeight = 19.sp,
             )
         }
         Row(
@@ -715,6 +716,65 @@ private fun MessageBubble(
             )
         }
     }
+}
+
+@Composable
+private fun ReactionSummary(
+    reactions: List<MessageReaction>,
+    color: Color,
+) {
+    val reduceMotion = LocalReduceMotion.current
+    val key = remember(reactions) {
+        reactions.joinToString("|") { "${it.senderKey}:${it.emoji}" }
+    }
+    val summary = remember(reactions) { reactionSummaryLabel(reactions) }
+    val scale = remember { Animatable(1f) }
+    val alpha = remember { Animatable(1f) }
+    LaunchedEffect(key, reduceMotion) {
+        if (reduceMotion) {
+            scale.snapTo(1f)
+            alpha.snapTo(1f)
+            return@LaunchedEffect
+        }
+        scale.snapTo(MotionTokens.REACTION_SCALE_FROM)
+        alpha.snapTo(0f)
+        coroutineScope {
+            launch {
+                alpha.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(
+                        durationMillis = MotionTokens.REACTION_FADE_MS,
+                        easing = CubicBezierEasing(
+                            MotionTokens.EASE_OUT_X1,
+                            MotionTokens.EASE_OUT_Y1,
+                            MotionTokens.EASE_OUT_X2,
+                            MotionTokens.EASE_OUT_Y2,
+                        ),
+                    ),
+                )
+            }
+            launch {
+                scale.animateTo(
+                    targetValue = 1f,
+                    animationSpec = spring(
+                        dampingRatio = MotionTokens.REACTION_DAMPING,
+                        stiffness = MotionTokens.REACTION_STIFFNESS,
+                    ),
+                )
+            }
+        }
+    }
+    Text(
+        text = summary,
+        color = color,
+        fontSize = 15.sp,
+        lineHeight = 19.sp,
+        modifier = Modifier.graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+            this.alpha = alpha.value
+        },
+    )
 }
 
 private fun decodeMediaThumbnail(path: String): android.graphics.Bitmap? = runCatching {
