@@ -49,6 +49,13 @@ native 事件类型统计（配对后 logcat）：
 - 结论：**UNKNOWN/fromMe/empty_body 的 skip 包含协议层 app-state key-share 消息**（不是用户正文）；BadMac 对该协议消息是瞬态重试，随后 key-share 处理成功（1 stored, 0 failed），没有证据表明有用户文本因此丢失。skip 归类应理解为：媒体无正文（IMAGE/PTT/AUDIO）、协议/密钥分享消息（UNKNOWN）、空 TEXT；根因类别仍为 empty_body，非字段映射错误。
 - 同时 ring log 新增 `RECEIPT type=peer_msg … ids=["3EB0A5D239314570928FEB"]` 与重复 `SENDER`；`peer_msg` 是另一种 receiptType（Wupp default wire string），不是 READ；`onReceipt` 对未知类型正确忽略。DM `v1.1.1 DM test 1004` 仍为 delivered，无实时 READ。
 
+### Round10：live 文本 MESSAGE_UPSERT + 群 DELIVERED 回执（用户 resume 后）
+
+- 10:47:25.625 5554 收到 **live 文本** `MESSAGE_UPSERT len=785`：`id=3AFA8BC593BDF9823EF0, chat=120363432714286222@g.us, fromMe=true, body=测试`（来自本账号另一设备，不是对方回复）；适配器 `new message … fromMe=true body=测试` → cache 45→46 条，UI 显示该消息。
+- 同消息 peer（sender=8613370968882@s.whatsapp.net, isPrimaryActive=false）回执：10:47:23/27、10:48:13 共多条 `RECEIPT type=DELIVERED`（ids 3AFA8BC5…/3A9D1FC4…）；cache 中 `测试` 状态 delivered。
+- 10:47:19 群 `READ_SELF`（isPrimaryActive=true, ids=["3EB0DCE7494D6D4AE5C202"], sender=本账号）被 v1.1.1 正确忽略；另有 `altChat=` 为空的正常群字段。
+- 轮询约 75 秒：**无 `RECEIPT type=READ`**；`测试` 与 `v1.1.1 DM test 1004` 均 remains delivered。live 出站文本 MESSAGE_UPSERT 与实时 DELIVERED 回执已验证；实时对方 READ 仍需对方实际读取。
+
 ## 本次仍未验证 / 下一步
 
 1. **实时对方 READ 回执事件**：fresh 配对历史同步中 outgoing 有 113 条 read 状态（历史状态），但本次没有观察到 native `RECEIPT type=READ` 的实时事件；需要对方在测试会话中真正读取一条新发送消息后检查 ring log/UI。
