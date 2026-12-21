@@ -17,5 +17,5 @@
 
 ## 验证
 - release 构建成功；单测 36/36；aapt2 确认 code78 / 1.12.1-compose。
-- 5554 仍停 fresh QR（未重配）→ 真实已下载语音播放/完成回调/切换会话释放未实机验证；本轮 adb install -r 验证版本/QR/FGS 无回归；应用内 OTA 未测。
+- 5554 仍停 fresh QR（未重配）→ 真实已下载语音播放/完成回调/切换会话释放未实机验证；本轮 `adb install -r` v1.12.1 → `Success`，`versionName=1.12.1-compose`、UI `Link Ctomall AI` + fresh QR ImageView、FGS `isForeground=true`；应用内 OTA 未测。
 - 限制：仅本地已下载 PTT/AUDIO；无进度条/拖动/波形/倍速；无语音录制/发送；非已下载音频仍先走媒体下载；真实音频播放未实测；既有未验项延续。
