@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.0.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.0.1-compose，2026-12-21）
 
-> 当前 latest：**v1.0.0-compose (code 52)**。从 v0.8.0 演进到 **v1.0.0-compose**：新原生 WA Web 风格 Compose 界面，真实桥改用 MIT 时期 `whatsbridge_rs`（whatsapp-rust）；同包同签名从 v0.8.17 升级并自动迁移旧数据；x86_64+arm64 双 ABI。完整 QA 与已知限制见 [QA-WHATSAPP-V100.md](QA-WHATSAPP-V100.md)、[V1.0.0-READINESS.md](V1.0.0-READINESS.md)。
+> 当前 latest：**v1.0.1-compose (code 53)**。在 v1.0.0 新 WA Web 原生界面+MIT `whatsbridge_rs` 真实桥基础上，新增**旧聊天历史自动迁移**：内嵌旧 glassbridge 在 `:legacyexport` 独立进程只读导出一次 seed 后自杀，主桥异步 watcher 合并到 UI（无需 root/手工 seed）。详见 [QA-WHATSAPP-V101.md](QA-WHATSAPP-V101.md)、[QA-WHATSAPP-V100.md](QA-WHATSAPP-V100.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,11 +14,11 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.0.0-compose (code 52)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`（与 v0.8.17 相同）
-- APK：`release/CtomallAI-v1.0.0-compose.apk` · **50,237,527 bytes** · SHA-256 `3b2fee4b1c810bad628683685b2204fcb04d37aaec1ade8d3a9ecfcb5919b1f9`
-- GitHub Release：`v1.0.0-compose`（非 pre-release，latest）；`update.json` = versionCode 52 / versionName 1.0.0-compose / size 50237527 / SHA `b4027295…f2ea`。
-- 验证：单元测试 5/5；final release fresh QR（`screenshots/v100-release-final-qr.png`）；release 旧数据自动迁移（`v100-release-migrated.png`）；真实测试群发送 **Delivered** 双勾（`waweb-group-test-sent-round35.png`）；重启持久化（`waweb-persisted-round33.png`）；OTA/5554 升级记录待本文件/QA 末尾更新。
-- 已知限制：真实对方实时入站文本进 UI 与 READ 尚未端到端验证；新用户实际扫码配对未完成；少量原型 demo 文案/控件；arm64 未真机运行；未重跑旧 iOS 风格 UI 的 36 项 QA/矩阵/性能；独立第三方客户端，非 WhatsApp 官方产品。
+- **v1.0.1-compose (code 53)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`（与 v1.0.0/v0.8.17 相同）
+- APK：`release/CtomallAI-v1.0.1-compose.apk` · **69,407,154 bytes** · SHA-256 `21bbb4038d061cc7c9c9202ef0301b8abdee6b17297cede71794ae841e052ab2`
+- GitHub Release：`v1.0.1-compose`（非 pre-release，latest）；`update.json` = versionCode 53 / versionName 1.0.1-compose / size 69407154 / SHA `21bbb403…2ab2`。
+- 验证（5554）：删除 seed/cache/marker 后首启自动导出旧历史 `chats=6 messages=43` → UI 自动显示；发送 `v1.0.1 test 0925`→Delivered；重启后保留/重连；单元测试 5/5；截图 `screenshots/v101-5554-after-autoexport.png`。
+- 已知限制：真实对方实时入站文本/READ 仍未验；自动导出仅从旧 app 直接升级有效、含旧 QA seed 会话；v1.0.0 无内置更新页；少量 demo 文案/控件；arm64 未真机；未重跑旧 iOS QA/矩阵/性能/TalkBack；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

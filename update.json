@@ -1,9 +1,9 @@
 {
-    "versionCode":  52,
-    "versionName":  "1.0.0-compose",
-    "size":  50237527,
-    "sha256":  "3b2fee4b1c810bad628683685b2204fcb04d37aaec1ade8d3a9ecfcb5919b1f9",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.0.0-compose/CtomallAI-v1.0.0-compose.apk",
-    "notes":  "# Ctomall AI v1.0.0-compose · 新原生 WA Web 界面 + 真实发送桥\n\n- 全新原生 Compose 聊天界面（WhatsApp Web 风格参考）：会话列表、搜索/全部/未读/收藏/群组筛选、线程、回复、发送与 Sent/Delivered/Read 状态、长按/删除、文件夹、暗色与中英文。\n- 真实协议桥改用 MIT 时期 whatsbridge_rs（whatsapp-rust，MIT 许可；不使用 Wupp 名称/logo）；x86_64 + arm64 双 ABI。\n- **从 v0.8.17-compose 直接升级**：同包名 com.ctomall.ai、同一 release 签名；自动迁移旧 wa_mobile.db（含 WAL/SHM）→ 新桥并恢复登录会话，无需重新扫码。注意：UI 会话历史不在旧桥自动重放范围内，需迁移 seed 导入（当前 5554 已导入）或在后续版本实现自动导出。\n- 全新安装：自动创建 Android Companion profile 并显示真实 QR（用手机 WhatsApp → Linked devices 扫描）。\n- 实测：真实测试群发送达到 Delivered 双勾；旧 DB 升级迁移后历史会话/消息保留；进程重启后新发消息仍在本地缓存；fresh 安装 QR 可见。\n- 已知限制：真实对方实时入站文本与 READ 回执仍需继续验证；新用户实际扫描 QR 的完整配对流程未做端到端实测；少量原型/演示文案与控件仍可能在边缘界面可见。这是独立第三方客户端，不是 WhatsApp 官方产品。\n- 版本 1.0.0-compose · code 52；APK 50,237,527 bytes；签名证书与 v0.8.17 相同。完整 QA 与限制见仓库 docs/QA-WHATSAPP-V100.md。",
-    "publishedAt":  "2026-12-21T00:24:38.291Z"
+    "versionCode":  53,
+    "versionName":  "1.0.1-compose",
+    "size":  69407154,
+    "sha256":  "21bbb4038d061cc7c9c9202ef0301b8abdee6b17297cede71794ae841e052ab2",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.0.1-compose/CtomallAI-v1.0.1-compose.apk",
+    "notes":  "# Ctomall AI v1.0.1-compose · 旧聊天历史自动迁移\n\n- 从 v0.8.17 旧客户端直接升级时，首次启动自动导出旧聊天历史并显示在 UI：APK 内嵌旧 libglassbridge 与 LegacyExportService（独立 :legacyexport 进程，仅导出一次后自杀），用旧 Keystore 读取旧 glass.db 解密数据；主 MIT 桥异步 watcher 发现 ctomall_seed_v1.json 后自动合并。无需 root、无需手工 seed。\n- 实测（5554）：删除旧 seed/cache 后首启自动导出 chats=6 messages=43 并显示 6 个会话；发送 v1.0.1 test 0925 到既有测试群达到 Delivered（双勾）；force-stop 重启后消息保留、桥再次 CONNECTED；:waweb:testDebugUnitTest 5/5。\n- 保留 v1.0.0：新 WA Web 原生 Compose 界面、MIT 时期 whatsbridge_rs 真实桥（x86_64+arm64 双 ABI）、同包 com.ctomall.ai / 同 release 签名（code53）。\n- 已知限制：真实对方新入站文本与 READ 仍未完成端到端验证；自动历史导出仅对含旧 glass.db+Keystore 的旧 app 升级有效（v1.0.0 用户无旧桥，不触发；沿用已有 seed/cache）；导出包含旧 app 的 QA seed 会话；helper 失败后需清 marker 重试；少量原型 demo 控件/文案可能存在；arm64 未真机运行、未重跑旧 iOS 风格 QA/矩阵/性能/TalkBack；独立第三方客户端，非 WhatsApp 官方产品。\n- 上一版 v1.0.0 起无内置 OTA 更新页：旧 v0.8.17 的更新页可获取 latest（v1.0.1）；v1.0.0 用户需手动安装新 APK。\n- 版本 1.0.1-compose · code 53；APK 69,407,154 bytes。",
+    "publishedAt":  "2026-12-21T01:25:16.442Z"
 }

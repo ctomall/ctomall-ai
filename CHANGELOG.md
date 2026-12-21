@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.0.1-compose · 2026-12-21 · 旧聊天历史自动迁移
+
+### Added / Changed
+- 内嵌旧 `libglassbridge.so` 双 ABI + `com.glass.chat.WaNative/StoreKey`；新增 `com.ctomall.ai.LegacyExportService`（独立 `:legacyexport` 进程，ForegroundService dataSync）：首次升级无 seed/cache 且有旧 `glass.db` 时，用旧 Keystore 密钥启动旧桥（端口 8791），从 `/api/chats`+`/api/messages` 自动生成 `ctomall_seed_v1.json`（保留旧本地名称记忆），写完杀 helper 进程停止旧桥。
+- `WuppWhatsAppBridge` 不再阻塞等待旧桥：后台 watcher 轮询 seed（≤180s），出现后 `loadSeedIfPresent()` 合并 chats/messages 并自动刷入 UI；manifest `usesCleartextTraffic=true`（仅本机旧 API）。
+- `versionCode 53 / 1.0.1-compose`；APK 69,407,154 bytes / SHA-256 `21bbb4038d061cc7c9c9202ef0301b8abdee6b17297cede71794ae841e052ab2`，同 release 签名 `f6163de8…d6a78a3`；双 ABI + 旧桥双 ABI。
+
+### Verification
+- 5554（v1.0.0 code52 → 同签名安装 v1.0.1 code53，保留数据）删除 seed/cache/marker 后首启：`LegacyExport: legacy export OK chats=6 messages=43` → seed 7849B → `WuppBridge: legacy export seed appeared ... loading` → `cache loaded from=ctomall_seed_v1.json chats=6 messages=43` → `CONNECTED loggedIn=true deviceSlot=35`；UI 自动显示 ctomall-well 等 6 会话（无 root seed 注入）。截图 `screenshots/v101-5554-after-autoexport.png`。
+- 5554 v1.0.1 发送 `v1.0.1 test 0925` 到测试群 → `status=delivered`（cache 44），RECEIPT ×4；force-stop 重启 → cache loaded 6/44、首页顶部保留该消息、native 再次 CONNECTED。
+- `:waweb:testDebugUnitTest` **5/5**；旧桥 native start 耗时不稳定（0.8s–36s），watcher 异步不阻塞首启。
+
+### Known limitations（同 QA）
+- 真实对方新入站文本、READ 仍未验；首启 15 条被跳过 MESSAGE_UPSERT 原因未取到。
+- 自动导出仅从含 glass.db+旧 Keystore 的旧 app 直接升级有效；导出含旧 QA seed 会话；helper 失败后 marker 阻止自动重试。
+- v1.0.0 无内置更新页；v0.8.17 旧 OTA 页→latest v1.0.1 发布后实测待补；少量 demo 控件/文案、arm64 真机、旧 iOS QA/矩阵/性能/TalkBack 未验；独立第三方客户端。
+
 ## v1.0.0-compose · 2026-12-21 · 新原生 WA Web 界面 + 真实 MIT whatsbridge 桥
 
 ### Changed / Added

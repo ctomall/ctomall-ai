@@ -2,19 +2,23 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.0.0-compose**：切换为全新 WA Web 风格原生 Compose 界面，真实协议桥改用 MIT 时期 `whatsbridge_rs`（whatsapp-rust，x86_64+arm64）；从 v0.8.17 同包签名覆盖升级，保留数据并自动迁移旧会话，无需重新扫码。
+> Android 原生聊天客户端 **v1.0.1-compose**：从 v0.8.17 升级时自动导出旧 app 的解密聊天历史（内嵌旧桥在独立进程只读导出一次，随后杀进程启动新 MIT 桥），**无需 root/手工 seed**；保留 v1.0.0 新 WA Web 原生界面、MIT `whatsbridge_rs` 真实桥与 x86_64+arm64 双 ABI。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.0.0-compose · 新原生 WA Web 界面 + 真实发送桥）
+## Android APK（v1.0.1-compose · 自动旧历史迁移）
 
-**下载**：[CtomallAI-v1.0.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.0-compose/CtomallAI-v1.0.0-compose.apk)（本地副本在 `release/CtomallAI-v1.0.0-compose.apk`；GitHub Release `v1.0.0-compose`，latest）
-**上一版**：[v0.8.17-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v0.8.17-compose) · [CtomallAI-v0.8.17-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v0.8.17-compose/CtomallAI-v0.8.17-compose.apk)
+**下载**：[CtomallAI-v1.0.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.1-compose/CtomallAI-v1.0.1-compose.apk)（本地副本在 `release/CtomallAI-v1.0.1-compose.apk`；GitHub Release `v1.0.1-compose`，latest）
+**上一版**：[v1.0.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.0.0-compose) · [CtomallAI-v1.0.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.0-compose/CtomallAI-v1.0.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.0.0-compose (52)` · Android 8.0+ · 50,237,527 bytes · SHA-256 `3b2fee4b1c810bad628683685b2204fcb04d37aaec1ade8d3a9ecfcb5919b1f9` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v0.8.17 相同）
+**版本**：`1.0.1-compose (53)` · Android 8.0+ · 69,407,154 bytes · SHA-256 `21bbb4038d061cc7c9c9202ef0301b8abdee6b17297cede71794ae841e052ab2` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.0.0/v0.8.17 相同）
 
-> **v1.0.0-compose**：新原生 WA Web 界面（会话/筛选/搜索/线程/回复/发送与 Delivered 状态/暗色/中英文）；真实桥为 MIT 旧 `whatsbridge_rs`（不使用 Wupp 名称/logo；许可/补丁在 `third_party/wupp-rustbridge-MIT/`）。同包同签名升级自动迁移旧 `wa_mobile.db`；全新安装使用 Android Companion 模式生成真实 QR。实测真实测试群发送达到 **Delivered 双勾**；旧数据迁移、重启持久化、fresh QR 已验证。**已知限制**：真实对方实时入站文本与 READ 回执尚未完成端到端验证，新用户实际扫码配对未走完；少量原型 demo 控件/文案仍可能存在。独立第三方客户端，非 WhatsApp 官方产品。详见 [QA-WHATSAPP-V100.md](docs/QA-WHATSAPP-V100.md) 与 [V1.0.0-READINESS.md](docs/V1.0.0-READINESS.md)。
+> **v1.0.1-compose（自动旧历史迁移）**：APK 内嵌旧 `libglassbridge.so`+`LegacyExportService`（独立 `:legacyexport` 进程），首次升级无 seed/cache 时用旧 Keystore/旧桥本机 API 自动导出 `ctomall_seed_v1.json` 后杀 helper；主 MIT 桥异步 watcher 发现 seed 后自动合并进 UI（不阻塞首启）。**已在 5554 实测**：删除 seed/cache 保留 glass.db/Keystore 后首启自动导出 `chats=6 messages=43` 并显示 6 会话；发送 `v1.0.1 test 0925`→Delivered；重启后保留/重连。单元测试 5/5。**已知限制**：真实对方新入站文本与 READ 仍未验；自动导出只适用于从旧 app 直接升级（含旧 glass.db+Keystore）；导出含旧 QA seed 会话；少量原型 demo 控件/文案；v1.0.0 无内置更新页（旧 v0.8.17 OTA 页升级 latest 可测）。详见 [QA-WHATSAPP-V101.md](docs/QA-WHATSAPP-V101.md)。
+
+**v1.0.1-compose：旧聊天历史自动迁移**
+
+- 详细改动/日志/限制见 [QA-WHATSAPP-V101.md](docs/QA-WHATSAPP-V101.md)；v1.0.0 记录保留在 [QA-WHATSAPP-V100.md](docs/QA-WHATSAPP-V100.md)。
 
 **v1.0.0-compose：新原生 WA Web 界面 + 真实 MIT whatsbridge 桥**
 

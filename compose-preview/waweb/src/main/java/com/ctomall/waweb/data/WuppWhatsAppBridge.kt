@@ -1,16 +1,22 @@
 package com.ctomall.waweb.data
 
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.util.Log
+import com.ctomall.ai.LegacyExportService
 import com.wa.bridge.whatsbridge.Whatsbridge
 import java.io.File
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -31,6 +37,7 @@ class WuppWhatsAppBridge(
 
     private val eventChannel = Channel<BridgeEvent>(Channel.UNLIMITED)
     override val events: Flow<BridgeEvent> = eventChannel.receiveAsFlow()
+    private val legacyScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val lock = Any()
     private val contacts = mutableMapOf<String, String>()
@@ -54,6 +61,7 @@ class WuppWhatsAppBridge(
         }
         emit(BridgeEvent.ConnectionChanged(ConnectionState.Starting))
         ensureSessionMigration()
+        withContext(Dispatchers.IO) { ensureLegacyExportAndWait() }
         loadSeedIfPresent()
         withContext(Dispatchers.IO) {
             try {
@@ -205,6 +213,42 @@ class WuppWhatsAppBridge(
     }
 
     /**
+     * v1.0.1: if upgrading from the old glassbridge client and no migration
+     * seed/cache exists yet, let the embedded legacy native bridge (in a
+     * separate process) export its decrypted local history once, then kill
+     * that helper process before the MIT bridge connects.
+     */
+    private fun ensureLegacyExportAndWait() {
+        val dir = context.filesDir
+        val seed = File(dir, "ctomall_seed_v1.json")
+        val cache = File(dir, "ctomall_cache_v1.json")
+        val glass = File(dir, "glass.db")
+        if ((seed.exists() && seed.length() > 0) ||
+            (cache.exists() && cache.length() > 0) ||
+            !glass.exists()
+        ) return
+        val marker = File(dir, ".legacy_export_attempted")
+        if (marker.exists()) return
+        runCatching {
+            marker.writeText("1")
+            Log.d(TAG, "starting legacy export helper")
+            context.startForegroundService(Intent(context, LegacyExportService::class.java))
+            legacyScope.launch {
+                val deadline = System.currentTimeMillis() + 180_000L
+                while (System.currentTimeMillis() < deadline) {
+                    if (seed.exists() && seed.length() > 0) {
+                        Log.d(TAG, "legacy export seed appeared bytes=${seed.length()}; loading")
+                        loadSeedIfPresent()
+                        return@launch
+                    }
+                    delay(500)
+                }
+                Log.w(TAG, "legacy export watcher timed out without seed")
+            }
+        }.onFailure { Log.w(TAG, "legacy export start failed: ${it.message}") }
+    }
+
+    /**
      * Same-package upgrade path from the previous Ctomall client: its linked
      * whatsapp-rust store is `wa_mobile.db`, while the MIT bridge opens
      * `wa_rust.db` and needs an Android-companion profile file on first load.
@@ -349,11 +393,11 @@ class WuppWhatsAppBridge(
         var seededChats: List<WebChat> = emptyList()
         var seededMessages: Map<String, List<WebMessage>> = emptyMap()
         synchronized(lock) {
-            if (chats.isNotEmpty()) return
             for (i in 0 until chatArray.length()) {
                 val o = chatArray.optJSONObject(i) ?: continue
                 val id = o.optString("id")
                 if (id.isBlank()) continue
+                if (chats[id] != null) continue
                 chats[id] = WebChat(
                     id = id,
                     name = o.optString("name").ifBlank { prettyJid(id) },
