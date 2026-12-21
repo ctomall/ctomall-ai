@@ -343,6 +343,7 @@ private fun ChatSearchField(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalWaPalette.current
+    val searchPlaceholder = stringResource(R.string.search_chats)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -362,7 +363,7 @@ private fun ChatSearchField(
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
                 Text(
-                    text = stringResource(R.string.search_chats),
+                    text = searchPlaceholder,
                     color = palette.placeholder,
                     style = WaType.body.copy(fontSize = 14.sp),
                     maxLines = 1,
@@ -375,7 +376,9 @@ private fun ChatSearchField(
                 singleLine = true,
                 textStyle = WaType.body.copy(fontSize = 14.sp, color = palette.textPrimary),
                 cursorBrush = SolidColor(palette.accent),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = searchPlaceholder },
             )
         }
         if (query.isNotEmpty()) {

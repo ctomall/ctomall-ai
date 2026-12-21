@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.0.3-compose · 2026-12-21 · 无障碍矩阵 + 性能基线 + arm64 等效验证
+
+### Added / Changed
+- 搜索输入框增加可访问语义 `contentDescription = "Search or start a new chat"`（`R.string.search_chats`）；此前 uiautomator 中该 EditText 无 desc/hint。
+- `versionCode 55 / 1.0.3-compose`；APK 69,423,654 bytes / SHA-256 `5586ab971d2ba2e954f7b3254668a3375ea5518eb3b423d52b70a62faca8f0bf`，同签名；其余保持 v1.0.2。
+
+### Verification
+- 无障碍（5554，v1.0.2 同一 UI 测；code55 再加搜索语义）：font_scale 1.3 首页/群聊/关于面板截图无截断；深色模式首页/群聊；animator=0 启动正常；TalkBack 实际启用→允许通知→Bound services TalkBack→焦点绿框落在 New chat（截图）；语义审计 clickable 子文本/desc 齐全，仅搜索框缺 desc 已在 code55 修复。截图 `screenshots/v103-a11y-font13-home.png`、`v103-a11y-font13-chat.png`、`v103-a11y-font13-account-sheet.png`、`v103-dark-home.png`、`v103-dark-chat.png`、`v103-reduced-motion-home.png`、`v103-talkback-focus.png`。
+- 性能基线（5554 软件 GPU/uiautomator 开销，仅基线）：冷启动 TotalTime 2153/2329/2529 ms；meminfo Java 5,784KB/Native 12,700KB/TOTAL PSS 61,552KB/TOTAL RSS 171,932KB；gfxinfo 35 帧、29 janky、p50 77ms/p90 550ms/p95 700ms/p99 950ms；未声称优化提升。
+- arm64 等效：APK 内 arm64 `libwhatsbridge_rs.so` 16,797,040B（ELF64 AArch64，导出 nativeInitClient/nativeRequestOlderMessages）、`libglassbridge.so` 8,599,752B（ELF64 AArch64，导出 WaNative_nativeStart），NEEDED liblog/libdl/libm/libc；x86_64 对应通过；无 arm64 镜像/AVD 未真机。
+- `:waweb:testDebugUnitTest` 5/5；release 构建通过。
+
+### Known limitations
+- 真实入站/READ、QR 实际扫码、TalkBack 实际音频朗读、arm64 真机运行未验证；性能数值仅模拟器基线。
+- 真实新版本应用内 OTA（v1.0.2→v1.0.3）发布后补测；v1.0.2 mock Available→下载→校验→安装器已验。
+
 ## v1.0.2-compose · 2026-12-21 · 真实模式 UI 清理 + 内置更新入口
 
 ### Added / Changed

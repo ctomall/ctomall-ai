@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.0.2-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.0.3-compose，2026-12-21）
 
-> 当前 latest：**v1.0.2-compose (code 54)**。在 v1.0.1 自动旧历史迁移基础上，真实模式移除 Demo controls 并加入 **Ctomall AI 关于/检查更新**面板（GitHub latest update.json→下载/SHA校验/系统安装器）；新增 `bridge_events_ring.log` 便于继续抓取真实入站/READ 根因。详见 [QA-WHATSAPP-V102.md](QA-WHATSAPP-V102.md)、[QA-WHATSAPP-V101.md](QA-WHATSAPP-V101.md)。
+> 当前 latest：**v1.0.3-compose (code 55)**。无障碍矩阵（大字体 1.3/深色/减少动效/TalkBack 焦点）+ 搜索框可访问语义修复 + 性能基线与 arm64 静态等效验证；保留 v1.0.2 内置检查更新、v1.0.1 自动旧历史迁移。详见 [QA-WHATSAPP-V103.md](QA-WHATSAPP-V103.md)、[QA-WHATSAPP-V102.md](QA-WHATSAPP-V102.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,11 +14,11 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.0.2-compose (code 54)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.0.2-compose.apk` · **69,423,654 bytes** · SHA-256 `bc96aceebccc470ffdd6a417655ba5566d8c66c692e3b861efd2e5b2d87b6790`
-- GitHub Release：`v1.0.2-compose`（非 pre-release，latest）；`update.json` = versionCode 54 / versionName 1.0.2-compose / size 69423654 / SHA `bc96acee…b6790`。
-- 验证（5554）：code53→54 保留数据安装，cache 6/44、CONNECTED、UI 正常；真实模式 More options 打开 RealAccountSheet（无 Demo controls）；检查更新→已是最新（dev code54 vs 当时 latest code53）；unit 5/5；截图 `screenshots/v102-account-update-sheet.png`。
-- 已知限制：更新器 Available→下载→安装完整分支未实测；真实对方入站/READ 未验；QR 实际扫码未验；自动导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；arm64 未真机；旧 iOS QA/矩阵/性能/TalkBack 未重跑；独立第三方客户端。
+- **v1.0.3-compose (code 55)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.0.3-compose.apk` · **69,423,654 bytes** · SHA-256 `5586ab971d2ba2e954f7b3254668a3375ea5518eb3b423d52b70a62faca8f0bf`
+- GitHub Release：`v1.0.3-compose`（非 pre-release，latest）；`update.json` = versionCode 55 / versionName 1.0.3-compose / size 69423654 / SHA `5586ab97…f0bf`。
+- 验证（5554）：大字体1.3/深色/animator=0/TalkBack 焦点/语义审计；搜索框语义修复；性能基线（冷启 2.1–2.5s、PSS 61.5MB、gfxinfo 仅基线）；arm64 ELF/符号/NEEDED 静态通过；unit 5/5。
+- 已知限制：真实对方入站/READ 未验；QR 实际扫码未验；TalkBack 实际音频未验；arm64 无镜像未真机；性能数值仅模拟器基线；更新器 mock 已验证 Available→下载→校验→安装器，真实 v1.0.2→v1.0.3 应用内 OTA 发布后补测；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 
