@@ -1,9 +1,9 @@
 {
-    "versionCode":  65,
-    "versionName":  "1.3.2-compose",
+    "versionCode":  66,
+    "versionName":  "1.4.0-compose",
     "size":  69440126,
-    "sha256":  "6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.3.2-compose/CtomallAI-v1.3.2-compose.apk",
-    "notes":  "# Ctomall AI v1.3.2-compose · 冷启动优化维护版\n\n- 将 WuppWhatsAppBridge.start() 中的 Keystore 解密（server-id 映射/cache）、旧数据迁移、FGS 启动、cache JSON/加密重写全部移入 Dispatchers.IO，仅先 emit Starting，避免阻塞首帧；行为/顺序/文件格式不变。\n- 背景：v1.3.1 实测两文件均 CTENC1 密文并重启解密成功（10 chats/55、mapping=1、CONNECTED、FGS），但性能对比冷启 4693–6424ms（v1.0.3 基线 2153–2529ms）、PSS 62,793KB、gfxinfo 25帧/23janky；主线程加密加载是嫌疑之一，本版尝试优化并复测。\n- 单测 22/22；release 构建、aapt2 code65 确认；保留加密缓存/映射、通知锁屏隐私、媒体占位、server-verdict 恢复、FGS/通知、cache-bust、READ-after-restart 与全部既有能力。\n- 版本 1.3.2-compose · code65；APK 69,440,126 bytes，SHA-256 6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864。",
-    "publishedAt":  "2026-12-21T03:54:17.992Z"
+    "sha256":  "475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.4.0-compose/CtomallAI-v1.4.0-compose.apk",
+    "notes":  "# Ctomall AI v1.4.0-compose · 不出二维码修复 + 自动检查更新\n\n- 不出二维码修复：server verdict / terminal 状态（session halted、runner exited、not initialized）下，点击刷新二维码不再只用旧失效凭据重连；改为 logoutClient()→shutdownClient()→仅删除失效的 wa_rust.db/-wal/-shm 与 android_companion_mode.json→重建 fresh companion profile→initClient→connectClient，回到全新配对流程生成 fresh QR。本地 cache/seed/server-id 映射/ring log 保留不清。若服务端原因为 ClientOutdated 405，仍需升级 appVersion/桥。\n- 自动检查更新：新增 AutoUpdateScheduler；FGS 启动与 MainActivity 打开时后台检查 GitHub latest update.json（沿用 cb cache-bust），SharedPreferences 6h 节流；发现新版保存 availableVersion 并发送 app_updates 通知“Ctomall AI 更新 / 发现新版本 X，点击检查更新”（点击回 App）；已是最新清除存储；失败不打扰。手动“检查更新→下载并安装”不变。\n- 新渠道 app_updates（应用更新 DEFAULT）；通知 VISIBILITY_PRIVATE + 通用 publicVersion。\n- 单测 25/25（新增 AutoUpdatePolicyTest 3）；release 构建、aapt2 code66 确认；保留 v1.3.x 加密 cache/映射、冷启优化、通知隐私、媒体占位、FGS/通知、cache-bust、READ-after-restart 及全部既有能力。\n- 下载：https://github.com/ctomall/ctomall-ai/releases/download/v1.4.0-compose/CtomallAI-v1.4.0-compose.apk\n- 版本 1.4.0-compose · code66；69,440,126 bytes；SHA-256 475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815。",
+    "publishedAt":  "2026-12-21T04:11:36.709Z"
 }

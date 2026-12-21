@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.3.2-compose**（冷启动优化维护版）：把 Keystore 解密、cache/server-id 加载、旧数据迁移与 FGS 启动移入 `Dispatchers.IO`，避免阻塞首帧；cache 与 serverId↔localId 映射均 AES-256-GCM `CTENC1:` 密文（旧明文自动迁移），通知锁屏隐私、媒体占位/server-verdict 恢复、后台保活/通知、cache-bust 与 READ-after-restart 全部保留。
+> Android 原生聊天客户端 **v1.4.0-compose**：修复“server verdict 后不出二维码”——刷新时真正重置失效本地配对会话（`logoutClient→shutdownClient`，仅清 `wa_rust.db*`/companion config、保留 cache/seed/ring 历史）再生成 fresh QR；新增**自动检查更新**（FGS/打开 App 时后台检查 GitHub latest，6h 节流，发现新版发 `app_updates` 通知，手动检查/下载安装保留）。保留 v1.3.x 加密缓存/映射、冷启优化、通知隐私与全部既有能力。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.3.2-compose · 冷启动优化维护版）
+## Android APK（v1.4.0-compose · 不出二维码修复 + 自动检查更新）
 
-**下载**：[CtomallAI-v1.3.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.3.2-compose/CtomallAI-v1.3.2-compose.apk)（本地副本在 `release/CtomallAI-v1.3.2-compose.apk`；GitHub Release `v1.3.2-compose`，latest）
-**上一版**：[v1.3.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.3.1-compose) · [CtomallAI-v1.3.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.3.1-compose/CtomallAI-v1.3.1-compose.apk)
+**下载**：[CtomallAI-v1.4.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.4.0-compose/CtomallAI-v1.4.0-compose.apk)（本地副本在 `release/CtomallAI-v1.4.0-compose.apk`；GitHub Release `v1.4.0-compose`，latest）
+**上一版**：[v1.3.2-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.3.2-compose) · [CtomallAI-v1.3.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.3.2-compose/CtomallAI-v1.3.2-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.3.2-compose (65)` · Android 8.0+ · 69,440,126 bytes · SHA-256 `6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.4.0-compose (66)` · Android 8.0+ · 69,440,126 bytes · SHA-256 `475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.3.2-compose（冷启动优化维护版）**：v1.3.1 实测两文件均 `CTENC1:` 密文（cache14907B/映射255B）且重启解密 10 chats/55、mapping=1、CONNECTED；本版将 `start()` 中 Keystore 解密/cache+映射加载/迁移/FGS 启动移到 `Dispatchers.IO`。**v1.3.1→v1.3.2 真实 OTA 通过**（首次发现 1.3.2、code65、cache 10/57、mapping=1、CONNECTED、FGS、密文保持）。**性能复测**：冷启 **2880/3211/3162ms**（v1.3.1 4693–6424ms；v1.0.3 基线 2153–2529ms）；PSS 61,725KB（v1.3.1 62,793；基线 61,552）；gfxinfo p50 109/p90 300/p95 750/p99 800ms（v1.3.1 p50 133/p90 1100；基线 p50 77/p90 550）——冷启/分位改善，jank 仍高（软件GPU+uiautomator）。单测 22/22。详见 [QA-WHATSAPP-V132.md](docs/QA-WHATSAPP-V132.md)。未加密保留：旧 seed/协议 DB/ring log；环境项 arm64 真机/TalkBack 音频/真机性能仍未验。
+> **v1.4.0-compose**：①**不出二维码修复**：`requestQr` terminal 分支改为 `logoutClient()→shutdownClient()→删除失效 wa_rust.db* + android_companion_mode.json→writeCompanionConfig(dir)→initClient→connectClient`，保留 cache/seed/ring 历史，fresh QR 可重新配对。②**自动检查更新**：`AutoUpdateScheduler` 在 FGS `onCreate` 与 `MainActivity.onCreate` 后台检查（SharedPreferences 6h 节流）；发现新版→存 available 版本并发 `app_updates` 通知（标题 `Ctomall AI 更新`、正文 `发现新版本 X，点击检查更新`、点击回 App），最新版本清除 available；手动检查/下载安装不变。单测 **25/25**（新增 AutoUpdatePolicyTest 3）。发布后 OTA/自动更新 mock 通知/密文回归见 [QA-WHATSAPP-V140.md](docs/QA-WHATSAPP-V140.md)。限制：用户真机 terminal 重置 QR 需实机复测；若 405 需升级 appVersion/桥；通知权限被拒/force-stop 后无定时唤醒；旧 seed/协议 DB/ring log 未加密；环境项未验。
+
+**v1.4.0-compose：不出二维码修复 + 自动检查更新**
+
+- 详细见 [QA-WHATSAPP-V140.md](docs/QA-WHATSAPP-V140.md)；v1.3.2 见 [QA-WHATSAPP-V132.md](docs/QA-WHATSAPP-V132.md)。
+
+**v1.3.2-compose：冷启动优化维护版（上一版）**
 
 **v1.3.2-compose：冷启动优化维护版**
 

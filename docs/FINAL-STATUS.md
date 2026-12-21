@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.3.2-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.4.0-compose，2026-12-21）
 
-> 当前 latest：**v1.3.2-compose (code 65)**：冷启动优化维护版——Keystore 解密/cache+映射加载/迁移/FGS 启动移入 IO 线程；保留加密 cache/映射、通知隐私与全部能力；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V132.md](QA-WHATSAPP-V132.md)。
+> 当前 latest：**v1.4.0-compose (code 66)**：修复 server verdict 后不出二维码（真正重置失效本地配对会话→fresh QR）+ 自动检查更新（启动/FGS 6h 节流 + app_updates 通知）；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V140.md](QA-WHATSAPP-V140.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,11 +14,12 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.3.2-compose (code 65)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.3.2-compose.apk` · **69,440,126 bytes** · SHA-256 `6c63bd6bd122e01d15fd78a33cb4ac516f7fe86ff16d56fc1aa0bd01c0a8c864`
-- GitHub Release：`v1.3.2-compose`（非 pre-release，latest）；`update.json` = versionCode 65 / versionName 1.3.2-compose / size 69440126 / SHA `6c63bd6b…c864`。
-- 已验证：v1.3.1 两文件 `CTENC1:` 密文（cache14907B/映射255B）、重启解密 10 chats/55、mapping=1、CONNECTED、FGS；v1.3.1 冷启4693–6424ms/PSS62,793KB/gfxinfo25帧23janky。**v1.3.2 OTA通过**（首次发现、code65、cache10 chats/57、mapping=1、CONNECTED、FGS、密文保持）；**性能复测**冷启2880/3211/3162ms、PSS61,725KB、gfxinfo31帧/31janky p50 109/p90 300/p95 750/p99 800ms——冷启/分位改善，仍高于v1.0.3基线且jank比例高（软件GPU+uiautomator，不当作真机性能）。单测22/22。
-- 剩余未验：旧 seed/协议 DB/ring log 未加密；真实媒体占位待真实事件；用户真机 server-verdict 日志未取得；通知被拒/force-stop 恢复；arm64 真机/TalkBack 音频/真机性能；独立第三方客户端。
+- **v1.4.0-compose (code 66)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.4.0-compose.apk` · **69,440,126 bytes** · SHA-256 `475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815`
+- GitHub Release：`v1.4.0-compose`（非 pre-release，latest）；`update.json` = versionCode 66 / versionName 1.4.0-compose / size 69440126 / SHA `475dcc30…a815`。
+- 改动：QR terminal 重置（logoutClient→shutdownClient→删失效 wa_rust*+companion config→writeCompanionConfig→initClient→connectClient；cache/seed/映射/ring 保留）；AutoUpdateScheduler（FGS/MainActivity 启动检查、6h 节流、Available 存版本+app_updates 通知 id9001、Latest 清除）；单测 25/25（新增 AutoUpdatePolicyTest 3）。
+- 已验证：release 构建、单测 25/25、aapt2 code66。v1.4.0 发布后 OTA、默认自动检查、mock 自动更新通知、密文/FGS 回归结果追加。
+- 剩余未验/限制：用户真机 terminal 状态“刷新二维码”需实机确认（5554 未复现）；ClientOutdated 405 可能需升级 appVersion/桥；通知被拒/force-stop 后无定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体占位待真实事件；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

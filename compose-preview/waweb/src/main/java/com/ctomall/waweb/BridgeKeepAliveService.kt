@@ -23,6 +23,7 @@ object BridgeNotifier {
     const val CHANNEL_KEEPALIVE = "bridge_keepalive"
     const val CHANNEL_INCOMING = "incoming_messages"
     const val CHANNEL_READ = "read_receipts"
+    const val CHANNEL_UPDATES = "app_updates"
     private const val KEEPALIVE_ID = 41
     private const val TAG = "BridgeNotifier"
 
@@ -43,6 +44,11 @@ object BridgeNotifier {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_READ, "已读回执通知", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "对方已读提醒"
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_UPDATES, "应用更新", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "自动检查到新版本时提醒"
             },
         )
     }
@@ -141,6 +147,24 @@ object BridgeNotifier {
                 ?.notify(("read:$chatId").hashCode(), notification)
         }.onFailure { Log.w(TAG, "notifyRead failed: ${it.message}") }
     }
+
+    /** Automatic update checker found a newer release; always notify (manual check stays available). */
+    fun notifyUpdateAvailable(context: Context, versionName: String) {
+        runCatching {
+            ensureChannels(context)
+            val notification = NotificationCompat.Builder(context, CHANNEL_UPDATES)
+                .setSmallIcon(android.R.drawable.stat_notify_sync)
+                .setContentTitle("Ctomall AI 更新")
+                .setContentText("发现新版本 $versionName，点击检查更新")
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(publicVersion(context, "有新版本可用"))
+                .setContentIntent(contentIntent(context, 1003))
+                .build()
+            context.getSystemService(NotificationManager::class.java)?.notify(9001, notification)
+        }.onFailure { Log.w(TAG, "notifyUpdateAvailable failed: ${it.message}") }
+    }
 }
 
 /** Foreground service keeping the process (and therefore the native bridge) alive in background. */
@@ -150,6 +174,7 @@ class BridgeKeepAliveService : Service() {
     override fun onCreate() {
         super.onCreate()
         BridgeNotifier.ensureChannels(this)
+        AutoUpdateScheduler.maybeCheck(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

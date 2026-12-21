@@ -106,11 +106,20 @@ class WuppWhatsAppBridge(
                 emit(BridgeEvent.Error(error))
                 return@withContext
             }
-            // Fresh QR after a terminal server verdict/restart: reset bridge runtime
-            // (initClient resets terminal_stop/runner_alive) and reconnect for a new QR.
-            Log.d(TAG, "reinitializing native bridge for fresh QR after: $error")
+            // Server verdict / dead runtime: the old linked session can be rejected forever
+            // (initClient alone reloads the same invalid credentials and never shows a QR).
+            // Reset the invalid local pairing session only; UI cache/seed/ring history stay.
+            Log.d(TAG, "terminal session ($error); resetting local pairing session for fresh QR")
+            linked = false
+            selfJid = null
             runCatching {
-                Whatsbridge.initClient(context.filesDir.absolutePath) { eventType, payload ->
+                runCatching { Whatsbridge.logoutClient() }
+                runCatching { Whatsbridge.shutdownClient() }
+                val dir = context.filesDir
+                listOf("wa_rust.db", "wa_rust.db-wal", "wa_rust.db-shm", "android_companion_mode.json")
+                    .forEach { name -> runCatching { File(dir, name).delete() } }
+                writeCompanionConfig(dir)
+                Whatsbridge.initClient(dir.absolutePath) { eventType, payload ->
                     try {
                         onNativeEvent(eventType, payload)
                     } catch (t: Throwable) {
@@ -311,24 +320,7 @@ class WuppWhatsAppBridge(
             }
             val cfg = File(dir, "android_companion_mode.json")
             if (!cfg.exists() || cfg.length() == 0L) {
-                val phoneId = File(dir, "phone_id").takeIf { it.exists() }
-                    ?.readText()?.trim()?.takeIf { it.isNotBlank() }
-                    ?: UUID.randomUUID().toString().replace("-", "")
-                val locale = Locale.getDefault()
-                val json = JSONObject()
-                    .put("enabled", true)
-                    .put("appVersion", JSONArray().put(2).put(26).put(48).put(5))
-                    .put("osVersion", Build.VERSION.RELEASE ?: "16")
-                    .put("osBuildNumber", Build.ID ?: "UP1A.231005.007")
-                    .put("manufacturer", Build.MANUFACTURER ?: "Google")
-                    .put("device", Build.MODEL ?: "Android")
-                    .put("deviceBoard", Build.BOARD ?: "")
-                    .put("phoneId", phoneId)
-                    .put("localeLanguage", locale.language.takeIf { it.length == 2 } ?: "en")
-                    .put("localeCountry", locale.country.takeIf { it.length == 2 } ?: "US")
-                    .put("mcc", "310")
-                    .put("mnc", "260")
-                cfg.writeText(json.toString())
+                writeCompanionConfig(dir)
             }
             if (migrating) {
                 Log.d(TAG, "migrated legacy wa_mobile.db to wa_rust.db + companion config")
@@ -339,6 +331,29 @@ class WuppWhatsAppBridge(
                 Log.d(TAG, "fresh install: companion config created for QR pairing")
             }
         }.onFailure { Log.w(TAG, "session migration failed: ${it.message}") }
+    }
+
+    /** Creates the Android-companion profile used for pairing QR; no legacy DB is copied here. */
+    private fun writeCompanionConfig(dir: File) {
+        val cfg = File(dir, "android_companion_mode.json")
+        val phoneId = File(dir, "phone_id").takeIf { it.exists() }
+            ?.readText()?.trim()?.takeIf { it.isNotBlank() }
+            ?: UUID.randomUUID().toString().replace("-", "")
+        val locale = Locale.getDefault()
+        val json = JSONObject()
+            .put("enabled", true)
+            .put("appVersion", JSONArray().put(2).put(26).put(48).put(5))
+            .put("osVersion", Build.VERSION.RELEASE ?: "16")
+            .put("osBuildNumber", Build.ID ?: "UP1A.231005.007")
+            .put("manufacturer", Build.MANUFACTURER ?: "Google")
+            .put("device", Build.MODEL ?: "Android")
+            .put("deviceBoard", Build.BOARD ?: "")
+            .put("phoneId", phoneId)
+            .put("localeLanguage", locale.language.takeIf { it.length == 2 } ?: "en")
+            .put("localeCountry", locale.country.takeIf { it.length == 2 } ?: "US")
+            .put("mcc", "310")
+            .put("mnc", "260")
+        cfg.writeText(json.toString())
     }
 
     private fun statusName(status: MessageStatus): String = when (status) {

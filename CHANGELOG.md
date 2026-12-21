@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.4.0-compose · 2026-12-21 · 不出二维码修复（失效会话重置）+ 自动检查更新
+
+### Fixed / Added
+- **不出二维码修复**：`requestQr()` terminal 分支（session halted/runner exited/not initialized）由“只重 initClient 再连旧凭据”改为：`linked=false/selfJid=null` → best-effort `Whatsbridge.logoutClient()` → `Whatsbridge.shutdownClient()` → 仅删除 `wa_rust.db`/`-wal`/`-shm` 与 `android_companion_mode.json` → `writeCompanionConfig(dir)` 重建 fresh companion profile（不再复制旧 `wa_mobile.db`）→ `initClient` → `connectClient` → 原生桥全新未登录会话生成新 QR。cache/seed/server-id 映射/ring log 保留。
+- **自动检查更新**：新增 `AutoUpdateScheduler`（`com.ctomall.waweb`）：`BridgeKeepAliveService.onCreate()` 与 `MainActivity.onCreate()` 调 `maybeCheck`；IO 异步 + SharedPreferences `ctomall_auto_update.lastCheckAt` 6h 节流；调用 `PreviewUpdater.check(app, PreviewOtaConfig.manifestUrl(app))`（沿用 `?cb=`）；`Available`→保存 availableVersionName/Code 并发通知；`Latest`→清除存储；`Failed`→仅日志。手动检查/下载安装不变。
+- 新通知渠道 `app_updates`（应用更新 DEFAULT）；`BridgeNotifier.notifyUpdateAvailable` id 9001，标题 `Ctomall AI 更新`、正文 `发现新版本 <versionName>，点击检查更新`、点击回 MainActivity、VISIBILITY_PRIVATE + publicVersion“有新版本可用”；不依赖前后台。
+- `AutoUpdatePolicy.kt` 纯函数 `shouldAutoCheck(now,last,interval)` + `AutoUpdatePolicyTest` 3 项；总单测 **25/25**。
+- `versionCode 66 / 1.4.0-compose`；APK 69,440,126 bytes / SHA-256 `475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815`，同签名。
+
+### Verification
+- release 构建成功；`:waweb:testDebugUnitTest` **25/25**；aapt2 code66 确认。
+- 待测/待追加：5554 v1.3.2→v1.4.0 真实 OTA；默认 GitHub 自动检查（Latest）；mock manifest 下自动检查 → app_updates 通知；密文/FGS 回归。
+- 未验/限制：用户真机 terminal 状态重置后生成 QR 需实机复测（5554 已登录未复现）；若 ClientOutdated 405 可能仍需升级 appVersion/桥；通知权限被拒或 force-stop 后无定时唤醒；旧 seed/协议 DB/ring log 未加密；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
+
 ## v1.3.2-compose · 2026-12-21 · 冷启动优化维护版（IO 线程化加密加载/迁移/FGS）
 
 ### Changed
