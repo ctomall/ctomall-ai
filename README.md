@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.4.0-compose**：修复“server verdict 后不出二维码”——刷新时真正重置失效本地配对会话（`logoutClient→shutdownClient`，仅清 `wa_rust.db*`/companion config、保留 cache/seed/ring 历史）再生成 fresh QR；新增**自动检查更新**（FGS/打开 App 时后台检查 GitHub latest，6h 节流，发现新版发 `app_updates` 通知，手动检查/下载安装保留）。保留 v1.3.x 加密缓存/映射、冷启优化、通知隐私与全部既有能力。
+> Android 原生聊天客户端 **v1.5.0-compose**：日常使用闭环——**通知点击直达对应会话**（incoming/READ 通知携带 chatId，MainActivity/AppIntents→Compose 打开会话）；**自动更新 App 内闭环**（`availableVersion` 横幅“发现新版本 X · 查看更新”，更新通知或横幅点击直达更新面板并自动检查/下载安装）。保留 v1.4.0 不出二维码修复/自动检查更新（6h 节流、`app_updates` 通知）、v1.3.x 加密缓存/映射、冷启优化与全部既有能力。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.4.0-compose · 不出二维码修复 + 自动检查更新）
+## Android APK（v1.5.0-compose · 通知直达会话 + 更新面板/横幅）
 
-**下载**：[CtomallAI-v1.4.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.4.0-compose/CtomallAI-v1.4.0-compose.apk)（本地副本在 `release/CtomallAI-v1.4.0-compose.apk`；GitHub Release `v1.4.0-compose`，latest）
-**上一版**：[v1.3.2-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.3.2-compose) · [CtomallAI-v1.3.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.3.2-compose/CtomallAI-v1.3.2-compose.apk)
+**下载**：[CtomallAI-v1.5.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.5.0-compose/CtomallAI-v1.5.0-compose.apk)（本地副本在 `release/CtomallAI-v1.5.0-compose.apk`；GitHub Release `v1.5.0-compose`，latest）
+**上一版**：[v1.4.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.4.0-compose) · [CtomallAI-v1.4.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.4.0-compose/CtomallAI-v1.4.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.4.0-compose (66)` · Android 8.0+ · 69,440,126 bytes · SHA-256 `475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.5.0-compose (67)` · Android 8.0+ · 69,440,126 bytes · SHA-256 `d5029eb98bb2cf06ad37cad23143e0997ef8060b328c80bc547b65a43ae40dc6` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.4.0-compose**：①**不出二维码修复**：`requestQr` terminal 分支改为 `logoutClient()→shutdownClient()→删除失效 wa_rust.db* + android_companion_mode.json→writeCompanionConfig(dir)→initClient→connectClient`，保留 cache/seed/ring 历史，fresh QR 可重新配对。②**自动检查更新**：`AutoUpdateScheduler` 在 FGS `onCreate` 与 `MainActivity.onCreate` 后台检查（SharedPreferences 6h 节流）；发现新版→存 available 版本并发 `app_updates` 通知（标题 `Ctomall AI 更新`、正文 `发现新版本 X，点击检查更新`、点击回 App），最新版本清除 available；手动检查/下载安装不变。**实测**：5554 v1.3.2→v1.4.0 首次检查即发现并 OTA 成功（code66）；默认 GitHub 自动检查 `result=Latest`、prefs lastCheckAt；mock `1.4.1-mock`→`result=Available`、prefs available 67、NotificationRecord id9001 channel app_updates 标题/正文正确、点击回 MainActivity 并消失；清理后默认源 `result=Latest`；cache10 chats/57、mapping=1、CONNECTED、FGS、密文保持。单测 **25/25**（新增 AutoUpdatePolicyTest 3）。详见 [QA-WHATSAPP-V140.md](docs/QA-WHATSAPP-V140.md)。限制：用户真机 terminal 重置 QR 需实机复测；若 405 需升级 appVersion/桥；通知权限被拒/force-stop 后无定时唤醒；旧 seed/协议 DB/ring log 未加密；环境项未验。
+> **v1.5.0-compose**：①**通知深链**：`AppIntents.EXTRA_OPEN_CHAT/EXTRA_OPEN_UPDATES`；incoming/read 通知 contentIntent 带 chatId，更新通知带 openUpdates；MainActivity onCreate/onNewIntent→`AppIntents` StateFlow→WaWebApp 打开对应会话或更新面板。②**自动更新闭环**：`AutoUpdateScheduler.availableVersion` StateFlow 从 prefs 恢复；ChatListPane 搜索下方显示 `UpdateAvailableBanner`“发现新版本 X · 查看更新”；点击横幅/更新通知打开 `RealAccountSheet`（`autoCheckToken` 自动检查→显示发现版本/下载并安装）。手动检查/6h 节流不变。单测仍 **25/25**；发布后 OTA/深链/mock 通知→面板/横幅/清理回归见 [QA-WHATSAPP-V150.md](docs/QA-WHATSAPP-V150.md)。限制：QR terminal 重置仍待用户真机复测；通知权限被拒不可见；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；环境项未验。
+
+**v1.5.0-compose：通知直达会话 + 更新面板/横幅**
+
+- 详细见 [QA-WHATSAPP-V150.md](docs/QA-WHATSAPP-V150.md)；v1.4.0 见 [QA-WHATSAPP-V140.md](docs/QA-WHATSAPP-V140.md)。
+
+**v1.4.0-compose：不出二维码修复 + 自动检查更新（上一版）**
 
 **v1.4.0-compose：不出二维码修复 + 自动检查更新**
 

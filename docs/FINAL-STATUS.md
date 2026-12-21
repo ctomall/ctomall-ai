@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.4.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.5.0-compose，2026-12-21）
 
-> 当前 latest：**v1.4.0-compose (code 66)**：修复 server verdict 后不出二维码（真正重置失效本地配对会话→fresh QR）+ 自动检查更新（启动/FGS 6h 节流 + app_updates 通知）；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V140.md](QA-WHATSAPP-V140.md)。
+> 当前 latest：**v1.5.0-compose (code 67)**：通知点击直达对应会话/更新面板 + App 内“发现新版本”横幅与自动检查更新闭环；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V150.md](QA-WHATSAPP-V150.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,12 +14,12 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.4.0-compose (code 66)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.4.0-compose.apk` · **69,440,126 bytes** · SHA-256 `475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815`
-- GitHub Release：`v1.4.0-compose`（非 pre-release，latest）；`update.json` = versionCode 66 / versionName 1.4.0-compose / size 69440126 / SHA `475dcc30…a815`。
-- 改动：QR terminal 重置（logoutClient→shutdownClient→删失效 wa_rust*+companion config→writeCompanionConfig→initClient→connectClient；cache/seed/映射/ring 保留）；AutoUpdateScheduler（FGS/MainActivity 启动检查、6h 节流、Available 存版本+app_updates 通知 id9001、Latest 清除）；单测 25/25（新增 AutoUpdatePolicyTest 3）。
-- 已验证：release 构建、单测 25/25、aapt2 code66；**v1.3.2→v1.4.0 真实 OTA 通过**（首次检查即发现、code66）；默认 GitHub 自动检查 `result=Latest`、prefs lastCheckAt；**mock 1.4.1-mock：`result=Available`、availableVersionName/Code 写入、NotificationRecord id9001 channel app_updates 标题/正文正确、点击回 MainActivity 且通知消失**；清理后默认源再 `result=Latest`；cache 10 chats/57、mapping=1、CONNECTED、FGS、CTENC1 密文保持。QR 重置路径未在 5554 复现 terminal，需用户真机验证。
-- 剩余未验/限制：用户真机 terminal 状态“刷新二维码”需实机确认（5554 未复现）；ClientOutdated 405 可能需升级 appVersion/桥；通知被拒/force-stop 后无定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体占位待真实事件；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
+- **v1.5.0-compose (code 67)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.5.0-compose.apk` · **69,440,126 bytes** · SHA-256 `d5029eb98bb2cf06ad37cad23143e0997ef8060b328c80bc547b65a43ae40dc6`
+- GitHub Release：`v1.5.0-compose`（非 pre-release，latest）；`update.json` = versionCode 67 / versionName 1.5.0-compose / size 69440126 / SHA `d5029eb9…0dc6`。
+- 改动：AppIntents 通知深链（OPEN_CHAT/OPEN_UPDATES）+ MainActivity onCreate/onNewIntent + WaWebApp 打开会话/更新面板；AutoUpdateScheduler.availableVersion + UpdateAvailableBanner 横幅 + RealAccountSheet autoCheckToken 自动检查/下载安装。
+- 已验证：release 构建、单测 25/25、aapt2 code67。v1.5.0 发布后 OTA/深链/mock 通知→更新面板/横幅/清理回归结果追加。
+- 剩余未验/限制：QR terminal 重置需用户真机复测；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

@@ -210,6 +210,8 @@ fun ChatListPane(
     onOpenChat: (String) -> Unit,
     onNewChat: () -> Unit,
     onOpenDemoControls: () -> Unit,
+    updateAvailableVersion: String? = null,
+    onOpenUpdates: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalWaPalette.current
@@ -253,6 +255,13 @@ fun ChatListPane(
             onQueryChange = onQueryChange,
             modifier = Modifier.padding(horizontal = 12.dp),
         )
+        if (!updateAvailableVersion.isNullOrBlank() && onOpenUpdates != null) {
+            Spacer(Modifier.height(8.dp))
+            UpdateAvailableBanner(
+                versionName = updateAvailableVersion,
+                onClick = onOpenUpdates,
+            )
+        }
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier

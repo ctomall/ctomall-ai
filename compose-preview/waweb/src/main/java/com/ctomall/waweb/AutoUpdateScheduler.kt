@@ -8,6 +8,9 @@ import com.ctomall.ai.compose.PreviewUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** Pure throttle rule: no previous check (<=0) or interval elapsed. */
@@ -29,10 +32,20 @@ object AutoUpdateScheduler {
     const val MIN_INTERVAL_MS = 6L * 60L * 60L * 1000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val _availableVersion = MutableStateFlow<String?>(null)
+    val availableVersion: StateFlow<String?> = _availableVersion.asStateFlow()
+
+    /** Restores the in-app update banner from persisted auto-check state. */
+    fun refreshAvailable(context: Context) {
+        val app = context.applicationContext
+        _availableVersion.value = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_AVAILABLE_NAME, null)
+    }
 
     fun maybeCheck(context: Context, nowMs: Long = System.currentTimeMillis()) {
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        refreshAvailable(app)
         val last = prefs.getLong(KEY_LAST_CHECK, 0L)
         if (!shouldAutoCheck(nowMs, last, MIN_INTERVAL_MS)) return
         prefs.edit().putLong(KEY_LAST_CHECK, nowMs).apply()
@@ -47,10 +60,12 @@ object AutoUpdateScheduler {
                         .putString(KEY_AVAILABLE_NAME, result.manifest.versionName)
                         .putInt(KEY_AVAILABLE_CODE, result.manifest.versionCode)
                         .apply()
+                    _availableVersion.value = result.manifest.versionName
                     BridgeNotifier.notifyUpdateAvailable(app, result.manifest.versionName)
                 }
                 is PreviewUpdateCheck.Latest -> {
                     prefs.edit().remove(KEY_AVAILABLE_NAME).remove(KEY_AVAILABLE_CODE).apply()
+                    _availableVersion.value = null
                 }
                 is PreviewUpdateCheck.Failed -> Log.w(TAG, "auto check failed: ${result.error}")
             }

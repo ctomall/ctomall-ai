@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.5.0-compose · 2026-12-21 · 通知直达会话 + 自动更新 App 内闭环
+
+### Added
+- `AppIntents`（`com.ctomall.waweb`）：`EXTRA_OPEN_CHAT="com.ctomall.waweb.OPEN_CHAT"` / `EXTRA_OPEN_UPDATES="com.ctomall.waweb.OPEN_UPDATES"`，StateFlow `openChat<String?>` / `openUpdates<Boolean>`，`handle(intent)` 一次性解析并移除 extras，`consumeChat/consumeUpdates`。
+- `MainActivity.onCreate`/`onNewIntent` 调用 `AppIntents.handle(intent)`；`BridgeNotifier.contentIntent` 支持 chatId/openUpdates：incoming 通知（1001）与 read 通知（1002）带 `chatId`；更新通知（1003）带 `openUpdates=true`。
+- `WaWebApp` 的 `LaunchedEffect(pendingChatId,isLinked,chats,archivedChats)`：已登录且会话存在于 chats/archivedChats → `store.openChat(target)+consumeChat`；chats 已加载但找不到 → 清除陈旧深链；未登录/未加载等待。
+- `AutoUpdateScheduler.availableVersion: StateFlow<String?>` + `refreshAvailable(context)`：maybeCheck 开始恢复 prefs 的 availableVersionName，Available 写入/ Latest 清空。
+- `UpdateAvailableBanner`（Components.kt）+ `ChatListPane` 可选 `updateAvailableVersion/onOpenUpdates`：搜索框下“发现新版本 X · 查看更新”（demo 模式不显示）。
+- `HomeSurface` 接 `openUpdatesRequested`、availableVersion；点击横幅或通知 → 打开 RealAccountSheet、`updateCheckToken += 1`、`AutoUpdateScheduler` 请求消费；`RealAccountSheet` 新增 `autoCheckToken` + `LaunchedEffect` 自动检查，显示发现版本与“下载并安装”（用户确认安装，不静默安装）。
+- `versionCode 67 / 1.5.0-compose`；APK 69,440,126 bytes / SHA-256 `d5029eb98bb2cf06ad37cad23143e0997ef8060b328c80bc547b65a43ae40dc6`，同签名。
+
+### Verification
+- release 构建成功；单测 25/25；aapt2 code67 确认。
+- 待测/待追加：5554 v1.4.0→v1.5.0 真实 OTA；OPEN_CHAT 深链打开 QA 会话；OPEN_UPDATES 打开更新面板并自动检查；mock 1.4.1-mock 自动更新通知 + 横幅 → 点击更新通知直达面板显示发现新版本；清理后默认 Latest/横幅消失；FGS/密文回归。
+- 未验/限制：QR terminal 重置仍需用户真机复测；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；媒体仅占位；arm64 真机/TalkBack 音频/真机性能环境限制；独立第三方客户端。
+
 ## v1.4.0-compose · 2026-12-21 · 不出二维码修复（失效会话重置）+ 自动检查更新
 
 ### Fixed / Added

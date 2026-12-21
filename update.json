@@ -1,9 +1,9 @@
 {
-    "versionCode":  66,
-    "versionName":  "1.4.0-compose",
+    "versionCode":  67,
+    "versionName":  "1.5.0-compose",
     "size":  69440126,
-    "sha256":  "475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.4.0-compose/CtomallAI-v1.4.0-compose.apk",
-    "notes":  "# Ctomall AI v1.4.0-compose · 不出二维码修复 + 自动检查更新\n\n- 不出二维码修复：server verdict / terminal 状态（session halted、runner exited、not initialized）下，点击刷新二维码不再只用旧失效凭据重连；改为 logoutClient()→shutdownClient()→仅删除失效的 wa_rust.db/-wal/-shm 与 android_companion_mode.json→重建 fresh companion profile→initClient→connectClient，回到全新配对流程生成 fresh QR。本地 cache/seed/server-id 映射/ring log 保留不清。若服务端原因为 ClientOutdated 405，仍需升级 appVersion/桥。\n- 自动检查更新：新增 AutoUpdateScheduler；FGS 启动与 MainActivity 打开时后台检查 GitHub latest update.json（沿用 cb cache-bust），SharedPreferences 6h 节流；发现新版保存 availableVersion 并发送 app_updates 通知“Ctomall AI 更新 / 发现新版本 X，点击检查更新”（点击回 App）；已是最新清除存储；失败不打扰。手动“检查更新→下载并安装”不变。\n- 新渠道 app_updates（应用更新 DEFAULT）；通知 VISIBILITY_PRIVATE + 通用 publicVersion。\n- 单测 25/25（新增 AutoUpdatePolicyTest 3）；release 构建、aapt2 code66 确认；保留 v1.3.x 加密 cache/映射、冷启优化、通知隐私、媒体占位、FGS/通知、cache-bust、READ-after-restart 及全部既有能力。\n- 下载：https://github.com/ctomall/ctomall-ai/releases/download/v1.4.0-compose/CtomallAI-v1.4.0-compose.apk\n- 版本 1.4.0-compose · code66；69,440,126 bytes；SHA-256 475dcc30925c5a54add80d873de566be2a8cc546e4eebde1880d3739b3bba815。",
-    "publishedAt":  "2026-12-21T04:11:36.709Z"
+    "sha256":  "d5029eb98bb2cf06ad37cad23143e0997ef8060b328c80bc547b65a43ae40dc6",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.5.0-compose/CtomallAI-v1.5.0-compose.apk",
+    "notes":  "# Ctomall AI v1.5.0-compose · 通知直达会话 + 自动更新闭环\n\n- 通知深链：入站/已读通知点击直达对应会话（contentIntent 携带 OPEN_CHAT chatId；MainActivity onCreate/onNewIntent→AppIntents→Compose 打开会话）；未知/已删除会话丢弃深链，未登录/未加载时等待。\n- 自动更新 App 内闭环：AutoUpdateScheduler.availableVersion 恢复已保存可用版本；会话列表搜索框下显示“发现新版本 X · 查看更新”横幅；点击横幅或更新通知（OPEN_UPDATES=true）直达更新面板并自动检查，显示新版本说明与“下载并安装 X”（用户确认安装，不静默安装）。\n- 保留：v1.4.0 自动检查（FGS/MainActivity 启动、6h 节流、app_updates 通知）与二维码失效会话重置修复；v1.3.x 加密 cache/映射、cold-start 优化、通知隐私、媒体占位、FGS/回执/cache-bust 全部能力。\n- 单测 25/25；release 构建、aapt2 code67 确认；v1.4.0→v1.5.0 真实 OTA/深链/mock 通知→更新面板回归发布后验证。\n- 限制：QR terminal 重置需用户真机复测；通知权限被拒/force-stop 恢复未验；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。\n- 版本 1.5.0-compose · code67；APK 69,440,126 bytes；SHA-256 d5029eb98bb2cf06ad37cad23143e0997ef8060b328c80bc547b65a43ae40dc6。",
+    "publishedAt":  "2026-12-21T04:31:46.666Z"
 }

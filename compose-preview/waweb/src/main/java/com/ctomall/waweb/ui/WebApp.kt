@@ -41,6 +41,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +61,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ctomall.waweb.AppIntents
+import com.ctomall.waweb.AutoUpdateScheduler
 import com.ctomall.waweb.R
 import com.ctomall.waweb.BuildConfig
 import com.ctomall.ai.compose.PreviewOtaConfig
@@ -75,6 +78,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun WaWebApp(store: WebClientStore) {
     val state by store.state.collectAsStateWithLifecycle()
+    val availableUpdateVersion by AutoUpdateScheduler.availableVersion.collectAsStateWithLifecycle()
+    val pendingChatId by AppIntents.openChat.collectAsStateWithLifecycle()
+    val openUpdatesRequested by AppIntents.openUpdates.collectAsStateWithLifecycle()
     val palette = LocalWaPalette.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -87,6 +93,20 @@ fun WaWebApp(store: WebClientStore) {
 
     BackHandler(enabled = state.activeChatId != null) {
         store.closeChat()
+    }
+
+    // Notification deep link: open the specific chat once chats are loaded/linked.
+    LaunchedEffect(pendingChatId, state.isLinked, state.chats, state.archivedChats) {
+        val target = pendingChatId ?: return@LaunchedEffect
+        if (!state.isLinked) return@LaunchedEffect
+        val known = state.chats.any { it.id == target } || state.archivedChats.any { it.id == target }
+        if (known) {
+            store.openChat(target)
+            AppIntents.consumeChat(target)
+        } else if (state.chats.isNotEmpty()) {
+            // Unknown/removed chat: drop the stale deep link rather than leaving it pending forever.
+            AppIntents.consumeChat(target)
+        }
     }
 
     Box(
@@ -111,6 +131,9 @@ fun WaWebApp(store: WebClientStore) {
                 state = state,
                 store = store,
                 onNotify = notify,
+                availableUpdateVersion = availableUpdateVersion,
+                openUpdatesRequested = openUpdatesRequested,
+                onOpenUpdatesHandled = AppIntents::consumeUpdates,
                 modifier = pageModifier,
             )
         }
@@ -143,6 +166,9 @@ private fun HomeSurface(
     state: WebUiState,
     store: WebClientStore,
     onNotify: (String) -> Unit,
+    availableUpdateVersion: String?,
+    openUpdatesRequested: Boolean,
+    onOpenUpdatesHandled: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalWaPalette.current
@@ -151,6 +177,7 @@ private fun HomeSurface(
     var showArchived by rememberSaveable { mutableStateOf(false) }
     var showDemoControls by rememberSaveable { mutableStateOf(false) }
     var showNewChat by rememberSaveable { mutableStateOf(false) }
+    var updateCheckToken by remember { mutableStateOf(0) }
     val filter = remember(filterName) {
         runCatching { ChatFilter.valueOf(filterName) }.getOrDefault(ChatFilter.All)
     }
@@ -161,6 +188,15 @@ private fun HomeSurface(
 
     fun selectFilter(next: ChatFilter) {
         filterName = next.name
+    }
+
+    LaunchedEffect(openUpdatesRequested) {
+        if (openUpdatesRequested) {
+            showNewChat = false
+            showDemoControls = true
+            updateCheckToken += 1
+            onOpenUpdatesHandled()
+        }
     }
 
     BoxWithConstraints(modifier = modifier) {
@@ -188,6 +224,12 @@ private fun HomeSurface(
                 onOpenChat = store::openChat,
                 onNewChat = { showNewChat = true },
                 onOpenDemoControls = { showDemoControls = true },
+                updateAvailableVersion = if (state.isDemoTransport) null else availableUpdateVersion,
+                onOpenUpdates = {
+                    showNewChat = false
+                    showDemoControls = true
+                    updateCheckToken += 1
+                },
                 modifier = listModifier,
             )
         }
@@ -288,6 +330,7 @@ private fun HomeSurface(
             RealAccountSheet(
                 onDismiss = { showDemoControls = false },
                 onNotify = onNotify,
+                autoCheckToken = updateCheckToken,
             )
         }
     }
@@ -379,6 +422,7 @@ private fun DemoControlsSheet(
 private fun RealAccountSheet(
     onDismiss: () -> Unit,
     onNotify: (String) -> Unit,
+    autoCheckToken: Int = 0,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -388,6 +432,16 @@ private fun RealAccountSheet(
     var result by remember { mutableStateOf<PreviewUpdateCheck?>(null) }
     var downloading by remember { mutableStateOf(false) }
     var statusText by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(autoCheckToken) {
+        if (autoCheckToken > 0 && !checking && !downloading) {
+            checking = true
+            result = null
+            statusText = null
+            result = PreviewUpdater.check(context, PreviewOtaConfig.manifestUrl(context))
+            checking = false
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,

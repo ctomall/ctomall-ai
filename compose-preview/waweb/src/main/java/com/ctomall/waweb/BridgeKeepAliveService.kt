@@ -53,9 +53,16 @@ object BridgeNotifier {
         )
     }
 
-    private fun contentIntent(context: Context, requestCode: Int): PendingIntent {
+    private fun contentIntent(
+        context: Context,
+        requestCode: Int,
+        chatId: String? = null,
+        openUpdates: Boolean = false,
+    ): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            if (!chatId.isNullOrBlank()) putExtra(AppIntents.EXTRA_OPEN_CHAT, chatId)
+            if (openUpdates) putExtra(AppIntents.EXTRA_OPEN_UPDATES, true)
         }
         return PendingIntent.getActivity(
             context,
@@ -120,7 +127,7 @@ object BridgeNotifier {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setPublicVersion(publicVersion(context, "有新消息"))
-                .setContentIntent(contentIntent(context, 1001))
+                .setContentIntent(contentIntent(context, 1001, chatId = chatId))
                 .build()
             context.getSystemService(NotificationManager::class.java)
                 ?.notify(("msg:$chatId:$messageId").hashCode(), notification)
@@ -141,7 +148,7 @@ object BridgeNotifier {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setPublicVersion(publicVersion(context, "有新的已读回执"))
-                .setContentIntent(contentIntent(context, 1002))
+                .setContentIntent(contentIntent(context, 1002, chatId = chatId))
                 .build()
             context.getSystemService(NotificationManager::class.java)
                 ?.notify(("read:$chatId").hashCode(), notification)
@@ -160,7 +167,7 @@ object BridgeNotifier {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setPublicVersion(publicVersion(context, "有新版本可用"))
-                .setContentIntent(contentIntent(context, 1003))
+                .setContentIntent(contentIntent(context, 1003, openUpdates = true))
                 .build()
             context.getSystemService(NotificationManager::class.java)?.notify(9001, notification)
         }.onFailure { Log.w(TAG, "notifyUpdateAvailable failed: ${it.message}") }
