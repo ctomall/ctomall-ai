@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.1.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.1.1-compose，2026-12-21）
 
-> 当前 latest：**v1.1.0-compose (code 56)** 最终收尾版：在 v1.0.1 自动旧历史迁移、v1.0.2 内置检查更新、v1.0.3 无障碍/性能基线/arm64 静态等效之上，`onMessage` 跳过分支也写 ring log。累计版本验收/限制见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md)。
+> 当前 latest：**v1.1.1-compose (code 57)**：由 5554 真实 ring log 捕获的 `READ_SELF` 事件驱动，修复主设备已读同步被误当对方 Read 的语义 bug，并增强回执 altChatJid 会话定位；累计版本验收/限制见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md)、v1.1.1 见 [QA-WHATSAPP-V111.md](QA-WHATSAPP-V111.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,11 +14,11 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.1.0-compose (code 56)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.1.0-compose.apk` · **69,423,650 bytes** · SHA-256 `ba798ab46b3fcea95525d43e25e031621f7809b75cc6ea63036559515268da0f`
-- GitHub Release：`v1.1.0-compose`（非 pre-release，latest）；`update.json` = versionCode 56 / versionName 1.1.0-compose / size 69423650 / SHA `ba798ab4…8da0f`。
-- 验证：unit 5/5；累计 v1.0.1 自动迁移、v1.0.2 更新器/UI 清理、v1.0.3 a11y/perf/arm64 静态、真实 OTA v1.0.2→v1.0.3；**v1.1.0 发布后真实应用内 OTA v1.0.3 code55→v1.1.0 code56 已通过（发现/说明/下载/SHA校验/系统安装器 Update/Open，cache 6/44、CONNECTED）**；首次检查遇 latest CDN 短暂旧缓存后重试成功。
-- 已知限制：真实入站/READ 未验；QR 实际扫码未验；TalkBack 实际音频未验；arm64 无镜像未真机；性能数值仅模拟器基线；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。
+- **v1.1.1-compose (code 57)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.1.1-compose.apk` · **69,423,650 bytes** · SHA-256 `afbb3b3e76dba43300cee926dca293aaf016ee202e53213a6257f7516d105931`
+- GitHub Release：`v1.1.1-compose`（非 pre-release，latest）；`update.json` = versionCode 57 / versionName 1.1.1-compose / size 69423650 / SHA `afbb3b3e…5931`。
+- 验证：unit 5/5；真实 READ_SELF 两条由 ring log 捕获，修复后不再升级为对方 Read；回执会话定位增强；v1.1.0 真实 OTA v1.0.3→v1.1.0 已通过；v1.1.1 发布后真实 OTA v1.1.0→v1.1.1 待追加。
+- 已知限制：真实对方 READ/新入站未验；QR 实际扫码未验；TalkBack 实际音频未验；arm64 无镜像未真机；性能数值仅模拟器基线；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

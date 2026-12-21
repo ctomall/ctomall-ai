@@ -480,6 +480,7 @@ class WuppWhatsAppBridge(
                         "keys=${json.keys().asSequence().toList()}"
                 } else {
                     "RECEIPT type=${json.optString("receiptType")} chat=${json.optString("chatJid")} " +
+                        "altChat=${json.optString("altChatJid")} isPrimaryActive=${json.optBoolean("isPrimaryActive")} " +
                         "ids=${json.optJSONArray("messageIds")} sender=${json.optString("senderJid")}"
                 },
             )
@@ -727,10 +728,13 @@ class WuppWhatsAppBridge(
         val status = when (json.optString("receiptType").uppercase(Locale.ROOT)) {
             "SENDER" -> MessageStatus.Sent
             "DELIVERED" -> MessageStatus.Delivered
-            "READ", "READ_SELF" -> MessageStatus.Read
+            // READ_SELF / PLAYED_SELF are isPrimaryActive own-device read-sync receipts,
+            // NOT the recipient reading our outgoing messages. Only READ means peer read.
+            "READ" -> MessageStatus.Read
             else -> null
         } ?: return
         val receiptChat = json.optString("chatJid")
+        val receiptAltChat = json.optString("altChatJid")
         val ids = json.optJSONArray("messageIds") ?: return
         val updates = mutableListOf<Pair<String, String>>()
         var changed = false
@@ -740,12 +744,18 @@ class WuppWhatsAppBridge(
                 if (serverOrRemoteId.isBlank()) continue
                 val mapped = pendingServerToLocal[serverOrRemoteId]
                 val localId = mapped ?: serverOrRemoteId
-                val chatId = receiptChat.ifBlank {
-                    pendingChatForServer[serverOrRemoteId]
-                        ?: chats.values.firstOrNull { c ->
-                            messagesByChat[c.id]?.any { it.id == serverOrRemoteId } == true
-                        }?.id
-                        ?: ""
+                val chatId = when {
+                    receiptChat.isNotBlank() && (
+                        chats.containsKey(receiptChat) ||
+                            messagesByChat[receiptChat]?.any { it.id == localId || it.id == serverOrRemoteId } == true
+                        ) -> receiptChat
+                    chatForAlt[receiptChat] != null -> chatForAlt[receiptChat]!!
+                    receiptAltChat.isNotBlank() && chats.containsKey(receiptAltChat) -> receiptAltChat
+                    chatForAlt[receiptAltChat] != null -> chatForAlt[receiptAltChat]!!
+                    pendingChatForServer[serverOrRemoteId] != null -> pendingChatForServer[serverOrRemoteId]!!
+                    else -> chats.keys.firstOrNull { c ->
+                        messagesByChat[c]?.any { it.id == localId || it.id == serverOrRemoteId } == true
+                    } ?: ""
                 }
                 if (chatId.isBlank()) continue
                 val list = messagesByChat[chatId]

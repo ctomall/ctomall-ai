@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.1.0-compose**（最终收尾版）：在 v1.0.1 自动旧历史迁移、v1.0.2 内置检查更新、v1.0.3 无障碍矩阵/性能基线/arm64 等效验证之上，增强真实桥跳过分支的环形日志；同包同签名，内置真实应用内 OTA 已验证 v1.0.2→v1.0.3、v1.0.3→v1.1.0。
+> Android 原生聊天客户端 **v1.1.1-compose**：修复真实事件发现的 `READ_SELF` 回执语义（本账号主设备已读不再当作对方 Read），并增强回执会话的 altChatJid 定位；保留 v1.1.0 ring log、v1.0.1 自动旧历史迁移、v1.0.2 内置检查更新、v1.0.3 无障碍/性能基线/arm64 静态等效。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.1.0-compose · 最终收尾版）
+## Android APK（v1.1.1-compose · READ_SELF 回执语义修复）
 
-**下载**：[CtomallAI-v1.1.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.0-compose/CtomallAI-v1.1.0-compose.apk)（本地副本在 `release/CtomallAI-v1.1.0-compose.apk`；GitHub Release `v1.1.0-compose`，latest）
-**上一版**：[v1.0.3-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.0.3-compose) · [CtomallAI-v1.0.3-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.3-compose/CtomallAI-v1.0.3-compose.apk)
+**下载**：[CtomallAI-v1.1.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.1-compose/CtomallAI-v1.1.1-compose.apk)（本地副本在 `release/CtomallAI-v1.1.1-compose.apk`；GitHub Release `v1.1.1-compose`，latest）
+**上一版**：[v1.1.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.1.0-compose) · [CtomallAI-v1.1.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.0-compose/CtomallAI-v1.1.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.1.0-compose (56)` · Android 8.0+ · 69,423,650 bytes · SHA-256 `ba798ab46b3fcea95525d43e25e031621f7809b75cc6ea63036559515268da0f` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.1.1-compose (57)` · Android 8.0+ · 69,423,650 bytes · SHA-256 `afbb3b3e76dba43300cee926dca293aaf016ee202e53213a6257f7516d105931` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.1.0-compose（最终收尾版）**：`onMessage` 的 no id/no chat/empty body/already seen 跳过分支也写入 `bridge_events_ring.log`，便于下次真实入站定位；其余保持 v1.0.3。累计验收：v1.0.1 自动旧历史迁移、v1.0.2 内置更新入口/真实模式 UI 清理、v1.0.3 无障碍矩阵/性能基线/arm64 等效静态、真实应用内 OTA v1.0.2→v1.0.3 与 v1.0.3→v1.1.0。**仍未验证（不声称完成）**：真实对方新入站文本/READ、QR 实际扫码配对、TalkBack 实际音频、arm64 真机；性能仅模拟器基线；自动旧历史导出仅从旧 app 直接升级、含旧 QA seed。详见 [QA-WHATSAPP-V110.md](docs/QA-WHATSAPP-V110.md)。
+> **v1.1.1-compose**：5554 的 `bridge_events_ring.log` 真实捕获两条 `READ_SELF`（本账号主设备已读同步）；对照 MIT `events.rs` 确认 `READ_SELF/PLAYED_SELF` 是 `isPrimaryActive`，不是对方已读。修复 `onReceipt`：仅 `READ` 升 Read，`READ_SELF` 忽略；回执会话解析支持 `chatJid/altChatJid/chatForAlt/pending/全会话消息搜索`；ring log 增 altChat/isPrimaryActive。**仍未验证**：真实对方 READ/新入站、QR 实际扫码、TalkBack 实际音频、arm64 真机；详见 [QA-WHATSAPP-V111.md](docs/QA-WHATSAPP-V111.md)。
+
+**v1.1.1-compose：READ_SELF 回执语义修复**
+
+- 详细见 [QA-WHATSAPP-V111.md](docs/QA-WHATSAPP-V111.md)；v1.1.0 综合 QA 见 [QA-WHATSAPP-V110.md](docs/QA-WHATSAPP-V110.md)。
+
+**v1.1.0-compose：最终收尾版（上一版）**
 
 **v1.1.0-compose：最终收尾版**
 

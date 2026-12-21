@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.1.1-compose · 2026-12-21 · READ_SELF 回执语义修复（真实事件驱动）
+
+### Added / Fixed
+- 真实 `bridge_events_ring.log` 捕获 5554 的 `RECEIPT type=READ_SELF` 事件（本账号主设备已读同步）；对照 MIT `events.rs` 的 `isPrimaryActive = ReadSelf|PlayedSelf`，修复 `onReceipt`：仅 `READ` 升 `MessageStatus.Read`，`READ_SELF`/`PLAYED_SELF` 不再被误当对方已读。
+- `onReceipt` 回执会话定位增强：支持 `chatJid`、`chatForAlt[chatJid]`、`altChatJid`、`chatForAlt[altChatJid]`、`pendingChatForServer`、遍历所有 chats 按 localId/serverId 搜索。
+- ring log 的 RECEIPT 摘要增加 `altChat` 与 `isPrimaryActive`。
+- `versionCode 57 / 1.1.1-compose`；APK 69,423,650 bytes / SHA-256 `afbb3b3e76dba43300cee926dca293aaf016ee202e53213a6257f7516d105931`，同签名。
+
+### Verification
+- release 构建成功；`:waweb:testDebugUnitTest` 5/5；aapt2 确认 code57 / 1.1.1-compose。
+- 真实 READ_SELF 事件已被 5554 ring log 记录（904B：chat=8613370968882@s.whatsapp.net / 8615315799789@s.whatsapp.net，sender=256766432426@s.whatsapp.net）。
+- 发布后真实应用内 OTA：5554 v1.1.0 code56 → 1.1.1-compose → 下载/校验 → 安装器 Update → Open → code57（发布后追加）。
+
+### Known limitations
+- **真实对方 READ 回执仍未验证**（抓到的是 READ_SELF）；真实对方新入站文本未验；QR 实际扫码未验；TalkBack 实际音频未监听；arm64 无镜像未真机；性能仅模拟器基线；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。
+
 ## v1.1.0-compose · 2026-12-21 · 最终收尾版（跳过分支 ring log）
 
 ### Added / Changed
