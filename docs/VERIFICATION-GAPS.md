@@ -8,13 +8,13 @@
 - 真实 READ_SELF 事件捕获并据此修复 v1.1.1（不再误当对方 Read）。
 - **用户用真实手机扫描 fresh v1.1.1 QR 成功（2026-12-21 10:24）**：隔离 5564 全新安装→QR显示→扫码→`515 expected after pairing`→`CONNECTED loggedIn=true deviceSlot=37`；详见 `QA-WHATSAPP-V111-FRESH-PAIR.md`。
 - **fresh 配对后真实入站验证**：HISTORY_SYNC_BATCH=4；new chat=11、new message=225（fromMe=false **108 条真实对方入站** / fromMe=true 117）；cache 11 chats/225 msgs 并显示 UI。
-- **跳过 MESSAGE_UPSERT 根因确认**：18 条 skip 全为 empty_body（UNKNOWN/PTT/IMAGE/AUDIO/TEXT空正文），无字段名/no-id/no-chat/already-seen 问题；文本 MVP 有意跳过空正文媒体/协议。
+- **跳过 MESSAGE_UPSERT 根因确认**：18 条 skip 全为 empty_body（UNKNOWN/PTT/IMAGE/AUDIO/TEXT空正文），无字段名/no-id/no-chat/already-seen 问题；文本 MVP 有意跳过空正文媒体/协议。Round8 进一步确认 UNKNOWN/fromMe 空 body 含 app-state key-share 协议消息（BadMac 瞬态重试后 `Processed app state key share: 1 stored, 0 failed`），不是用户文本丢失。
 - 无障碍（font_scale 1.3/深色/animator=0/TalkBack 焦点+语义）、性能基线、arm64 ELF/符号/NEEDED 静态等效。
 
 ## 剩余未验证（较少，不声称完成）
 
 1. **实时对方 READ 回执事件**
-   - 现状：5554 的测试 DM 停在 delivered；5564 fresh 历史同步带出 outgoing read=113 的历史状态，但本次窗口没有 native RECEIPT type=READ 实时事件（ring log 当时只记录 empty_body skips/7 条自己发出的空 body MESSAGE_UPSERT）。
+   - 现状：5554 的测试 DM 停在 delivered；5564 fresh 历史同步带出 outgoing read=113 的历史状态，但本次窗口没有 native RECEIPT type=READ 实时事件；5554 ring log 现 14 行含 READ_SELF/DELIVERED/SENDER/peer_msg，无 READ；peer_msg 是另一种 receiptType、不是已读。
    - 需要：测试对方在测试会话（如 ctomall-well，61496147103902@lid）真实读取一条新发出的测试消息，使 5554/5564 收到 `RECEIPT type=READ`（isPrimaryActive=false）；v1.1.1 已修复 READ_SELF 与 altChatJid 定位，届时检查 ring log 与 UI 状态。
 2. **arm64 真机运行**：环境仅 x86_64 系统镜像；已完成 ELF64 AArch64/符号/NEEDED 静态验证，未真机。
 3. **TalkBack 实际音频朗读**：已验证启用/绑定/焦点框/语义；无音频监听，未声称听见朗读。

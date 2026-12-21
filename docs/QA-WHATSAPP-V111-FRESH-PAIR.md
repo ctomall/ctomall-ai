@@ -42,6 +42,13 @@ native 事件类型统计（配对后 logcat）：
 - 这与 v1.1.0 源码审查一致（`MESSAGE_UPSERT` 字段与 MIT 源码匹配、body 为空的媒体/协议 stub 被跳过）；**之前 v1.0.0 首次 OTA 的 15 条 `MESSAGE_UPSERT len=799` 被跳过的根因类别现确认为 empty body（非文本/协议/无正文消息），不是字段名错误**。之前事件本身无 payload 留存，具体每条类型不可回溯，但本次 fresh 配对完整复现了相同类别：18/18 skip 全部 empty_body。
 - 说明：仅跳过空正文协议/媒体（文本 MVP 未展示图片/语音等）；不是真实文本入站丢失。
 
+### Round8 补充：UNKNOWN/empty_body 的来源细分（5554 live log）
+
+- 10:22:09–12：`MAC verification failed` / `Decryption failed … BadMac. Sending retry receipt` ×3（msg internal id `#dfff381f286dbd58`）→ 重试后 `Processed app state key share: 1 stored, 0 failed` → `MESSAGE_UPSERT len=797`（id `3ABB1F9BC8D38B291863`, fromMe=true, msgType=UNKNOWN, bodyLen=0）→ `SKIP_MESSAGE empty_body`。
+- 10:44:44/45：同样紧跟 `Processed app state key share: 1 stored, 0 failed` 出现两条 `MESSAGE_UPSERT len=797`（fromMe=true/UNKNOWN/bodyLen=0）→ skip。
+- 结论：**UNKNOWN/fromMe/empty_body 的 skip 包含协议层 app-state key-share 消息**（不是用户正文）；BadMac 对该协议消息是瞬态重试，随后 key-share 处理成功（1 stored, 0 failed），没有证据表明有用户文本因此丢失。skip 归类应理解为：媒体无正文（IMAGE/PTT/AUDIO）、协议/密钥分享消息（UNKNOWN）、空 TEXT；根因类别仍为 empty_body，非字段映射错误。
+- 同时 ring log 新增 `RECEIPT type=peer_msg … ids=["3EB0A5D239314570928FEB"]` 与重复 `SENDER`；`peer_msg` 是另一种 receiptType（Wupp default wire string），不是 READ；`onReceipt` 对未知类型正确忽略。DM `v1.1.1 DM test 1004` 仍为 delivered，无实时 READ。
+
 ## 本次仍未验证 / 下一步
 
 1. **实时对方 READ 回执事件**：fresh 配对历史同步中 outgoing 有 113 条 read 状态（历史状态），但本次没有观察到 native `RECEIPT type=READ` 的实时事件；需要对方在测试会话中真正读取一条新发送消息后检查 ring log/UI。
