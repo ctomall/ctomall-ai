@@ -19,7 +19,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - GitHub Release：`v1.7.1-compose`（非 pre-release，latest）；`update.json` = versionCode 71 / versionName 1.7.1-compose / size 69472890 / SHA `6f4fa01b…430e`。
 - v1.7.0（code70）：消息操作 👍/撤回/编辑（弹窗）/删除仅本地 + 原生 MESSAGE_EDIT/REVOKE/REACTION 消费 + 加密持久化；单测 27/27。
 - v1.7.1（code71）：真实 LoggedOut 401 只以 BRIDGE_LOG 上报、未发 CONNECTION_STATE → linked 卡 true/UI 旧首页不出 QR；修复为检测 BRIDGE_LOG LoggedOut/Bot runner exited → emit Error+Disconnected → 自动 requestQr terminal 重置→fresh QR（一次；CONNECTED 重置；普通 runner exited 不自动重置）。
-- 已验证：release 构建、单测 27/27、aapt2 code71。**5554 会话于 13:23 被服务端 LoggedOut 401，需用户重新扫码；v1.7.0 真实消息出站端到端未完成，待重配后复测。** v1.7.1 OTA/自动 fresh QR 结果发布后追加。
+- 已验证：release 构建、单测 27/27、aapt2 code71；v1.7.1 `adb install -r` 同签名安装（旧版已切 Link 无更新入口，应用内 OTA 本版未测）。**真实 LoggedOut 401 自动恢复实测通过**：`LoggedOut 401 detected; auto-resetting…` → terminal reset → `ENGINE_READY` → `native event QR len=250`；UI 自动 Link 页 + QR ImageView + Refresh QR；新 wa_rust.db 4096B/companion config 294B，cache 16539B/映射 255B 保留。**5554 现在停在 fresh QR 页等待用户重新扫码；v1.7.0 真实消息操作端到端未完成（尝试发送 Not sent），待重配后复测（当前 27 单测 + Demo/UI 逻辑覆盖）。**
 - 长期任务：前端↔协议桥逐步打通（v1.6.0→v1.9.0），后续 v1.7.0 消息操作/原生事件、v1.8.0 媒体真实下载/发送、v1.9.0 联系人/新聊天/群资料。
 - 剩余未验/限制：5554 需重新扫码配对后复测真实消息操作/入站事件；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 

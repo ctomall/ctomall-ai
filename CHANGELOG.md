@@ -8,7 +8,7 @@
 - `versionCode 71 / 1.7.1-compose`；APK 69,472,890 bytes / SHA-256 `6f4fa01ba30a5ee591dbdbb08949d9229c37726d3aa3277d352824d7f0bc430e`，同签名；单测仍 27/27。
 
 ### Verification
-- release 构建成功、单测 27/27、aapt2 code71 确认；待/已追加：5554 v1.7.0→v1.7.1 OTA、已注销会话重启→自动 Link/fresh QR 实测（不公开二维码截图）；v1.7.0 消息操作端到端因 5554 会话被服务端注销未完成，待用户重新扫码后复测（当前单测 27/27 + Demo/UI 逻辑覆盖）。
+- release 构建成功、单测 27/27、aapt2 code71 确认；5554 用 `adb install -r` 安装（旧版已切 Link 无更新入口，本版应用内 OTA 未测）；**真实 LoggedOut 自动恢复实测通过**：`LoggedOut 401 detected` → terminal reset → `ENGINE_READY len=71` → `native event QR len=250`；UI 自动 Link 页显示二维码/Refresh QR；wa_rust.db/companion config 重建 13:28，cache 16539B/映射 255B 保留；二维码未截图/未提交。v1.7.0 真实消息操作端到端因 5554 会话被服务端注销未完成，待用户重新扫码后复测（当前 27 单测 + Demo/UI 逻辑覆盖）。
 - 限制：服务端 401 后必须重新扫码才能恢复真实出站；若 405/TemporaryBan 仍需进一步处理；既有环境项/未加密旧数据/媒体占位等如实保留。
 
 ## v1.7.0-compose · 2026-12-21 · 前端↔协议桥第 2 阶段：消息操作 + 原生事件

@@ -26,8 +26,15 @@
 
 ## 验证（发布后追加）
 
-- 待测：5554 v1.7.0→v1.7.1 真实 OTA（手动检查更新；会话 logged-out 状态下 UI 仍在旧首页，需确认 OTA 可用）；重启后 LoggedOut 再次被检测 → 自动 emit Disconnected → LinkDeviceScreen → 自动请求 fresh QR；UI 文本出现 `正在等待真实协议桥二维码…`/`刷新二维码`，二维码渲染；**不截图/不提交二维码本身（关联凭据隐私）**；验证本地 cache 10 chats/57 保留、wa_rust.db 重建、日志/发射事件；最终需用户扫码恢复真实出站能力。
-- 待补：v1.7.0 消息操作的真实账号端到端（发送→👍→编辑→撤回）因 5554 会话被注销未完成；当前由单测（27/27）与 Demo bridge/UI 逻辑覆盖，待重新配对后用真实桥复测。
+- **安装**：5554 会话已注销后旧版自行切到 Link 页（无更多→检查更新入口），手动检查未能命中 → v1.7.1 用 `adb install -r` 同签名覆盖安装（`Success`）；**v1.7.1 应用内 OTA 未测**（待重新配对后下一版验证）。
+- **真实 LoggedOut 自动恢复实测（13:28）**：启动 v1.7.1 后 logcat：
+  - `Got LoggedOut connect failure … failure reason=401` → `WuppBridge: LoggedOut 401 detected; auto-resetting local pairing session for a fresh QR`
+  - `nativeLog … Bot runner exited … ConnectFailure(LoggedOut)` → `WuppBridge: terminal session (bot runner exited — reinitialize required); resetting local pairing session for fresh QR`
+  - `Disconnecting client intentionally.` → `native event ENGINE_READY len=71` → **`native event QR len=250`**
+  - UI 自动切到 `Link Ctomall AI / Link this device to sync your chats.`，二维码 ImageView（content-desc `Scan this QR code with WhatsApp → Linked devices`）实际渲染，提示 `Scan this QR code with WhatsApp → Linked devices`、按钮 `Refresh QR`（不再停在首页/Preparing）。
+  - 文件：`android_companion_mode.json` 294B、`wa_rust.db` 4096B（13:28 重建）；`ctomall_cache_v1.json` 16539B、`ctomall_server_ids_v1.json` 255B **保留**（本地历史/映射不丢）；`versionName=1.7.1-compose`。
+  - **未截图/未提交二维码（关联凭据隐私）**；当前 5554 停在 fresh QR 页，等待用户扫码重新配对。
+- 待补：v1.7.0 消息操作的真实账号端到端（发送→👍→编辑→撤回）因 5554 会话被注销未完成（尝试发送 `v1.7.0 msg action 1322` 时桥 isConnected=false → 气泡 `Not sent`；重启后消失）；当前由单测（27/27）与 Demo bridge/UI 逻辑覆盖，待重新配对后用真实桥复测 UI 菜单/编辑弹窗/反应/撤回。Demo/模拟器 UI 端到端本轮未做。
 
 ## 限制/未验
 
