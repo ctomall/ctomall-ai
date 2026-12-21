@@ -65,3 +65,12 @@
   - 测试后重新启动 5554，14 秒恢复 `linked=true/status=open/net=tcp ok`、6 会话/43 消息、v0.8.17；5564 已关闭，避免双桥在线。
   - 原生日志仍有 `Decryption failed ... BadMac. Sending retry receipt`（来自 14d…:33@lid 的旧 slot/消息），未观察到可进 UI 的新真实入站文本；真实对方**入站**仍未验证。
 - 仍未完成：真实对方实时入站、READ、真实新用户 QR 配对全流程、正式 UI 清理/包名签名版本/QA/OTA；latest 仍 v0.8.17。
+
+## Round36：v1.0.0-compose 同包 release 构建 + 品牌/迁移实测
+
+- `waweb/build.gradle.kts`：默认真实发布构建 `applicationId=com.ctomall.ai`、`versionCode=52`、`versionName=1.0.0-compose`、`BuildConfig.PROTO_BUILD=false`，复用主 App `android/signing` release 签名；`-Pproto=true` 保留原型包 `com.ctomall.waweb` / `0.1.0-webproto` 供 demo QA。`WebViewModel` 在默认发布构建始终用 `WuppWhatsAppBridge`；proto 构建仅在存在 `wa_rust.db` 或 `wa_mobile.db` 时切真实桥。
+- Release APK（当前 draft，**未发布**）：`release/CtomallAI-v1.0.0-draft.apk`，**50,236,995 bytes**，SHA-256 `ada90e4844a883a84042cef3ad125b68831c67d3ce69d486423063489dadbd03`；package `com.ctomall.ai` / code52 / versionName `1.0.0-compose` / label `Ctomall AI`。zip 含 `lib/x86_64/libwhatsbridge_rs.so` 19,410,552B 与 `lib/arm64-v8a/libwhatsbridge_rs.so` 16,797,040B。`apksigner` 证书 SHA-256 `f6163de8…d6a78a3` 与 v0.8.17 官方 APK **完全一致**（同包可覆盖升级）。
+- 品牌清理（en + zh-rCN）：app_name/brand_title/app_header/empty_chat_title → `Ctomall AI`；关联页标题/说明 → `Link Ctomall AI` / `关联 Ctomall AI`；QR 生成/等待文案改中性；`wupp_notice` 改为 “Real bridge powered by MIT-licensed whatsbridge_rs (whatsapp-rust).” （仍保留“在手机上打开 WhatsApp / Linked devices”的必要指引及 demo 文案供 proto 构建）。
+- **Release 全新安装**（5564）：首页关联页显示 `Ctomall AI | Link Ctomall AI | Link this device to sync your chats. | Preparing QR code… | Refresh QR …`，无 Demo 按钮（截图 `screenshots/v100-release-fresh-link.png`）。真实桥已选中，但全新 QR 路径在本机出现 `Failed to fetch latest WhatsApp version: HTTP request to https://web.whatsapp.com/sw.js failed`（旧桥 Web 模式获取版本失败，反复重连，未出 QR）——**新用户 QR 配对仍未打通**，需后续解决网络/版本获取或在真机验证。
+- **Release 迁移实测**：release `com.ctomall.ai` 安装后先全新启动一次会创建空 `wa_rust.db`；此时再注入 legacy 不会触发迁移（测试顺序导致）。以 root 删除空 `wa_rust.db*`/companion config 后重启（保留 `wa_mobile.db`+`phone_id`+seed）：日志 `migrated legacy wa_mobile.db to wa_rust.db + companion config` → `cache loaded ... chats=7 messages=43` → `ENGINE_READY`；UI 显示 `Ctomall AI` 首页与 `ctomall-well` 等 7 会话（截图 `screenshots/v100-release-migrated.png`）。真实同包升级时旧 v0.8.17 没有 `wa_rust.db`，不会走首次空库这一步，但仍需在最终 OTA 实测确认。
+- 5554 全程未动，保持 v0.8.17 `linked/open / 6 chats / 43 messages`；5564 已关闭。下一步：最终 QA/修复新用户 QR 或记录限制 → 更新 update.json/README/CHANGELOG → 发布 latest → OTA 实测 → 升级 5554。
