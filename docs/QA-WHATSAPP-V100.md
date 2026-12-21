@@ -63,3 +63,10 @@
 - 5554 安装的最终版本：`versionCode 52 / versionName 1.0.0-compose`；当前 UI 正常、真实桥 `CONNECTED loggedIn=true`；旧 `/api/session` glassbridge server 已随旧 app 替换消失（预期）。
 - 最终 release 同签名证书与 v0.8.17 相同（`f6163de8…d6a78a3`）；同包升级/数据保留已验证。
 - **仍存在/未验证**：①首次 5554 升级连接时 15 条 `MESSAGE_UPSERT len=799` 被适配器跳过（当时无诊断日志，怀疑空 body/协议 stub；之后重启不再重放，未确认字段）；真实对方新入站文本进 UI 仍未验证；②READ 未观察（已到 Delivered）；③新用户实际扫码完成配对未验证（真实 QR 显示已验）；④UI 历史 seed 非自动；⑤少量 demo 控件/文案/边缘界面；⑥arm64 未真机运行、未跑旧 iOS 风格 QA/矩阵/性能/TalkBack；独立第三方客户端。
+
+### 2026-12-21 Round38：5554 v1.0.0 release 发送 + 重启持久化
+
+- 5554 已运行 **v1.0.0-compose (code52)** release；在真实 UI 打开既有测试群（`120363432714286222@g.us`，历史 “1111”/“Phase 0 real group message test 2026-12-20”），输入并发送 `Release test 0827`（注意 5554 为 1170×2532 override；等键盘出现 `content-desc=Send` 后点击）。
+- 发送后 cache `chats=6 messages=44`，该消息 `chat=120363432714286222@g.us`、`status=delivered`；logcat `native event RECEIPT len=248` ×2；截图 `screenshots/v100-5554-group-sent.png`。
+- **force-stop 后重启**：`cache loaded from=ctomall_cache_v1.json chats=6 messages=44` → `ENGINE_READY` → `CONNECTED loggedIn=true deviceSlot=35` → `CONNECTION_STATE`；首页顶部显示 `Ctomall | 08:27 | Release test 0827`（截图 `screenshots/v100-5554-restart.png`），其余会话保留。说明 5554 release 上**发送、Delivered、落盘、重启恢复、重连**全链路工作。
+- 仍未观察 READ / 新的真实对方入站文本；未实际扫描新用户 QR；未重跑旧 iOS 风格 UI 的矩阵/性能/TalkBack。

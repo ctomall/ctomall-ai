@@ -15,6 +15,7 @@
 - 真实测试群 `120363432714286222@g.us` 发送 `Ctomall bridge test 08-12` → cache `status=delivered`、绿色双勾（`waweb-group-test-sent-round35.png`）；未观察到 READ。
 - 持久化：重启后 cache 加载 7 会话/44 消息，首页摘要保留 `Persist test 08-02 · 07:54`（`waweb-persisted-round33.png`）。
 - OTA/5554 升级见 QA 文档末尾更新。
+- **5554 v1.0.0 release 实测**：真实 UI 向既有测试群发送 `Release test 0827` → cache `status=delivered`、RECEIPT ×2（`screenshots/v100-5554-group-sent.png`）；force-stop 重启后 `cache loaded chats=6 messages=44`、首页顶部显示该消息、native 再次 `CONNECTED loggedIn=true`（`screenshots/v100-5554-restart.png`）。
 
 ### Known limitations
 - 真实对方实时入站文本进 UI、READ 回执未完成端到端验证；新用户实际扫码走完配对未验证；部分原型 demo 文案/控件仍可能存在；媒体/语音/通话等原型未实现；arm64 仅构建/ELF 校验，未真机运行；未重跑旧 iOS 风格 UI 的 36 项 QA/矩阵/性能/TalkBack；独立第三方客户端，非 WhatsApp 官方产品。
