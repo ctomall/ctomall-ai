@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.1.0-compose · 2026-12-21 · 最终收尾版（跳过分支 ring log）
+
+### Added / Changed
+- `WuppWhatsAppBridge.onMessage` 的四个跳过分支（no id / no chat / empty body / already seen）也写入 `bridge_events_ring.log`，下次真实入站即使被跳过也会留下字段/原因。
+- 代码审查：MIT `rustbridge` 的 `MESSAGE_UPSERT` 字段与 `onMessage` 解析一致，15 条旧跳过更可能为空 body 协议 stub/already seen，但无 payload 不确认。
+- `versionCode 56 / 1.1.0-compose`；APK 69,423,650 bytes / SHA-256 `ba798ab46b3fcea95525d43e25e031621f7809b75cc6ea63036559515268da0f`，同签名；其余保持 v1.0.3。
+
+### Verification
+- release 构建成功；`:waweb:testDebugUnitTest` 5/5；aapt2 确认 code56 / 1.1.0-compose。
+- 累计验收表见 [QA-WHATSAPP-V110.md](docs/QA-WHATSAPP-V110.md)：v1.0.1 自动历史迁移、v1.0.2 更新器 mock/真机 UI 清理、v1.0.3 无障碍/性能/arm64 静态、真实应用内 OTA v1.0.2→v1.0.3。
+- 发布后真实应用内 OTA：5554 v1.0.3 code55 → 检查更新 → 1.1.0-compose → 下载/SHA校验 → 系统安装器 Update → Open → code56（结果见 QA-V110）。
+
+### Known limitations
+- 真实对方新入站文本/READ 未验；QR 实际扫码配对未验；TalkBack 实际音频未监听；arm64 无镜像未真机；性能数值仅模拟器基线；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。
+
 ## v1.0.3-compose · 2026-12-21 · 无障碍矩阵 + 性能基线 + arm64 等效验证
 
 ### Added / Changed

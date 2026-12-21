@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.0.3-compose**：无障碍矩阵（大字体 1.3/深色/减弱动效/TalkBack 焦点）+ 搜索框可访问语义修复 + 性能基线与 arm64 静态等效验证；保留 v1.0.2 内置检查更新、v1.0.1 自动旧历史迁移与 v1.0.0 MIT `whatsbridge_rs` 真实桥。
+> Android 原生聊天客户端 **v1.1.0-compose**（最终收尾版）：在 v1.0.1 自动旧历史迁移、v1.0.2 内置检查更新、v1.0.3 无障碍矩阵/性能基线/arm64 等效验证之上，增强真实桥跳过分支的环形日志；同包同签名，内置真实应用内 OTA 已验证 v1.0.2→v1.0.3、v1.0.3→v1.1.0。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.0.3-compose · 无障碍/性能基线/arm64 等效验证）
+## Android APK（v1.1.0-compose · 最终收尾版）
 
-**下载**：[CtomallAI-v1.0.3-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.3-compose/CtomallAI-v1.0.3-compose.apk)（本地副本在 `release/CtomallAI-v1.0.3-compose.apk`；GitHub Release `v1.0.3-compose`，latest）
-**上一版**：[v1.0.2-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.0.2-compose) · [CtomallAI-v1.0.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.2-compose/CtomallAI-v1.0.2-compose.apk)
+**下载**：[CtomallAI-v1.1.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.0-compose/CtomallAI-v1.1.0-compose.apk)（本地副本在 `release/CtomallAI-v1.1.0-compose.apk`；GitHub Release `v1.1.0-compose`，latest）
+**上一版**：[v1.0.3-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.0.3-compose) · [CtomallAI-v1.0.3-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.0.3-compose/CtomallAI-v1.0.3-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.0.3-compose (55)` · Android 8.0+ · 69,423,654 bytes · SHA-256 `5586ab971d2ba2e954f7b3254668a3375ea5518eb3b423d52b70a62faca8f0bf` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.1.0-compose (56)` · Android 8.0+ · 69,423,650 bytes · SHA-256 `ba798ab46b3fcea95525d43e25e031621f7809b75cc6ea63036559515268da0f` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.0.3-compose**：搜索框补语义（uiautomator 语义子节点 `content-desc=Search or start a new chat`）；5554 实测 font_scale 1.3（首页/群聊/关于面板无截断）、深色、animator=0、TalkBack 绑定+焦点框；性能基线：冷启动 2153/2329/2529 ms、TOTAL PSS 61,552 KB、gfxinfo 35 帧中 29 janky（软件 GPU+uiautomator 样本，仅基线）；arm64 ELF64 AArch64 库/符号/NEEDED 静态校验通过（无 arm64 镜像未真机）。**已在 5554 实测真实应用内 OTA：v1.0.2 code54 → 检查更新发现 v1.0.3 → 下载/SHA校验 → 系统安装器 Update → code55 → 数据/6会话保留 + CONNECTED**。**已知限制**：真实入站/READ、QR 实际扫码、TalkBack 实际语音、arm64 真机未验；性能数值不代表真机。详见 [QA-WHATSAPP-V103.md](docs/QA-WHATSAPP-V103.md)。
+> **v1.1.0-compose（最终收尾版）**：`onMessage` 的 no id/no chat/empty body/already seen 跳过分支也写入 `bridge_events_ring.log`，便于下次真实入站定位；其余保持 v1.0.3。累计验收：v1.0.1 自动旧历史迁移、v1.0.2 内置更新入口/真实模式 UI 清理、v1.0.3 无障碍矩阵/性能基线/arm64 等效静态、真实应用内 OTA v1.0.2→v1.0.3 与 v1.0.3→v1.1.0。**仍未验证（不声称完成）**：真实对方新入站文本/READ、QR 实际扫码配对、TalkBack 实际音频、arm64 真机；性能仅模拟器基线；自动旧历史导出仅从旧 app 直接升级、含旧 QA seed。详见 [QA-WHATSAPP-V110.md](docs/QA-WHATSAPP-V110.md)。
+
+**v1.1.0-compose：最终收尾版**
+
+- 综合 QA/累计版本验收/限制见 [QA-WHATSAPP-V110.md](docs/QA-WHATSAPP-V110.md)；v1.0.3 见 [QA-WHATSAPP-V103.md](docs/QA-WHATSAPP-V103.md)。
+
+**v1.0.3-compose：无障碍/性能基线/arm64 等效验证（上一版）**
 
 **v1.0.3-compose：无障碍/性能基线/arm64 等效验证**
 

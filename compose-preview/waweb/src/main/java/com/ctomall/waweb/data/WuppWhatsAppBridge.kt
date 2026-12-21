@@ -621,11 +621,13 @@ class WuppWhatsAppBridge(
         val id = json.optString("id").ifBlank { json.optString("messageId") }
         if (id.isBlank()) {
             Log.w(TAG, "skip message: no id keys=${json.keys().asSequence().toList()}")
+            appendBridgeRing("SKIP_MESSAGE no_id keys=${json.keys().asSequence().toList()}")
             return
         }
         val chatId = json.optString("chatJid").ifBlank { json.optString("altChatJid") }
         if (chatId.isBlank()) {
             Log.w(TAG, "skip message: no chat id=$id keys=${json.keys().asSequence().toList()}")
+            appendBridgeRing("SKIP_MESSAGE no_chat id=$id keys=${json.keys().asSequence().toList()}")
             return
         }
         val altChat = json.optString("altChatJid")
@@ -635,6 +637,7 @@ class WuppWhatsAppBridge(
         // Text-only MVP: ignore empty-body protocol stubs / non-text messages for now.
         if (body.isBlank()) {
             Log.d(TAG, "skip message: empty body id=$id chat=$chatId type=${json.optString("msgType")} fromMe=$fromMe keys=${json.keys().asSequence().toList()}")
+            appendBridgeRing("SKIP_MESSAGE empty_body id=$id chat=$chatId msgType=${json.optString("msgType")} fromMe=$fromMe")
             return
         }
         val senderJid = json.optString("senderJid")
@@ -666,6 +669,7 @@ class WuppWhatsAppBridge(
         synchronized(lock) {
             if (!seenIds.add(id)) {
                 Log.d(TAG, "skip message: already seen id=$id chat=$chatId")
+                appendBridgeRing("SKIP_MESSAGE already_seen id=$id chat=$chatId")
                 return
             }
             var chat = chats[chatId]

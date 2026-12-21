@@ -1,9 +1,9 @@
 {
-    "versionCode":  55,
-    "versionName":  "1.0.3-compose",
-    "size":  69423654,
-    "sha256":  "5586ab971d2ba2e954f7b3254668a3375ea5518eb3b423d52b70a62faca8f0bf",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.0.3-compose/CtomallAI-v1.0.3-compose.apk",
-    "notes":  "# Ctomall AI v1.0.3-compose · 无障碍矩阵 + 性能基线 + arm64 等效验证\n\n- 搜索输入框补 contentDescription（Search or start a new chat）；真实模式关于/更新面板、检查更新、自动旧历史迁移与 MIT whatsbridge_rs 真实桥保持不变。\n- 5554 无障碍实测：font_scale 1.3 首页/群聊/关于面板无截断；深色模式首页/群聊正确；animator=0 启动正常；实际启用 Google TalkBack（Bound services TalkBack）首页正常且焦点绿框落在 New chat 图标；未做音频监听故不声称听见朗读。语义审计 clickable 容器均有子文本/desc，唯一缺口搜索框已在本版修复。\n- 性能基线（5554 软件 GPU 模拟器，仅回归基线）：冷启动 TotalTime 2153/2329/2529 ms；Java Heap 5,784KB / Native 12,700KB / TOTAL PSS 61,552KB / TOTAL RSS 171,932KB；gfxinfo 样本 35 帧、29 janky、p50 77ms/p95 700ms/p99 950ms（含 uiautomator 开销，不代表真机流畅度）。\n- arm64 等效验证：APK 含 arm64-v8a libwhatsbridge_rs.so（16,797,040B，ELF64 AArch64，导出 nativeInitClient/nativeRequestOlderMessages）与旧 libglassbridge.so（8,599,752B，AArch64，导出 nativeStart）；NEEDED 仅 liblog/libdl/libm/libc；环境中无 arm64 系统镜像，未真机运行。\n- 已知限制：真实对方入站文本/READ 未验；QR 实际扫码配对未验；TalkBack 实际语音输出未监听；arm64 未真机；性能数值仅模拟器基线；真实 v1.0.2→v1.0.3 应用内 OTA 发布后补测；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.0.3-compose · code55；APK 69,423,654 bytes，SHA-256 5586ab971d2ba2e954f7b3254668a3375ea5518eb3b423d52b70a62faca8f0bf。",
-    "publishedAt":  "2026-12-21T01:48:38.356Z"
+    "versionCode":  56,
+    "versionName":  "1.1.0-compose",
+    "size":  69423650,
+    "sha256":  "ba798ab46b3fcea95525d43e25e031621f7809b75cc6ea63036559515268da0f",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.1.0-compose/CtomallAI-v1.1.0-compose.apk",
+    "notes":  "# Ctomall AI v1.1.0-compose · 最终收尾版\n\n- 真实桥诊断增强：onMessage 的 no id / no chat / empty body / already seen 跳过分支也写入 app-private bridge_events_ring.log（≤256KB 轮转），下次真实入站即使被跳过也留下原因/字段。\n- 代码审查确认 MIT rustbridge 的 MESSAGE_UPSERT 字段与适配器解析一致；此前 15 条跳过更可能为空 body 协议 stub 或 already seen，但无 payload 不能确认。\n- 保留全部已验证能力：v1.0.1 自动旧历史迁移（旧 glass.db 经 :legacyexport 独立进程自动导出 seed 后自杀）、v1.0.2 真实模式关于/更新面板与内置检查更新（下载/SHA-256/FileProvider/系统安装器）、v1.0.3 无障碍矩阵/性能基线/arm64 静态等效、MIT whatsbridge_rs 真实桥与双 ABI。\n- 累计验收：unit 5/5；真实账号 5554 发送 Delivered、重启持久化/重连、自动旧历史导出 chats=6 messages=43；font_scale 1.3/深色/animator=0/TalkBack 焦点；真实应用内 OTA v1.0.2→v1.0.3 完整通过；v1.1.0 发布后实测 v1.0.3→v1.1.0。\n- 仍未验证（不声称完成）：真实对方新入站文本/READ 回执、新用户 QR 实际扫码配对、TalkBack 实际音频朗读、arm64 真机运行；性能数值仅模拟器/uiautomator 基线；自动旧历史导出仅适用于旧 app 升级且包含旧 QA seed 会话；少量 demo 仅 proto 可达；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.1.0-compose · code56；APK 69,423,650 bytes，SHA-256 ba798ab46b3fcea95525d43e25e031621f7809b75cc6ea63036559515268da0f。",
+    "publishedAt":  "2026-12-21T01:53:10.791Z"
 }

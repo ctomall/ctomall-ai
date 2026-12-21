@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.0.3-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.1.0-compose，2026-12-21）
 
-> 当前 latest：**v1.0.3-compose (code 55)**。无障碍矩阵（大字体 1.3/深色/减少动效/TalkBack 焦点）+ 搜索框可访问语义修复 + 性能基线与 arm64 静态等效验证；保留 v1.0.2 内置检查更新、v1.0.1 自动旧历史迁移。详见 [QA-WHATSAPP-V103.md](QA-WHATSAPP-V103.md)、[QA-WHATSAPP-V102.md](QA-WHATSAPP-V102.md)。
+> 当前 latest：**v1.1.0-compose (code 56)** 最终收尾版：在 v1.0.1 自动旧历史迁移、v1.0.2 内置检查更新、v1.0.3 无障碍/性能基线/arm64 静态等效之上，`onMessage` 跳过分支也写 ring log。累计版本验收/限制见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,11 +14,11 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.0.3-compose (code 55)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.0.3-compose.apk` · **69,423,654 bytes** · SHA-256 `5586ab971d2ba2e954f7b3254668a3375ea5518eb3b423d52b70a62faca8f0bf`
-- GitHub Release：`v1.0.3-compose`（非 pre-release，latest）；`update.json` = versionCode 55 / versionName 1.0.3-compose / size 69423654 / SHA `5586ab97…f0bf`。
-- 验证（5554）：大字体1.3/深色/animator=0/TalkBack 焦点/语义审计；搜索框语义（语义子节点 desc=Search or start a new chat）；性能基线（冷启 2.1–2.5s、PSS 61.5MB、gfxinfo 仅基线）；arm64 ELF/符号/NEEDED 静态通过；unit 5/5；**真实应用内 OTA v1.0.2 code54→v1.0.3 code55 完整通过（发现/说明/下载/SHA校验/系统安装器 Update/Open，6会话44消息保留、CONNECTED）**；mock 更新器路径 v1.0.2 已验。
-- 已知限制：真实对方入站/READ 未验；QR 实际扫码未验；TalkBack 实际音频未验；arm64 无镜像未真机；性能数值仅模拟器基线；独立第三方客户端。
+- **v1.1.0-compose (code 56)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.1.0-compose.apk` · **69,423,650 bytes** · SHA-256 `ba798ab46b3fcea95525d43e25e031621f7809b75cc6ea63036559515268da0f`
+- GitHub Release：`v1.1.0-compose`（非 pre-release，latest）；`update.json` = versionCode 56 / versionName 1.1.0-compose / size 69423650 / SHA `ba798ab4…8da0f`。
+- 验证：unit 5/5；累计 v1.0.1 自动迁移、v1.0.2 更新器/UI 清理、v1.0.3 a11y/perf/arm64 静态、真实 OTA v1.0.2→v1.0.3；v1.1.0 发布后真实 OTA v1.0.3 code55→v1.1.0 code56（结果见 QA-V110）。
+- 已知限制：真实入站/READ 未验；QR 实际扫码未验；TalkBack 实际音频未验；arm64 无镜像未真机；性能数值仅模拟器基线；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 
