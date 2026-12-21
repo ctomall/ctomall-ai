@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.1.1-compose**：修复真实事件发现的 `READ_SELF` 回执语义（本账号主设备已读不再当作对方 Read），并增强回执会话的 altChatJid 定位；保留 v1.1.0 ring log、v1.0.1 自动旧历史迁移、v1.0.2 内置检查更新、v1.0.3 无障碍/性能基线/arm64 静态等效。
+> Android 原生聊天客户端 **v1.1.2-compose**（维护版）：把 `READ_SELF` 回执语义修复固化为 `receiptStatusFor` 纯规则并纳入 8/8 回归测试，源码与发行二进制一致；保留 v1.1.1 回执 altChatJid 定位、fresh QR 实际扫码/108 条真实入站验证、v1.1.0 ring log、v1.0.1 自动旧历史迁移、v1.0.2 内置检查更新、v1.0.3 无障碍/性能基线/arm64 静态等效。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.1.1-compose · READ_SELF 回执语义修复）
+## Android APK（v1.1.2-compose · 回执规则/回归测试维护版）
 
-**下载**：[CtomallAI-v1.1.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.1-compose/CtomallAI-v1.1.1-compose.apk)（本地副本在 `release/CtomallAI-v1.1.1-compose.apk`；GitHub Release `v1.1.1-compose`，latest）
-**上一版**：[v1.1.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.1.0-compose) · [CtomallAI-v1.1.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.0-compose/CtomallAI-v1.1.0-compose.apk)
+**下载**：[CtomallAI-v1.1.2-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.2-compose/CtomallAI-v1.1.2-compose.apk)（本地副本在 `release/CtomallAI-v1.1.2-compose.apk`；GitHub Release `v1.1.2-compose`，latest）
+**上一版**：[v1.1.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.1.1-compose) · [CtomallAI-v1.1.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.1.1-compose/CtomallAI-v1.1.1-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.1.1-compose (57)` · Android 8.0+ · 69,423,650 bytes · SHA-256 `afbb3b3e76dba43300cee926dca293aaf016ee202e53213a6257f7516d105931` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.1.2-compose (58)` · Android 8.0+ · 69,423,650 bytes · SHA-256 `6d65d47b2b0e5bc8d10dc76ef8884d3b33cb6bab1f6e945d5ad123f8fdb2b9f5` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.1.1-compose**：5554 的 `bridge_events_ring.log` 真实捕获两条 `READ_SELF`（本账号主设备已读同步）；对照 MIT `events.rs` 确认 `READ_SELF/PLAYED_SELF` 是 `isPrimaryActive`，不是对方已读。修复 `onReceipt`：仅 `READ` 升 Read，`READ_SELF` 忽略；回执会话解析支持 `chatJid/altChatJid/chatForAlt/pending/全会话消息搜索`；ring log 增 altChat/isPrimaryActive。**用户真实手机已扫码 fresh v1.1.1 QR 配对成功（5564，deviceSlot=37）；fresh 历史同步 11 chats/225 msgs，其中 108 条真实对方入站已映射进 cache/UI；跳过根因确认为 empty body（非字段错误）**。v1.1.1 后抽取 `receiptStatusFor` 纯规则并新增 `ReceiptRulesTest` 3 项（单测合计 **8/8**；行为等同 v1.1.1，未重发）。剩余：实时对方 READ 事件、arm64 真机、TalkBack 实际音频、真机性能。详见 [QA-WHATSAPP-V111-FRESH-PAIR.md](docs/QA-WHATSAPP-V111-FRESH-PAIR.md) 与 [QA-WHATSAPP-V111.md](docs/QA-WHATSAPP-V111.md)。
+> **v1.1.2-compose（维护版，无用户可见行为变化）**：将 v1.1.1 的 `READ_SELF` 语义修复固化为纯规则 `receiptStatusFor`（READ→Read、READ_SELF/PLAYED_SELF/peer_msg/未知→忽略）并新增 `ReceiptRulesTest` 3 项，单测合计 **8/8**；源码与发行二进制同步。保留 v1.1.1 的 fresh QR 实际扫码配对（5564 deviceSlot=37，用户协助）、108 条真实入站、empty_body skip 根因确认、live 文本/实时 DELIVERED、automatic 旧史导出、内置更新器与 amd64/arm64 真实桥。剩余：实时对方 READ 事件（需对方手机读取）、arm64 真机、TalkBack 实际音频、真机性能。详见 [QA-WHATSAPP-V112.md](docs/QA-WHATSAPP-V112.md) 与 [QA-WHATSAPP-V111-FRESH-PAIR.md](docs/QA-WHATSAPP-V111-FRESH-PAIR.md)。
+
+**v1.1.2-compose：回执规则/回归测试维护版**
+
+- 详细见 [QA-WHATSAPP-V112.md](docs/QA-WHATSAPP-V112.md)；v1.1.1 见 [QA-WHATSAPP-V111.md](docs/QA-WHATSAPP-V111.md)。
+
+**v1.1.1-compose：READ_SELF 回执语义修复（上一版）**
 
 **v1.1.1-compose：READ_SELF 回执语义修复**
 

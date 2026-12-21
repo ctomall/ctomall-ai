@@ -1,9 +1,9 @@
 {
-    "versionCode":  57,
-    "versionName":  "1.1.1-compose",
+    "versionCode":  58,
+    "versionName":  "1.1.2-compose",
     "size":  69423650,
-    "sha256":  "afbb3b3e76dba43300cee926dca293aaf016ee202e53213a6257f7516d105931",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.1.1-compose/CtomallAI-v1.1.1-compose.apk",
-    "notes":  "# Ctomall AI v1.1.1-compose · READ_SELF 回执语义修复\n\n- 由 5554 真实 bridge_events_ring.log 捕获的两条 RECEIPT type=READ_SELF 驱动：MIT events.rs 证实 READ_SELF/PLAYED_SELF 是 isPrimaryActive（本账号主设备已读同步），不是对方已读我方消息。修复 onReceipt：仅 READ 升 Read，READ_SELF 不再被误映射为已读。\n- 回执会话定位增强：支持 chatJid、chatForAlt、altChatJid、pendingChatForServer、以及遍历所有 chats 按 localId/serverId 搜索，修复 DM alt JID 下 READ 可能匹配不到的问题；ring log 的 RECEIPT 摘要增加 altChat/isPrimaryActive。\n- 保留 v1.1.0：onMessage 跳过分支也写 ring log；保留 v1.0.3 无障碍/性能基线/arm64 静态等效、v1.0.2 真实模式关于/更新面板与内置检查更新、v1.0.1 自动旧历史导出、v1.0.0 MIT whatsbridge_rs 真实桥。\n- 验证：release 构建；:waweb:testDebugUnitTest 5/5；5554 真实 ring log 已记录 READ_SELF 事件；发布后实测 v1.1.0→v1.1.1 真实应用内 OTA。\n- 仍未验证：真实对方 READ 回执（抓到的是 READ_SELF）、真实对方新入站、QR 实际扫码配对、TalkBack 实际音频、arm64 真机运行；性能数值仅模拟器基线；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.1.1-compose · code57；APK 69,423,650 bytes，SHA-256 afbb3b3e76dba43300cee926dca293aaf016ee202e53213a6257f7516d105931。",
-    "publishedAt":  "2026-12-21T01:59:42.653Z"
+    "sha256":  "6d65d47b2b0e5bc8d10dc76ef8884d3b33cb6bab1f6e945d5ad123f8fdb2b9f5",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.1.2-compose/CtomallAI-v1.1.2-compose.apk",
+    "notes":  "# Ctomall AI v1.1.2-compose · 回执规则/回归测试维护版\n\n- 无用户可见行为变化：将 v1.1.1 的 READ_SELF 修复固化为纯规则 receiptStatusFor（READ→Read、DELIVERED→Delivered、SENDER→Sent、READ_SELF/PLAYED_SELF/peer_msg/未知→null）；onReceipt 使用该规则。\n- 新增 ReceiptRulesTest 3 项；连同 WebClientStoreTest 5 项共 8/8 通过。目的：源码与发行二进制一致，锁定真实事件发现的 READ_SELF 语义 bug。\n- 保留全部已验证能力：fresh QR 实际扫码配对（用户协助，deviceSlot=37）、108 条真实入站、empty_body 跳过根因确认、live 文本/实时 DELIVERED、v1.0.1 自动旧历史迁移、v1.0.2 内置检查更新、v1.0.3 无障碍/性能基线/arm64 静态等效、逐版真实应用内 OTA。\n- 仍未验证：实时对方 RECEIPT type=READ（历史同步有 outgoing read 状态，但实时事件尚未看到；需对方手机实际读取测试消息）；arm64 真机、TalkBack 实际音频、真机性能；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.1.2-compose · code58；APK 69,423,650 bytes，SHA-256 6d65d47b2b0e5bc8d10dc76ef8884d3b33cb6bab1f6e945d5ad123f8fdb2b9f5。",
+    "publishedAt":  "2026-12-21T03:01:38.221Z"
 }

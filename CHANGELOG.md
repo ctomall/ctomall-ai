@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.1.2-compose · 2026-12-21 · 回执规则/回归测试维护版（无用户可见行为变化）
+
+### Changed
+- 把 v1.1.1 的 `READ_SELF` 语义修复固化为纯规则 `ReceiptRules.kt`（`READ→Read`、`DELIVERED→Delivered`、`SENDER→Sent`、`READ_SELF/PLAYED_SELF/peer_msg/未知→null`）；`onReceipt` 使用该函数。
+- 新增 `ReceiptRulesTest` 3 项（peer READ、READ_SELF/PLAYED_SELF、DELIVERY/SENDER/unknown peer_msg）；连同 WebClientStoreTest 5 项，单测 **8/8**。
+- `versionCode 58 / 1.1.2-compose`；APK 69,423,650 bytes / SHA-256 `6d65d47b2b0e5bc8d10dc76ef8884d3b33cb6bab1f6e945d5ad123f8fdb2b9f5`，同签名；让源码（含回归测试锁定）与发行二进制一致。
+
+### Verification
+- release 构建成功；`:waweb:testDebugUnitTest` 8/8；aapt2 确认 code58 / 1.1.2-compose。
+- 发布后真实应用内 OTA：5554 v1.1.1 code57 → 1.1.2-compose → 下载/校验 → 系统安装器 Update → Open → code58（发布后追加）。
+- 发布前 5554 仍无实时 READ（ring 21 条，测试/DM 均 delivered；cache 6/46）。
+
+### Known limitations
+- 实时对方 READ 事件未观察（历史同步有 outgoing read 状态、单测覆盖 READ 映射）；需对方手机实际读取。
+- arm64 真机、TalkBack 实际音频、真机性能未验；自动旧历史导出仅旧 app 升级、含旧 QA seed；少量 demo 仅 proto；独立第三方客户端。
+
 ## v1.1.1-compose · 2026-12-21 · READ_SELF 回执语义修复（真实事件驱动）
 
 ### Added / Fixed
