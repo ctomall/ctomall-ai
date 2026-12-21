@@ -20,6 +20,9 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - 改动：出站文件保留并显示原始文件名（OpenableColumns.DISPLAY_NAME→Store fileName→MessageBubble `📎 文件名`；Wupp 本地 fileName）；proto 运行时实测 `📎 runtime-note.txt` + `📄 文件` + Read、无 FATAL，截图 screenshots/v150-demo-doc-name.png；单测 40/40；不新增 ui-motion。
 - 待验证：真实 Wupp 附件发送/服务端回执、语音播放、真实 OTA 仍待 5554 重新扫码；本轮 release 安装 v1.15.0 成功。
 
+### v1.15.0 追加：更新下载尝试（Round 21，未完成）
+- proto 更新页真实检查到 `1.15.0-compose` → 点 `下载并安装 1.15.0-compose` → 按钮显示 `正在下载更新… / 正在下载并校验…` 并禁用；约 155s 后仍未完成，无失败文案/无 FATAL、未出现安装器或权限页；停止等待并卸载 proto。**下载完成/校验/安装器/OTA 仍未验**，如实记录不声称通过。
+
 - **v1.14.4-compose (code 85)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.14.4-compose.apk` · **69,522,046 bytes** · SHA-256 `3aac32916c419cd370df34971eb9579d273bb7abe56728c8a1419f338179784b`
 - GitHub Release：`v1.14.4-compose`（非 pre-release，latest）；`update.json` = versionCode 85 / versionName 1.14.4-compose / size 69522046 / SHA `3aac3291…784b`。
