@@ -33,3 +33,8 @@
 ### 追加：Round 23 系统安装器真实打开（取消，不执行安装）
 - proto 安装后 appops 预授权 `REQUEST_INSTALL_PACKAGES allow` → 更新页检查到 1.15.0 → 点 `下载并安装 1.15.0-compose`；约 **135s** 后焦点进入 `com.google.android.packageinstaller/.InstallStaging`，随后 `PackageInstallerActivity` 真实显示：`Ctomall AI`、**`Do you want to update this app?`**、`Cancel`、`Update`（uiautomator bounds：Cancel [655,1372][852,1534]，Update [852,1372][1056,1534]）；截图 `screenshots/v150-proto-installer.png`。
 - **按 Back 取消，未点 Update**：未执行实际安装/覆盖/重启；测后卸载 proto，release 仍 v1.15.0-compose。结论：真实下载+校验+系统安装器确认页已验证；最终安装执行/安装后启动/应用内 OTA 完成态仍未验证。
+
+### 追加：Round 24 点击 Update，系统安装器完成安装
+- 重装 proto + appops 预授权 → 更新页下载（约 120s 到安装器）→ 系统确认页 `Do you want to update this app? / Cancel / Update` → 点击 `Update` → 系统显示 **`App installed.`**、`Done`、`Open`；截图 `screenshots/v150-proto-installed.png`。
+- `dumpsys package com.ctomall.ai`：`versionName=1.15.0-compose`、`lastUpdateTime=2026-12-21 15:34:50`；点 `Open` 后焦点到 `com.ctomall.ai/com.ctomall.waweb.MainActivity`，uiautomator 真实显示 `Ctomall AI / Link Ctomall AI / Link this device… / Scan this QR code…`（fresh QR，数据保留）。
+- 测后卸载 proto；release 保持 v1.15.0-compose。**验证了下载+校验+未知来源权限+PackageInstaller 确认+实际替换安装+安装后启动**；为同版本同签名覆盖（proto 演示包发起），未验证“旧版本→新版本跨版本升级/已登录 release 内发起”的完整场景，真实 Wupp 协议仍未扫码。
