@@ -400,7 +400,7 @@ class WuppWhatsAppBridge(
         root.put("chats", chatArray).put("messages", messageArray)
         runCatching {
             val tmp = java.io.File(context.filesDir, "ctomall_cache_v1.json.tmp")
-            tmp.writeText(root.toString())
+            tmp.writeText(LocalSecretCodec.encrypt(context, root.toString()))
             if (cache.exists()) cache.delete()
             if (!tmp.renameTo(cache)) tmp.copyTo(cache, overwrite = true)
         }.onFailure { Log.w(TAG, "persist cache failed: ${it.message}") }
@@ -421,7 +421,7 @@ class WuppWhatsAppBridge(
         root.put("serverToLocal", serverToLocal).put("chatForServer", chatForServer)
         runCatching {
             val tmp = java.io.File(context.filesDir, "ctomall_server_ids_v1.json.tmp")
-            tmp.writeText(root.toString())
+            tmp.writeText(LocalSecretCodec.encrypt(context, root.toString()))
             if (file.exists()) file.delete()
             if (!tmp.renameTo(file)) tmp.copyTo(file, overwrite = true)
         }.onFailure { Log.w(TAG, "persist server ids failed: ${it.message}") }
@@ -431,7 +431,13 @@ class WuppWhatsAppBridge(
         val file = java.io.File(context.filesDir, "ctomall_server_ids_v1.json")
         if (!file.exists()) return
         runCatching {
-            val root = JSONObject(file.readText())
+            val stored = file.readText()
+            val plain = LocalSecretCodec.decrypt(context, stored)
+            if (plain == null) {
+                Log.w(TAG, "server id map decrypt failed; keeping file untouched")
+                return
+            }
+            val root = JSONObject(plain)
             root.optJSONObject("serverToLocal")?.let { map ->
                 map.keys().forEach { server ->
                     val local = map.optString(server)
@@ -459,7 +465,13 @@ class WuppWhatsAppBridge(
         val seed = java.io.File(context.filesDir, "ctomall_seed_v1.json")
         val file = if (cache.exists()) cache else seed
         if (!file.exists()) return
-        val root = runCatching { JSONObject(file.readText()) }.getOrNull() ?: return
+        val stored = runCatching { file.readText() }.getOrNull() ?: return
+        val plain = LocalSecretCodec.decrypt(context, stored)
+        if (plain == null) {
+            Log.w(TAG, "cache decrypt failed; keeping file untouched")
+            return
+        }
+        val root = runCatching { JSONObject(plain) }.getOrNull() ?: return
         val chatArray = root.optJSONArray("chats") ?: JSONArray()
         val messageArray = root.optJSONArray("messages") ?: JSONArray()
         var seededChats: List<WebChat> = emptyList()
@@ -514,7 +526,8 @@ class WuppWhatsAppBridge(
             messagesByChat.values.forEach { it.sortBy { message -> message.timestamp } }
             seededChats = chats.values.toList()
             seededMessages = messagesByChat.mapValues { it.value.toList() }
-            if (file == seed) persistLocked()
+            // First load of legacy plaintext cache: migrate it to encrypted CTENC1 form now.
+            if (file == seed || !LocalSecretCodec.isEncrypted(stored)) persistLocked()
         }
         emit(BridgeEvent.ChatsReplaced(seededChats))
         seededMessages.forEach { (chatId, list) -> emit(BridgeEvent.MessagesReplaced(chatId, list)) }

@@ -1,9 +1,9 @@
 {
-    "versionCode":  62,
-    "versionName":  "1.2.2-compose",
-    "size":  69423738,
-    "sha256":  "19e5226a10e30ac22fa6d9fc2e6a1b03e4c39ea2cbaf35fbc735cf9885ba806d",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.2.2-compose/CtomallAI-v1.2.2-compose.apk",
-    "notes":  "# Ctomall AI v1.2.2-compose · 媒体占位 MVP + server-verdict 恢复\n\n- 媒体占位 MVP：空正文的 IMAGE/GIF/VIDEO/PTT/AUDIO/STICKER/DOCUMENT 不再 empty_body skip，生成占位文本（📷/🎥/🎤[·Ns]/📌/📄[·文件名]）进入会话 UI/缓存与通知；UNKNOWN 协议 stub/空 TEXT 仍跳过。暂不下载/渲染/播放真实媒体，不支持发送附件。\n- server-verdict 恢复：用户真机截图 session halted by server verdict — re-link or update client（terminal_stop=true 由 LoggedOut/TemporaryBan/ClientOutdated405/不可重连 ConnectFailure 触发，只能 initClient 复位）。新增 isTerminalBridgeConnectError；requestQr 遇 terminal 错误时重新 initClient 再 connectClient 生成新 QR；CONNECTION_STATE 处理 TEMPORARY_BAN/CLIENT_OUTDATED。若根因为 ClientOutdated 405，仍需 appVersion/桥升级（未取得用户日志，未盲改）。\n- 单测 18/18（新增 MediaPlaceholderTest 4、BridgeRecoveryTest 2）；release 构建、aapt2 code62 确认；保留 v1.2.1 FGS/通知、v1.2.0 READ-after-restart/cache-bust 与全部既有能力。\n- 版本 1.2.2-compose · code62；APK 69,423,738 bytes，SHA-256 19e5226a10e30ac22fa6d9fc2e6a1b03e4c39ea2cbaf35fbc735cf9885ba806d。",
-    "publishedAt":  "2026-12-21T03:38:19.265Z"
+    "versionCode":  63,
+    "versionName":  "1.3.0-compose",
+    "size":  69440122,
+    "sha256":  "8ef52f10f89347462aed61bdbe6c0e7c10f2e914d0932d3c498f7e4a3ae48b14",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.3.0-compose/CtomallAI-v1.3.0-compose.apk",
+    "notes":  "# Ctomall AI v1.3.0-compose · 最终加固版（加密缓存/映射 + 通知锁屏隐私）\n\n- 本地加密：新增 LocalSecretCodec，复用 Android Keystore 数据密钥 StoreKey.hex（32B）做 AES-256-GCM（12B 随机 IV，128-bit tag），文件格式 CTENC1:Base64；ctomall_cache_v1.json 与 ctomall_server_ids_v1.json 加密落盘；旧明文自动解析并立即迁移加密；解密失败不删除/不覆盖，只记录日志。\n- 通知隐私：incoming/READ 通知设置 VISIBILITY_PRIVATE + 通用 publicVersion（有新消息/有新的已读回执），锁屏不显示消息内容。\n- 保留：v1.2.2 媒体占位/server-verdict 重初始化恢复、v1.2.1 FGS 保活/真实入站/READ 通知、v1.2.0 READ-after-restart 与 manifest cache-bust、v1.1.x 全部回执修复/自动历史导出。\n- 单测 22/22（新增 LocalSecretCodecTest 4）；release 构建、aapt2 code63 确认；v1.2.2→v1.3.0 真实 OTA/加密迁移结果发布后验证。\n- 仍未加密：旧 seed/wa_rust.db/wa_mobile.db/glass.db/bridge_events_ring.log（app-private，无备份）；媒体仅占位未下载/播放真实媒体；用户真机 server-verdict 根因日志未取得（若 405 可能需升级 appVersion/桥）；通知被拒/force-stop 恢复未验；arm64 真机、TalkBack 实际音频、真机性能环境限制；独立第三方客户端，非 WhatsApp 官方产品。\n- 版本 1.3.0-compose · code63；APK 69,440,122 bytes，SHA-256 8ef52f10f89347462aed61bdbe6c0e7c10f2e914d0932d3c498f7e4a3ae48b14。",
+    "publishedAt":  "2026-12-21T03:44:06.701Z"
 }

@@ -71,6 +71,15 @@ object BridgeNotifier {
             .setContentIntent(contentIntent(context, 41))
             .build()
 
+    /** Generic redacted notification shown on a secure lock screen instead of message content. */
+    private fun publicVersion(context: Context, text: String): Notification =
+        NotificationCompat.Builder(context, CHANNEL_KEEPALIVE)
+            .setSmallIcon(android.R.drawable.stat_notify_chat)
+            .setContentTitle("Ctomall AI")
+            .setContentText(text)
+            .setOnlyAlertOnce(true)
+            .build()
+
     fun startForeground(service: Service) {
         ensureChannels(service)
         val notification = buildKeepAlive(service)
@@ -103,6 +112,8 @@ object BridgeNotifier {
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body.take(600)))
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(publicVersion(context, "有新消息"))
                 .setContentIntent(contentIntent(context, 1001))
                 .build()
             context.getSystemService(NotificationManager::class.java)
@@ -122,6 +133,8 @@ object BridgeNotifier {
                 .setAutoCancel(true)
                 .setSilent(true)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(publicVersion(context, "有新的已读回执"))
                 .setContentIntent(contentIntent(context, 1002))
                 .build()
             context.getSystemService(NotificationManager::class.java)

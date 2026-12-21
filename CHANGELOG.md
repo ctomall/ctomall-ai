@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.3.0-compose · 2026-12-21 · 最终加固：缓存/映射 AES-GCM 加密 + 通知锁屏隐私
+
+### Added / Security
+- 新增 `LocalSecretCodec`：复用 Android Keystore 保护的 `StoreKey.hex(context)` 32B 密钥，AES-256-GCM（12B SecureRandom IV，128-bit tag），`CTENC1:` + Base64；`persistLocked()`/`persistServerIdsLocked()` 写密文；`loadSeedIfPresent()`/`loadServerIdsLocked()` 解密读取；旧明文 cache/映射自动解析并立即重写加密；解密失败保持原文件不覆盖/不加载。
+- `bridge_events_ring.log` 仅存摘要不含正文（既有）；旧 seed、wa_rust.db/wa_mobile.db/glass.db、ring log 未加密（app-private，allowBackup=false）——如实记录。
+- 通知锁屏隐私：incoming/read 通知 `setVisibility(VISIBILITY_PRIVATE)` + `setPublicVersion` 通用脱敏（有新消息/有新的已读回执）。
+- `versionCode 63 / 1.3.0-compose`；APK 69,440,122 bytes / SHA-256 `8ef52f10f89347462aed61bdbe6c0e7c10f2e914d0932d3c498f7e4a3ae48b14`，同签名。
+
+### Verification
+- release 构建成功；`:waweb:testDebugUnitTest` **22/22**（LocalSecretCodecTest 4 新增；另有 OtaUrlTest 3/BridgeRecoveryTest 2/MediaPlaceholderTest 4/ReceiptRulesTest 4/WebClientStoreTest 5）；aapt2 code63 确认。
+- 5554 明文 cache/server-id 已备份 host；v1.2.2→v1.3.0 真实应用内 OTA、自动加密迁移、重启解密、性能对比、通知隐私字段验证发布后追加。
+
+### Known limitations
+- 旧 seed/协议 DB/ring log 未加密；媒体仅占位；真实媒体未复测；用户真机 server-verdict 根因日志未取得（ClientOutdated 405 可能需 appVersion/桥升级）；通知被拒/force-stop 恢复未验；arm64 真机、TalkBack 音频、真机性能环境限制；独立第三方客户端。
+
 ## v1.2.2-compose · 2026-12-21 · 媒体占位 MVP + server-verdict 恢复
 
 ### Added / Fixed
