@@ -266,6 +266,39 @@ private fun HomeSurface(
                             store.deleteMessage(activeChat.id, messageId)
                             onNotify(deletionNotice)
                         },
+                        onTogglePinned = { next ->
+                            store.setPinned(activeChat.id, next) { ok ->
+                                onNotify(
+                                    when {
+                                        !ok -> "操作失败：未连接到协议桥，请稍后重试"
+                                        next -> "已置顶会话"
+                                        else -> "已取消置顶"
+                                    },
+                                )
+                            }
+                        },
+                        onToggleMuted = { next ->
+                            store.setMuted(activeChat.id, next) { ok ->
+                                onNotify(
+                                    when {
+                                        !ok -> "操作失败：未连接到协议桥，请稍后重试"
+                                        next -> "已免打扰该会话"
+                                        else -> "已取消免打扰"
+                                    },
+                                )
+                            }
+                        },
+                        onToggleArchived = { next ->
+                            store.setArchived(activeChat.id, next) { ok ->
+                                onNotify(
+                                    when {
+                                        !ok -> "操作失败：未连接到协议桥，请稍后重试"
+                                        next -> "已归档会话（在会话列表顶部查看归档）"
+                                        else -> "已取消归档"
+                                    },
+                                )
+                            }
+                        },
                         onOpenDemoControls = { showDemoControls = true },
                         onNotify = onNotify,
                         modifier = Modifier
@@ -291,6 +324,39 @@ private fun HomeSurface(
                     onDeleteMessage = { messageId ->
                         store.deleteMessage(activeChat.id, messageId)
                         onNotify(deletionNotice)
+                    },
+                    onTogglePinned = { next ->
+                        store.setPinned(activeChat.id, next) { ok ->
+                            onNotify(
+                                when {
+                                    !ok -> "操作失败：未连接到协议桥，请稍后重试"
+                                    next -> "已置顶会话"
+                                    else -> "已取消置顶"
+                                },
+                            )
+                        }
+                    },
+                    onToggleMuted = { next ->
+                        store.setMuted(activeChat.id, next) { ok ->
+                            onNotify(
+                                when {
+                                    !ok -> "操作失败：未连接到协议桥，请稍后重试"
+                                    next -> "已免打扰该会话"
+                                    else -> "已取消免打扰"
+                                },
+                            )
+                        }
+                    },
+                    onToggleArchived = { next ->
+                        store.setArchived(activeChat.id, next) { ok ->
+                            onNotify(
+                                when {
+                                    !ok -> "操作失败：未连接到协议桥，请稍后重试"
+                                    next -> "已归档会话（在会话列表顶部查看归档）"
+                                    else -> "已取消归档"
+                                },
+                            )
+                        }
                     },
                     onOpenDemoControls = { showDemoControls = true },
                     onNotify = onNotify,

@@ -1,9 +1,9 @@
 {
-    "versionCode":  67,
-    "versionName":  "1.5.0-compose",
-    "size":  69440126,
-    "sha256":  "d5029eb98bb2cf06ad37cad23143e0997ef8060b328c80bc547b65a43ae40dc6",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.5.0-compose/CtomallAI-v1.5.0-compose.apk",
-    "notes":  "# Ctomall AI v1.5.0-compose · 通知直达会话 + 自动更新闭环\n\n- 通知深链：入站/已读通知点击直达对应会话（contentIntent 携带 OPEN_CHAT chatId；MainActivity onCreate/onNewIntent→AppIntents→Compose 打开会话）；未知/已删除会话丢弃深链，未登录/未加载时等待。\n- 自动更新 App 内闭环：AutoUpdateScheduler.availableVersion 恢复已保存可用版本；会话列表搜索框下显示“发现新版本 X · 查看更新”横幅；点击横幅或更新通知（OPEN_UPDATES=true）直达更新面板并自动检查，显示新版本说明与“下载并安装 X”（用户确认安装，不静默安装）。\n- 保留：v1.4.0 自动检查（FGS/MainActivity 启动、6h 节流、app_updates 通知）与二维码失效会话重置修复；v1.3.x 加密 cache/映射、cold-start 优化、通知隐私、媒体占位、FGS/回执/cache-bust 全部能力。\n- 单测 25/25；release 构建、aapt2 code67 确认；v1.4.0→v1.5.0 真实 OTA/深链/mock 通知→更新面板回归发布后验证。\n- 限制：QR terminal 重置需用户真机复测；通知权限被拒/force-stop 恢复未验；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。\n- 版本 1.5.0-compose · code67；APK 69,440,126 bytes；SHA-256 d5029eb98bb2cf06ad37cad23143e0997ef8060b328c80bc547b65a43ae40dc6。",
-    "publishedAt":  "2026-12-21T04:31:46.666Z"
+    "versionCode":  68,
+    "versionName":  "1.6.0-compose",
+    "size":  69456506,
+    "sha256":  "da980b3daf54d65d46d7a0003d51b5bbba02b1497838f8df6fc5359ffe186a39",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.6.0-compose/CtomallAI-v1.6.0-compose.apk",
+    "notes":  "# Ctomall AI v1.6.0-compose · 前端↔协议桥第 1 阶段：会话操作\n\n- 会话操作接入真实协议桥：置顶/免打扰/归档。ChatScreen 头部下新增 chips（置顶/取消置顶、免打扰/取消免打扰、归档/取消归档），Store 调 WhatsAppBridge.setPinned/setMuted/setArchived → Wupp 适配器调 Whatsbridge.pinChat/muteChat/archiveChat（IO），成功后本地幂等更新 isPinned/isMuted/isArchived、加密持久化、emit ChatsReplaced（与原生 CHAT_META_UPDATE 兼容）；Demo bridge 同样支持；失败 Snackbar 提示。\n- 单测 26/26（新增 WebClientStoreTest 会话操作链路测试）；release 构建、aapt2 code68 确认；保留 v1.5.0 通知深链/更新横幅+面板、v1.4.0 不出二维码修复/自动检查更新、v1.3.x 加密缓存/映射、FGS/通知/媒体占位与全部既有能力。\n- 本版为长期任务“前端↔协议桥逐步打通 v1.6.0→v1.9.0”第 1 阶段；后续：v1.7.0 消息操作/原生事件（撤回/编辑/反应/删除）、v1.8.0 媒体真实下载/发送、v1.9.0 联系人/新聊天/群资料。\n- 限制：服务端多设备同步未独立核实；QR terminal 重置待用户真机；通知权限被拒/无定时唤醒；旧 seed/协议 DB/ring log 未加密；媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。\n- 版本 1.6.0-compose · code68；APK 69,456,506 bytes；SHA-256 da980b3daf54d65d46d7a0003d51b5bbba02b1497838f8df6fc5359ffe186a39。",
+    "publishedAt":  "2026-12-21T05:01:57.763Z"
 }

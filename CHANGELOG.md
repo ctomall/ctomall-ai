@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.6.0-compose · 2026-12-21 · 前端↔协议桥第 1 阶段：会话操作（置顶/免打扰/归档）
+
+### Added
+- `WhatsAppBridge`：`setPinned/setMuted/setArchived(chatId, value): Boolean`。
+- `WuppWhatsAppBridge`：`applyChatFlag` 在 IO 调真实桥 `Whatsbridge.pinChat/muteChat/archiveChat`；异常记录并 false；成功后本地更新 `isPinned/isMuted/isArchived`、`persistLocked()` 加密持久化、`emit(ChatsReplaced)` 立即刷新 UI；与原生 `CHAT_META_UPDATE`（PIN/MUTE/ARCHIVE）幂等。`DemoWhatsAppBridge` 保存 demoChats 并同样 emit。
+- `WebClientStore`：`setPinned/setMuted/setArchived(chatId, value, onResult)`，桥调用结果回调 UI。
+- `ChatScreen`：新增 `onTogglePinned/onToggleMuted/onToggleArchived`；头部下 `ChatActionStrip`（可滚动 WaFilterChip）：置顶/取消置顶、免打扰/取消免打扰、归档/取消归档；WebApp 两处调用点接入，成功/失败 Snackbar。
+- 单测 `WebClientStoreTest.conversationActionsCallBridgeAndMetaEventsUpdateUiState` + RecordingBridge 记录调用；总 **26/26**。
+- `versionCode 68 / 1.6.0-compose`；APK 69,456,506 bytes / SHA-256 `da980b3daf54d65d46d7a0003d51b5bbba02b1497838f8df6fc5359ffe186a39`，同签名。
+
+### Verification
+- release 构建成功、单测 26/26、aapt2 code68 确认；待/已追加：5554 v1.5.0→v1.6.0 真实 OTA、QA 群置顶/免打扰/归档往返、UI 回写、重启持久化、恢复初始状态、回归。
+- 未验/限制：服务端多设备同步未独立核实；QR terminal 重置待用户真机；通知权限被拒/无定时唤醒；旧数据未加密；媒体占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
+
 ## v1.5.0-compose · 2026-12-21 · 通知直达会话 + 自动更新 App 内闭环
 
 ### Added

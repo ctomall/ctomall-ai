@@ -238,6 +238,47 @@ class WuppWhatsAppBridge(
         return true
     }
 
+    /**
+     * v1.6.0: call the real protocol bridge for a conversation flag, then apply the
+     * same change locally (idempotent with a later CHAT_META_UPDATE from native)
+     * and emit ChatsReplaced so the UI reflects it immediately.
+     */
+    private suspend fun applyChatFlag(
+        chatId: String,
+        nativeCall: () -> Unit,
+        transform: (WebChat) -> WebChat,
+    ): Boolean {
+        val accepted = withContext(Dispatchers.IO) {
+            runCatching { nativeCall(); true }
+                .onFailure { Log.w(TAG, "chat action failed chat=$chatId: ${it.message}") }
+                .getOrDefault(false)
+        }
+        if (!accepted) return false
+        var changed = false
+        synchronized(lock) {
+            val target = chats[chatId] ?: chatForAlt[chatId]?.let { chats[it] }
+            if (target != null) {
+                val next = transform(target)
+                if (next != target) {
+                    chats[target.id] = next
+                    changed = true
+                    persistLocked()
+                }
+            }
+        }
+        if (changed) emit(BridgeEvent.ChatsReplaced(chatsSnapshot()))
+        return true
+    }
+
+    override suspend fun setPinned(chatId: String, pinned: Boolean): Boolean =
+        applyChatFlag(chatId, { Whatsbridge.pinChat(chatId, pinned) }) { it.copy(isPinned = pinned) }
+
+    override suspend fun setMuted(chatId: String, muted: Boolean): Boolean =
+        applyChatFlag(chatId, { Whatsbridge.muteChat(chatId, muted) }) { it.copy(isMuted = muted) }
+
+    override suspend fun setArchived(chatId: String, archived: Boolean): Boolean =
+        applyChatFlag(chatId, { Whatsbridge.archiveChat(chatId, archived) }) { it.copy(isArchived = archived) }
+
     override suspend fun stop() {
         withContext(Dispatchers.IO) {
             runCatching { Whatsbridge.disconnectClient() }
