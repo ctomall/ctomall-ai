@@ -14,5 +14,5 @@
 
 ## 验证
 - release 构建成功；单测 38/38；aapt2 确认 code80。
-- 5554 仍停 fresh QR（未重配）→ 真实 `resolveParticipantNamesJson`、成员名显示未实机验证；本轮 adb install -r 验证版本/QR/FGS 无回归；应用内 OTA 未测。
+- 5554 仍停 fresh QR（未重配）→ 真实 `resolveParticipantNamesJson`、成员名显示未实机验证；本轮 `adb install -r` v1.13.1 → `Success`，`versionName=1.13.1-compose`；应用内 OTA 未测。
 - 限制：成员头像未接入；最多解析前 100 个 JID；姓名解析依赖协议桥联系人缓存，未同步联系人时可能只有 JID；真实协议/动画/媒体/OTA 未验项延续。
