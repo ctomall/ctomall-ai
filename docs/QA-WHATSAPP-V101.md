@@ -38,3 +38,10 @@
 - 自动导出包含旧 app 本地所有会话（包括旧 QA seed 阿哲/妈妈/设计组）；不筛除演示会话。
 - 新用户真实 QR 实际扫描配对仍未完整验证；少量原型 demo 控件/文案仍可能露出；arm64 未真机运行；未重跑旧 iOS 风格 UI 的 36 项/矩阵/性能/TalkBack；独立第三方客户端。
 - v1.0.0→v1.0.1 没有内置 OTA 更新器（v1.0.0 WA Web UI 未实现更新页）；v0.8.17 旧 app 的 OTA 页可升级到 latest（v1.0.1）——发布后实测补记。v1.0.1 已发布的用户后续版本需要下载/安装（或后续补 OTA）。
+
+## 发布后 OTA 实测（5564，2026-12-21）
+
+- GitHub latest：`v1.0.1-compose`（code53，69,407,154 bytes，SHA `21bbb4038d061cc7c9c9202ef0301b8abdee6b17297cede71794ae841e052ab2`）；线上 update.json 已核对一致。
+- 隔离 5564（glass-smoke，fresh）安装官方 `CtomallAI-v0.8.17-compose.apk` → 旧 app OTA 页显示 `发现新版本 1.0.1-compose / 当前 0.8.17-compose · code 51` → 一键升级 → 系统安装器 Update → 安装 code53 → Open。
+- 新 app（`com.ctomall.ai/com.ctomall.waweb.MainActivity`）显示 `Ctomall AI | Link Ctomall AI | … | Scan this QR code with WhatsApp → Linked devices`，日志 `migrated legacy wa_mobile.db…`（旧 app 测试中产生的空库）、`starting legacy export helper`、`ENGINE_READY`、`QR`；无旧真实账号数据故进入真实 QR 关联页（预期）。截图 `screenshots/v101-ota-after-upgrade.png`。
+- 说明：v1.0.0 的 WA Web UI 没有内置更新页，v1.0.0→v1.0.1 需手动安装；旧 v0.8.17 的 OTA 页可直达 latest v1.0.1（已实测）。自动历史导出需真实旧 `glass.db`+Keystore，在 5554 已实测（此处 5564 fresh 无旧数据）。
