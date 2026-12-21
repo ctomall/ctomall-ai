@@ -20,6 +20,10 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - 改动：DemoWhatsAppBridge.sendMedia 接受并异步 Sent→Delivered→Read；proto 运行时实测选图/caption/草稿清空/`Read` ticks/无 FATAL，截图 screenshots/v143-demo-outgoing-image.png；单测 40/40；不新增 ui-motion。
 - 待验证：真实 Wupp 发送/回执、own_echo、文档选择器、语音播放、真实 OTA 仍待 5554 重新扫码；本轮 release 安装 v1.14.3 成功并恢复前台。
 
+### v1.14.3 追加运行时验收（Document 文件选择器，Round 17）
+- proto 在 5554 Demo Maya 会话：Attach → `Document` → 系统 DocumentsUI（`com.google.android.documentsui.picker.PickActivity`）列出并选中测试 `runtime-note.txt`（30 B TXT）→ 返回后气泡真实显示 `📄 文件`（bounds [961,2128][1112,2190]）、状态 ticks content-desc `Read`、EditText 空、无 FATAL；截图 `screenshots/v143-demo-document.png`（Demo 固定会话 + 测试 TXT）。
+- 测后已卸载 proto、删除测试 TXT，release 保持 v1.14.3。Document 面板入口、系统文件选择、复制 cache、Store DOCUMENT 归类、事件状态链均真实运行通过；真实 Wupp 附件发送/服务端回执仍待重新扫码。
+
 - **v1.14.2-compose (code 83)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.14.2-compose.apk` · **69,522,046 bytes** · SHA-256 `6c5963013ac594143b4cf15f75434bcb65a62cd9b056d3d29f3042f1e401eb14`
 - GitHub Release：`v1.14.2-compose`（非 pre-release，latest）；`update.json` = versionCode 83 / versionName 1.14.2-compose / size 69522046 / SHA `6c596301…eb14`。
