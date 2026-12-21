@@ -29,3 +29,6 @@
 - proto Demo Maya 会话，长按自己消息 `Absolutely. Same place as last time?` → 点 `编辑` → 弹窗 EditText 预填原文（bounds [177,1182][993,1350]）；聚焦后光标移末尾追加 ` edit at runtime saved` → EditText 文本变为 `Absolutely. Same place as last time? edit at runtime saved` → 点 `保存`。
 - 保存后 uiautomator：气泡文本真实更新为 `Absolutely. Same place as last time? edit at runtime saved` bounds [208,894][1116,1005]；logcat 无 FATAL。（未观察到独立“已编辑”文案；仅验证文本更新/弹窗关闭无崩溃。）
 - 测后卸载 proto、恢复 release v1.15.1。边界：Demo 桥下编辑保存/UI 刷新通过；真实 Wupp `editMessage`/MESSAGE_EDIT 对端语义仍待重新扫码。
+
+### 追加：会话操作 chips 运行时验收（同 v1.15.1，Round 29；不改代码）
+- proto Demo 打开 Maya 会话，ChatActionStrip 实际显示 `取消置顶 / 免打扰 / 归档`（Demo 固定数据 Maya 默认已置顶）。点 `免打扰` → chips 变为 `取消置顶 / 取消免打扰 / 归档`；点 `归档` → `取消置顶 / 取消免打扰 / 取消归档`；无 FATAL。未单独验证置顶切换（初始已是置顶态，未点 `取消置顶`）。测后卸载 proto，release 保持 v1.15.1。边界：Demo 桥下会话说 chip 文案/点击状态流转通过；真实 Wupp setPinned/setMuted/setArchived 与 CHAT_META_UPDATE 回写此前 v1.6.x 已实测，本次未重跑真实会话。

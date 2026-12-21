@@ -26,6 +26,9 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 ### v1.15.1 追加运行时验收（编辑保存，Round 28）
 - proto Demo Maya 会话：长按自己消息→编辑→EditText 追加 `edit at runtime saved`→保存→气泡文本真实更新为新文本、无 FATAL；测后卸载 proto，release 保持 v1.15.1。真实 Wupp editMessage/MESSAGE_EDIT 对端语义仍待重新扫码。
 
+### v1.15.1 追加运行时验收（会话操作 chips，Round 29）
+- proto Demo Maya 会话：初始 `取消置顶 / 免打扰 / 归档`；点免打扰→`取消免打扰`；点归档→`取消归档`；无 FATAL；测后卸载 proto，release 保持 v1.15.1。真实会话说操作仍以 v1.6.x 实测为准，本次为 Demo 纯 UI 回归。
+
 - **v1.15.0-compose (code 86)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.15.0-compose.apk` · **69,522,042 bytes** · SHA-256 `77ad524b8c6e1f23439cc43a39fc0b72f59445c9e70dbaa205c7b0cb8d77f51d`
 - GitHub Release：`v1.15.0-compose`（非 pre-release，latest）；`update.json` = versionCode 86 / versionName 1.15.0-compose / size 69522042 / SHA `77ad524b…f51d`。
