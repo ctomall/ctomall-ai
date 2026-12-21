@@ -35,6 +35,12 @@
 - **真实应用内 OTA 结果**：5554 真实 UI More options → 检查更新（真实 GitHub latest）→ `发现新版本 1.1.1-compose` + release notes → 下载并安装 → 大小/SHA 校验 → 系统安装器 `Do you want to update this app? Cancel / Update` → Update → 安装 code57 → Open → 启动后 `versionName=1.1.1-compose`、`cache loaded from=ctomall_cache_v1.json chats=6 messages=44`、native `CONNECTED loggedIn=true deviceSlot=35`；首页 6 会话保留。截图 `screenshots/v111-updater-available-real.png`、`screenshots/v111-ota-after-upgrade.png`。
 - READ_SELF ring log 两条事件仍在 app-private `bridge_events_ring.log`（v1.1.0 期间生成，904B）；修复后仅 READ 才会升 Read，READ_SELF 被忽略。
 
+### Round9 回归测试锁定（行为等同 v1.1.1，未重发）
+
+- 抽出纯规则 `receiptStatusFor(receiptType)`：`READ→Read`、`DELIVERED→Delivered`、`SENDER→Sent`、`READ_SELF/PLAYED_SELF/peer_msg/未知→null`；`onReceipt` 使用该函数。
+- 新增 `ReceiptRulesTest` 3 项（peer READ、own-device READ_SELF/PLAYED_SELF、DELIVERY/SENDER/unknown peer_msg）；`:waweb:testDebugUnitTest` 现共 **8/8 通过**（ReceiptRulesTest 3 + WebClientStoreTest 5）。
+- 5554 本轮仍无实时 `RECEIPT type=READ`（DM 仍 delivered；ring 15 行含 READ_SELF/DELIVERED/SENDER/peer_msg + 空 body 协议 skips）。
+
 ## Round7 真实 DM DELIVERED altChat 回执验证（5554，v1.1.1）
 
 - 向既有测试直聊 `ctomall-well`（61496147103902@lid，历史均为 Phase 0/“你好测试”项目测试消息）发送 benign 测试消息 `v1.1.1 DM test 1004`；cache 消息数 44→45，状态 `delivered`，UI 显示于 10:04。

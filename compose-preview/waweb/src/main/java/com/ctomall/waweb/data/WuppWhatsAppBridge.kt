@@ -725,14 +725,9 @@ class WuppWhatsAppBridge(
     private fun chatsSnapshot(): List<WebChat> = synchronized(lock) { chats.values.toList() }
 
     private fun onReceipt(json: JSONObject) {
-        val status = when (json.optString("receiptType").uppercase(Locale.ROOT)) {
-            "SENDER" -> MessageStatus.Sent
-            "DELIVERED" -> MessageStatus.Delivered
-            // READ_SELF / PLAYED_SELF are isPrimaryActive own-device read-sync receipts,
-            // NOT the recipient reading our outgoing messages. Only READ means peer read.
-            "READ" -> MessageStatus.Read
-            else -> null
-        } ?: return
+        // READ_SELF / PLAYED_SELF are isPrimaryActive own-device read-sync receipts,
+        // NOT the recipient reading our outgoing messages. Only READ means peer read.
+        val status = receiptStatusFor(json.optString("receiptType")) ?: return
         val receiptChat = json.optString("chatJid")
         val receiptAltChat = json.optString("altChatJid")
         val ids = json.optJSONArray("messageIds") ?: return
