@@ -10,7 +10,7 @@
 
 ### Verification
 - release 构建成功；`:waweb:testDebugUnitTest` 12/12；aapt2 确认 code61/1.2.1-compose 与 POST_NOTIFICATIONS/FOREGROUND_SERVICE 权限。
-- 发布后：v1.2.0（含 cb）→v1.2.1 真实应用内 OTA、FGS/通知权限/后台连接/通知验证结果发布后追加。
+- **发布后实测**：5554 v1.2.0（含 cb）→v1.2.1 首次检查即发现 1.2.1（cache-bust 生效）→ OTA 成功→代码61；Android 13 通知权限弹窗 Allow→granted；FGS `isForeground=true foregroundId=41` + bridge_keepalive 通知；退后台后真实入站触发 incoming_messages ×2（HIGH/BigTextStyle）+ 真实 READ 触发 read_receipts ×1（静默 `对方已读你在「…」发送的消息`）+ keepalive 持续；点击 read 通知回到 MainActivity；再按 HOME 后 FGS 仍运行。真实通知栏截图/原始 cache 含隐私不提交。
 
 ### Known limitations
 - 通知权限被拒时 FGS 可运行但通知不可见；force-stop/划掉应用会停止 FGS/桥（本次验证 HOME/锁屏后台）；环境项（arm64 真机/TalkBack 音频/真机性能）仍受限。

@@ -14,7 +14,7 @@
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
 **版本**：`1.2.1-compose (61)` · Android 8.0+ · 69,423,738 bytes · SHA-256 `504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
-> **v1.2.1-compose**：新增 `BridgeKeepAliveService` 前台服务保活 + `BridgeNotifier`/`AppVisibility`：后台 live 入站发 HIGH 通知、真实 READ 状态推进发静默通知，历史同步不刷屏；Android 13+ 请求 POST_NOTIFICATIONS；点击通知回 MainActivity。保留 v1.2.0 READ-after-restart 闭环、manifest cache-bust（含 `cb` 请求日志验证）、真实 QR 配对/108 入站、自动迁移与既有回执修复。发布后 v1.2.0→v1.2.1 真实 OTA、FGS/权限/后台连接/通知验证见 [QA-WHATSAPP-V121.md](docs/QA-WHATSAPP-V121.md)。剩余环境项：arm64 真机、TalkBack 实际音频、真机性能。
+> **v1.2.1-compose**：新增 `BridgeKeepAliveService` 前台服务保活 + `BridgeNotifier`/`AppVisibility`：后台 live 入站发 HIGH 通知、真实 READ 状态推进发静默通知，历史同步不刷屏；Android 13+ 请求 POST_NOTIFICATIONS；点击通知回 MainActivity。**5554 实测**：v1.2.0（含 cb）→1.2.1 首次检查即发现并 OTA 成功；通知权限弹窗 Allow→granted；FGS isForeground=true；退后台后真实入站触发 **incoming_messages ×2**、真实 READ 触发 **read_receipts ×1** 静默通知；点击通知回 MainActivity；再回后台 FGS 仍运行。保留 v1.2.0 READ-after-restart 闭环、manifest cache-bust（cb 请求日志验证）、真实 QR 配对/108 入站、自动迁移与既有回执修复。剩余：通知被拒/划掉恢复未验；arm64 真机、TalkBack 实际音频、真机性能环境项。详见 [QA-WHATSAPP-V121.md](docs/QA-WHATSAPP-V121.md)。
 
 **v1.2.1-compose：后台保活 + 入站/READ 通知**
 

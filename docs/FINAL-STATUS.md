@@ -17,8 +17,8 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **v1.2.1-compose (code 61)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.2.1-compose.apk` · **69,423,738 bytes** · SHA-256 `504d0e30af10230efb3e81c9f5861ede7307b790ee8aa6f878ab00506a6b77e4`
 - GitHub Release：`v1.2.1-compose`（非 pre-release，latest）；`update.json` = versionCode 61 / versionName 1.2.1-compose / size 69423738 / SHA `504d0e30…77e4`。
-- 已验证：v1.2.0 真实 READ-after-restart/cache-bust/OTA 保持有效；v1.2.1 单测 12/12、release 构建；v1.2.1 发布后 OTA 与 FGS/权限/通知验证结果追加。
-- 剩余未验：后台/锁屏真实入站通知与 READ 通知的实机触发（本次验证计划）、arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
+- 已验证：v1.2.0 真实 READ-after-restart/cache-bust/OTA 保持有效；v1.2.1 单测 12/12、release 构建；**v1.2.0→v1.2.1 首次检查即发现并 OTA 成功（code61）**；POST_NOTIFICATIONS 弹窗 Allow→granted；FGS `isForeground=true foregroundId=41` + bridge_keepalive；**退后台后真实入站触发 incoming_messages ×2（HIGH/BigTextStyle）+ 真实 READ 触发 read_receipts ×1（静默 `对方已读你在「…」发送的消息`）**；点击通知回 MainActivity，再 HOME 后 FGS 仍运行。5554 cache 10 chats/55 msgs（真实账号数据不公开）。
+- 剩余未验：通知权限被拒分支、force-stop/划掉后的恢复；arm64 真机、TalkBack 实际音频、真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
 
 ## v1.0.0 就绪状态（2026-12-20）
 
