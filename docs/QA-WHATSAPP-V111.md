@@ -33,6 +33,18 @@
 - **真实应用内 OTA 结果**：5554 真实 UI More options → 检查更新（真实 GitHub latest）→ `发现新版本 1.1.1-compose` + release notes → 下载并安装 → 大小/SHA 校验 → 系统安装器 `Do you want to update this app? Cancel / Update` → Update → 安装 code57 → Open → 启动后 `versionName=1.1.1-compose`、`cache loaded from=ctomall_cache_v1.json chats=6 messages=44`、native `CONNECTED loggedIn=true deviceSlot=35`；首页 6 会话保留。截图 `screenshots/v111-updater-available-real.png`、`screenshots/v111-ota-after-upgrade.png`。
 - READ_SELF ring log 两条事件仍在 app-private `bridge_events_ring.log`（v1.1.0 期间生成，904B）；修复后仅 READ 才会升 Read，READ_SELF 被忽略。
 
+## Round7 真实 DM DELIVERED altChat 回执验证（5554，v1.1.1）
+
+- 向既有测试直聊 `ctomall-well`（61496147103902@lid，历史均为 Phase 0/“你好测试”项目测试消息）发送 benign 测试消息 `v1.1.1 DM test 1004`；cache 消息数 44→45，状态 `delivered`，UI 显示于 10:04。
+- ring log 新增真实回执（10:04:29）：
+  - `RECEIPT type=DELIVERED chat=8613370968882@s.whatsapp.net altChat=61496147103902@lid isPrimaryActive=false ids=["3EB024516AC16DACE40E05"] sender=8613370968882@s.whatsapp.net`
+  - `RECEIPT type=SENDER chat=256766432426@s.whatsapp.net altChat=70760223740145@lid … ids=["3EB024516AC16DACE40E05"] sender=256766432426@s.whatsapp.net`
+  - 再次 `DELIVERED` 同上。
+- **验证结论**：回执的 `chatJid` 是 `8613370968882@s.whatsapp.net`，而我们的缓存会话 ID 是 `61496147103902@lid`（altChat）；v1.1.1 的 altChatJid 定位在真实 DELIVERED 回执上工作，消息状态正确变为 delivered。此前 READ_SELF 的 chat=8613370968882 正是同一 ctomall-well 会话的主设备已读同步，证明 v1.1.1 忽略 READ_SELF 语义正确。
+- 等待约 80 秒：对方未 READ、未回复；cache 仍 45 条、该消息状态仍 `delivered`，ring log 只有 DELIVERED/SENDER。**真实对方 READ 与新入站文本仍未验证**。
+- PDO 只读尝试（Round7）：对测试群 `120363432714286222@g.us`（oldest 3EB0DD52…, count 50）与 `90855939563607@lid`（oldest AC425DB0…, count 50）调用 `requestOlderMessages`，只有 `Sending PDO history sync on-demand request…`，无 HISTORY/MESSAGE_UPSERT 返回（9085 有 peer retry 警告）；重启主 app 后 cache 6/44、CONNECTED 正常。
+- 截图 `screenshots/v111-dm-sent.png`。
+
 ## 仍未验证 / 限制（不声称完成）
 
 - **真实对方已读（READ）回执仍未验证**：本轮只抓到 `READ_SELF`（本账号主设备），不是对方 READ；也没有真实对方新入站文本到达。`bridge_events_ring.log` 已就绪，等待自然入站/READ。
