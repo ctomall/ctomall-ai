@@ -1,6 +1,8 @@
 package com.ctomall.waweb.ui
 
 import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.spring
@@ -85,6 +87,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -108,6 +111,7 @@ import com.ctomall.waweb.data.isImageMediaType
 import com.ctomall.waweb.data.isMediaMessageType
 import java.time.Instant
 import java.time.ZoneId
+import java.io.File
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -124,6 +128,7 @@ fun ChatScreen(
     onEditMessage: (String, String) -> Unit = { _, _ -> },
     onReactMessage: (String, String) -> Unit = { _, _ -> },
     onDownloadMedia: (String) -> Unit = {},
+    onSendImage: (String, String) -> Unit = { _, _ -> },
     groupSummary: GroupSummary? = null,
     groupSummaryLoading: Boolean = false,
     groupSummaryError: String? = null,
@@ -144,6 +149,25 @@ fun ChatScreen(
     var showAttachments by remember(chat.id) { mutableStateOf(false) }
     var showGroupInfo by remember(chat.id) { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    val context = LocalContext.current
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+            val ext = when {
+                mime.contains("png") -> "png"
+                mime.contains("webp") -> "webp"
+                mime.contains("gif") -> "gif"
+                else -> "jpg"
+            }
+            val file = File(context.cacheDir, "outgoing_${System.currentTimeMillis()}.$ext")
+            val copied = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    file.outputStream().use { output -> input.copyTo(output) }
+                } != null
+            }.getOrDefault(false)
+            if (copied) onSendImage(file.absolutePath, mime) else onNotify("读取所选图片失败")
+        }
+    }
     val rows = remember(messages, chat.isGroup) { buildThreadRows(messages, chat.isGroup) }
     val messagesById = remember(messages) { messages.associateBy { it.id } }
     val replyMessage = replyToId?.let { messagesById[it] }
@@ -268,7 +292,10 @@ fun ChatScreen(
     if (showAttachments) {
         AttachmentSheet(
             onDismiss = { showAttachments = false },
-            onPick = { showAttachments = false },
+            onPick = { kind ->
+                showAttachments = false
+                if (kind == "photos") imagePicker.launch("image/*")
+            },
             onNotify = onNotify,
         )
     }
@@ -1154,7 +1181,6 @@ private fun AttachmentSheet(
                 label = stringResource(R.string.attachment_photos),
             ) {
                 onPick("photos")
-                onNotify(unavailable)
             }
             AttachmentOption(
                 icon = Icons.Outlined.CameraAlt,

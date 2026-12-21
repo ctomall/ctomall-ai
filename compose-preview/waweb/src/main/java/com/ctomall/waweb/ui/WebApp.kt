@@ -298,6 +298,9 @@ private fun HomeSurface(
                                 onNotify(if (ok) "已请求下载媒体" else "下载失败：未连接到协议桥")
                             }
                         },
+                        onSendImage = { path, mime ->
+                            store.sendMedia(activeChat.id, path, mime)
+                        },
                         groupSummary = state.groupSummary,
                         groupSummaryLoading = state.groupSummaryLoading,
                         groupSummaryError = state.groupSummaryError,
@@ -399,6 +402,9 @@ private fun HomeSurface(
                         store.requestMediaDownload(activeChat.id, messageId) { ok ->
                             onNotify(if (ok) "已请求下载媒体" else "下载失败：未连接到协议桥")
                         }
+                    },
+                    onSendImage = { path, mime ->
+                        store.sendMedia(activeChat.id, path, mime)
                     },
                     groupSummary = state.groupSummary,
                     groupSummaryLoading = state.groupSummaryLoading,

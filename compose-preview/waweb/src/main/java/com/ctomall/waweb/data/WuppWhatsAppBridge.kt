@@ -457,6 +457,78 @@ class WuppWhatsAppBridge(
                 .getOrNull()
         }
 
+    override suspend fun sendMedia(
+        chatId: String,
+        filePath: String,
+        mimeType: String,
+        caption: String,
+        clientId: String,
+    ): BridgeSendAck {
+        val file = File(filePath)
+        if (!file.exists() || file.length() == 0L) {
+            return BridgeSendAck(false, error = "media-file-missing")
+        }
+        val generated = Whatsbridge.generateMessageId().ifBlank { UUID.randomUUID().toString() }
+        val returned = withContext(Dispatchers.IO) {
+            runCatching {
+                Whatsbridge.sendMediaMessage(
+                    chatJid = chatId,
+                    filePath = filePath,
+                    mimeType = mimeType,
+                    caption = caption,
+                    qualityMode = "",
+                    isVoiceNote = false,
+                    durationSec = 0,
+                    waveformCsv = "",
+                    messageId = generated,
+                )
+            }.getOrElse { error ->
+                Log.e(TAG, "sendMediaMessage failed", error)
+                emit(BridgeEvent.Error(error.message ?: "send media failed"))
+                ""
+            }
+        }
+        if (returned.isBlank()) {
+            Log.w(TAG, "native media send returned blank chat=$chatId generated=$generated")
+            return BridgeSendAck(false, error = "native-media-send-failed")
+        }
+        val kind = when {
+            mimeType.startsWith("video/") -> "VIDEO"
+            mimeType.startsWith("audio/") -> "AUDIO"
+            else -> "IMAGE"
+        }
+        val now = System.currentTimeMillis()
+        synchronized(lock) {
+            pendingServerToLocal[returned] = clientId
+            pendingChatForServer[returned] = chatId
+            persistServerIdsLocked()
+            val list = messagesByChat.getOrPut(chatId) { mutableListOf() }
+            if (list.none { it.id == clientId }) {
+                list.add(
+                    WebMessage(
+                        id = clientId,
+                        chatId = chatId,
+                        fromMe = true,
+                        text = caption.ifBlank { "📷 图片" },
+                        timestamp = now,
+                        senderName = null,
+                        status = MessageStatus.Sent,
+                        msgType = kind,
+                        mimeType = mimeType,
+                        localPath = filePath,
+                        mediaState = "DOWNLOADED",
+                    ),
+                )
+                list.sortBy { it.timestamp }
+                seenIds.add(clientId)
+                refreshChatSummaryLocked(chatId)
+            }
+            persistLocked()
+        }
+        emit(BridgeEvent.MessageChanged(chatId, clientId, status = MessageStatus.Sent))
+        return BridgeSendAck(accepted = true, remoteId = returned)
+    }
+
     override suspend fun stop() {
         withContext(Dispatchers.IO) {
             runCatching { Whatsbridge.disconnectClient() }

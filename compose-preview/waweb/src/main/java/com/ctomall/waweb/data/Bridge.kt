@@ -93,5 +93,13 @@ interface WhatsAppBridge {
     suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult>
     suspend fun syncContacts(): Boolean
     suspend fun fetchGroupSummary(groupJid: String): GroupSummary?
+    /** v1.12.0 outgoing image: filePath is an app-readable local file; ack + MessageChanged drive UI. */
+    suspend fun sendMedia(
+        chatId: String,
+        filePath: String,
+        mimeType: String,
+        caption: String,
+        clientId: String,
+    ): BridgeSendAck
     suspend fun stop()
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.12.0-compose · 2026-12-21 · 出站媒体第一项：系统选图发送图片
+
+### Added
+- Bridge `sendMedia(chatId,filePath,mimeType,caption,clientId)`；Demo 返回 demo-no-media-send；Wupp 校验文件→generateMessageId→`Whatsbridge.sendMediaMessage(...,qualityMode="",isVoiceNote=false,durationSec=0,waveformCsv="",messageId=...)`→serverId↔localId 映射写入加密映射→本地 WebMessage(IMAGE/VIDEO/AUDIO,localPath,mediaState=DOWNLOADED)→refresh/persist→emit Sent；失败/空返回 ack false。
+- Store `sendMedia`：乐观媒体气泡（本地缩略图立即显示、status Sending、caption 或 📷 图片）、调桥、失败标 Failed；accepted 不直接升 Sent，仍由事件驱动。
+- ChatScreen：`rememberLauncherForActivityResult(GetContent())` 选择 image/*→contentResolver MIME→复制 cacheDir/outgoing_*）；附件面板“照片”启用，其余仍不可用；复制失败提示；WebApp 两处接 store.sendMedia。
+- `WebClientStoreTest.outgoingImageIsOptimisticAndAdvancesOnlyByEvents`；总 **36/36**；`versionCode 77 / 1.12.0-compose`；APK 69,505,658 bytes / SHA-256 `94453e51de99397dbd92d8ca9fb4b873f2612d2d0bc8b2354ecbc07a36209f36`，同签名。
+
+### Verification
+- release 构建成功、单测 36/36、aapt2 code77 确认；5554 未重配停 fresh QR → 系统选图/复制/真实 sendMediaMessage 未实测；adb install -r 验证版本/QR/FGS；应用内 OTA 未测。
+- 限制：仅图片（无压缩/质量/预览/取消/caption UI）；相机/语音/文件/位置/联系人未实现；真实协议出站图片未验；既有未验项延续；本版不新增 ui-motion 动效。
+
 ## v1.11.1-compose · 2026-12-21 · 群资料 UI 接桥闭环
 
 ### Added

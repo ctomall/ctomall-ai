@@ -1,9 +1,9 @@
 {
-    "versionCode":  76,
-    "versionName":  "1.11.1-compose",
+    "versionCode":  77,
+    "versionName":  "1.12.0-compose",
     "size":  69505658,
-    "sha256":  "c03917cd017a7553f385df79e5e261f34adc6b3839fa801188fa0c6356ddc94e",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.11.1-compose/CtomallAI-v1.11.1-compose.apk",
-    "notes":  "# Ctomall AI v1.11.1-compose · 群资料 UI 接桥闭环\n\n- 群聊会话 ChatActionStrip 新增「群资料」chip → Store.loadGroupSummary → WhatsAppBridge.fetchGroupSummary → Wupp getGroupInfoJson（v1.9.0 已接）→ GroupInfoSheet 显示群名、成员数、管理员数、简介、成员 JID（前60位，管理员 badge）、错误重试/关闭；Store 新增 groupSummary/groupSummaryLoading/groupSummaryError 与 clearGroupSummary。\n- WebClientStoreTest 新增群资料加载/清除测试；总单测 35/35；release 构建、aapt2 code76 确认；保留底部导航/Bottom Tab Pop、Reaction Pop、联系人与新聊天、媒体下载、消息/会话操作、401 自动 fresh QR 等全部既有能力。\n- 限制：成员仅显示 JID，最多前 60 位；本版不新增 ui-motion 动效（一次一个）；5554 仍未重配停在 fresh QR → 群资料运行时与真实 getGroupInfoJson、应用内 OTA 及此前 v1.7-v1.10 真实协议/动画验证待重配后补测；本轮仅 adb install -r 验证版本/QR/FGS；其余未验/环境项如实保留。\n- 版本 1.11.1-compose · code76；APK 69,505,658 bytes；SHA-256 c03917cd017a7553f385df79e5e261f34adc6b3839fa801188fa0c6356ddc94e。",
-    "publishedAt":  "2026-12-21T05:45:08.421Z"
+    "sha256":  "94453e51de99397dbd92d8ca9fb4b873f2612d2d0bc8b2354ecbc07a36209f36",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.12.0-compose/CtomallAI-v1.12.0-compose.apk",
+    "notes":  "# Ctomall AI v1.12.0-compose · 出站媒体第一项：系统选图发送图片\n\n- 附件面板“照片”改为系统选图（GetContent image/*）→读取 MIME→复制到 app cacheDir/outgoing_*→Store.sendMedia 乐观媒体气泡（本地缩略图、IMG/VIDEO/AUDIO按MIME、caption或📷图片、Sending）→WhatsAppBridge.sendMedia→Wupp Whatsbridge.sendMediaMessage（messageId、serverId↔localId 映射持久化、本地媒体消息、加密持久化、emit Sent；失败/空返回 ack false→气泡 Failed）。accepted 不直接升 Sent，仍由事件驱动。\n- 单测 36/36（新增出站图片测试）；release 构建、aapt2 code77 确认；保留 v1.11.1 群资料、v1.11.0 底部导航/Bottom Tab Pop、v1.10 Reaction Pop、v1.7-v1.9 全部既有能力。\n- 限制：仅图片；无压缩/质量/预览/取消/caption UI；相机/语音/文件/位置/联系人仍不可用；5554 仍未重配停在 fresh QR → 系统选图/真实 sendMediaMessage、应用内 OTA 及此前真实协议/动画/底栏/群资料运行时均待重配后补测；本轮仅 adb install -r 验证版本/QR/FGS；本版不新增 ui-motion 动效；其余未验/环境项如实保留。\n- 版本 1.12.0-compose · code77；APK 69,505,658 bytes；SHA-256 94453e51de99397dbd92d8ca9fb4b873f2612d2d0bc8b2354ecbc07a36209f36。",
+    "publishedAt":  "2026-12-21T05:48:01.181Z"
 }

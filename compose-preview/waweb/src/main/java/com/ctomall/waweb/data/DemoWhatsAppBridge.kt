@@ -216,6 +216,13 @@ class DemoWhatsAppBridge(
     override suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult> = emptyList()
     override suspend fun syncContacts(): Boolean = linked
     override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? = null
+    override suspend fun sendMedia(
+        chatId: String,
+        filePath: String,
+        mimeType: String,
+        caption: String,
+        clientId: String,
+    ): BridgeSendAck = BridgeSendAck(false, error = "demo-no-media-send")
 
     /**
      * Demo-only control: show a typing indicator, then add a local incoming

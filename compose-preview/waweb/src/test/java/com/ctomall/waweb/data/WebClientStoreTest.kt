@@ -359,6 +359,29 @@ class WebClientStoreTest {
     }
 
     @Test
+    fun outgoingImageIsOptimisticAndAdvancesOnlyByEvents() = runTest {
+        val harness = StoreHarness(this)
+        harness.emit(BridgeEvent.ChatsReplaced(listOf(chat())))
+        harness.store.sendMedia("maya", "/tmp/photo.jpg", "image/jpeg")
+        val optimistic = harness.lastMessage()
+        assertTrue(optimistic.fromMe)
+        assertEquals("IMAGE", optimistic.msgType)
+        assertEquals("/tmp/photo.jpg", optimistic.localPath)
+        assertEquals("DOWNLOADED", optimistic.mediaState)
+        assertEquals(MessageStatus.Sending, optimistic.status)
+        assertEquals("📷 图片", optimistic.text)
+        harness.runCurrent()
+        assertEquals(
+            listOf(Triple("maya", "/tmp/photo.jpg", "image/jpeg")),
+            harness.bridge.mediaSendCalls,
+        )
+        // accepted=true only means the bridge took ownership; the bubble stays Sending.
+        assertEquals(MessageStatus.Sending, harness.lastMessage().status)
+        harness.emit(BridgeEvent.MessageChanged("maya", optimistic.id, status = MessageStatus.Sent))
+        assertEquals(MessageStatus.Sent, harness.lastMessage().status)
+    }
+
+    @Test
     fun qrAndConnectionEventsAreExposedToTheUiState() = runTest {
         val harness = StoreHarness(this)
         harness.emit(BridgeEvent.QrChanged("waweb-demo://test"))
@@ -409,6 +432,7 @@ class WebClientStoreTest {
         val reactionCalls = mutableListOf<Triple<String, String, String>>()
         val mediaCalls = mutableListOf<Pair<String, String>>()
         var groupSummaryResult: GroupSummary? = null
+        val mediaSendCalls = mutableListOf<Triple<String, String, String>>()
 
         override suspend fun sendText(
             chatId: String,
@@ -456,6 +480,16 @@ class WebClientStoreTest {
         override suspend fun verifyPhoneNumbers(phonesCsv: String): List<PhoneLookupResult> = emptyList()
         override suspend fun syncContacts(): Boolean = true
         override suspend fun fetchGroupSummary(groupJid: String): GroupSummary? = groupSummaryResult
+        override suspend fun sendMedia(
+            chatId: String,
+            filePath: String,
+            mimeType: String,
+            caption: String,
+            clientId: String,
+        ): BridgeSendAck {
+            mediaSendCalls += Triple(chatId, filePath, mimeType)
+            return ack.copy(accepted = ack.accepted, remoteId = clientId)
+        }
         override suspend fun stop() = Unit
 
         suspend fun emit(event: BridgeEvent) {

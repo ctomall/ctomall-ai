@@ -153,6 +153,53 @@ class WebClientStore(
         }
     }
 
+    /** v1.12.0 outgoing image: optimistic local media bubble, then bridge ack/events advance status. */
+    fun sendMedia(
+        chatId: String,
+        filePath: String,
+        mimeType: String,
+        caption: String = "",
+    ) {
+        val current = _state.value
+        if (current.chats.none { it.id == chatId }) return
+        val clientId = "local-${UUID.randomUUID()}"
+        val kind = when {
+            mimeType.startsWith("video/") -> "VIDEO"
+            mimeType.startsWith("audio/") -> "AUDIO"
+            else -> "IMAGE"
+        }
+        val optimistic = WebMessage(
+            id = clientId,
+            chatId = chatId,
+            fromMe = true,
+            text = caption.trim().ifBlank { "📷 图片" },
+            timestamp = System.currentTimeMillis(),
+            senderName = null,
+            status = MessageStatus.Sending,
+            msgType = kind,
+            mimeType = mimeType,
+            localPath = filePath,
+            mediaState = "DOWNLOADED",
+        )
+        onEvent(BridgeEvent.MessageAdded(optimistic))
+        scope.launch {
+            val ack = runCatching {
+                bridge.sendMedia(chatId, filePath, mimeType, caption.trim(), clientId)
+            }.getOrElse { error ->
+                BridgeSendAck(false, error = error.message ?: error.javaClass.simpleName)
+            }
+            if (!ack.accepted) {
+                onEvent(
+                    BridgeEvent.MessageChanged(
+                        chatId = chatId,
+                        messageId = clientId,
+                        status = MessageStatus.Failed,
+                    ),
+                )
+            }
+        }
+    }
+
     fun deleteMessage(chatId: String, messageId: String) {
         scope.launch { bridge.deleteLocal(chatId, messageId) }
     }
