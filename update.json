@@ -1,9 +1,9 @@
 {
-    "versionCode":  70,
-    "versionName":  "1.7.0-compose",
+    "versionCode":  71,
+    "versionName":  "1.7.1-compose",
     "size":  69472890,
-    "sha256":  "0f42e9e0fa2feeb5278f5ea1e53481dc54fbf32f6d374d75ccf5ec7538d717ac",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.7.0-compose/CtomallAI-v1.7.0-compose.apk",
-    "notes":  "# Ctomall AI v1.7.0-compose · 前端↔协议桥第 2 阶段：消息操作 + 原生事件\n\n- 消息操作接桥：长按消息菜单新增 👍 表情反应/取消 👍、仅自己且未撤回的 撤回/编辑（编辑弹窗）、删除（仅本地）；Store→WhatsAppBridge.revokeMessage/editMessage/sendReaction→Wupp 调 Whatsbridge.revokeMessage/editMessage/sendReaction（IO，serverId 反向映射/senderJid/fromMe 解析），成功后本地回写+加密持久化+emit MessageChanged（echo 幂等）。\n- 原生事件：消费 MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION（targetMessageId 经 pendingServerToLocal 映射；更新 text/edited/isRevoked/reactions；缺失写 ring）；WebMessage 增 isRevoked/reactions，cache 加密持久化补齐；气泡显示“此消息已撤回”斜体与 reaction 聚合；deleteLocal 现在持久化（仍仅本地删除）。\n- 单测 27/27（新增消息操作链路测试）；release 构建、aapt2 code70 确认；保留 v1.6.x 会话操作/持久化、v1.5.0 深链+更新闭环、v1.4.0 二维码重置/自动检查、加密缓存/映射、FGS/通知与全部既有能力。\n- 本版为长期任务“前端↔协议桥逐步打通 v1.6.0→v1.9.0”第 2 阶段；下一步 v1.8.0 媒体真实下载/发送、v1.9.0 联系人/新聊天/群资料。\n- 限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 重置待用户真机；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留；独立第三方客户端。\n- 版本 1.7.0-compose · code70；APK 69,472,890 bytes；SHA-256 0f42e9e0fa2feeb5278f5ea1e53481dc54fbf32f6d374d75ccf5ec7538d717ac。",
-    "publishedAt":  "2026-12-21T05:18:35.816Z"
+    "sha256":  "6f4fa01ba30a5ee591dbdbb08949d9229c37726d3aa3277d352824d7f0bc430e",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.7.1-compose/CtomallAI-v1.7.1-compose.apk",
+    "notes":  "# Ctomall AI v1.7.1-compose · 真实 LoggedOut(401) 自动切回 fresh QR\n\n- 修复真实 5554 实测问题：服务端 LoggedOut connect failure 401 只以 BRIDGE_LOG 文本上报（Got LoggedOut connect failure / Bot runner exited ... ConnectFailure(LoggedOut)），未发 CONNECTION_STATE，导致 linked 仍 true、UI 停旧首页不出二维码。\n- v1.7.1：BRIDGE_LOG 命中 LoggedOut/Bot runner exited → linked=false；原 linked 时 emit Error(\"session-logged-out\")+ConnectionChanged(Disconnected,error=\"session-logged-out\") 切 LinkDeviceScreen；对 LoggedOut 自动一次 requestQr() 走 terminal 重置（logoutClient→shutdownClient→删失效 wa_rust.db*/config→writeCompanionConfig→initClient→connectClient）生成 fresh QR；保留本地 cache/seed/映射/ring；普通 runner exited 不自动重置；CONNECTED 重置标志。\n- 包含 v1.7.0 消息操作：长按菜单 👍 表情反应/取消 👍、仅自己 撤回/编辑（弹窗）、删除（仅本地）；WhatsAppBridge.revokeMessage/editMessage/sendReaction→Wupp native；消费 MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION；加密持久化 edited/isRevoked/reactions；单测 27/27。\n- 注意：5554 会话于 13:23 被 WhatsApp 服务端注销，需用户重新扫码配对才能恢复真实出站；v1.7.0 真实消息操作端到端待重配后复测（当前 27 单测 + Demo/UI 逻辑覆盖）。\n- 限制：若 405 ClientOutdated/TemporaryBan 仍可能被拒；通知权限/无定时唤醒/旧数据未加密/媒体占位/arm64 等环境项如实保留；独立第三方客户端。\n- 版本 1.7.1-compose · code71；APK 69,472,890 bytes；SHA-256 6f4fa01ba30a5ee591dbdbb08949d9229c37726d3aa3277d352824d7f0bc430e。",
+    "publishedAt":  "2026-12-21T05:25:35.446Z"
 }

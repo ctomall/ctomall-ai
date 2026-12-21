@@ -55,11 +55,14 @@ class WuppWhatsAppBridge(
     private var linked = false
     private var selfJid: String? = null
     private var contactEventCount = 0
+    @Volatile
+    private var loggedOutRecoveryStarted = false
 
     override suspend fun start() {
         synchronized(lock) {
             if (started) return
             started = true
+            loggedOutRecoveryStarted = false
         }
         emit(BridgeEvent.ConnectionChanged(ConnectionState.Starting))
         // v1.3.2 cold-start optimization: Keystore decrypt + cache/server-id load +
@@ -768,6 +771,36 @@ class WuppWhatsAppBridge(
             ) {
                 Log.d(TAG, "nativeLog level=$level msg=${msg.take(260)}")
             }
+            // Wupp's terminal LoggedOut connect failure is reported as a BRIDGE_LOG
+            // ("Got LoggedOut connect failure ...") / runner-exited log, not always as
+            // a CONNECTION_STATE event. Treat it as a real disconnect so the UI leaves
+            // the stale home screen, then auto-reset the invalid session to a fresh QR.
+            val loggedOut = msg.contains("Got LoggedOut connect failure", ignoreCase = true) ||
+                msg.contains("ConnectFailure(LoggedOut)", ignoreCase = true)
+            val runnerExited = msg.contains("Bot runner exited", ignoreCase = true)
+            if (loggedOut || runnerExited) {
+                val shouldRecover = loggedOut && !loggedOutRecoveryStarted
+                if (loggedOut) loggedOutRecoveryStarted = true
+                var notify = false
+                synchronized(lock) {
+                    if (linked) notify = true
+                    linked = false
+                }
+                if (notify) {
+                    emit(BridgeEvent.Error("session-logged-out"))
+                    emit(
+                        BridgeEvent.ConnectionChanged(
+                            ConnectionState.Disconnected,
+                            selfJid = selfJid,
+                            error = "session-logged-out",
+                        ),
+                    )
+                }
+                if (shouldRecover) {
+                    Log.d(TAG, "LoggedOut 401 detected; auto-resetting local pairing session for a fresh QR")
+                    legacyScope.launch { runCatching { requestQr() } }
+                }
+            }
             return
         }
         val json = runCatching { JSONObject(payload) }.getOrDefault(JSONObject())
@@ -808,6 +841,7 @@ class WuppWhatsAppBridge(
                 when (raw) {
                     "CONNECTED" -> {
                         linked = true
+                        loggedOutRecoveryStarted = false
                         emit(BridgeEvent.QrChanged(null))
                         emit(BridgeEvent.ConnectionChanged(ConnectionState.Connected, selfJid = selfJid))
                     }

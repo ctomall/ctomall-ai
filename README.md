@@ -2,19 +2,25 @@
 
 > **每一条询盘，都接得住。**
 >
-> Android 原生聊天客户端 **v1.7.0-compose**（前端↔协议桥第 2 阶段）：**消息操作接桥 + 原生事件**——长按菜单支持 **👍 表情反应/取消、撤回、编辑（弹窗）、删除（仅本地）**；Wupp 调用 `sendReaction/revokeMessage/editMessage`，消费 `MESSAGE_REACTION/MESSAGE_REVOKE/MESSAGE_EDIT` 并加密持久化 edited/isRevoked/reactions；保留 v1.6.x 会话操作（置顶/免打扰/归档）、通知深链/更新闭环、加密缓存/映射与全部既有能力。
+> Android 原生聊天客户端 **v1.7.1-compose**：前端↔协议桥第 2 阶段（消息操作 👍/撤回/编辑/删除仅本地 + 原生事件 + 加密持久化）+ **真实 LoggedOut(401) 自动恢复修复**：原生只以 BRIDGE_LOG 报 `Got LoggedOut connect failure`/`ConnectFailure(LoggedOut)` 时，现会 emit Error+Disconnected 离开陈旧首页并自动重置失效会话→fresh QR（不再卡在“不出二维码”）。
 > 交付物：产品定义 · 可点击高保真 H5 原型 · 桥接 / AI 架构规范 · 真实桥内消息与自动验收。
 
 ![Ctomall AI v1.0.0-compose 原生会话首页](screenshots/v100-release-migrated.png)
 
-## Android APK（v1.7.0-compose · 前端↔协议桥：消息操作 + 原生事件）
+## Android APK（v1.7.1-compose · 消息操作 + LoggedOut 自动 fresh QR）
 
-**下载**：[CtomallAI-v1.7.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.7.0-compose/CtomallAI-v1.7.0-compose.apk)（本地副本在 `release/CtomallAI-v1.7.0-compose.apk`；GitHub Release `v1.7.0-compose`，latest）
-**上一版**：[v1.6.1-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.6.1-compose) · [CtomallAI-v1.6.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.6.1-compose/CtomallAI-v1.6.1-compose.apk)
+**下载**：[CtomallAI-v1.7.1-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.7.1-compose/CtomallAI-v1.7.1-compose.apk)（本地副本在 `release/CtomallAI-v1.7.1-compose.apk`；GitHub Release `v1.7.1-compose`，latest）
+**上一版**：[v1.7.0-compose](https://github.com/ctomall/ctomall-ai/releases/tag/v1.7.0-compose) · [CtomallAI-v1.7.0-compose.apk](https://github.com/ctomall/ctomall-ai/releases/download/v1.7.0-compose/CtomallAI-v1.7.0-compose.apk)
 **仓库**：<https://github.com/ctomall/ctomall-ai> · **更新清单（latest）**：<https://github.com/ctomall/ctomall-ai/releases/latest/download/update.json>
-**版本**：`1.7.0-compose (70)` · Android 8.0+ · 69,472,890 bytes · SHA-256 `0f42e9e0fa2feeb5278f5ea1e53481dc54fbf32f6d374d75ccf5ec7538d717ac` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
+**版本**：`1.7.1-compose (71)` · Android 8.0+ · 69,472,890 bytes · SHA-256 `6f4fa01ba30a5ee591dbdbb08949d9229c37726d3aa3277d352824d7f0bc430e` · applicationId `com.ctomall.ai` / 同主 App RSA 3072 签名（与 v1.7.0/v1.6.1/v1.6.0/v1.5.0/v1.4.0/v1.3.2/v1.3.1/v1.3.0/v1.2.2/v1.2.1/v1.2.0/v1.1.3/v1.1.2/v1.1.1/v1.1.0/v1.0.3/v1.0.2/v1.0.1/v1.0.0/v0.8.17 相同）
 
 > **v1.7.0-compose**：①数据模型：`MessageReaction`、`WebMessage.isRevoked/reactions`、`MessageChanged.revoked/reactions`；cache 加密持久化 edited/isRevoked/reactions。②桥：`WhatsAppBridge.revokeMessage/editMessage/sendReaction`；Wupp 解析 serverId/senderJid/fromMe 调 `Whatsbridge.sendReaction/revokeMessage/editMessage`，本地回写+emit（echo 幂等）；消费原生 `MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION`（targetId 映射、chat 解析、摘要/持久化/emit）。③UI：长按菜单 `👍 表情反应/取消 👍`、仅自己 `撤回/编辑`、`删除（仅本地）`；编辑 AlertDialog；气泡显示 `此消息已撤回` 斜体与 reactions 聚合。单测 **27/27**（WebClientStoreTest 新增消息操作链路）。发布后 OTA/真实 QA 群操作/重启持久化结果见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)。限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 待用户真机；环境项如实保留。
+
+> **v1.7.1-compose（code71）**：真实 LoggedOut 401 修复——5554 实测服务端 401 注销只通过 BRIDGE_LOG 文本上报、未发 CONNECTION_STATE，导致 UI 停旧首页不出 QR。现 BRIDGE_LOG 命中 `Got LoggedOut connect failure`/`ConnectFailure(LoggedOut)` → linked=false、emit Error+Disconnected（切 LinkDeviceScreen）→ 自动一次 `requestQr()` 走 terminal 重置（logout→shutdown→删失效 wa_rust*/companion config→fresh config→initClient→connect）生成新 QR；保留本地 cache/seed/映射；普通 runner exited 不自动重置；CONNECTED 重置恢复标志。详见 [QA-WHATSAPP-V171.md](docs/QA-WHATSAPP-V171.md)。**注意：5554 会话已被服务端注销，需用户重新扫码；v1.7.0 真实消息操作端到端待重配后复测（当前由 27 单测+Demo/UI 逻辑覆盖）。**
+
+**v1.7.1-compose：消息操作 + 原生事件 + LoggedOut 自动 fresh QR（最新）**
+
+> **v1.7.0-compose（code70，上一版）**：消息操作接桥 + 原生事件——长按菜单 `👍 表情反应/取消 👍`、仅自己 `撤回/编辑`（AlertDialog）、`删除（仅本地）`；Wupp `sendReaction/revokeMessage/editMessage` + 消费 `MESSAGE_EDIT/MESSAGE_REVOKE/MESSAGE_REACTION`、加密持久化；单测 27/27；详见 [QA-WHATSAPP-V170.md](docs/QA-WHATSAPP-V170.md)。
 
 **v1.7.0-compose：前端↔协议桥第 2 阶段 · 消息操作 + 原生事件**
 

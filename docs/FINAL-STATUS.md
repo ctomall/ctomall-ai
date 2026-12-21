@@ -1,6 +1,6 @@
-# Ctomall AI · 当前状态 / 已发布（v1.7.0-compose，2026-12-21）
+# Ctomall AI · 当前状态 / 已发布（v1.7.1-compose，2026-12-21）
 
-> 当前 latest：**v1.7.0-compose (code 70)**：前端↔协议桥第 2 阶段——消息操作（👍反应/撤回/编辑/删除仅本地）接桥 + 原生 MESSAGE_EDIT/REVOKE/REACTION 消费 + 加密持久化；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V170.md](QA-WHATSAPP-V170.md)。
+> 当前 latest：**v1.7.1-compose (code 71)**：消息操作（👍反应/撤回/编辑/删除仅本地）接桥 + 原生事件 + 真实 LoggedOut(401) 仅 BRIDGE_LOG 时自动切 Link/fresh QR；累计验收见 [QA-WHATSAPP-V110.md](QA-WHATSAPP-V110.md) … [QA-WHATSAPP-V171.md](QA-WHATSAPP-V171.md)。
 > 上一版 v0.8.7（code 41）：发送未确认状态；v0.8.6：空名称回退；v0.8.5：滚动无 HazeEffect/阴影快路径；v0.8.4：滚动暂停 Haze；v0.8.3：Haze16/native IO；v0.8.2：大字体/TalkBack/减弱动效。
 > `5554`：用户明确授权后，保留数据从 v0.5.0 linked=true 升级到 v0.8.8；未清数据/未删除会话；真实发送阻塞，客户端把无回写的 ok 标为“未确认送达”；真实名称通过本地记忆/WAL 恢复为 `ctomall-well`。
 
@@ -14,13 +14,14 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 
 ## 当前最新发布
 
-- **v1.7.0-compose (code 70)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
-- APK：`release/CtomallAI-v1.7.0-compose.apk` · **69,472,890 bytes** · SHA-256 `0f42e9e0fa2feeb5278f5ea1e53481dc54fbf32f6d374d75ccf5ec7538d717ac`
-- GitHub Release：`v1.7.0-compose`（非 pre-release，latest）；`update.json` = versionCode 70 / versionName 1.7.0-compose / size 69472890 / SHA `0f42e9e0…17ac`。
-- 改动：消息操作+原生事件：MessageReaction/isRevoked/reactions 模型与加密持久化；WhatsAppBridge.revokeMessage/editMessage/sendReaction→Wupp native；消费 MESSAGE_EDIT/REVOKE/REACTION；ChatScreen 长按菜单 👍/撤回/编辑（弹窗）/删除仅本地；气泡已撤回占位+reaction 聚合；deleteLocal 持久化；单测 27/27。
-- 已验证：release 构建、单测 27/27、aapt2 code70。v1.7.0 发布后 OTA/QA 群真实操作/重启持久化结果追加。
+- **v1.7.1-compose (code 71)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
+- APK：`release/CtomallAI-v1.7.1-compose.apk` · **69,472,890 bytes** · SHA-256 `6f4fa01ba30a5ee591dbdbb08949d9229c37726d3aa3277d352824d7f0bc430e`
+- GitHub Release：`v1.7.1-compose`（非 pre-release，latest）；`update.json` = versionCode 71 / versionName 1.7.1-compose / size 69472890 / SHA `6f4fa01b…430e`。
+- v1.7.0（code70）：消息操作 👍/撤回/编辑（弹窗）/删除仅本地 + 原生 MESSAGE_EDIT/REVOKE/REACTION 消费 + 加密持久化；单测 27/27。
+- v1.7.1（code71）：真实 LoggedOut 401 只以 BRIDGE_LOG 上报、未发 CONNECTION_STATE → linked 卡 true/UI 旧首页不出 QR；修复为检测 BRIDGE_LOG LoggedOut/Bot runner exited → emit Error+Disconnected → 自动 requestQr terminal 重置→fresh QR（一次；CONNECTED 重置；普通 runner exited 不自动重置）。
+- 已验证：release 构建、单测 27/27、aapt2 code71。**5554 会话于 13:23 被服务端 LoggedOut 401，需用户重新扫码；v1.7.0 真实消息出站端到端未完成，待重配后复测。** v1.7.1 OTA/自动 fresh QR 结果发布后追加。
 - 长期任务：前端↔协议桥逐步打通（v1.6.0→v1.9.0），后续 v1.7.0 消息操作/原生事件、v1.8.0 媒体真实下载/发送、v1.9.0 联系人/新聊天/群资料。
-- 剩余未验/限制：对方入站 edit/revoke/reaction 未由第二客户端真实触发；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；QR terminal 重置需用户真机复测；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
+- 剩余未验/限制：5554 需重新扫码配对后复测真实消息操作/入站事件；删除仅本地；reaction 固定 👍；编辑/撤回无历史版本；通知权限被拒/force-stop 恢复；无 BOOT/WorkManager 定时唤醒；旧 seed/协议 DB/ring log 未加密；真实媒体仅占位；arm64/TalkBack 音频/真机性能环境限制；独立第三方客户端。
 
 ## v1.0.0 就绪状态（2026-12-20）
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.7.1-compose · 2026-12-21 · 真实 LoggedOut(401) 自动切回 fresh QR
+
+### Fixed
+- 5554 v1.7.0 实测：WhatsApp 服务端以 `Got LoggedOut connect failure … failure reason=401` 注销会话并 `Bot runner exited … ConnectFailure(LoggedOut)`；原生只以 BRIDGE_LOG 文本上报、未发 CONNECTION_STATE，Kotlin `linked` 仍为 true → UI 停旧首页不出 QR（用户“不出二维码/session halted”的真实路径之一）。
+- `WuppWhatsAppBridge` BRIDGE_LOG 分支：检测 `Got LoggedOut connect failure` / `ConnectFailure(LoggedOut)`、`Bot runner exited`；命中 → linked=false；原 linked 时 emit Error("session-logged-out")+ConnectionChanged(Disconnected,error="session-logged-out")（切 LinkDeviceScreen）；LoggedOut 且未恢复过（`@Volatile loggedOutRecoveryStarted`，start()/CONNECTED 重置）→ legacyScope.launch{requestQr()} 自动走 terminal 重置→新 QR。普通 runner exited 不自动重置；同一进程仅自动恢复一次。
+- `versionCode 71 / 1.7.1-compose`；APK 69,472,890 bytes / SHA-256 `6f4fa01ba30a5ee591dbdbb08949d9229c37726d3aa3277d352824d7f0bc430e`，同签名；单测仍 27/27。
+
+### Verification
+- release 构建成功、单测 27/27、aapt2 code71 确认；待/已追加：5554 v1.7.0→v1.7.1 OTA、已注销会话重启→自动 Link/fresh QR 实测（不公开二维码截图）；v1.7.0 消息操作端到端因 5554 会话被服务端注销未完成，待用户重新扫码后复测（当前单测 27/27 + Demo/UI 逻辑覆盖）。
+- 限制：服务端 401 后必须重新扫码才能恢复真实出站；若 405/TemporaryBan 仍需进一步处理；既有环境项/未加密旧数据/媒体占位等如实保留。
+
 ## v1.7.0-compose · 2026-12-21 · 前端↔协议桥第 2 阶段：消息操作 + 原生事件
 
 ### Added
