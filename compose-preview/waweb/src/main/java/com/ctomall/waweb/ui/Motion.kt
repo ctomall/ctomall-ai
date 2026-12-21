@@ -16,6 +16,9 @@ object MotionTokens {
     const val NAV_STIFFNESS = 500f
     const val NAV_DAMPING = 0.62f
     const val NAV_FADE_MS = 200
+    const val PAGE_FADE_MS = 220
+    const val PAGE_FADE_OUT_MS = 120
+    const val PAGE_SCALE_FROM = 0.985f
 }
 
 /** Aggregates the received reactions for the reaction strip, e.g. "👍 2  ❤️". */

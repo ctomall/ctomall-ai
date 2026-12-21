@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.13.0-compose · 2026-12-21 · /ui-motion 第三期：底部 Tab 内容切换过渡
+
+### Added
+- MotionTokens：`PAGE_FADE_MS=220, PAGE_FADE_OUT_MS=120, PAGE_SCALE_FROM=0.985f`。
+- WebApp HomeSurface compact：`AnimatedContent(targetState=homeTab, transitionSpec=...)` 包裹 UpdatesPane/SettingsPane/chatList/ChatScreen；新页 `fadeIn(tween(220)) + scaleIn(0.985→1)` togetherWith 旧页 `fadeOut(tween(120))`；`LocalReduceMotion` 时 `tween(0)` 瞬时；参考 NAV-01，参数/过程为库外推导非原版提示词。
+- MotionTest 新增 `pageTransitionParametersStayWithinMotionBudget`；总 **37/37**；`versionCode 79 / 1.13.0-compose`；APK 69,505,658 bytes / SHA-256 `0f4a842eb017e55503770908a7d159072f96b19f187077e3db814a45c5a92671`，同签名。
+
+### Verification
+- release 构建成功、单测 37/37、aapt2 code79 确认；5554 未重配停 fresh QR → 内容切换动效运行时未实测；adb install -r 验证版本/QR/FGS；应用内 OTA 未测。
+- 限制：运行时视觉/60fps/连续点击未验；真实协议/媒体/动画/UI 与 OTA 未验项延续；环境项如实保留。
+
 ## v1.12.1-compose · 2026-12-21 · 已下载语音消息本地播放
 
 ### Added

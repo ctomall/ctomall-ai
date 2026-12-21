@@ -1,9 +1,9 @@
 {
-    "versionCode":  78,
-    "versionName":  "1.12.1-compose",
-    "size":  69505654,
-    "sha256":  "ce67ec744fd8720f9f7a7592e89aa0e4d919d89171ef26bb72978349b713ee46",
-    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.12.1-compose/CtomallAI-v1.12.1-compose.apk",
-    "notes":  "# Ctomall AI v1.12.1-compose · 已下载语音消息本地播放\n\n- MediaRules.isAudioMediaType(PTT/AUDIO)；ChatScreen MediaPlayer 播放/停止：同消息再点停止，完成自动释放，DisposableEffect(chat.id) 切会话释放，异常 Snackbar；已下载 PTT/AUDIO 气泡内显示 播放语音[ · Ns] ⇄ 正在播放…（Play/Pause 图标+可访问描述）。\n- MediaPlaceholderTest 增补音频类型断言；总单测 36/36；release 构建、aapt2 code78 确认；保留 v1.12.0 出站图片、v1.11.1 群资料、v1.11.0 底栏/Bottom Tab Pop、v1.10 Reaction Pop、v1.7-v1.9 全部既有能力；本版不新增 ui-motion 动效。\n- 限制：仅本地已下载 PTT/AUDIO；无进度/拖动/波形/倍速；无语音录制/发送；5554 仍未重配停 fresh QR → 真实音频播放/应用内 OTA 及此前真实协议/动画/UI 运行时均待重配后补测；本轮仅 adb install -r 验证版本/QR/FGS；其余未验/环境项如实保留。\n- 版本 1.12.1-compose · code78；APK 69,505,654 bytes；SHA-256 ce67ec744fd8720f9f7a7592e89aa0e4d919d89171ef26bb72978349b713ee46。",
-    "publishedAt":  "2026-12-21T05:50:20.396Z"
+    "versionCode":  79,
+    "versionName":  "1.13.0-compose",
+    "size":  69505658,
+    "sha256":  "0f4a842eb017e55503770908a7d159072f96b19f187077e3db814a45c5a92671",
+    "apkUrl":  "https://github.com/ctomall/ctomall-ai/releases/download/v1.13.0-compose/CtomallAI-v1.13.0-compose.apk",
+    "notes":  "# Ctomall AI v1.13.0-compose · /ui-motion 第三期：底部 Tab 内容切换过渡\n\n- 参考 NAV-01，库外推导（非原版提示词）：compact 底栏切换 聊天/更新/设置 时，AnimatedContent 新页 fadeIn 220ms + scaleIn 0.985→1，旧页 fadeOut 120ms；仅 transform/opacity；LocalReduceMotion 时 tween(0) 瞬时。参数外置 MotionTokens PAGE_FADE_MS=220 / PAGE_FADE_OUT_MS=120 / PAGE_SCALE_FROM=0.985f。\n- MotionTest 新增参数预算断言；总单测 37/37；release 构建、aapt2 code79 确认；保留 v1.12.1 语音播放、v1.12.0 出站图片、v1.11.1 群资料、v1.11.0 底栏/Bottom Tab Pop、v1.10 Reaction Pop 与全部既有能力；不新增桥功能。\n- 限制：5554 仍未重配停 fresh QR → 内容切换动效运行时/60fps/连续切换、应用内 OTA 及此前真实协议/媒体/动画/UI 运行时均待重配后补测；本轮仅 adb install -r 验证版本/QR/FGS；其余未验/环境项如实保留。\n- 版本 1.13.0-compose · code79；APK 69,505,658 bytes；SHA-256 0f4a842eb017e55503770908a7d159072f96b19f187077e3db814a45c5a92671。",
+    "publishedAt":  "2026-12-21T06:40:09.562Z"
 }

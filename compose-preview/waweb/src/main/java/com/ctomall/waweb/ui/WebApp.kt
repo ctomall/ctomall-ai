@@ -1,6 +1,12 @@
 package com.ctomall.waweb.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -176,6 +182,7 @@ private fun HomeSurface(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalWaPalette.current
+    val reduceMotion = LocalReduceMotion.current
     var filterName by rememberSaveable { mutableStateOf(ChatFilter.All.name) }
     var query by rememberSaveable { mutableStateOf("") }
     var showArchived by rememberSaveable { mutableStateOf(false) }
@@ -351,12 +358,29 @@ private fun HomeSurface(
             val activeChat = state.activeChat
             Column(Modifier.fillMaxSize().background(palette.appBackground)) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    when {
-                        homeTab == HomeTab.Updates -> UpdatesPane(
+                    AnimatedContent(
+                        targetState = homeTab,
+                        transitionSpec = {
+                            if (reduceMotion) {
+                                fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                            } else {
+                                (
+                                    fadeIn(tween(MotionTokens.PAGE_FADE_MS)) +
+                                        scaleIn(
+                                            initialScale = MotionTokens.PAGE_SCALE_FROM,
+                                            animationSpec = tween(MotionTokens.PAGE_FADE_MS),
+                                        )
+                                    ) togetherWith fadeOut(tween(MotionTokens.PAGE_FADE_OUT_MS))
+                            }
+                        },
+                        label = "homeTabContent",
+                    ) { tab ->
+                        when {
+                        tab == HomeTab.Updates -> UpdatesPane(
                             onNotify = onNotify,
                             modifier = Modifier.fillMaxSize(),
                         )
-                        homeTab == HomeTab.Settings -> SettingsPane(
+                        tab == HomeTab.Settings -> SettingsPane(
                             state = state,
                             store = store,
                             onNotify = onNotify,
@@ -448,6 +472,7 @@ private fun HomeSurface(
                     onNotify = onNotify,
                                 modifier = Modifier.fillMaxSize(),
                             )
+                        }
                         }
                     }
                 }
