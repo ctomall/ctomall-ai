@@ -24,7 +24,7 @@
 ## 验证
 
 - release 构建成功；`:waweb:testDebugUnitTest` **29/29**；aapt2 确认 code72 / 1.8.0-compose。
-- 5554 自上轮真实 401 注销后停在 fresh QR 页，**用户尚未重新扫码**，无已登录会话 → 无法真实触发媒体消息下载/验证缩略图；本轮在 5554 用 `adb install -r` 同签名安装 v1.8.0 验证版本与 fresh QR 无回归（结果见提交/总结），**应用内 OTA 与真实媒体下载/图片显示待重新扫码后补测**。
+- 5554 自上轮真实 401 注销后停在 fresh QR 页，**用户尚未重新扫码**，无已登录会话 → 无法真实触发媒体消息下载/验证缩略图。本轮在 5554 用 `adb install -r` 同签名安装 v1.8.0：`Success`；启动后 `versionName=1.8.0-compose`、cache 10 chats/57、mapping=1、`native event ENGINE_READY len=71` → **`native event QR len=250`**，UI 显示 `Link Ctomall AI` + QR ImageView（`Scan this QR code with WhatsApp → Linked devices`）+ `Refresh QR`，FGS `isForeground=true`；本地 cache 保留。**v1.8.0 应用内 OTA 与真实媒体下载/图片显示待重新扫码后补测**。
 - 自动化证据：29 项单测覆盖 bridge 合同/store/事件状态/媒体类型；图片实际解码/缩略图渲染与真实 MEDIA_* 事件路径未由真实媒体验证。
 
 ## 已知限制/未验

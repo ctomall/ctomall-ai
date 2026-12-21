@@ -12,7 +12,7 @@
 - `versionCode 72 / 1.8.0-compose`；APK 69,472,890 bytes / SHA-256 `b890370d5da48ee9b9284797f1b4b27e646ac0b98c5e63e3034b5bbe694c35fc`，同签名。
 
 ### Verification
-- release 构建成功、单测 29/29、aapt2 code72 确认；5554 仍停在 fresh QR（未重新扫码），无已登录会话，真实媒体下载/缩略图与 v1.8.0 应用内 OTA 未实测；仅 adb install -r 验证版本/QR 无回归（详见 QA-V180 与提交）。
+- release 构建成功、单测 29/29、aapt2 code72 确认；5554 `adb install -r` Success→`versionName=1.8.0-compose`，cache 10 chats/57、mapping=1、`ENGINE_READY len=71`→`native event QR len=250`、Link 页 QR ImageView/Refresh QR 正常、FGS isForeground=true。5554 未重新扫码，真实媒体下载/缩略图与 v1.8.0 应用内 OTA 未实测（待重配补测）；无 mock/二维码截图公开。
 - 限制：出站媒体发送/语音播放未实现；非图片无查看器；真实 MEDIA_* 路径/大图性能未实测；v1.7.0 真实消息操作 E2E 待重配；既有 QR 401 自动恢复已实测；其余环境项如实保留。
 
 ## v1.7.1-compose · 2026-12-21 · 真实 LoggedOut(401) 自动切回 fresh QR
