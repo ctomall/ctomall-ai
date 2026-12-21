@@ -15,7 +15,7 @@
 
 1. **实时对方 READ 回执事件**
    - 现状：5554 的测试 DM 停在 delivered；5564 fresh 历史同步带出 outgoing read=113 的历史状态，但本次窗口没有 native RECEIPT type=READ 实时事件；Round10 用户 resume 后，5554 收到本账号另一设备发出的 live 文本 `测试`（群，fromMe=true）并映射进 cache/UI，peer 实时回 DELIVERED，但仍无 READ；READ_SELF（群/主设备）与 peer_msg 均正确忽略。
-   - 需要：测试对方在测试会话（如 ctomall-well，61496147103902@lid）真实读取一条新发出的测试消息，使 5554/5564 收到 `RECEIPT type=READ`（isPrimaryActive=false）；v1.1.1 已修复 READ_SELF 与 altChatJid 定位，届时检查 ring log 与 UI 状态。
+   - 需要：测试对方在测试会话（如 ctomall-well，61496147103902@lid）真实读取一条新发出的测试消息，使 5554/5564 收到 `RECEIPT type=READ`（isPrimaryActive=false）；v1.1.1 已修复 READ_SELF 与 altChatJid 定位，届时检查 ring log 与 UI 状态。Round11 复查仍无 READ；抽取 receiptStatusFor 后的源码 compileReleaseKotlin 通过，单测 8/8。
 2. **arm64 真机运行**：环境仅 x86_64 系统镜像；已完成 ELF64 AArch64/符号/NEEDED 静态验证，未真机。
 3. **TalkBack 实际音频朗读**：已验证启用/绑定/焦点框/语义；无音频监听，未声称听见朗读。
 4. **真机性能基准**：目前仅 5554 软件 GPU 模拟器基线（冷启 2.15–2.53s、PSS 61.5MB、gfxinfo 含 uiautomator 开销），不是真机评估。

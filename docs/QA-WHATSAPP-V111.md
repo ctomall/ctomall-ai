@@ -40,6 +40,7 @@
 - 抽出纯规则 `receiptStatusFor(receiptType)`：`READ→Read`、`DELIVERED→Delivered`、`SENDER→Sent`、`READ_SELF/PLAYED_SELF/peer_msg/未知→null`；`onReceipt` 使用该函数。
 - 新增 `ReceiptRulesTest` 3 项（peer READ、own-device READ_SELF/PLAYED_SELF、DELIVERY/SENDER/unknown peer_msg）；`:waweb:testDebugUnitTest` 现共 **8/8 通过**（ReceiptRulesTest 3 + WebClientStoreTest 5）。
 - 5554 本轮仍无实时 `RECEIPT type=READ`（DM 仍 delivered；ring 15 行含 READ_SELF/DELIVERED/SENDER/peer_msg + 空 body 协议 skips）。
+- Round11 再验证：抽取后的源码 `:waweb:compileReleaseKotlin` exit 0；5554 ring 仍 21 条无 READ，`测试` 与 DM 均 delivered（cache 6/46），等待对方实际读取。
 
 ## Round7 真实 DM DELIVERED altChat 回执验证（5554，v1.1.1）
 

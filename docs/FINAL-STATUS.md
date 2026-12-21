@@ -17,7 +17,7 @@ Haze2 重试最低门槛（不差于基线）：0 ANR；每次启动 skipped ≤
 - **v1.1.1-compose (code 57)** · `com.ctomall.ai` · label `Ctomall AI` · 同主 App RSA 3072 证书 `f6163de8…d6a78a3`
 - APK：`release/CtomallAI-v1.1.1-compose.apk` · **69,423,650 bytes** · SHA-256 `afbb3b3e76dba43300cee926dca293aaf016ee202e53213a6257f7516d105931`
 - GitHub Release：`v1.1.1-compose`（非 pre-release，latest）；`update.json` = versionCode 57 / versionName 1.1.1-compose / size 69423650 / SHA `afbb3b3e…5931`。
-- 验证：unit 5/5；真实 READ_SELF 两条由 ring log 捕获，修复后不再升级为对方 Read；回执会话定位增强；v1.1.0 真实 OTA v1.0.3→v1.1.0 已通过；**v1.1.1 真实应用内 OTA v1.1.0 code56→v1.1.1 code57 已通过（发现/说明/下载/SHA校验/系统安装器 Update/Open，cache 6/44、CONNECTED）**。
+- 验证：发布时 unit 5/5；v1.1.1 后新增 `ReceiptRulesTest` 3 项（receiptStatusFor 纯规则抽取，行为等同未重发）→ 现 **8/8**；真实 READ_SELF 两条由 ring log 捕获，修复后不再升级为对方 Read；回执会话定位增强；v1.1.0 真实 OTA v1.0.3→v1.1.0 已通过；**v1.1.1 真实应用内 OTA v1.1.0 code56→v1.1.1 code57 已通过（发现/说明/下载/SHA校验/系统安装器 Update/Open，cache 6/44、CONNECTED）**。
 - 已验证（用户协助）：真实手机扫描 fresh v1.1.1 QR 配对成功（5564，deviceSlot=37）；fresh 同步 11 chats/225 msgs（108 条真实对方入站进 cache/UI）；18 条 skip 全为 empty_body，根因确认非字段错误。见 [QA-WHATSAPP-V111-FRESH-PAIR.md](QA-WHATSAPP-V111-FRESH-PAIR.md)。
 - 剩余未验：实时 `RECEIPT type=READ` 事件（历史同步有 113 条 outgoing read 状态但无本次实时 READ 事件）；TalkBack 实际音频；arm64 真机；真机性能；自动旧历史导出仅旧 app 升级且含旧 QA seed；少量 demo 仅 proto；独立第三方客户端，非 WhatsApp 官方产品。
 
